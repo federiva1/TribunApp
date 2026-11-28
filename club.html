@@ -1325,8 +1325,9 @@ let SCORES_FORMACION = '';
 // después se cierran y se abre la formación
 // de la fecha siguiente. Se calcula client-side en applyGating() (no hay archivo de estado).
 let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
-// Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, formación y
-// puntajes de esa copa quedan cerrados y el home del club muestra al campeón.
+// Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, la formación de esa
+// copa queda cerrada y el home del club muestra al campeón. Los puntajes de la FINAL siguen la
+// ventana normal (PUNTAJES_VENTANA_H desde el kickoff) y después se cierran también.
 let COPA_FIN = null;
 // MODO DEMO de puntajes, solo con ?demo=1 en la URL (para mostrar o probar la pantalla): los
 // puntajes del último partido de liga se abren aunque haya pasado la ventana, lo que se envía NO va
@@ -1439,8 +1440,10 @@ function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); 
 
 // ---- Navegación ----
 function openSection(section) {
-  if (COPA_FIN && (section === 'formation' || section === 'scores') && !_copaFinOverride()) {
-    showToast(`La ${COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana'} ya terminó: no hay más formaciones ni puntajes.`);
+  if (COPA_FIN && !_copaFinOverride() && (section === 'formation' || (section === 'scores' && !PUNTAJES_OPEN))) {
+    const cn = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
+    showToast(PUNTAJES_OPEN ? `La ${cn} ya terminó: no hay más formaciones. Todavía podés puntuar la final.`
+                            : `La ${cn} ya terminó: no hay más formaciones ni puntajes.`);
     return;
   }
   document.body.classList.add('ov-abierto');
@@ -4565,18 +4568,18 @@ async function resolveCopaScoresContext() {
 // (En modo liga los arma fillTiles/updateTilesGating con liga.json.)
 function updateCopaTiles() {
   const bloq = !!COPA_FIN && !_copaFinOverride();
-  document.querySelectorAll('.tile-formacion, .tile-puntajes').forEach(t => t.classList.toggle('bloqueado', bloq));
-  if (bloq) {
-    ['tile-formacion-sub', 'tile-puntaje-sub'].forEach(id => {
-      const e = document.getElementById(id); if (e) e.innerHTML = '<span style="color:#ffd54f;">Torneo terminado</span>';
-    });
-    return;
-  }
+  const bloqP = bloq && !PUNTAJES_OPEN;        // la final se puede puntuar durante la ventana normal
+  document.querySelectorAll('.tile-formacion').forEach(t => t.classList.toggle('bloqueado', bloq));
+  document.querySelectorAll('.tile-puntajes').forEach(t => t.classList.toggle('bloqueado', bloqP));
+  const terminado = '<span style="color:#ffd54f;">Torneo terminado</span>';
+  if (bloq) { const e = document.getElementById('tile-formacion-sub'); if (e) e.innerHTML = terminado; }
+  if (bloqP) { const e = document.getElementById('tile-puntaje-sub'); if (e) e.innerHTML = terminado; }
+  if (bloqP) return;
   const badge = open => open ? ' <span style="color:#66bb6a;font-weight:600;">· Abierto</span>' : ' <span style="color:#777;">· Cerrado</span>';
   const copaLbl = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
   const fSub = document.getElementById('tile-formacion-sub');
   const pSub = document.getElementById('tile-puntaje-sub');
-  if (fSub) {
+  if (fSub && !bloq) {
     if (RIVAL && RIVAL !== 'Por definir') fSub.innerHTML = `${copaLbl} · vs ${escapeHtml(RIVAL)}${badge(FORMACION_OPEN)}`;
     else fSub.textContent = 'Sin próximo partido';
   }
@@ -4656,7 +4659,7 @@ function applyGating() {
   PUNTAJES_OPEN = override || (hasData && (dentroVentana || extendido));
   FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
   if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
-  if (COPA_FIN && !_copaFinOverride()) { PUNTAJES_OPEN = false; FORMACION_OPEN = false; }
+  if (COPA_FIN && !_copaFinOverride()) FORMACION_OPEN = false;   // puntajes: ventana normal (la final se puntúa)
 }
 // ?testpuntajes=1 / ?testformacion=1 siguen abriendo todo para probar, aunque la copa haya terminado.
 function _copaFinOverride() {
@@ -4677,9 +4680,12 @@ async function resolveCopaFin() {
   const pen = COPA_FIN.pen ? ` (${COPA_FIN.pen[0]}-${COPA_FIN.pen[1]} pen.)` : '';
   const res = `${escapeHtml(nom(c))} ${COPA_FIN.gc}-${COPA_FIN.gs} ${escapeHtml(nom(sc))}${pen}`;
   const esCampeon = c.slug === CLUB_SLUG;
+  const finalAbierta = Date.now() - Date.parse(COPA_FIN.final.utcTime) < PUNTAJES_VENTANA_H * 3600 * 1000;
+  const jugoFinal = c.slug === CLUB_SLUG || sc.slug === CLUB_SLUG;
+  const cierre = finalAbierta && jugoFinal ? 'Formación cerrada · Puntajes de la final abiertos' : 'Formación y puntajes cerrados';
   el.innerHTML = `<div class="cfb"><img src="${esc(c)}" alt="" onerror="this.style.display='none'"><div>` +
     `<div class="cfb-t">${esCampeon ? `🏆 Campeón de la ${copaLbl} 2026` : `La ${copaLbl} 2026 terminó`}</div>` +
-    `<div class="cfb-s">${esCampeon ? `Final: ${res}` : `Campeón: ${escapeHtml(nom(c))} · Final: ${res}`} · Formación y puntajes cerrados</div>` +
+    `<div class="cfb-s">${esCampeon ? `Final: ${res}` : `Campeón: ${escapeHtml(nom(c))} · Final: ${res}`} · ${cierre}</div>` +
     `</div></div>`;
   el.hidden = false;
 }
