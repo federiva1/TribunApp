@@ -224,6 +224,13 @@ Página aparte (`plantel.html?c={slug}`) para que el hincha arme el plantel de l
 - **Estado** en localStorage (`plantel_v2_{slug}`; la v1 era de las 4 líneas sin zonas), no va a Supabase; ↺ vuelve al plantel actual.
 - **Descargar imagen**: 1080 de ancho, alto según el contenido, con html2canvas. Usa la misma `pintarCancha()` que la pantalla (sin zonas vacías) con la clase `.cancha-img`: verde liso con una franja por línea porque html2canvas no pinta `repeating-linear-gradient`; kits en `<canvas>` con `kitCanvas` (copia de `_shKitCanvas` de club.html) y fuentes locales de `fonts/` para no depender de Google Fonts.
 
+- **Cambios del 2026-11-28 (pedido de Fede)**:
+  - **Costados de ancho fijo** (`.zona.lado`, 24 %): extremos, volantes por afuera y laterales miden lo mismo a los dos lados, así Centrodelanteros y Centrales quedan siempre **centrados** en la cancha (antes el ancho se repartía por cantidad y el centro se corría).
+  - **Extremo / Volante ext.**: la columna de cada extremo sigue hasta la mitad de la cancha. En Mediocampistas la fila es `['VEI', ['ENG','INT','VC'], 'VED']` (un elemento de fila puede ser una **columna** de zonas, `.col-z`); la línea entre Delanteros y Mediocampistas divide las dos subsecciones. FotMob LM/RM → `VEI`/`VED`, LW/RW → `EXI`/`EXD`. Lo guardado se migra una vez (`ST.v3`).
+  - **Camiseta de origen**: cada ficha usa el kit del club de donde viene (`kitCanvas(j.club)`); creados y refuerzos genéricos van con `KIT_GENERICO` (gris con franja clara).
+  - **Ficha de refuerzo genérica** (`#paleta`, key `__generico__`): se arrastra a cualquier zona y suma un "Refuerzo" sin nombre (`origen: 'generico'`); la ✕ lo saca del todo.
+  - **Crear** ya no pide una de las 10 zonas: solo Arquero / Defensor / Volante / Delantero (→ ARQ / CEN / INT / DC); después se lo arrastra a donde se quiera.
+
 ### Formación en club.html — convenciones
 - **Banco**: `renderGrid()` desde `squad` (`data/planteles/{slug}.json`, lesionados/suspendidos al final); tap-to-place (`placeFromBench`, zona por `position` + espiral anti-solapamiento) o drag; `onPitch` es el estado de la cancha; `updateCounter()` habilita ⬇/𝕏 con 11 y "Enviar a encuesta" con 11 **del plantel real**.
 - **"+ Crear" jugador inventado** (último chip del banco → modal `#crear-modal`): entra a `onPitch` con `custom: true` y `fid` negativo (identidad propia en `_pKey` aunque repita dorsal). Se ve y se arrastra igual que los demás y sale en la placa; **descargar/compartir sí, "Enviar a encuesta" no** (`canSubmit = 11 && !hasCustom`, aviso `#custom-hint`; el handler de envío también lo rechaza). Al sacarlo desaparece. Nunca llega a Supabase ni a localStorage (que solo se escribe al enviar).
