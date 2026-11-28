@@ -11,6 +11,17 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ícono (solo el emblema de la cancha) y app instalable -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TribunApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Equipo — TribunApp</title>
 <meta name="description" content="Perfil del equipo: plantel, formación de la gente, puntajes de los hinchas y estadísticas por partido.">
 <meta property="og:title" content="Equipo — TribunApp">
@@ -1069,7 +1080,7 @@ html.deep-stats #estadisticas-screen { display: block; }
 <!-- ===== OVERLAY: ESTADÍSTICAS ===== -->
 <div class="overlay-screen" id="estadisticas-screen">
 <div class="overlay-inner">
-  <button class="back-btn" onclick="(function(){var p=new URLSearchParams(location.search); if(p.get('from')==='club'){location.href='club.html?c='+encodeURIComponent(p.get('c')||'');} else if(p.get('s')==='estadisticas'){location.href='estadisticas-torneo.html';} else {closeSection('estadisticas');}})()">← Volver</button>
+  <button class="back-btn" id="stats-volver" onclick="(function(){var p=new URLSearchParams(location.search); if(p.get('from')==='club'){location.href='club.html?c='+encodeURIComponent(p.get('c')||'');} else if(p.get('s')==='estadisticas'){location.href='estadisticas-torneo.html';} else {closeSection('estadisticas');}})()">← Volver</button>
   <div class="screen-title-row">
     <img id="stats-escudo" class="stats-escudo" alt="" onerror="this.style.display='none'">
     <div class="screen-title">ESTADÍSTICAS</div>
@@ -1307,6 +1318,17 @@ html.deep-stats #estadisticas-screen { display: block; }
 </script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
+<script src="js/barra-club.js"></script>
+<script>
+// Desde un tile del club (from=club): barra "← escudo CLUB | ESTADÍSTICAS | emblema", como en club.html
+(function () {
+  const q = new URLSearchParams(location.search), slug = q.get('c') || '';
+  if (q.get('from') !== 'club' || typeof CLUBES_CONFIG === 'undefined' || !CLUBES_CONFIG[slug]) return;
+  const b = barraClub({ reemplazar: document.getElementById('stats-volver'), slug, titulo: 'ESTADÍSTICAS',
+                        volver: 'club.html?c=' + encodeURIComponent(slug), pad: '14px' });
+  const tr = b && b.parentElement.querySelector('.screen-title-row'); if (tr) tr.style.display = 'none';
+})();
+</script>
 <script src="js/kits.js"></script>
 <script src="js/ficha-cancha.js"></script>
 <script>
