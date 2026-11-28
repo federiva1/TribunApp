@@ -4347,10 +4347,14 @@ async function renderFichaClub() {
     }
   } catch (e) {}
   // --- Últimos 5 (torneo local) ---
+  // Solo para los que siguen en competencia: con próximo partido, o que ganaron su último
+  // partido de playoffs (la ronda siguiente puede no estar publicada todavía; incluye al campeón).
+  // Los que no clasificaron o quedaron eliminados no muestran la racha.
   try {
     if (!COPA) {
-      const { mine } = await clubLigaMatches();
-      const jugados = mine.filter(p => p.status.finished && p.home_score != null).slice(-5);
+      const { mine, proximo, ultimo } = await clubLigaMatches();
+      const sigue = !!proximo || !!(ultimo && ultimo.fase && ultimo.winner === CLUB_SLUG);
+      const jugados = sigue ? mine.filter(p => p.status.finished && p.home_score != null).slice(-5) : [];
       const el = document.getElementById('ch-forma');
       if (jugados.length && el) {
         const letra = { W: 'G', D: 'E', L: 'P' };
