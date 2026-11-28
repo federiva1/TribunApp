@@ -362,6 +362,9 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 #scores-list .score-player-row .score-btn.sp { max-width: 56px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
 #scores-list .score-player-row .score-btn.selected { background: #ffd54f; border-color: #ffd54f; color: #151100; }
 .scores-section-title { font-family: 'Bebas Neue', sans-serif !important; letter-spacing: 2.5px !important; font-size: 17px !important; color: #e8edf7 !important; margin: 14px 0 6px !important; }
+.demo-aviso { margin: 0 0 10px; padding: 8px 11px; border-radius: 10px; border: 1px dashed rgba(255,213,79,0.6); background: rgba(255,213,79,0.08);
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: #ffd54f; text-align: center; }
+.demo-aviso[hidden] { display: none; }
 .sc-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
 .sc-bar .fm-cnt { font-size: 24px; }
 /* ===== PLAYER GRID ===== */
@@ -1075,6 +1078,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
       <div id="scores-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--club-color);letter-spacing:1px;line-height:1;"></div>
     </div>
   </div>
+  <div id="demo-puntajes-aviso" class="demo-aviso" hidden>MODO DEMO · puntajes abiertos para probar: lo que envíes no se guarda y los resultados de la gente son ficticios</div>
   <div class="sc-bar" id="sc-bar" hidden><div class="fm-cnt"><b id="sc-n">0</b>/<span id="sc-tot">0</span><small>jugadores puntuados</small></div></div>
   <div id="scores-list"></div>
   <div id="scores-closed-msg" style="display:none;text-align:center;padding:30px;font-size:13px;color:#555;"></div>
@@ -1315,6 +1319,11 @@ let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
 // Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, formación y
 // puntajes de esa copa quedan cerrados y el home del club muestra al campeón.
 let COPA_FIN = null;
+// MODO DEMO de puntajes (solo rama eurotribunapp, para ver cómo queda): en el preview de Vercel y
+// en local los puntajes del último partido de liga se abren aunque haya pasado la ventana, lo que se
+// envía NO va a Supabase ni a localStorage, y "Resultados globales" muestra notas ficticias de
+// 37 hinchas. En www.tribunapp.com.ar nunca se activa.
+const DEMO_PUNTAJES = !COPA && /(\.vercel\.app|^localhost|^127\.0\.0\.1)$/.test(location.hostname);
 
 // Claves de localStorage scopeadas POR PARTIDO. Antes eran `${CLUB_SLUG}_puntajes`
 // y `${CLUB_SLUG}_formacion`, sin la fecha: el flag de "ya votaste" quedaba puesto
@@ -1327,7 +1336,7 @@ let COPA_FIN = null;
 // se lee ni se escribe nada, para no volver a mezclar un partido con otro.
 // Puntajes → SCORES_MATCH_DATE (el partido que se está puntuando).
 // Formación → FECHA_ACTUAL (el próximo partido).
-function lsScoresKey()     { return SCORES_MATCH_DATE ? `${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes` : null; }
+function lsScoresKey()     { return SCORES_MATCH_DATE ? `${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes${DEMO_PUNTAJES ? '_demo' : ''}` : null; }
 function lsScoresDataKey() { const k = lsScoresKey(); return k && k + '_data'; }   // ojo: null + '_data' es "null_data", truthy
 function lsFormKey()       { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion` : null; }
 function lsFormDataKey()   { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion_data` : null; }
@@ -2845,6 +2854,7 @@ function renderScores() {
 }
 
 function checkScoresReady() {
+  const da = document.getElementById('demo-puntajes-aviso'); if (da) da.hidden = !(DEMO_PUNTAJES && scoresSquad.length);
   const isReady = scoresSquad.length > 0 && scoresSquad.every(p => p.id in userScores);
   const scb = document.getElementById('sc-bar');
   if (scb) {
@@ -2888,6 +2898,10 @@ document.getElementById('scores-confirm-btn').addEventListener('click', async ()
   const btn = document.getElementById('scores-confirm-btn');
   if (lsGet(lsScoresKey()) || scoresSent) return;
   if (!scoresSquad.length || !scoresSquad.every(p => p.id in userScores)) return;
+  if (DEMO_PUNTAJES) {   // demo: no se guarda nada; se va directo a los resultados (ficticios)
+    showToast('Modo demo: tus puntajes no se guardaron');
+    enterPostScores(); return;
+  }
   scoresSent = true;
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
@@ -2976,6 +2990,24 @@ document.getElementById('back-scores-results-btn').addEventListener('click', () 
 document.getElementById('download-my-scores-btn').addEventListener('click', function () { downloadMyScores(this); });
 document.getElementById('save-my-scores-btn').addEventListener('click', function () { downloadMyScores(this); });
 
+// Demo: 37 hinchas ficticios + los puntajes que puso el usuario. Cada jugador tiene una nota base
+// fija (sale de su id, así no cambia al recargar) y cada hincha se aparta un poco de esa base.
+function _puntajesFicticios() {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const base = id => 4.6 + (Math.abs(Math.sin(Number(String(id).replace(/\D/g, '') || 1) * 12.9898)) * 4.2);
+  const rows = [];
+  for (let h = 0; h < 37; h++) {
+    const pts = {};
+    scoresSquad.forEach(p => {
+      if (p.tipo === 'suplente' && (p.min || 0) < 20 && rnd() < 0.45) { pts[p.id] = null; return; }   // S/P
+      pts[p.id] = Math.max(1, Math.min(10, Math.round(base(p.id) + (rnd() - 0.5) * 3)));
+    });
+    rows.push({ puntajes: pts });
+  }
+  rows.push({ puntajes: { ...userScores } });
+  return rows;
+}
 async function showScoresResults() {
   const list = document.getElementById('scores-results-list');
   const totalEl = document.getElementById('scores-total-votes');
@@ -2983,8 +3015,8 @@ async function showScoresResults() {
   try {
     let url = `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(SCORES_RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (SCORES_MATCH_DATE) url += `&match_date=eq.${SCORES_MATCH_DATE}`;
-    const res = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
-    const data = await res.json();
+    const data = DEMO_PUNTAJES ? _puntajesFicticios()
+      : await (await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })).json();
     if (!data.length) { list.innerHTML = '<div style="color:#555;text-align:center;padding:20px;">Sin resultados aún. ¡Sé el primero!</div>'; totalEl.textContent = ''; return; }
     totalEl.textContent = `${data.length} hincha${data.length !== 1 ? 's' : ''} puntu${data.length !== 1 ? 'aron' : 'ó'}`;
     const sum = {}, cnt = {};
@@ -4609,6 +4641,7 @@ function applyGating() {
   const extendido = !!hasta && Date.now() < Date.parse(hasta);
   PUNTAJES_OPEN = override || (hasData && (dentroVentana || extendido));
   FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
+  if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
   if (COPA_FIN && !_copaFinOverride()) { PUNTAJES_OPEN = false; FORMACION_OPEN = false; }
 }
 // ?testpuntajes=1 / ?testformacion=1 siguen abriendo todo para probar, aunque la copa haya terminado.
