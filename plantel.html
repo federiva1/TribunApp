@@ -136,6 +136,8 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .linea.del .zona.lado { margin-bottom: -8px; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .linea.med .zona.lado { margin-top: -24px; margin-bottom: -8px; border-top: none; border-bottom: none; border-radius: 0; padding-top: 22px; }
 .linea.med .zona.lado .zl { top: 6px; }
+/* Volantes por afuera: arriba de su zona, pegados (con un margen mínimo) a los extremos; no abajo de todo */
+.linea.med .zona.lado .chips { flex-wrap: wrap; margin-top: 0; align-content: flex-start; padding-top: 2px; }
 /* El rótulo de la línea va arriba de la zona del medio (los costados llegan hasta el borde) */
 .linea.lados .rot { left: calc(24% + 13px); }
 .zona .zl { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 10.5px; letter-spacing: 0.4px; text-transform: uppercase; color: rgba(255,255,255,0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
@@ -272,6 +274,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 <!-- Modal: número de un jugador (tocar una ficha) -->
 <div class="velo" id="velo-num"><div class="hoja">
   <h3 id="nu-tit">CAMBIAR NÚMERO</h3><div class="sub" id="nu-sub"></div>
+  <div id="nu-nombre-box"><label for="nu-nombre">Nombre</label><input id="nu-nombre" maxlength="32" placeholder="Ej: Mauro Icardi"></div>
   <label for="nu-num">Número</label><input id="nu-num" inputmode="numeric" maxlength="2" placeholder="Sin número">
   <div class="nu-aviso" id="nu-aviso"></div>
   <div class="fila"><button class="btn" id="nu-ok">GUARDAR</button><button class="btn gris" id="nu-cancel">CANCELAR</button></div>
@@ -595,8 +598,9 @@ function terminar(e, cancelado) {
     if (st.activo) { st.el.classList.remove('dragging'); document.body.classList.remove('arrastrando'); ghost.style.display = 'none'; marcar(null); }
     const z = st.activo && !cancelado ? zonaEn(st.x, st.y) : null;
     if (z && z.tipo === 'pos') {
-      ST.jugadores.push({ key: 'g' + Date.now(), fid: null, num: '', name: 'Refuerzo', pos: z.pos, club: null, origen: 'generico', estado: 'cancha' });
-      render(); toast(`Refuerzo sumado en ${ZONAS[z.pos].corto.toLowerCase()}`);
+      const nj = { key: 'g' + Date.now(), fid: null, num: '', name: 'Refuerzo', pos: z.pos, club: null, origen: 'generico', estado: 'cancha' };
+      ST.jugadores.push(nj);
+      render(); abrirNumero(nj, true);          // recién soltado: nombre y número (se puede dejar en blanco)
     } else if (!st.activo && !cancelado) toast('Arrastrá la ficha a la zona donde la quieras');
     return;
   }
@@ -741,13 +745,22 @@ document.getElementById('cr-ok').onclick = () => {
 // ---------- Números: de a uno (tocar una ficha) o todos juntos ----------
 const limpiarNum = v => String(v || '').replace(/\D/g, '').slice(0, 2);
 let nuJ = null;
-function abrirNumero(j) {
+// Refuerzos genéricos y creados: también se les pone (o cambia) el nombre. Los del plantel y los
+// refuerzos de otro club tienen nombre real, solo se les cambia el número.
+const conNombre = j => j.origen === 'generico' || j.origen === 'creado';
+function abrirNumero(j, nuevo) {
   nuJ = j;
-  document.getElementById('nu-sub').textContent = j.name;
+  const editaNombre = conNombre(j);
+  document.getElementById('nu-tit').textContent = nuevo ? 'NUEVO REFUERZO' : editaNombre ? 'EDITAR JUGADOR' : 'CAMBIAR NÚMERO';
+  document.getElementById('nu-sub').textContent = nuevo ? `En ${ZONAS[j.pos].corto.toLowerCase()} · ponele nombre y número`
+    : editaNombre ? 'Nombre y número' : j.name;
+  document.getElementById('nu-nombre-box').style.display = editaNombre ? '' : 'none';
+  const nom = document.getElementById('nu-nombre');
+  nom.value = editaNombre && !(j.origen === 'generico' && j.name === 'Refuerzo') ? j.name : '';
   const inp = document.getElementById('nu-num'); inp.value = j.num || '';
   document.getElementById('nu-aviso').textContent = '';
   document.getElementById('velo-num').classList.add('on');
-  setTimeout(() => { inp.focus(); inp.select(); }, 50);
+  setTimeout(() => { const f = editaNombre && !nom.value ? nom : inp; f.focus(); f.select(); }, 50);
 }
 function avisoNum() {
   const v = limpiarNum(document.getElementById('nu-num').value);
@@ -757,10 +770,17 @@ function avisoNum() {
 document.getElementById('nu-num').addEventListener('input', avisoNum);
 document.getElementById('nu-num').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-ok').click(); });
 document.getElementById('nu-cancel').onclick = cerrarHoja;
+document.getElementById('nu-nombre').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-num').focus(); });
 document.getElementById('nu-ok').onclick = () => {
   if (!nuJ) return;
+  if (conNombre(nuJ)) {
+    const nom = document.getElementById('nu-nombre').value.trim().replace(/\s+/g, ' ')
+      .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+    nuJ.name = nom || 'Refuerzo';
+  }
   nuJ.num = limpiarNum(document.getElementById('nu-num').value);
-  cerrarHoja(); render(); toast(nuJ.num ? `${apellido(nuJ.name)} usa la ${nuJ.num}` : `${apellido(nuJ.name)} queda sin número`);
+  cerrarHoja(); render();
+  toast(nuJ.num ? `${apellido(nuJ.name)} · ${nuJ.num}` : `${apellido(nuJ.name)} queda sin número`);
 };
 const ORDEN_LINEAS = ['ARQ', 'DEF', 'MED', 'DEL'];
 const ORDEN_ZONAS = ['ARQ', 'LD', 'CEN', 'LI', 'VC', 'INT', 'VED', 'VEI', 'ENG', 'EXD', 'DC', 'EXI'];
