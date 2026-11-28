@@ -227,7 +227,8 @@ Página aparte (`plantel.html?c={slug}`) para que el hincha arme el plantel de l
 - **Cambios del 2026-11-28 (pedido de Fede)**:
   - **Costados de ancho fijo** (`.zona.lado`, 24 %): extremos, volantes por afuera y laterales miden lo mismo a los dos lados, así Centrodelanteros y Centrales quedan siempre **centrados** en la cancha (antes el ancho se repartía por cantidad y el centro se corría).
   - **Extremo / Volante ext.**: la columna de cada extremo sigue hasta la mitad de la cancha. En Mediocampistas la fila es `['VEI', ['ENG','INT','VC'], 'VED']` (un elemento de fila puede ser una **columna** de zonas, `.col-z`); la línea entre Delanteros y Mediocampistas divide las dos subsecciones. FotMob LM/RM → `VEI`/`VED`, LW/RW → `EXI`/`EXD`. Lo guardado se migra una vez (`ST.v3`).
-  - **Camiseta de origen**: cada ficha usa el kit del club de donde viene (`kitCanvas(j.club)`); creados y refuerzos genéricos van con `KIT_GENERICO` (gris con franja clara).
+  - **Escudito de origen**: todas las fichas van con la camiseta del club (es SU plantel); un refuerzo de otro club lleva además un **escudito chico del club de donde viene arriba a la derecha** (`.origen`). Por eso la ✕ pasó arriba a la izquierda.
+  - **Números**: tocar una ficha de la cancha abre `#velo-num` para cambiarle el número (avisa si ya lo usa otro); el botón **# NÚMEROS** abre `#velo-nums` con todos por línea para editarlos juntos (repetidos en rojo, "Numerar 1 a N" y "Borrar todos").
   - **Ficha de refuerzo genérica** (`#paleta`, key `__generico__`): se arrastra a cualquier zona y suma un "Refuerzo" sin nombre (`origen: 'generico'`); la ✕ lo saca del todo.
   - **Crear** ya no pide una de las 10 zonas: solo Arquero / Defensor / Volante / Delantero (→ ARQ / CEN / INT / DC); después se lo arrastra a donde se quiera.
 

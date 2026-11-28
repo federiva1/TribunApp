@@ -149,7 +149,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .chip .kit span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: var(--nf, 19px); color: #fff; line-height: 1; }
 .chip .ap { font-family: 'Barlow Condensed', sans-serif; font-size: var(--fs, 12.5px); font-weight: 600; line-height: 1.05; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.7); max-width: var(--cw, 60px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip .xbtn {
-  position: absolute; top: -5px; left: calc(50% + var(--kw, 40px) / 2 - 9px);
+  position: absolute; top: -5px; left: calc(50% - var(--kw, 40px) / 2 - 8px);   /* arriba a la izquierda: a la derecha va el escudito de origen */
   width: 17px; height: 17px; border-radius: 50%; background: #c62828; border: 1.5px solid #fff; color: #fff;
   box-shadow: 0 1px 3px rgba(0,0,0,0.5);   /* borde blanco: sobre camisetas rojas la X roja no se veía */
   font-size: 9px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 5; padding: 0;
@@ -158,6 +158,9 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 @media (hover: none) { .chip .xbtn { display: flex; } }
 #descarte .chip .xbtn { display: none; }
 .chip.nuevo .kit { border-color: var(--gold); }
+/* Refuerzo de otro club: camiseta del club nuevo + escudito del club de donde viene, arriba a la derecha */
+.chip .origen { position: absolute; top: -4px; left: calc(50% + var(--kw, 40px) / 2 - 11px); width: calc(var(--kw, 40px) * 0.42); height: calc(var(--kw, 40px) * 0.42);
+  min-width: 14px; min-height: 14px; border-radius: 50%; background: #fff; padding: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,0.5); z-index: 4; object-fit: contain; pointer-events: none; }
 .chip.dragging { opacity: 0.3; }
 #ghost { position: fixed; z-index: 999; pointer-events: none; transform: translate(-50%, -60%) scale(1.12); display: none; }
 
@@ -201,6 +204,18 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .btn.rojo { border-color: rgba(239,83,80,0.6); background: rgba(239,83,80,0.14); }
 .btn.gris { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); }
 
+/* ===== NÚMEROS ===== */
+.nu-aviso { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: #ef9a9a; min-height: 18px; margin-top: 6px; }
+.hoja-larga { max-height: 86vh; display: flex; flex-direction: column; }
+.nums-acc { display: flex; gap: 6px; margin-bottom: 8px; }
+.nums-acc .btn { flex: 1; font-size: 13px; padding: 8px 6px; }
+.nums-lista { overflow-y: auto; flex: 1; min-height: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+.nums-lista h5 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 1.5px; color: rgba(255,255,255,0.55); margin: 10px 0 4px; }
+.nums-lista .fn { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.nums-lista .fn span { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nums-lista .fn input { width: 58px; flex: 0 0 auto; text-align: center; padding: 7px 4px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.nums-lista .fn input.rep { border-color: #ef5350; background: rgba(239,83,80,0.14); }
+.acciones .btn#btn-numeros { font-size: 15px; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2233; border: 1px solid rgba(255,255,255,0.15); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; padding: 9px 16px; border-radius: 10px; z-index: 1100; display: none; }
 </style>
 </head>
@@ -216,7 +231,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
     <img id="club-escudo" src="" alt="" onerror="this.style.display='none'">
   </div>
 
-  <p class="intro">Arrancás con los jugadores que tiene hoy el club, cada uno en su puesto. Arrastralos a otra zona si los ves en otro lugar, sacalos con la ✕ y sumá refuerzos de cualquier equipo de la liga con el buscador. Si no está, crealo.</p>
+  <p class="intro">Arrancás con los jugadores que tiene hoy el club, cada uno en su puesto. Arrastralos a otra zona si los ves en otro lugar, sacalos con la ✕ y sumá refuerzos de cualquier equipo de la liga con el buscador. Si no está, crealo. Tocá un jugador para cambiarle el número, o usá <b># Números</b> para cambiarlos todos.</p>
 
   <div class="buscar">
     <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
@@ -237,6 +252,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 
   <div class="acciones">
     <button class="btn" id="btn-descargar">⬇ DESCARGAR IMAGEN</button>
+    <button class="btn sec" id="btn-numeros" title="Cambiar los números del plantel">#&nbsp;NÚMEROS</button>
     <button class="btn sec" id="btn-reiniciar" title="Volver al plantel actual">↺</button>
   </div>
 </div>
@@ -251,6 +267,21 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
   <label for="cr-num">Número (opcional)</label><input id="cr-num" inputmode="numeric" maxlength="2" placeholder="9">
   <label>Puesto (después lo podés mover a cualquier zona)</label><div class="puestos" id="cr-puestos"></div>
   <div class="fila"><button class="btn" id="cr-ok">SUMAR AL PLANTEL</button><button class="btn gris" id="cr-cancel">CANCELAR</button></div>
+</div></div>
+
+<!-- Modal: número de un jugador (tocar una ficha) -->
+<div class="velo" id="velo-num"><div class="hoja">
+  <h3 id="nu-tit">CAMBIAR NÚMERO</h3><div class="sub" id="nu-sub"></div>
+  <label for="nu-num">Número</label><input id="nu-num" inputmode="numeric" maxlength="2" placeholder="Sin número">
+  <div class="nu-aviso" id="nu-aviso"></div>
+  <div class="fila"><button class="btn" id="nu-ok">GUARDAR</button><button class="btn gris" id="nu-cancel">CANCELAR</button></div>
+</div></div>
+<!-- Modal: todos los números -->
+<div class="velo" id="velo-nums"><div class="hoja hoja-larga">
+  <h3>NÚMEROS DEL PLANTEL</h3><div class="sub">Cambiá los que quieras y guardá. Los repetidos se marcan en rojo.</div>
+  <div class="nums-acc"><button class="btn gris" id="ns-auto">Numerar 1 a <span id="ns-n"></span></button><button class="btn gris" id="ns-borrar">Borrar todos</button></div>
+  <div class="nums-lista" id="ns-lista"></div>
+  <div class="fila"><button class="btn" id="ns-ok">GUARDAR</button><button class="btn gris" id="ns-cancel">CANCELAR</button></div>
 </div></div>
 
 <div id="toast"></div>
@@ -309,8 +340,7 @@ let ST = null;                 // { jugadores: [...] }
 const TODOS = {};              // slug -> plantel (lazy, para el buscador)
 
 // ---------- Kit en <canvas> (html2canvas no pinta los gradientes de kits.js) ----------
-// Camiseta genérica (refuerzo sin club o creado de afuera de la liga): gris con una franja clara.
-const KIT_GENERICO = { type: 'band', colors: ['#59627a', '#8a93a8'] };
+const KIT_GENERICO = { type: 'band', colors: ['#59627a', '#8a93a8'] };   // sin club conocido (las fichas usan siempre la camiseta del club)
 function kitCanvas(slug, size) {
   const kit = slug && CLUBES_CONFIG[slug] ? clubKit(slug) : KIT_GENERICO;
   const S = size * 2, c = document.createElement('canvas');
@@ -399,9 +429,13 @@ function chipEl(j, imagen) {
   d.className = 'chip' + (j.origen !== 'plantel' ? ' nuevo' : '');
   d.dataset.key = j.key;
   const k = document.createElement('div'); k.className = 'kit';
-  k.appendChild(kitCanvas(j.club, 40));        // la camiseta del club de donde viene (refuerzos incluidos)
+  k.appendChild(kitCanvas(SLUG, 40));          // todos con la camiseta del club: es SU plantel
   const n = document.createElement('span'); n.textContent = j.num || ''; n.style.textShadow = NUM_OUTLINE;
   k.appendChild(n); d.appendChild(k);
+  if (j.origen === 'refuerzo' && j.club && j.club !== SLUG && CLUBES_CONFIG[j.club]) {   // de dónde viene
+    const o = document.createElement('img'); o.className = 'origen'; o.src = `escudos/${j.club}.png`; o.alt = '';
+    o.title = 'Viene de ' + CLUBES_CONFIG[j.club].nombreCorto; d.appendChild(o);
+  }
   if (!imagen && j.estado === 'cancha') {
     const x = document.createElement('button'); x.className = 'xbtn'; x.textContent = '✕'; x.title = 'Sacar del plantel';
     x.addEventListener('pointerdown', e => e.stopPropagation());
@@ -569,6 +603,7 @@ function terminar(e, cancelado) {
   if (!st.activo) {                                                       // fue un toque
     const j = ST.jugadores.find(x => x.key === st.key);
     if (!cancelado && j && j.estado === 'descartado') { j.estado = 'cancha'; render(); toast(`${apellido(j.name)} vuelve al plantel`); }
+    else if (!cancelado && j && j.estado === 'cancha') abrirNumero(j);          // tocar = cambiarle el número
     return;
   }
   st.el.classList.remove('dragging'); document.body.classList.remove('arrastrando'); ghost.style.display = 'none'; marcar(null);
@@ -702,6 +737,71 @@ document.getElementById('cr-ok').onclick = () => {
   document.getElementById('q').value = ''; buscar();
   toast(`${apellido(name)} se suma al plantel`);
 };
+
+// ---------- Números: de a uno (tocar una ficha) o todos juntos ----------
+const limpiarNum = v => String(v || '').replace(/\D/g, '').slice(0, 2);
+let nuJ = null;
+function abrirNumero(j) {
+  nuJ = j;
+  document.getElementById('nu-sub').textContent = j.name;
+  const inp = document.getElementById('nu-num'); inp.value = j.num || '';
+  document.getElementById('nu-aviso').textContent = '';
+  document.getElementById('velo-num').classList.add('on');
+  setTimeout(() => { inp.focus(); inp.select(); }, 50);
+}
+function avisoNum() {
+  const v = limpiarNum(document.getElementById('nu-num').value);
+  const otro = v && enCancha().find(x => x !== nuJ && x.num === v);
+  document.getElementById('nu-aviso').textContent = otro ? `Ojo: el ${v} ya lo tiene ${otro.name}` : '';
+}
+document.getElementById('nu-num').addEventListener('input', avisoNum);
+document.getElementById('nu-num').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-ok').click(); });
+document.getElementById('nu-cancel').onclick = cerrarHoja;
+document.getElementById('nu-ok').onclick = () => {
+  if (!nuJ) return;
+  nuJ.num = limpiarNum(document.getElementById('nu-num').value);
+  cerrarHoja(); render(); toast(nuJ.num ? `${apellido(nuJ.name)} usa la ${nuJ.num}` : `${apellido(nuJ.name)} queda sin número`);
+};
+const ORDEN_LINEAS = ['ARQ', 'DEF', 'MED', 'DEL'];
+const ORDEN_ZONAS = ['ARQ', 'LD', 'CEN', 'LI', 'VC', 'INT', 'VED', 'VEI', 'ENG', 'EXD', 'DC', 'EXI'];
+function abrirNumeros() {
+  const lista = document.getElementById('ns-lista'); lista.innerHTML = '';
+  const jug = enCancha().slice().sort((a, b) => ORDEN_ZONAS.indexOf(a.pos) - ORDEN_ZONAS.indexOf(b.pos) || ordenNum(a, b));
+  document.getElementById('ns-n').textContent = jug.length;
+  ORDEN_LINEAS.forEach(L => {
+    const js = jug.filter(j => lineaDe(j.pos) === L); if (!js.length) return;
+    const h = document.createElement('h5'); h.textContent = { ARQ: 'ARQUEROS', DEF: 'DEFENSORES', MED: 'MEDIOCAMPISTAS', DEL: 'DELANTEROS' }[L]; lista.appendChild(h);
+    js.forEach(j => {
+      const f = document.createElement('div'); f.className = 'fn';
+      f.innerHTML = `<span>${esc(j.name)}</span><input inputmode="numeric" maxlength="2" placeholder="—" value="${esc(j.num || '')}">`;
+      f.querySelector('input').dataset.key = j.key;
+      lista.appendChild(f);
+    });
+  });
+  marcarRepetidos();
+  document.getElementById('velo-nums').classList.add('on');
+}
+function marcarRepetidos() {
+  const ins = [...document.querySelectorAll('#ns-lista input')];
+  const cuenta = {};
+  ins.forEach(i => { const v = limpiarNum(i.value); if (v) cuenta[v] = (cuenta[v] || 0) + 1; });
+  ins.forEach(i => i.classList.toggle('rep', (cuenta[limpiarNum(i.value)] || 0) > 1));
+}
+document.getElementById('ns-lista').addEventListener('input', marcarRepetidos);
+document.getElementById('ns-auto').onclick = () => {
+  // 1 a N siguiendo el orden de la lista (arqueros primero, después defensa, medio y ataque)
+  document.querySelectorAll('#ns-lista input').forEach((i, n) => { i.value = String(n + 1); });
+  marcarRepetidos();
+};
+document.getElementById('ns-borrar').onclick = () => { document.querySelectorAll('#ns-lista input').forEach(i => { i.value = ''; }); marcarRepetidos(); };
+document.getElementById('ns-cancel').onclick = cerrarHoja;
+document.getElementById('ns-ok').onclick = () => {
+  document.querySelectorAll('#ns-lista input').forEach(i => {
+    const j = ST.jugadores.find(x => x.key === i.dataset.key); if (j) j.num = limpiarNum(i.value);
+  });
+  cerrarHoja(); render(); toast('Números actualizados');
+};
+document.getElementById('btn-numeros').onclick = abrirNumeros;
 
 // ---------- Reiniciar ----------
 document.getElementById('btn-reiniciar').onclick = () => {
