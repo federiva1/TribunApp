@@ -362,6 +362,18 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 #scores-list .score-player-row .score-btn.sp { max-width: 56px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
 #scores-list .score-player-row .score-btn.selected { background: #ffd54f; border-color: #ffd54f; color: #151100; }
 .scores-section-title { font-family: 'Bebas Neue', sans-serif !important; letter-spacing: 2.5px !important; font-size: 17px !important; color: #e8edf7 !important; margin: 14px 0 6px !important; }
+/* Tarjeta del partido de los puntajes (en lugar del banner con emoji) */
+.sc-match { margin: 2px 0 10px; border-radius: 14px; border: 1px solid rgba(79,195,247,0.35); background: rgba(79,195,247,0.07);
+  padding: 12px 10px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; }
+.sc-match:empty { display: none; }
+.sc-match .cab { grid-column: 1 / -1; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #4fc3f7; margin-bottom: 2px; }
+.sc-match .eq { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.sc-match .eq img { width: 46px; height: 46px; object-fit: contain; }
+.sc-match .eq.yo { color: #ffd54f; }
+.sc-match .res { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 3px; color: #fff; line-height: 1; text-align: center; padding: 0 6px; }
+.sc-help { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); text-align: center; margin: 0 0 10px; }
 .demo-aviso { margin: 0 0 10px; padding: 8px 11px; border-radius: 10px; border: 1px dashed rgba(255,213,79,0.6); background: rgba(255,213,79,0.08);
   font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: #ffd54f; text-align: center; }
 .demo-aviso[hidden] { display: none; }
@@ -1071,13 +1083,9 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 <!-- ===== PANTALLA PUNTAJES ===== -->
 <div class="overlay-screen" id="scores-screen">
 <div class="overlay-inner" id="scores-app">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('scores')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">PONÉ TU PUNTAJE</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
-  <div style="width:100%;height:110px;background:url('fotos/bg-puntajes.png') center/cover no-repeat;border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden;">
-    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.15) 0%,rgba(26,26,46,0.88) 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:10px 14px;gap:2px;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;line-height:1;">⭐ PUNTUÁ EL PARTIDO</div>
-      <div id="scores-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--club-color);letter-spacing:1px;line-height:1;"></div>
-    </div>
-  </div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('scores')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title"></div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
+  <div class="sc-match" id="sc-match"></div>
+  <div class="sc-help">Puntuá del 1 al 10 a cada jugador que jugó · S/P si entró muy poco</div>
   <div id="demo-puntajes-aviso" class="demo-aviso" hidden>MODO DEMO · puntajes abiertos para probar: lo que envíes no se guarda y los resultados de la gente son ficticios</div>
   <div class="sc-bar" id="sc-bar" hidden><div class="fm-cnt"><b id="sc-n">0</b>/<span id="sc-tot">0</span><small>jugadores puntuados</small></div></div>
   <div id="scores-list"></div>
@@ -1086,8 +1094,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 
   <!-- Post-confirmación: 2 solapas (Tus puntajes | Resultados globales) -->
   <div id="scores-results-screen">
-    <h2>⭐ Puntajes</h2>
-    <div class="subtitle" id="scores-post-sub"></div>
+    <div class="sc-match" id="sc-match-res"></div>
     <div style="display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:12px;">
       <button id="scores-tab-mine" onclick="switchScoresTab('mine')" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;border:none;border-radius:7px;padding:8px 4px;cursor:pointer;background:var(--club-color);color:#fff;">Tus puntajes</button>
       <button id="scores-tab-global" onclick="switchScoresTab('global')" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;border:none;border-radius:7px;padding:8px 4px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.4);">Resultados globales</button>
@@ -1380,7 +1387,7 @@ document.getElementById('club-nombre-header').textContent = CLUB.nombre;
   document.getElementById('club-color-dots').appendChild(img);
 }
 document.getElementById('formation-rival-tag').textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
-document.getElementById('scores-rival-tag').textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
+{ const st = document.getElementById('scores-rival-tag'); if (st) st.textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : ''; }
 // Labels de filtro en resultados
 const _rlbl = document.getElementById('results-club-label'); if (_rlbl) _rlbl.textContent = CLUB.nombreCorto;
 const _slbl = document.getElementById('scores-club-label');  if (_slbl) _slbl.textContent = CLUB.nombreCorto;
@@ -2957,6 +2964,8 @@ function _renderScoreRows(cont, players, fmt) {
 // Tras confirmar: pantalla con 2 solapas (Tus puntajes | Resultados globales).
 function enterPostScores() {
   document.getElementById('scores-results-screen').style.display = 'flex';
+  _renderScoresMatch();
+  document.getElementById('scores-screen').scrollTo(0, 0);
   const sub = document.getElementById('scores-post-sub');
   if (sub) sub.textContent = `${CLUB.nombreCorto} vs ${SCORES_RIVAL}`;
   switchScoresTab('mine');
@@ -4670,8 +4679,25 @@ async function resolveCopaFin() {
   el.hidden = false;
 }
 
+// Tarjeta del partido a puntuar: escudos + resultado visto desde el club (club a la izquierda).
+function _renderScoresMatch() {
+  const html = !SCORES_RIVAL ? '' : (() => {
+    const rivNom = SCORES_RIVAL_SLUG ? ((CLUBES_CONFIG[SCORES_RIVAL_SLUG] || {}).nombreCorto || SCORES_RIVAL)
+                                     : (typeof nombreCopa === 'function' ? nombreCopa(SCORES_RIVAL) : SCORES_RIVAL);
+    const rivEsc = SCORES_RIVAL_SLUG ? `escudos/${SCORES_RIVAL_SLUG}.png` : (SCORES_RIVAL_ESCUDO || '');
+    const cab = SCORES_FECHA_NUM ? etiquetaFecha(SCORES_FECHA_NUM) : (SCORES_INSTANCIA || (COPA ? (COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana') : ''));
+    const [gf, gc] = (SCORES_MARCADOR || '').split('-');
+    return `<div class="cab">Puntajes del partido${cab ? ' · ' + escapeHtml(cab) : ''}</div>`
+      + `<div class="eq yo"><img src="escudos/${CLUB_SLUG}.png" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(CLUB.nombreCorto || CLUB.nombre)}</span></div>`
+      + `<div class="res">${SCORES_MARCADOR ? `${gf} - ${gc}` : 'VS'}</div>`
+      + `<div class="eq"><img src="${rivEsc}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(rivNom)}</span></div>`;
+  })();
+  ['sc-match', 'sc-match-res'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = html; });
+}
+
 // Tags de rival: formación = próximo; puntajes = último jugado.
 function refreshMatchTags() {
+  _renderScoresMatch();
   const ftag = (RIVAL && RIVAL !== 'Por definir') ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
   const stag = SCORES_RIVAL ? `${CLUB.nombreCorto} vs ${SCORES_RIVAL}` : '';
   const ft = document.getElementById('formation-rival-tag'); if (ft) ft.textContent = ftag;
