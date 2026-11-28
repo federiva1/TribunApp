@@ -20,7 +20,7 @@
   El estado vive en localStorage (plantel_v1_{slug}); no se envía a Supabase.
 -->
 <style>
-/* Fuentes locales: la imagen descargada (html2canvas) no puede depender de Google Fonts */
+/* Fuentes locales: la imagen descargada (canvas) no puede depender de Google Fonts */
 @font-face { font-family: 'Bebas Neue'; font-weight: 400; src: url(fonts/bebas-neue-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 400; src: url(fonts/barlow-condensed-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); font-display: swap; }
@@ -206,6 +206,14 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .btn.rojo { border-color: rgba(239,83,80,0.6); background: rgba(239,83,80,0.14); }
 .btn.gris { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); }
 
+/* ===== DESCARGAR: cancha o lista ===== */
+.dl-opc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dl-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(79,195,247,0.45); background: rgba(79,195,247,0.1); color: #fff; }
+.dl-btn:hover { background: rgba(79,195,247,0.2); }
+.dl-btn svg { width: 36px; height: 46px; color: #4fc3f7; }
+.dl-btn b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 1.5px; }
+.dl-btn span { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.55); text-align: center; line-height: 1.2; }
 /* ===== NÚMEROS ===== */
 .nu-aviso { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: #ef9a9a; min-height: 18px; margin-top: 6px; }
 .hoja-larga { max-height: 86vh; display: flex; flex-direction: column; }
@@ -271,6 +279,15 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
   <div class="fila"><button class="btn" id="cr-ok">SUMAR AL PLANTEL</button><button class="btn gris" id="cr-cancel">CANCELAR</button></div>
 </div></div>
 
+<!-- Modal: descargar como cancha o como lista -->
+<div class="velo" id="velo-desc"><div class="hoja">
+  <h3>DESCARGAR IMAGEN</h3><div class="sub">¿Cómo querés tu plantel?</div>
+  <div class="dl-opc">
+    <button class="dl-btn" id="dl-cancha"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="36" height="48" rx="3"/><line x1="2" y1="26" x2="38" y2="26"/><circle cx="20" cy="26" r="6"/><rect x="11" y="2" width="18" height="8"/><rect x="11" y="42" width="18" height="8"/></svg><b>CANCHA</b><span>Cada uno en su zona</span></button>
+    <button class="dl-btn" id="dl-lista"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="2" width="36" height="48" rx="3"/><line x1="9" y1="13" x2="31" y2="13"/><line x1="9" y1="22" x2="31" y2="22"/><line x1="9" y1="31" x2="31" y2="31"/><line x1="9" y1="40" x2="24" y2="40"/></svg><b>LISTA</b><span>Arqueros, defensores, volantes y delanteros</span></button>
+  </div>
+  <div class="fila"><button class="btn gris" id="dl-cancel">CANCELAR</button></div>
+</div></div>
 <!-- Modal: número de un jugador (tocar una ficha) -->
 <div class="velo" id="velo-num"><div class="hoja">
   <h3 id="nu-tit">CAMBIAR NÚMERO</h3><div class="sub" id="nu-sub"></div>
@@ -289,7 +306,6 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 
 <div id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="js/clubes.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/kits.js"></script>
@@ -829,45 +845,237 @@ document.getElementById('btn-reiniciar').onclick = () => {
   ST = { v3: true, jugadores: desdePlantel(PLANTEL_ACTUAL) }; render(); toast('Plantel reiniciado');
 };
 
-// ---------- Descargar imagen (1080 x 1350) ----------
-async function descargar() {
+// ---------- Descargar imagen: Cancha o Lista, dibujadas a mano en un <canvas> ----------
+// (antes era una "foto" de la página con html2canvas: escuditos deformes, zonas vacías ocupando
+// lugar y fichas de tamaños distintos). 1080 de ancho, alto según el contenido.
+const IMG_CACHE = {};
+function cargarImg(src) {
+  return IMG_CACHE[src] || (IMG_CACHE[src] = new Promise(r => {
+    const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src;
+  }));
+}
+async function prepararImagen() {
+  try {
+    await Promise.all(['400 40px "Bebas Neue"', '600 22px "Barlow Condensed"', '400 22px "Barlow Condensed"'].map(f => document.fonts.load(f)));
+  } catch (e) {}
+  const origenes = [...new Set(enCancha().filter(j => j.origen === 'refuerzo' && j.club && j.club !== SLUG).map(j => j.club))];
+  const [escudo, logo] = await Promise.all([cargarImg(`escudos/${SLUG}.png`), cargarImg('logo-header.png')]);
+  const esc = {};
+  await Promise.all(origenes.map(async s => { esc[s] = await cargarImg(`escudos/${s}.png`); }));
+  return { escudo, logo, esc };
+}
+function rrect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function textoCorto(g, t, max) {
+  if (g.measureText(t).width <= max) return t;
+  while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+function containImg(g, im, cx, cy, s) {
+  if (!im) return;
+  const k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
+  g.drawImage(im, cx - w / 2, cy - h / 2, w, h);
+}
+// Ficha: camiseta del club con el número, borde dorado si es refuerzo/creado, escudito de origen
+// arriba a la derecha y el apellido abajo. (cx, top) = centro horizontal y borde de arriba.
+function dibujarFicha(g, j, cx, top, K, cw, rec, sub) {
+  const r = K / 2, cy = top + r;
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+  g.drawImage(kitCanvas(SLUG, K), cx - r, top, K, K); g.restore();
+  g.lineWidth = Math.max(3, K * 0.05); g.strokeStyle = j.origen !== 'plantel' ? '#f5c518' : 'rgba(255,255,255,0.95)';
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  if (j.num) {
+    g.font = `400 ${Math.round(K * 0.5)}px "Bebas Neue"`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = Math.max(4, K * 0.07); g.strokeStyle = 'rgba(0,0,0,0.65)';
+    g.strokeText(j.num, cx, cy + K * 0.03); g.fillStyle = '#fff'; g.fillText(j.num, cx, cy + K * 0.03);
+  }
+  const im = j.origen === 'refuerzo' && j.club !== SLUG ? rec.esc[j.club] : null;
+  if (im) {
+    const er = K * 0.21, ex = cx + r * 0.78, ey = top + er * 0.55;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, er, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.25)'; g.stroke();
+    containImg(g, im, ex, ey, er * 1.55);
+  }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = `600 ${Math.round(K * 0.33)}px "Barlow Condensed"`; g.fillStyle = '#fff';
+  g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 4; g.shadowOffsetY = 1;
+  g.fillText(textoCorto(g, apellido(j.name), cw - 6), cx, top + K + K * 0.38);
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  if (sub) {
+    g.font = `400 ${Math.round(K * 0.24)}px "Barlow Condensed"`; g.fillStyle = 'rgba(255,255,255,0.5)';
+    g.fillText(textoCorto(g, sub, cw - 6), cx, top + K + K * 0.68);
+  }
+}
+function dibujarCabecera(g, W, rec, sub) {
+  g.fillStyle = '#0b0f1c'; g.fillRect(0, 0, W, 9999);
+  containImg(g, rec.escudo, 36 + 44, 40 + 44, 88);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+  g.font = '400 64px "Bebas Neue"'; g.fillText(`MI PLANTEL ${TEMPORADA}`, 142, 92);
+  g.font = '400 27px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.62)'; g.fillText(sub, 144, 126);
+  if (rec.logo) { const h = 54, w = rec.logo.width * h / rec.logo.height; g.drawImage(rec.logo, W - 36 - w, 56, w, h); }
+}
+function dibujarPie(g, W, y) {
+  g.textAlign = 'center'; g.font = '400 30px "Bebas Neue"'; g.fillStyle = 'rgba(255,255,255,0.85)';
+  const a = 'ARMÁ EL TUYO EN ', b = 'TRIBUNAPP.COM.AR';
+  const wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = W / 2 - (wa + wb) / 2;
+  g.textAlign = 'left'; g.fillText(a, x0, y); g.fillStyle = '#4fc3f7'; g.fillText(b, x0 + wa, y);
+}
+// Lista: por puesto, primero el del medio y después los de los costados.
+const ORDEN_LISTA = ['ARQ', 'CEN', 'LD', 'LI', 'VC', 'INT', 'ENG', 'VED', 'VEI', 'DC', 'EXD', 'EXI'];
+const ordenZona = (a, b) => ORDEN_LISTA.indexOf(a.pos) - ORDEN_LISTA.indexOf(b.pos) || ordenNum(a, b);
+
+function imagenCancha(rec) {
+  const W = 1080, M = 36, P = 14, G = 10, K = 66, CW = 104, CH = 104, LBL = 32;
+  const jug = enCancha();
+  const x0 = M, innerW = W - 2 * M - 2 * P, SW = Math.round(innerW * 0.24), CENW = innerW - 2 * SW - 2 * G;
+  const xL = x0 + P, xC = xL + SW + G, xR = xC + CENW + G;
+  const de = zk => jug.filter(j => j.pos === zk).sort(ordenNum);
+  const filasDe = (n, w) => n ? Math.ceil(n / Math.max(1, Math.floor((w - 8) / CW))) : 0;
+  const altoZona = (n, w) => LBL + Math.max(1, filasDe(n, w)) * CH + 8;
+  const TP = 50, BP = 14;
+  const lineas = [
+    { k: 'DEL', nom: 'DELANTEROS', lados: ['EXI', 'EXD'], centro: ['DC'] },
+    { k: 'MED', nom: 'MEDIOCAMPISTAS', lados: ['VEI', 'VED'], centro: ['ENG', 'INT', 'VC'] },
+    { k: 'DEF', nom: 'DEFENSORES', lados: ['LI', 'LD'], centro: ['CEN'] },
+    { k: 'ARQ', nom: 'ARQUEROS', lados: null, centro: ['ARQ'] },
+  ];
+  // alto de cada línea
+  lineas.forEach(L => {
+    const w = L.lados ? CENW : innerW;
+    let cen = L.centro.filter(zk => de(zk).length || L.centro.length === 1);
+    if (!cen.length) cen = [L.centro[0]];
+    L.cen = cen;
+    const hCen = cen.reduce((a, zk) => a + altoZona(de(zk).length, w), 0) + G * (cen.length - 1);
+    const hLados = L.lados ? Math.max(...L.lados.map(zk => altoZona(de(zk).length, SW))) : 0;
+    L.bp = L.k === 'ARQ' ? 58 : BP;
+    L.h = TP + Math.max(hCen, hLados) + L.bp;
+  });
+  const HEAD = 170, pitchTop = HEAD, pitchH = lineas.reduce((a, L) => a + L.h, 0), H = pitchTop + pitchH + 90;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
+  // cancha
+  g.save(); rrect(g, x0, pitchTop, W - 2 * M, pitchH, 16); g.clip();
+  for (let y = pitchTop, i = 0; y < pitchTop + pitchH; y += 52, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2d7a3a'; g.fillRect(x0, y, W - 2 * M, 52); }
+  g.restore();
+  g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.35)'; rrect(g, x0, pitchTop, W - 2 * M, pitchH, 16); g.stroke();
+  const pw = W - 2 * M;
+  g.strokeStyle = 'rgba(255,255,255,0.4)'; g.lineWidth = 2.5;
+  g.strokeRect(x0 + pw * 0.22, pitchTop, pw * 0.56, 46);                                   // área de arriba
+  g.strokeRect(x0 + pw * 0.22, pitchTop + pitchH - 46, pw * 0.56, 46);                     // área de abajo
+  let y = pitchTop;
+  lineas.forEach((L, i) => {                                                               // divisiones entre líneas, antes que las fichas
+    if (i) {
+      const mitad = L.k === 'DEF';
+      g.strokeStyle = mitad ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.3)'; g.lineWidth = mitad ? 3 : 2;
+      g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + pw, y); g.stroke();
+      if (mitad) { g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(x0 + pw / 2, y, 62, 0, Math.PI * 2); g.stroke(); }
+    }
+    y += L.h;
+  });
+  y = pitchTop;
+  lineas.forEach(L => {
+    const top = y, bot = y + L.h;
+    const zonaBox = (x, zy, w, h, zk, lados) => {                                            // lados: 'arriba' | 'medio' | null
+      g.save(); g.setLineDash([7, 6]); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,0.28)';
+      if (!lados) { rrect(g, x, zy, w, h, 10); g.stroke(); }
+      else {
+        g.beginPath();
+        if (lados === 'arriba') { g.moveTo(x, zy + h); g.lineTo(x, zy); g.lineTo(x + w, zy); g.lineTo(x + w, zy + h); }
+        else { g.moveTo(x, zy); g.lineTo(x, zy + h); g.moveTo(x + w, zy); g.lineTo(x + w, zy + h); }
+        g.stroke();
+      }
+      g.restore();
+      const lista = de(zk);
+      g.font = '600 17px "Barlow Condensed"'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.68)';
+      g.fillText(textoCorto(g, (ZONAS[zk].nombre + (lista.length ? ' · ' + lista.length : '')).toUpperCase(), w - 12), x + w / 2, zy + 22);
+      // fichas: de abajo hacia arriba (hacia el propio arco); los volantes por afuera, de arriba
+      const porFila = Math.max(1, Math.floor((w - 8) / CW));
+      const desdeArriba = zk === 'VEI' || zk === 'VED';
+      lista.forEach((j, n) => {
+        const fila = Math.floor(n / porFila), enFila = Math.min(porFila, lista.length - fila * porFila), col = n % porFila;
+        const cx = x + w / 2 + (col - (enFila - 1) / 2) * CW;
+        const t = desdeArriba ? zy + LBL + fila * CH : zy + h - 8 - (fila + 1) * CH;
+        dibujarFicha(g, j, cx, t + 4, K, CW, rec);
+      });
+    };
+    if (L.lados) {
+      const [zl, zr] = L.lados;
+      const tipo = L.k === 'DEL' ? 'arriba' : L.k === 'MED' ? 'medio' : null;
+      const zy = L.k === 'MED' ? top : top + TP, zh = (L.k === 'DEF' ? bot - L.bp : bot) - zy;
+      zonaBox(xL, zy, SW, zh, zl, tipo); zonaBox(xR, zy, SW, zh, zr, tipo);
+    }
+    const wC = L.lados ? CENW : innerW, xc = L.lados ? xC : xL;
+    let cy = top + TP;
+    const libre = bot - L.bp - (top + TP);
+    const alturas = L.cen.map(zk => altoZona(de(zk).length, wC));
+    const extra = libre - (alturas.reduce((a, b) => a + b, 0) + G * (L.cen.length - 1));
+    L.cen.forEach((zk, n) => {
+      const h = alturas[n] + (n === L.cen.length - 1 ? extra : 0);   // la última zona toma el sobrante (queda pegada al arco)
+      zonaBox(xc, cy, wC, h, zk, null); cy += h + G;
+    });
+    // rótulo de la línea, arriba de la zona del medio
+    const txt = `${L.nom} · ${jug.filter(j => lineaDe(j.pos) === L.k).length}`;
+    g.font = '400 24px "Bebas Neue"'; const tw = g.measureText(txt).width;
+    const lx = xc + 2, ly = top + 12;
+    g.fillStyle = 'rgba(0,0,0,0.3)'; rrect(g, lx, ly, tw + 18, 30, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.88)'; g.textAlign = 'left'; g.fillText(txt, lx + 9, ly + 23);
+    y = bot;
+  });
+  dibujarPie(g, W, H - 34);
+  return cv;
+}
+
+function imagenLista(rec) {
+  const W = 1080, M = 36, PAD = 20, K = 72, CW = 120, CH = 136;
+  const jug = enCancha();
+  const grupos = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']]
+    .map(([k, nom]) => ({ nom, js: jug.filter(j => lineaDe(j.pos) === k).sort(ordenZona) })).filter(gr => gr.js.length);
+  const boxW = W - 2 * M, porFila = Math.floor((boxW - 2 * PAD) / CW);
+  const altoBox = gr => 64 + Math.ceil(gr.js.length / porFila) * CH + 12;
+  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 80;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
+  let y = HEAD;
+  grupos.forEach(gr => {
+    const h = altoBox(gr);
+    g.fillStyle = 'rgba(255,255,255,0.035)'; rrect(g, M, y, boxW, h, 18); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1.5; g.stroke();
+    g.textAlign = 'left'; g.font = '400 34px "Bebas Neue"'; g.fillStyle = '#e8edf7';
+    g.fillText(gr.nom, M + PAD, y + 46);
+    const tw = g.measureText(gr.nom).width;
+    g.font = '400 26px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText(`· ${gr.js.length}`, M + PAD + tw + 10, y + 45);
+    const ancho = porFila * CW, xi = M + (boxW - ancho) / 2;
+    gr.js.forEach((j, n) => {
+      const col = n % porFila, fila = Math.floor(n / porFila);
+      dibujarFicha(g, j, xi + col * CW + CW / 2, y + 64 + fila * CH, K, CW, rec, ZONAS[j.pos].nombre);
+    });
+    y += h + 18;
+  });
+  dibujarPie(g, W, H - 32);
+  return cv;
+}
+
+async function descargar(tipo) {
+  cerrarHoja();
   const btn = document.getElementById('btn-descargar');
   btn.disabled = true; const txt = btn.textContent; btn.textContent = 'GENERANDO…';
-  const W = 540;                            // html2canvas scale 2 → 1080 de ancho; el alto sale del contenido
-  const jug = enCancha();
-  const wrap = document.createElement('div');
-  wrap.style.cssText = `position:fixed;left:-10000px;top:0;width:${W}px;background:#0b0f1c;color:#fff;`
-    + `font-family:'Barlow Condensed',sans-serif;display:flex;flex-direction:column;padding:20px 20px 16px;box-sizing:border-box;`;
-  const cab = document.createElement('div');
-  cab.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:12px;';
-  cab.innerHTML = `<img src="${location.origin}/escudos/${SLUG}.png" style="width:52px;height:52px;object-fit:contain">`
-    + `<div style="flex:1"><div style="font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:3px;line-height:1">MI PLANTEL ${TEMPORADA}</div>`
-    + `<div style="font-size:16px;color:rgba(255,255,255,.6)">${esc(CLUB.nombre)} · ${jug.length} jugadores</div></div>`
-    + `<img src="${location.origin}/logo-header.png" style="height:44px;object-fit:contain">`;
-  wrap.appendChild(cab);
-  const ca = document.createElement('div');
-  ca.id = 'cancha'; ca.style.margin = '0';
-  wrap.appendChild(ca);
-  pintarCancha(ca, true);
-  ajustarTamanos(ca);
-  ca.removeAttribute('id'); ca.className = 'cancha-img';
-  ca.querySelectorAll('img').forEach(im => { im.src = location.origin + '/' + im.getAttribute('src'); });
-  const pie = document.createElement('div');
-  pie.style.cssText = "font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;text-align:center;margin-top:10px;color:rgba(255,255,255,.8)";
-  pie.innerHTML = 'ARMÁ EL TUYO EN <span style="color:#4fc3f7">TRIBUNAPP.COM.AR</span>';
-  wrap.appendChild(pie);
-  document.body.appendChild(wrap);
   try {
-    try { await document.fonts.ready; } catch (e) {}
-    await Promise.all([...wrap.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    const cv = await html2canvas(wrap, { backgroundColor: '#0b0f1c', scale: 2, useCORS: true, logging: false, width: W, height: wrap.offsetHeight });
+    const rec = await prepararImagen();
+    const cv = tipo === 'lista' ? imagenLista(rec) : imagenCancha(rec);
     const a = document.createElement('a');
-    a.download = `mi-plantel-${SLUG}-${TEMPORADA}.png`;
+    a.download = `mi-plantel-${SLUG}-${TEMPORADA}-${tipo}.png`;
     a.href = cv.toDataURL('image/png'); a.click();
-  } catch (e) { toast('No se pudo generar la imagen'); }
-  wrap.remove(); btn.disabled = false; btn.textContent = txt;
+  } catch (e) { console.error(e); toast('No se pudo generar la imagen'); }
+  btn.disabled = false; btn.textContent = txt;
 }
-document.getElementById('btn-descargar').onclick = descargar;
+document.getElementById('btn-descargar').onclick = () => document.getElementById('velo-desc').classList.add('on');
+document.getElementById('dl-cancha').onclick = () => descargar('cancha');
+document.getElementById('dl-lista').onclick = () => descargar('lista');
+document.getElementById('dl-cancel').onclick = cerrarHoja;
 
 function toast(t) {
   const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
