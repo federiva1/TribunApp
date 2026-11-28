@@ -316,6 +316,45 @@ body.ov-abierto #lang-hint-bar { display: none; }
 .pl { position: absolute; border: 1.5px solid rgba(255,255,255,0.5); }
 .pc { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); }
 
+/* ===== FORMACIÓN Y PUNTAJES con el formato de euro-formacion / euro-puntajes (rama eurotribunapp) ===== */
+.fm-head { text-align: center; margin: 2px 0 10px; }
+.fm-rival { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; color: #fff; line-height: 1.1; }
+.fm-hint { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+.fm-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fm-cnt { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; color: rgba(255,255,255,0.75); line-height: 1; }
+.fm-cnt b { font-weight: 400; color: #ffd54f; }
+.fm-cnt small { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.45); margin-left: 6px; }
+.fm-sp { flex: 1; }
+.fm-btn { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 1.2px; color: #fff; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 9px 12px; cursor: pointer; white-space: nowrap; }
+.fm-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); }
+.fm-btn.pri { background: #ffd54f; color: #151100; border-color: #ffd54f; }
+.fm-acc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+.fm-acc .fm-btn { flex: 1 1 auto; }
+.fm-caja { margin-top: 12px; padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025); }
+.fm-caja > h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 3px; font-size: 18px; color: #e8edf7; margin: 0 0 10px 2px; }
+.fm-caja > h2 small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px; color: rgba(255,255,255,0.45); margin-left: 6px; }
+.fm-sbox { padding: 9px 10px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); background: rgba(0,0,0,0.22); margin-bottom: 9px; }
+.fm-sbox:last-child { margin-bottom: 0; }
+.fm-sbox > h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 2px; font-size: 15px; color: rgba(255,255,255,0.65); margin: 0 0 8px; }
+.fm-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+#player-grid.fm-on { display: block; max-height: none; overflow: visible; padding: 0; }
+.fm-bgrid .player-chip { background: transparent; border-color: transparent; min-height: 0; padding: 4px 2px; }
+.fm-bgrid .player-chip:hover { background: rgba(255,255,255,0.06); }
+.fm-bgrid .player-chip .chip-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.fm-bgrid .player-chip.create { border: 1px dashed rgba(255,255,255,0.3); }
+/* Puntajes: una tarjeta por jugador con la escala debajo */
+#scores-list .score-player-row { flex-wrap: wrap; padding: 9px 11px; border-radius: 12px; border-color: rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); }
+#scores-list .score-player-row.voted { border-color: rgba(42,213,114,0.4); }
+#scores-list .score-player-row .score-player-name { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; }
+#scores-list .score-player-row .score-btns { flex: 1 0 100%; justify-content: stretch; gap: 4px; margin-top: 2px; }
+#scores-list .score-player-row .score-btn { flex: 1 0 26px; max-width: 44px; width: auto; height: 30px; border-radius: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff; }
+#scores-list .score-player-row .score-btn.sp { max-width: 56px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
+#scores-list .score-player-row .score-btn.selected { background: #ffd54f; border-color: #ffd54f; color: #151100; }
+.scores-section-title { font-family: 'Bebas Neue', sans-serif !important; letter-spacing: 2.5px !important; font-size: 17px !important; color: #e8edf7 !important; margin: 14px 0 6px !important; }
+.sc-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.sc-bar .fm-cnt { font-size: 24px; }
 /* ===== PLAYER GRID ===== */
 #player-grid {
   display: grid; grid-template-columns: repeat(4, 1fr);
@@ -961,11 +1000,16 @@ body.ov-abierto #lang-hint-bar { display: none; }
     <button id="back-results-btn" style="font-family:'Bebas Neue',sans-serif;font-size:15px;color:#aaa;background:none;border:1px solid #333;border-radius:8px;padding:8px 20px;cursor:pointer;width:100%;margin-top:8px;">← Ver mi cancha</button>
   </div>
 
-  <!-- FORMACIÓN principal -->
-  <div id="formation-header" style="text-align:center;margin-bottom:10px;">
-    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">⚽ Armá tu formación</h1>
-    <div id="formation-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--club-color);letter-spacing:1px;margin-top:2px;"></div>
-    <p style="font-size:11px;color:#888;margin-top:4px;">Arrastrá jugadores del banco a la cancha</p>
+  <!-- FORMACIÓN principal (formato euro-formacion.html, rama eurotribunapp) -->
+  <div id="formation-header" class="fm-head">
+    <div id="formation-rival-tag" class="fm-rival"></div>
+    <div class="fm-hint">Tocá un jugador del banco para ponerlo · arrastralo para moverlo · ✕ para sacarlo</div>
+  </div>
+  <div class="fm-bar" id="action-bar">
+    <div class="fm-cnt"><b id="count2">0</b>/11<small>en la cancha</small></div>
+    <div class="fm-sp"></div>
+    <button type="button" class="fm-btn" id="limpiar-btn">LIMPIAR</button>
+    <button type="button" class="fm-btn pri" id="confirm-btn" disabled>Enviar a encuesta</button>
   </div>
 
   <div id="pitch-row" style="display:flex;align-items:stretch;gap:6px;">
@@ -994,24 +1038,17 @@ body.ov-abierto #lang-hint-bar { display: none; }
     </div>
   </div>
 
-  <div id="bottom" style="margin-top:10px;">
-    <div style="font-size:11px;color:#666;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
-      <span>Banco · soltá acá para quitar</span>
-      <span><span style="color:var(--club-color);font-size:13px;font-weight:500;" id="count">0</span><span style="color:#555;font-size:11px;">/11</span></span>
-    </div>
-    <div id="player-grid"></div>
-  </div>
-
-  <div id="action-bar" style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
-    <div style="font-size:12px;color:#888;">Titulares: <b id="count2" style="color:var(--club-color);font-size:15px;">0</b>/11</div>
-    <div style="display:flex;gap:6px;">
-      <button id="save-pitch-btn" data-solo="1" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:9px 12px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>⬇</button>
-      <button id="download-pitch-btn" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:9px 12px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>𝕏</button>
-      <button id="confirm-btn" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:var(--club-color);color:#fff;border:none;border-radius:8px;padding:9px 14px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>Enviar a encuesta</button>
-    </div>
+  <div class="fm-acc">
+    <button type="button" class="fm-btn" id="save-pitch-btn" data-solo="1" disabled>⬇ DESCARGAR</button>
+    <button type="button" class="fm-btn" id="download-pitch-btn" disabled>COMPARTIR</button>
+    <button type="button" class="fm-btn" id="gente-btn">👥 EQUIPOS DE LA GENTE</button>
   </div>
   <div id="nopartido-hint">Todavía no hay un próximo partido confirmado: podés armar, descargar y compartir tu formación, pero no enviarla a la encuesta.</div>
   <div id="custom-hint">Tenés un jugador creado: podés descargar y compartir, pero no enviar a la encuesta.</div>
+  <div class="fm-caja" id="bottom">
+    <h2>BANCO <small><span id="count">0</span>/11 en la cancha · soltá acá para sacar</small></h2>
+    <div id="player-grid"></div>
+  </div>
   <!-- Los resultados de la gente viven en la sección Est. TribunApp -->
   <div style="margin-top:6px;display:none;">
     <button id="ver-resultados-btn" style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;background:transparent;color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:8px;cursor:pointer;width:100%;">Ver resultados →</button>
@@ -1029,6 +1066,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
       <div id="scores-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--club-color);letter-spacing:1px;line-height:1;"></div>
     </div>
   </div>
+  <div class="sc-bar" id="sc-bar" hidden><div class="fm-cnt"><b id="sc-n">0</b>/<span id="sc-tot">0</span><small>jugadores puntuados</small></div></div>
   <div id="scores-list"></div>
   <div id="scores-closed-msg" style="display:none;text-align:center;padding:30px;font-size:13px;color:#555;"></div>
   <button id="scores-confirm-btn">Confirmar puntajes</button>
@@ -1350,7 +1388,7 @@ let userScores = {}, scoresWasReady = false;
 let _scoresGlobalAvg = {}, _scoresGlobalVotos = 0;
 
 const pitch = document.getElementById('pitch');
-const grid = document.getElementById('player-grid');
+const grid = document.getElementById('player-grid'); grid.classList.add('fm-on');
 const resultsScreen = document.getElementById('results-screen');
 const toast = document.getElementById('toast');
 
@@ -2118,6 +2156,19 @@ function renderGrid() {
     grid.innerHTML = '<div style="text-align:center;color:#555;padding:20px;font-size:12px;grid-column:1/-1;">El plantel aún no está cargado.</div>';
     return;
   }
+  // Banco en cajas por puesto (formato euro-formacion.html)
+  const GRUPOS_BANCO = [['keepers', 'ARQUEROS'], ['defenders', 'DEFENSORES'], ['midfielders', 'MEDIOCAMPISTAS'], ['attackers', 'DELANTEROS'], ['', 'OTROS']];
+  const cajas = {};
+  GRUPOS_BANCO.forEach(([k, lbl]) => {
+    const n = squad.filter(p => k ? p.position === k : !GRUPOS_BANCO.some(g => g[0] && g[0] === p.position)).length;
+    if (!n) return;
+    const box = document.createElement('div'); box.className = 'fm-sbox';
+    box.innerHTML = `<h3>${lbl} · ${n}</h3>`;
+    const g = document.createElement('div'); g.className = 'fm-bgrid'; box.appendChild(g);
+    grid.appendChild(box); cajas[k] = g;
+  });
+  const cajaDe = p => cajas[p.position] || cajas[''] || grid;
+  const apellidoBanco = n => { const t = (n || '').trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(' ') : n; };
   squad.forEach(p => {
     const used = onPitch.find(x => _pKey(x) === _pKey(p));
     const isInjured = INJURED.includes(p.num);
@@ -2126,7 +2177,8 @@ function renderGrid() {
     const chip = document.createElement('div');
     chip.className = 'player-chip' + (used ? ' used' : '') + (blocked ? ' injured' : '');
     chip.appendChild(kitChip(CLUB_SLUG, p.num, 36));
-    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = p.name; chip.appendChild(nm);
+    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = apellidoBanco(p.name); chip.appendChild(nm);
+    chip.title = p.name;
     if (isInjured) { const b = document.createElement('div'); b.className = 'injury-badge'; b.textContent = '✚'; b.style.color = '#fff'; b.style.fontWeight = '700'; chip.appendChild(b); }
     if (isSuspended) { const b = document.createElement('div'); b.className = 'injury-badge'; b.style.background = '#f9a825'; b.textContent = '🟨'; chip.appendChild(b); }
     if (!used && !blocked) {
@@ -2138,7 +2190,7 @@ function renderGrid() {
       chip.addEventListener('mousedown', e => { e.preventDefault(); draggingNew = p; });
       chip.addEventListener('click', e => { if (!isOver(pitch, e.clientX, e.clientY)) placeFromBench(p); });
     }
-    grid.appendChild(chip);
+    cajaDe(p).appendChild(chip);
   });
   // Último chip: "+ Crear" — un jugador inventado (no está en el plantel).
   const crear = document.createElement('div');
@@ -2147,7 +2199,10 @@ function renderGrid() {
   const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = 'Crear';
   crear.appendChild(plus); crear.appendChild(nm);
   crear.addEventListener('click', abrirCrearJugador);
-  grid.appendChild(crear);
+  const boxC = document.createElement('div'); boxC.className = 'fm-sbox';
+  boxC.innerHTML = '<h3>¿FALTA ALGUNO?</h3>';
+  const gC = document.createElement('div'); gC.className = 'fm-bgrid'; gC.appendChild(crear); boxC.appendChild(gC);
+  grid.appendChild(boxC);
 }
 
 // ---- Crear jugador ----
@@ -2398,8 +2453,17 @@ function _shAgendarFormacion() {
   if (onPitch.length !== 11) return;
   _shTimerForm = setTimeout(() => _shPregenerar('formacion', _shOptsFormacion()), 700);
 }
-document.getElementById('download-pitch-btn').addEventListener('click', function () { _shFormacion(this, '𝕏'); });
-document.getElementById('save-pitch-btn').addEventListener('click', function () { _shFormacion(this, '⬇'); });
+document.getElementById('download-pitch-btn').addEventListener('click', function () { _shFormacion(this, 'COMPARTIR'); });
+document.getElementById('save-pitch-btn').addEventListener('click', function () { _shFormacion(this, '⬇ DESCARGAR'); });
+// LIMPIAR: saca a todos de la cancha (no toca lo ya enviado).
+document.getElementById('limpiar-btn').addEventListener('click', () => {
+  onPitch.forEach(p => p.el && p.el.remove()); onPitch.splice(0, onPitch.length);
+  updateCounter(); renderGrid();
+});
+// Equipos de la gente: la misma vista que el link de los resultados.
+document.getElementById('gente-btn').addEventListener('click', () => {
+  document.getElementById('results-screen').style.display = 'none'; _ta.view = 'equipos'; openSection('tribunapp');
+});
 
 // ---- Enviar a encuesta ----
 document.getElementById('confirm-btn').addEventListener('click', async () => {
@@ -2736,6 +2800,7 @@ function renderScores() {
         info.appendChild(sub);
       }
       row.appendChild(info);
+      if (p.tipo !== 'dt' && p.min != null) { const mn = document.createElement('div'); mn.className = 'score-player-sub'; mn.style.marginLeft = 'auto'; mn.textContent = `${p.min}'`; row.appendChild(mn); }
       const btns = document.createElement('div'); btns.className = 'score-btns';
       if (p.id in userScores) row.classList.add('voted');
       for (let i = 1; i <= 10; i++) {
@@ -2760,10 +2825,17 @@ function renderScores() {
   renderGroup('TITULARES', titulares);
   renderGroup('SUPLENTES QUE INGRESARON', suplentes);
   renderGroup('DIRECTOR TÉCNICO', dts);
+  checkScoresReady();
 }
 
 function checkScoresReady() {
   const isReady = scoresSquad.length > 0 && scoresSquad.every(p => p.id in userScores);
+  const scb = document.getElementById('sc-bar');
+  if (scb) {
+    scb.hidden = !scoresSquad.length;
+    document.getElementById('sc-n').textContent = scoresSquad.filter(p => p.id in userScores).length;
+    document.getElementById('sc-tot').textContent = scoresSquad.length;
+  }
   const btn = document.getElementById('scores-confirm-btn');
   if (isReady && !scoresWasReady) { btn.classList.remove('ready'); void btn.offsetWidth; btn.classList.add('ready'); }
   else if (!isReady) btn.classList.remove('ready');
