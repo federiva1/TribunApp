@@ -86,6 +86,30 @@ def resolve_fotmob_url(fotmob_id: int, date_str: str):
 VENTANA_REPROCESO_DIAS = 5
 
 
+# Playoffs del torneo local: el id de la ficha es "{local}-{visitante}", igual que en la fase
+# regular. Si ese cruce ya se jugó con el mismo local (caso real: Vélez-Independiente F3 y
+# cuartos del Clausura 2026), la ficha del playoff pisaba o se salteaba por la vieja. En ese caso
+# va con sufijo de instancia ("velezsarsfield-independiente-cuartos"); la web busca la ficha
+# por local + visitante + día en index.json, así que el id solo tiene que ser único.
+_SUFIJO_PLAYOFF = (('round of 16', 'octavos'), ('quarter', 'cuartos'), ('semi', 'semis'), ('final', 'final'))
+
+
+def _oid_partido(ls: str, vs: str, date: str, rnd: str, copa: bool) -> str:
+    base = f'{ls}-{vs}'
+    r = (rnd or '').lower()
+    suf = next((v for k, v in _SUFIJO_PLAYOFF if k in r), None) if not copa else None
+    if not suf:
+        return base
+    f = fmm.PARTIDOS_DIR / f'{base}.json'
+    if not f.exists():
+        return base
+    try:
+        fecha_vieja = json.loads(f.read_text(encoding='utf-8'))['partido'].get('fecha')
+    except Exception:
+        return base
+    return base if fecha_vieja == date else f'{base}-{suf}'
+
+
 def already_enriched(out_id: str) -> bool:
     f = fmm.PARTIDOS_DIR / f'{out_id}.json'
     if not f.exists():
@@ -364,7 +388,7 @@ def main() -> int:
                 continue
             comp_label = cfg['label'] if cfg['copa'] else competicion_de(rnd)
             todo.append({
-                'fid': f['fixture']['id'], 'oid': f'{ls}-{vs}', 'ls': ls, 'vs': vs,
+                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa']), 'ls': ls, 'vs': vs,
                 'comp': comp_label, 'date': date,
             })
 
