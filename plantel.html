@@ -916,115 +916,118 @@ function dibujarCabecera(g, W, rec, sub) {
   g.font = '400 27px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.62)'; g.fillText(sub, 144, 126);
   if (rec.logo) { const h = 54, w = rec.logo.width * h / rec.logo.height; g.drawImage(rec.logo, W - 36 - w, 56, w, h); }
 }
-function dibujarPie(g, W, y) {
-  g.textAlign = 'center'; g.font = '400 30px "Bebas Neue"'; g.fillStyle = 'rgba(255,255,255,0.85)';
-  const a = 'ARMÁ EL TUYO EN ', b = 'TRIBUNAPP.COM.AR';
-  const wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = W / 2 - (wa + wb) / 2;
-  g.textAlign = 'left'; g.fillText(a, x0, y); g.fillStyle = '#4fc3f7'; g.fillText(b, x0 + wa, y);
-}
 // Lista: por puesto, primero el del medio y después los de los costados.
 const ORDEN_LISTA = ['ARQ', 'CEN', 'LD', 'LI', 'VC', 'INT', 'ENG', 'VED', 'VEI', 'DC', 'EXD', 'EXI'];
 const ordenZona = (a, b) => ORDEN_LISTA.indexOf(a.pos) - ORDEN_LISTA.indexOf(b.pos) || ordenNum(a, b);
 
+// Cancha: cada línea es UNA franja con sus zonas una al lado de la otra (las vacías no ocupan
+// lugar); cada zona ocupa un ancho según cuántos jugadores tiene, hasta llenar la franja. Se elige el tamaño
+// de ficha más grande con el que todo entra en 1080 × 1350 (vertical de Instagram).
+const ETQ_IMG = { EXI: 'EXT. IZQ.', DC: 'CENTRODELANTEROS', EXD: 'EXT. DER.', VEI: 'VOL. EXT. IZQ.', INT: 'INTERNOS',
+  VC: 'VOL. CENTRALES', ENG: 'ENGANCHE', VED: 'VOL. EXT. DER.', LI: 'LAT. IZQ.', CEN: 'CENTRALES', LD: 'LAT. DER.', ARQ: 'ARQUEROS' };
+const LINEAS_IMG = [
+  { k: 'DEL', nom: 'DELANTEROS', zonas: ['EXI', 'DC', 'EXD'] },
+  { k: 'MED', nom: 'MEDIOCAMPISTAS', zonas: ['VEI', 'INT', 'VC', 'ENG', 'VED'] },
+  { k: 'DEF', nom: 'DEFENSORES', zonas: ['LI', 'CEN', 'LD'] },
+  { k: 'ARQ', nom: 'ARQUEROS', zonas: ['ARQ'] },
+];
+
 function imagenCancha(rec) {
-  const W = 1080, M = 36, P = 14, G = 10, K = 66, CW = 104, CH = 104, LBL = 32;
+  const W = 1080, H0 = 1350, M = 30, HEAD = 160, GUT = 46, PADR = 14, G = 10, ZL = 26, LP = 10;
   const jug = enCancha();
-  const x0 = M, innerW = W - 2 * M - 2 * P, SW = Math.round(innerW * 0.24), CENW = innerW - 2 * SW - 2 * G;
-  const xL = x0 + P, xC = xL + SW + G, xR = xC + CENW + G;
+  const pitchTop = HEAD, x0 = M, pw = W - 2 * M, xL = x0 + GUT, IW = pw - GUT - PADR;
   const de = zk => jug.filter(j => j.pos === zk).sort(ordenNum);
-  const filasDe = (n, w) => n ? Math.ceil(n / Math.max(1, Math.floor((w - 8) / CW))) : 0;
-  const altoZona = (n, w) => LBL + Math.max(1, filasDe(n, w)) * CH + 8;
-  const TP = 50, BP = 14;
-  const lineas = [
-    { k: 'DEL', nom: 'DELANTEROS', lados: ['EXI', 'EXD'], centro: ['DC'] },
-    { k: 'MED', nom: 'MEDIOCAMPISTAS', lados: ['VEI', 'VED'], centro: ['ENG', 'INT', 'VC'] },
-    { k: 'DEF', nom: 'DEFENSORES', lados: ['LI', 'LD'], centro: ['CEN'] },
-    { k: 'ARQ', nom: 'ARQUEROS', lados: null, centro: ['ARQ'] },
-  ];
-  // alto de cada línea
-  lineas.forEach(L => {
-    const w = L.lados ? CENW : innerW;
-    let cen = L.centro.filter(zk => de(zk).length || L.centro.length === 1);
-    if (!cen.length) cen = [L.centro[0]];
-    L.cen = cen;
-    const hCen = cen.reduce((a, zk) => a + altoZona(de(zk).length, w), 0) + G * (cen.length - 1);
-    const hLados = L.lados ? Math.max(...L.lados.map(zk => altoZona(de(zk).length, SW))) : 0;
-    L.bp = L.k === 'ARQ' ? 58 : BP;
-    L.h = TP + Math.max(hCen, hLados) + L.bp;
-  });
-  const HEAD = 170, pitchTop = HEAD, pitchH = lineas.reduce((a, L) => a + L.h, 0), H = pitchTop + pitchH + 90;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas');
   const g = cv.getContext('2d');
+  g.font = '600 16px "Barlow Condensed"';
+  const etq = zk => `${ETQ_IMG[zk]} · ${de(zk).length}`;
+  const labW = zk => g.measureText(etq(zk)).width + 16;
+  // Reparte columnas: arranca con 1 por zona y le suma a la que más filas tiene mientras entre.
+  const armar = s => {
+    const CW = s, K = Math.round(s * 0.6), CH = Math.round(K * 1.58);
+    let total = 0;
+    const lineas = LINEAS_IMG.map(L => {
+      const zs = L.zonas.filter(zk => de(zk).length).map(zk => ({ zk, n: de(zk).length, c: 1 }));
+      const ancho = () => zs.reduce((a, z) => a + Math.max(z.c * CW, labW(z.zk)), 0) + G * Math.max(0, zs.length - 1);
+      if (ancho() > IW) return null;
+      // Baja de a una fila a la vez: todas las zonas con el máximo de filas pasan a tener una
+      // menos; si no entra en el ancho, se queda con lo anterior (así no se gasta ancho en una zona
+      // que igual no achica la franja).
+      for (;;) {
+        const R = Math.max(...zs.map(z => Math.ceil(z.n / z.c)));
+        if (R <= 1) break;
+        const antes = zs.map(z => z.c);
+        zs.forEach(z => { if (Math.ceil(z.n / z.c) === R) z.c = Math.ceil(z.n / (R - 1)); });
+        if (ancho() > IW) { zs.forEach((z, i) => { z.c = antes[i]; }); break; }
+      }
+      // las zonas quedan con el mínimo de columnas para esas filas (más parejas)
+      const Rf = Math.max(...zs.map(z => Math.ceil(z.n / z.c)));
+      zs.forEach(z => { z.c = Math.ceil(z.n / Rf); });
+      const filas = zs.length ? Math.max(...zs.map(z => Math.ceil(z.n / z.c))) : 0;
+      const h = zs.length ? LP + ZL + filas * CH + LP : 0;
+      total += h;
+      return { ...L, zs, filas, h, ancho: ancho() };
+    });
+    return lineas.includes(null) ? null : { CW, K, CH, lineas, total };
+  };
+  const disp = H0 - pitchTop - 30;
+  let lay = null;
+  for (let s = 150; s >= 60; s -= 2) { const l = armar(s); if (l && l.total <= disp) { lay = l; break; } }
+  if (!lay) lay = armar(60);                                   // planteles enormes: la imagen se alarga
+  const { CW, K, CH, lineas } = lay;
+  const vis = lineas.filter(L => L.zs.length);
+  const extra = Math.max(0, disp - lay.total) / Math.max(1, vis.length);   // el sobrante se reparte entre las líneas
+  vis.forEach(L => { L.h += extra; });
+  const pitchH = vis.reduce((a, L) => a + L.h, 0), H = Math.max(H0, pitchTop + pitchH + 30);
+  cv.width = W; cv.height = H;
   dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
-  // cancha
-  g.save(); rrect(g, x0, pitchTop, W - 2 * M, pitchH, 16); g.clip();
-  for (let y = pitchTop, i = 0; y < pitchTop + pitchH; y += 52, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2d7a3a'; g.fillRect(x0, y, W - 2 * M, 52); }
+  // césped y líneas de la cancha
+  g.save(); rrect(g, x0, pitchTop, pw, pitchH, 16); g.clip();
+  for (let y = pitchTop, i = 0; y < pitchTop + pitchH; y += 56, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2d7a3a'; g.fillRect(x0, y, pw, 56); }
   g.restore();
-  g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.35)'; rrect(g, x0, pitchTop, W - 2 * M, pitchH, 16); g.stroke();
-  const pw = W - 2 * M;
-  g.strokeStyle = 'rgba(255,255,255,0.4)'; g.lineWidth = 2.5;
-  g.strokeRect(x0 + pw * 0.22, pitchTop, pw * 0.56, 46);                                   // área de arriba
-  g.strokeRect(x0 + pw * 0.22, pitchTop + pitchH - 46, pw * 0.56, 46);                     // área de abajo
+  g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.4)'; rrect(g, x0, pitchTop, pw, pitchH, 16); g.stroke();
   let y = pitchTop;
-  lineas.forEach((L, i) => {                                                               // divisiones entre líneas, antes que las fichas
+  vis.forEach((L, i) => {
     if (i) {
       const mitad = L.k === 'DEF';
-      g.strokeStyle = mitad ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.3)'; g.lineWidth = mitad ? 3 : 2;
+      g.strokeStyle = mitad ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)'; g.lineWidth = mitad ? 3 : 2;
       g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + pw, y); g.stroke();
-      if (mitad) { g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(x0 + pw / 2, y, 62, 0, Math.PI * 2); g.stroke(); }
+      if (mitad) { g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x0 + pw / 2, y, 54, 0, Math.PI * 2); g.stroke(); }
     }
     y += L.h;
   });
+  // zonas y fichas
   y = pitchTop;
-  lineas.forEach(L => {
-    const top = y, bot = y + L.h;
-    const zonaBox = (x, zy, w, h, zk, lados) => {                                            // lados: 'arriba' | 'medio' | null
-      g.save(); g.setLineDash([7, 6]); g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,0.28)';
-      if (!lados) { rrect(g, x, zy, w, h, 10); g.stroke(); }
-      else {
-        g.beginPath();
-        if (lados === 'arriba') { g.moveTo(x, zy + h); g.lineTo(x, zy); g.lineTo(x + w, zy); g.lineTo(x + w, zy + h); }
-        else { g.moveTo(x, zy); g.lineTo(x, zy + h); g.moveTo(x + w, zy); g.lineTo(x + w, zy + h); }
-        g.stroke();
-      }
-      g.restore();
-      const lista = de(zk);
-      g.font = '600 17px "Barlow Condensed"'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.68)';
-      g.fillText(textoCorto(g, (ZONAS[zk].nombre + (lista.length ? ' · ' + lista.length : '')).toUpperCase(), w - 12), x + w / 2, zy + 22);
-      // fichas: de abajo hacia arriba (hacia el propio arco); los volantes por afuera, de arriba
-      const porFila = Math.max(1, Math.floor((w - 8) / CW));
-      const desdeArriba = zk === 'VEI' || zk === 'VED';
+  vis.forEach(L => {
+    const top = y, h = L.h;
+    // rótulo de la línea, vertical en el margen izquierdo
+    g.save(); g.translate(x0 + GUT / 2 + 2, top + h / 2); g.rotate(-Math.PI / 2);
+    g.font = '400 22px "Bebas Neue"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.8)';
+    g.fillText(`${L.nom} · ${jug.filter(j => lineaDe(j.pos) === L.k).length}`, 0, 0);
+    g.restore(); g.textBaseline = 'alphabetic';
+    // las zonas, en orden de izquierda a derecha, se estiran hasta ocupar todo el ancho (sin huecos)
+    const base = L.zs.map(z => Math.max(z.c * CW, labW(z.zk)));
+    const libre = IW - base.reduce((a, w) => a + w, 0) - G * (L.zs.length - 1);
+    const sum = base.reduce((a, w) => a + w, 0);
+    const anchos = base.map(w => w + libre * w / sum);
+    const anchoZ = z => anchos[L.zs.indexOf(z)];
+    const pos = [];
+    let xi = xL; L.zs.forEach(z => { pos.push([z, xi]); xi += anchoZ(z) + G; });
+    pos.forEach(([z, zx]) => {
+      const zw = anchoZ(z), zy = top + LP, zh = h - 2 * LP;
+      g.fillStyle = 'rgba(0,0,0,0.14)'; rrect(g, zx, zy, zw, zh, 12); g.fill();
+      g.font = '600 16px "Barlow Condensed"'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.75)';
+      g.fillText(etq(z.zk), zx + zw / 2, zy + 19);
+      const lista = de(z.zk), filas = Math.ceil(lista.length / z.c);
+      const t0 = zy + ZL + (zh - ZL - filas * CH) / 2;              // filas centradas en el alto que queda
       lista.forEach((j, n) => {
-        const fila = Math.floor(n / porFila), enFila = Math.min(porFila, lista.length - fila * porFila), col = n % porFila;
-        const cx = x + w / 2 + (col - (enFila - 1) / 2) * CW;
-        const t = desdeArriba ? zy + LBL + fila * CH : zy + h - 8 - (fila + 1) * CH;
-        dibujarFicha(g, j, cx, t + 4, K, CW, rec);
+        const fila = Math.floor(n / z.c), enFila = Math.min(z.c, lista.length - fila * z.c), col = n % z.c;
+        const cx = zx + zw / 2 + (col - (enFila - 1) / 2) * CW;
+        dibujarFicha(g, j, cx, t0 + fila * CH + 2, K, CW, rec);
       });
-    };
-    if (L.lados) {
-      const [zl, zr] = L.lados;
-      const tipo = L.k === 'DEL' ? 'arriba' : L.k === 'MED' ? 'medio' : null;
-      const zy = L.k === 'MED' ? top : top + TP, zh = (L.k === 'DEF' ? bot - L.bp : bot) - zy;
-      zonaBox(xL, zy, SW, zh, zl, tipo); zonaBox(xR, zy, SW, zh, zr, tipo);
-    }
-    const wC = L.lados ? CENW : innerW, xc = L.lados ? xC : xL;
-    let cy = top + TP;
-    const libre = bot - L.bp - (top + TP);
-    const alturas = L.cen.map(zk => altoZona(de(zk).length, wC));
-    const extra = libre - (alturas.reduce((a, b) => a + b, 0) + G * (L.cen.length - 1));
-    L.cen.forEach((zk, n) => {
-      const h = alturas[n] + (n === L.cen.length - 1 ? extra : 0);   // la última zona toma el sobrante (queda pegada al arco)
-      zonaBox(xc, cy, wC, h, zk, null); cy += h + G;
     });
-    // rótulo de la línea, arriba de la zona del medio
-    const txt = `${L.nom} · ${jug.filter(j => lineaDe(j.pos) === L.k).length}`;
-    g.font = '400 24px "Bebas Neue"'; const tw = g.measureText(txt).width;
-    const lx = xc + 2, ly = top + 12;
-    g.fillStyle = 'rgba(0,0,0,0.3)'; rrect(g, lx, ly, tw + 18, 30, 7); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.88)'; g.textAlign = 'left'; g.fillText(txt, lx + 9, ly + 23);
-    y = bot;
+    y += h;
   });
-  dibujarPie(g, W, H - 34);
   return cv;
 }
 
@@ -1035,7 +1038,7 @@ function imagenLista(rec) {
     .map(([k, nom]) => ({ nom, js: jug.filter(j => lineaDe(j.pos) === k).sort(ordenZona) })).filter(gr => gr.js.length);
   const boxW = W - 2 * M, porFila = Math.floor((boxW - 2 * PAD) / CW);
   const altoBox = gr => 64 + Math.ceil(gr.js.length / porFila) * CH + 12;
-  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 80;
+  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 18;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
   dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
@@ -1055,7 +1058,6 @@ function imagenLista(rec) {
     });
     y += h + 18;
   });
-  dibujarPie(g, W, H - 32);
   return cv;
 }
 
