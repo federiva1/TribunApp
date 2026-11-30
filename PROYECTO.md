@@ -17,7 +17,7 @@
 ## 1. Qué es TribunApp
 
 Una web para **hinchas de los 30 clubes de la Liga Profesional Argentina** (y de los clubes
-argentinos en Libertadores y Sudamericana). Producción: **www.tribunapp.com.ar**.
+argentinos en Libertadores, Sudamericana y la final de la Copa Argentina). Producción: **www.tribunapp.com.ar**.
 
 Lo que puede hacer un hincha:
 
@@ -195,7 +195,7 @@ número de fecha (las postergaciones rompen el orden).
 | Ruta | Contenido | Lo genera |
 |---|---|---|
 | `fixtures/liga.json` | Los 240 partidos del Clausura (estado, marcador, kickoff) | `fetch_liga_fixtures.py` / `cierre_rapido.py` |
-| `fixtures/copas.json` | Ronda actual de Libertadores y Sudamericana | `fetch_copas_fixtures.py` |
+| `fixtures/copas.json` | Ronda actual de Libertadores, Sudamericana y Copa Argentina (final 2026) | `fetch_copas_fixtures.py` |
 | `fixtures/{slug}.json`, `{slug}_{copa}.json` | Fixture por club | `fetch_fixtures.py` (Argentinos es manual) |
 | `partidos/index.json` + `partidos/{id}.json` | Ficha de cada partido jugado: goles, formaciones, stats de equipo y por jugador (154 al 18/9) | `cierre_rapido.py`, `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` |
 | `planteles/{slug}.json` | Plantel de cada club (dorsal, nombre, posición) | `fetch_planteles_liga.py` |

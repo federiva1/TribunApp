@@ -300,11 +300,12 @@ async function buildPuntLookup(slug) {
 // Competición de un partido a partir de la fecha del voto, cruzando con data/partidos
 // (misma fuente que estadísticas). Auto-aplica el whitelist: solo los clubes vivos en
 // copa tienen data/partidos de copa, así que solo ellos muestran el selector.
-var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana'];
+var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina'];
 function compGroup(competicion) {
   var c = (competicion || '').toLowerCase();
   if (c.indexOf('libertadores') >= 0) return 'Libertadores';
   if (c.indexOf('sudamericana') >= 0) return 'Sudamericana';
+  if (c.indexOf('copa argentina') >= 0) return 'Copa Argentina';
   return 'Liga';
 }
 function _dDiff(a, b) {
@@ -695,7 +696,7 @@ async function init() {
     CLUB_MATCHES.push({ key: 'liga:' + p.api_id, date: _diaAR(utc), group: 'Liga', fechaNum: p.fecha, ronda: null, leg: '',
                         rivalSlug: opp.slug || '', rivalNom: (opp.slug && NAMES_ES[opp.slug]) || opp.name || '' });
   });
-  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana']].forEach(function(pair) {
+  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana'], ['copaargentina', 'Copa Argentina']].forEach(function(pair) {
     var lista = (((copasJson || {})[pair[0]]) || {}).partidos || [];
     lista.forEach(function(p) {
       if (!(p.home && p.away && (p.home.slug === slug || p.away.slug === slug)) || !p.utcTime) return;

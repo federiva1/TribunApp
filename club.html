@@ -1235,14 +1235,16 @@ const _pathSlug = URL_ALIAS[(_pathSegs[0] || '').toLowerCase()] || '';
 const _pathCopa = (_pathSegs[1] || '').toLowerCase();
 const CLUB_SLUG = ((params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase()) || _pathSlug;
 const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
-const COPA      = (_copaRaw === 'libertadores' || _copaRaw === 'sudamericana') ? _copaRaw : '';
+const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
+const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina'
 const CLUB = CLUBES_CONFIG[CLUB_SLUG];
 
 // Nomenclatura única: si se entró por la URL vieja (club.html?c=...) en el
 // dominio con rewrites (Vercel), la barra se reescribe a la amigable. En el
 // mirror de GitHub Pages no (ahí /river no existe y recargar daría 404).
 (function () {
-  if (!CLUB || _pathSlug) return;
+  // Copa Argentina: sin rewrite /boca/copaargentina en vercel.json → queda la URL con ?c=&copa=
+  if (!CLUB || _pathSlug || COPA === 'copaargentina') return;
   const host = location.hostname;
   if (host !== 'tribunapp.com.ar' && !host.endsWith('.tribunapp.com.ar') && !host.endsWith('.vercel.app')) return;
   const alias = Object.keys(URL_ALIAS).find(a => URL_ALIAS[a] === CLUB_SLUG);
@@ -1283,8 +1285,8 @@ document.documentElement.style.setProperty('--club-color', CLUB.color);
 })();
 document.documentElement.style.setProperty('--club-color2', CLUB.colorSecundario);
 document.title = `TribunApp — ${CLUB.nombre}`;
-const COMPETENCIA_LABEL = COPA === 'libertadores' ? 'Copa Libertadores 2026' : COPA === 'sudamericana' ? 'Copa Sudamericana 2026' : 'Liga Profesional Argentina 2026';
-const COMPETENCIA_SHORT = COPA === 'libertadores' ? 'Copa Libertadores' : COPA === 'sudamericana' ? 'Copa Sudamericana' : 'Apertura · Liga Profesional';
+const COMPETENCIA_LABEL = COPA ? COPAS_INFO[COPA].nombre + ' 2026' : 'Liga Profesional Argentina 2026';
+const COMPETENCIA_SHORT = COPA ? COPAS_INFO[COPA].nombre : 'Apertura · Liga Profesional';
 document.getElementById('club-sub-header').textContent = COMPETENCIA_LABEL;
 document.getElementById('fechas-screen-title').textContent = '📅 ' + COMPETENCIA_LABEL.replace(' 2026','') + ' 2026';
 document.getElementById('fixture-screen-title').textContent = '📋 FIXTURE 2026';
@@ -1301,6 +1303,7 @@ document.getElementById('stats-season-label').textContent = COMPETENCIA_SHORT + 
 let RIVAL = (
   COPA === 'libertadores' ? CLUB.rivalLibertadores :
   COPA === 'sudamericana' ? CLUB.rivalSudamericana :
+  COPA ? '' :
   CLUB.rivalActual
 ) || 'Por definir';
 
@@ -1441,7 +1444,7 @@ function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); 
 // ---- Navegación ----
 function openSection(section) {
   if (COPA_FIN && !_copaFinOverride() && (section === 'formation' || (section === 'scores' && !PUNTAJES_OPEN))) {
-    const cn = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
+    const cn = COPA_LBL;
     showToast(PUNTAJES_OPEN ? `La ${cn} ya terminó: no hay más formaciones. Todavía podés puntuar la final.`
                             : `La ${cn} ya terminó: no hay más formaciones ni puntajes.`);
     return;
@@ -3298,7 +3301,7 @@ async function renderFixture() {
 
   if (_fixtureCache) { _renderFixtureList(_filterByTorneo(_fixtureCache), cont); return; }
   cont.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div>';
-  const leagueId = COPA === 'libertadores' ? 13 : COPA === 'sudamericana' ? 11 : 128;
+  const leagueId = COPA ? COPAS_INFO[COPA].league : 128;
   try {
     const res = await fetch(`/api/apisports/fixtures?team=${CLUB.id}&season=2026&league=${leagueId}`);
     const d = await res.json();
@@ -4334,7 +4337,7 @@ async function renderFichaClub() {
       const ps = (((copas || {})[COPA]) || {}).partidos || [];
       const p = ps.filter(q => (q.home.slug === CLUB_SLUG || q.away.slug === CLUB_SLUG) && q.utcTime && new Date(q.utcTime) > new Date())
                   .sort((a, b) => a.utcTime.localeCompare(b.utcTime))[0];
-      if (p) { prox = { utc: p.utcTime, home: p.home, away: p.away }; cab = `${COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana'} · ${_copaInstancia(p, ps)}`; }
+      if (p) { prox = { utc: p.utcTime, home: p.home, away: p.away }; cab = `${COPA_LBL} · ${_copaInstancia(p, ps)}`; }
     }
     const el = document.getElementById('ch-prox');
     if (prox && el) {
@@ -4530,7 +4533,7 @@ async function resolveCopaScoresContext() {
     // El rival de copa es extranjero (sin slug propio), así que acá se matchea por
     // club + competición de ESTA copa + día. index.json guarda el día UTC y
     // SCORES_MATCH_DATE el local AR → tolerancia de 1 día, igual que en liga.
-    const compRe = COPA === 'libertadores' ? /libertadores/i : /sudamericana/i;
+    const compRe = COPAS_INFO[COPA].re;
     const mismoDia = e => !!e.fecha &&
       Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(SCORES_MATCH_DATE + 'T12:00:00Z')) <= 36 * 3600 * 1000;
     const entry = idx.find(e => (e.local === CLUB_SLUG || e.visitante === CLUB_SLUG) &&
@@ -4576,7 +4579,7 @@ function updateCopaTiles() {
   if (bloqP) { const e = document.getElementById('tile-puntaje-sub'); if (e) e.innerHTML = terminado; }
   if (bloqP) return;
   const badge = open => open ? ' <span style="color:#66bb6a;font-weight:600;">· Abierto</span>' : ' <span style="color:#777;">· Cerrado</span>';
-  const copaLbl = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
+  const copaLbl = COPA_LBL;
   const fSub = document.getElementById('tile-formacion-sub');
   const pSub = document.getElementById('tile-puntaje-sub');
   if (fSub && !bloq) {
@@ -4673,7 +4676,7 @@ async function resolveCopaFin() {
   const el = document.getElementById('copa-fin-banner');
   if (!el) return;
   if (!COPA_FIN) { el.hidden = true; return; }
-  const copaLbl = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
+  const copaLbl = COPA_LBL;
   const c = COPA_FIN.campeon, sc = COPA_FIN.subcampeon;
   const nom = t => t.slug ? ((CLUBES_CONFIG[t.slug] || {}).nombreCorto || t.name) : nombreCopa(t.name);
   const esc = t => t.slug ? `escudos/${t.slug}.png` : (_escudoCopaLocal(t.logo) || t.logo || '');
@@ -4696,7 +4699,7 @@ function _renderScoresMatch() {
     const rivNom = SCORES_RIVAL_SLUG ? ((CLUBES_CONFIG[SCORES_RIVAL_SLUG] || {}).nombreCorto || SCORES_RIVAL)
                                      : (typeof nombreCopa === 'function' ? nombreCopa(SCORES_RIVAL) : SCORES_RIVAL);
     const rivEsc = SCORES_RIVAL_SLUG ? `escudos/${SCORES_RIVAL_SLUG}.png` : (SCORES_RIVAL_ESCUDO || '');
-    const cab = SCORES_FECHA_NUM ? etiquetaFecha(SCORES_FECHA_NUM) : (SCORES_INSTANCIA || (COPA ? (COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana') : ''));
+    const cab = SCORES_FECHA_NUM ? etiquetaFecha(SCORES_FECHA_NUM) : (SCORES_INSTANCIA || COPA_LBL);
     const [gf, gc] = (SCORES_MARCADOR || '').split('-');
     return `<div class="cab">Puntajes del partido${cab ? ' · ' + escapeHtml(cab) : ''}</div>`
       + `<div class="eq yo"><img src="escudos/${CLUB_SLUG}.png" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(CLUB.nombreCorto || CLUB.nombre)}</span></div>`
@@ -4782,10 +4785,8 @@ async function renderEstadClub() {
       // Filtrar por la competición del modo actual: data/partidos mezcla liga y
       // copas (el pipeline procesa ambas), y sin esto los partidos de copa
       // aparecerían en la barra de fechas de la página de liga y viceversa.
-      const esCopa = e => /libertadores|sudamericana/i.test(e.competicion || '');
-      const deEsteModo = COPA === 'libertadores' ? (e => /libertadores/i.test(e.competicion || ''))
-                       : COPA === 'sudamericana'  ? (e => /sudamericana/i.test(e.competicion || ''))
-                       : (e => !esCopa(e));
+      const deEsteModo = COPA ? (e => COPAS_INFO[COPA].re.test(e.competicion || ''))
+                              : (e => !esCompCopa(e.competicion));
       _ec.idx = all.filter(e => (e.local === CLUB_SLUG || e.visitante === CLUB_SLUG) && deEsteModo(e))
                    .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
     } catch (e) { _ec.idx = []; }

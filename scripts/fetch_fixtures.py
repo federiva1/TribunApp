@@ -75,6 +75,10 @@ COPAS = {
             'bocajuniors',
         ],
     },
+    130: {  # Copa Argentina (solo la final 2026: Boca-Platense)
+        'suffix': 'copaargentina',
+        'slugs': ['bocajuniors', 'clubatleticoplatense'],
+    },
 }
 
 

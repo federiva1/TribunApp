@@ -103,6 +103,8 @@ def _etiqueta_torneo(comp, fecha_num, ronda):
         return f'COPA LIBERTADORES · {ronda.upper()}' if ronda else 'COPA LIBERTADORES'
     if 'sudamericana' in c:
         return f'COPA SUDAMERICANA · {ronda.upper()}' if ronda else 'COPA SUDAMERICANA'
+    if 'copa argentina' in c:
+        return f'COPA ARGENTINA · {ronda.upper()}' if ronda else 'COPA ARGENTINA'
     return f'TORNEO LOCAL · FECHA {fecha_num}' if fecha_num else 'TORNEO LOCAL'
 
 
@@ -132,7 +134,8 @@ def payload_desde_json(pid):
         'goles': goles,
         'pen': p.get('penales'),   # {'local': X, 'visitante': Y} si hubo tanda (eliminatorias de copa)
         'comp': 'libertadores' if 'libertadores' in (p.get('competicion') or '').lower()
-                else 'sudamericana' if 'sudamericana' in (p.get('competicion') or '').lower() else 'liga',
+                else 'sudamericana' if 'sudamericana' in (p.get('competicion') or '').lower()
+                else 'copaargentina' if 'copa argentina' in (p.get('competicion') or '').lower() else 'liga',
     }
 
 
