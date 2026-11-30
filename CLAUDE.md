@@ -340,7 +340,10 @@ Es el campo canónico para identificar el partido. La sección ESTADÍSTICAS mat
 
 ### Contexto copa en club.html
 
-When `COPA` URL param is set (`'libertadores'` or `'sudamericana'`):
+When `COPA` URL param is set (`'libertadores'`, `'sudamericana'` or `'copaargentina'`):
+
+**Copa Argentina** (se sumó el 2026-11-30 para la final única Boca–Platense del 2/12, league 130): las copas que sigue la app están en **`COPAS_INFO`** de `js/clubes.js` (`nombre`, `corto`, `league`, `cls` lib/sud/arg, `re` para reconocerla en `competicion` de `data/partidos`) y **`esCompCopa()`** separa liga de copa; club.html, fixture.html, puntuar.html e index.html leen de ahí. En los scripts: `COPAS` de `fetch_copas_fixtures.py` (clave `copaargentina` en `copas.json`), `fetch_fixtures.py` (`{slug}_copaargentina.json` de Boca y Platense), `COMPS` de `fetch_liga_partidos.py` (label "Copa Argentina 2026", entra en `--competicion copas`; la ficha usa el sufijo de choque igual que los playoffs) y `cierre_rapido.py`. Diferencia con las otras copas: **los dos lados son argentinos** (los dos tienen slug y tarjeta en el index). En el index va arriba, a todo el ancho y en celeste; en fixture.html el tab Copas abre en la primera copa con partidos por jugar. No tiene rewrite en `vercel.json` (`/boca/copaargentina`): club.html no reescribe la barra en esa copa y queda `club.html?c=…&copa=copaargentina`.
+
 - FIXTURE usa `league=13` / `league=11` en vez de `128`
 - VER FECHAS carga `data/fixtures/{slug}_{copa}.json`
 - ESTADÍSTICAS carga `data/estadisticas/{slug}_{copa}.json`. Si el archivo no existe, muestra "próximamente".

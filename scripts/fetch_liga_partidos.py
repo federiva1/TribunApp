@@ -58,6 +58,7 @@ COMPS = {
     'liga':         {'league': 128, 'label': None,                       'copa': False},
     'libertadores': {'league': 13,  'label': 'Copa Libertadores 2026',   'copa': True},
     'sudamericana': {'league': 11,  'label': 'Copa Sudamericana 2026',    'copa': True},
+    'copaargentina': {'league': 130, 'label': 'Copa Argentina 2026',      'copa': True},
 }
 
 
@@ -345,7 +346,7 @@ def main() -> int:
     ap.add_argument('--date', default=None, help='Solo el/los partido(s) de esta fecha YYYY-MM-DD')
     ap.add_argument('--torneo', default='clausura', help='(liga) clausura | apertura | all')
     ap.add_argument('--competicion', default='liga',
-                    help='liga | libertadores | sudamericana | copas | all')
+                    help='liga | libertadores | sudamericana | copaargentina | copas | all')
     ap.add_argument('--desde', default=COPA_DESDE,
                     help=f'(copa) fecha mínima YYYY-MM-DD; no carga partidos anteriores (default {COPA_DESDE})')
     ap.add_argument('--limit', type=int, default=0, help='Procesar solo los primeros N (probar)')
@@ -354,7 +355,7 @@ def main() -> int:
     if args.competicion == 'all':
         comps = list(COMPS.keys())
     elif args.competicion == 'copas':
-        comps = ['libertadores', 'sudamericana']
+        comps = ['libertadores', 'sudamericana', 'copaargentina']
     else:
         comps = [args.competicion]
 
@@ -388,7 +389,7 @@ def main() -> int:
                 continue
             comp_label = cfg['label'] if cfg['copa'] else competicion_de(rnd)
             todo.append({
-                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa']), 'ls': ls, 'vs': vs,
+                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa'] and cname != 'copaargentina'), 'ls': ls, 'vs': vs,
                 'comp': comp_label, 'date': date,
             })
 

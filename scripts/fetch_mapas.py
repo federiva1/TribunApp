@@ -204,7 +204,7 @@ def main() -> int:
             if f.name in ('index.json', 'standings.json'):
                 continue
             comp = (json.loads(f.read_text(encoding='utf-8')).get('partido') or {}).get('competicion') or ''
-            if re.search(r'clausura|apertura|libertadores|sudamericana', comp, re.I):
+            if re.search(r'clausura|apertura|libertadores|sudamericana|copa argentina', comp, re.I):
                 objetivo.append(f.stem)
 
     ok = skip = err = 0

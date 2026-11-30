@@ -89,7 +89,7 @@ def _cargar_partidos(incluir_terminados=False):
         copas = json.loads((FIXDIR / 'copas.json').read_text(encoding='utf-8'))
     except FileNotFoundError:
         copas = {}
-    for key in ('libertadores', 'sudamericana'):
+    for key in ('libertadores', 'sudamericana', 'copaargentina'):
         for p in ((copas.get(key) or {}).get('partidos')) or []:
             if not p.get('utcTime') or (p.get('short') in ('FT', 'AET', 'PEN')
                                         and not incluir_terminados):
@@ -364,7 +364,7 @@ def credenciales():
 def texto_tweet(match):
     h = hashtag(match['home']['slug'], match['home']['name'])
     a = hashtag(match['away']['slug'], match['away']['name'])
-    comp = {'libertadores': ' (Copa Libertadores)', 'sudamericana': ' (Copa Sudamericana)'}.get(match['comp'], '')
+    comp = {'libertadores': ' (Copa Libertadores)', 'sudamericana': ' (Copa Sudamericana)', 'copaargentina': ' (Copa Argentina)'}.get(match['comp'], '')
     return (f"Formaciones confirmadas para {h} y {a}{comp}\n\n"
             "Podés seguir el partido, ver las estadísticas y calificar a los "
             "jugadores en tribunapp.com.ar")
