@@ -74,6 +74,9 @@ const CLUBES_CONFIG = {
     id: 1064, nombre: 'Platense', nombreCorto: 'Platense',
     color: '#003087', colorSecundario: '#f5c518',
     colores: ['#6d4c41', '#fff'],
+    // Etiqueta del nombre en la cancha (formación/placas): blanca con letra negra.
+    // El azul de `color` es un placeholder y sobre el kit marrón no quedaba (pedido de Fede).
+    colorEtiqueta: '#ffffff',
     rivalLibertadores: 'Coquimbo Unido',
     rivalActual: 'Cen. Córdoba',
     squad: []
