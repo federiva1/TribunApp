@@ -439,7 +439,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 .player-bubble .fallback-num { font-family: 'Bebas Neue', sans-serif; font-size: var(--pfs, 16px); color: #fff; }
 .player-numtag {
   font-size: var(--ntfs, 10px); color: var(--tag-fg, #fff); font-weight: 500;
-  background: var(--club-color); border: 1.5px solid #fff;
+  background: var(--tag-bg, var(--club-color)); border: 1.5px solid var(--tag-borde, #fff);
   border-radius: 8px; padding: 1px 5px; margin-top: 2px;
   line-height: 1.3; white-space: nowrap;
 }
@@ -1273,8 +1273,13 @@ document.documentElement.style.setProperty('--club-color', CLUB.color);
 // Defensa (#f5c518) el blanco da 1.63 de contraste: no se lee. Se calcula la
 // luminancia del color del club y se pasa a negro solo cuando el blanco no llega
 // a 3, asi los rojos y azules siguen en blanco como hasta ahora.
+// `colorEtiqueta` (opcional, js/clubes.js) cambia solo el fondo de la etiqueta del
+// nombre, sin tocar el color de acento del club (Platense: blanca con letra negra).
+document.documentElement.style.setProperty('--tag-bg', CLUB.colorEtiqueta || CLUB.color);
+// etiqueta clara: borde oscuro suave en lugar del blanco, que no se vería
+if (/^#f/i.test(CLUB.colorEtiqueta || '')) document.documentElement.style.setProperty('--tag-borde', 'rgba(0,0,0,0.35)');
 (function () {
-  const h = String(CLUB.color || '').trim();
+  const h = String(CLUB.colorEtiqueta || CLUB.color || '').trim();
   const m = /^#([0-9a-f]{6})$/i.exec(h);
   if (!m) return;
   const c = i => { const v = parseInt(m[1].substr(i, 2), 16) / 255;
@@ -1976,6 +1981,8 @@ function _shCardVertical(o) {
   const clubColor = getComputedStyle(document.documentElement).getPropertyValue('--club-color').trim() || '#e53935';
   // Mismo criterio que la cancha: sobre el amarillo de Central/Defensa el blanco no se lee.
   const tagFg = getComputedStyle(document.documentElement).getPropertyValue('--tag-fg').trim() || '#fff';
+  const tagBg = getComputedStyle(document.documentElement).getPropertyValue('--tag-bg').trim() || clubColor;
+  const tagBorde = getComputedStyle(document.documentElement).getPropertyValue('--tag-borde').trim() || '#fff';
   o.jugadores.forEach(j => {
     const el = document.createElement('div');
     el.style.cssText = `position:absolute;left:${j.xPct}%;top:${j.yPct}%;transform:translate(-50%,-50%);`
@@ -1991,8 +1998,8 @@ function _shCardVertical(o) {
     num.textContent = j.num || ''; bubble.appendChild(num);
     if (j.val != null) { bubble.style.overflow = 'visible'; bubble.appendChild(_shBadgeVertical(j.val, size)); }
     const tag = document.createElement('div');
-    tag.style.cssText = `font-size:${Math.round(size * 0.27)}px;color:${tagFg};font-weight:500;background:${clubColor};`
-      + `border:1.5px solid #fff;border-radius:8px;padding:1px 6px;margin-top:2px;line-height:1.3;white-space:nowrap;`;
+    tag.style.cssText = `font-size:${Math.round(size * 0.27)}px;color:${tagFg};font-weight:500;background:${tagBg};`
+      + `border:1.5px solid ${tagBorde};border-radius:8px;padding:1px 6px;margin-top:2px;line-height:1.3;white-space:nowrap;`;
     tag.textContent = _shApellido(j.name);   // solo apellido: el número ya identifica
     el.appendChild(bubble); el.appendChild(tag); cancha.appendChild(el);
   });
