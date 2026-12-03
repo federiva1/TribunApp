@@ -24,24 +24,107 @@
       })
     );
   }
-  function pointsForPlayer(level, name, hideNumber) {
-    var revealed = Math.max(0, (level ?? 0) - (hideNumber ? 1 : 0));
-    var letters = [...(name || "")].filter(function (letter) { return /[\p{L}\p{N}]/u.test(letter); }).length;
-    if (name && (revealed >= 2 || (letters && revealed >= Math.ceil(letters / 2)))) return 0;
-    return level === undefined ? 3 : [2, 1][level] || 0;
+  // El 11: 1 punto por jugador encontrado con 0 o 1 pista; con 2 o más (o revelado), 0.
+  function pointsForPlayer(hints, revealed) {
+    return !revealed && (hints || 0) <= 1 ? 1 : 0;
   }
+  function letterCount(name) {
+    return [...String(name || "")].filter(function (c) { return /[\p{L}\p{N}]/u.test(c); }).length;
+  }
+  // Pista 1: inicial de cada palabra y el largo (sigue valiendo 1 punto).
+  // Pista 2: la mitad de las letras (ya vale 0). Pista 3: el apellido completo.
+  function hintMask(name, level) {
+    var letters = [...String(name || "")];
+    var isLetter = function (c) { return /[\p{L}\p{N}]/u.test(c); };
+    if (!level) return "";
+    if (level >= 3) return letters.join("");
+    var visible = new Set();
+    if (level === 1) {
+      letters.forEach(function (c, i) { if (isLetter(c) && (i === 0 || !isLetter(letters[i - 1]))) visible.add(i); });
+    } else {
+      var positions = letters.map(function (c, i) { return isLetter(c) ? i : -1; }).filter(function (i) { return i >= 0; }), order = [];
+      while (positions.length) { order.push(positions.shift()); if (positions.length) order.push(positions.pop()); }
+      order.slice(0, Math.ceil(order.length / 2)).forEach(function (i) { visible.add(i); });
+    }
+    return letters.map(function (c, i) { return !isLetter(c) ? c : visible.has(i) ? c : "_"; }).join(" ").replace(/ {3}/g, "   ");
+  }
+  var STOP = ["de", "del", "la", "las", "los", "da", "das", "do", "dos", "van", "von", "di", "y", "e"];
+  // Partes del apellido que alcanzan solas: "Quarta" encuentra a Martínez Quarta,
+  // "Schelotto" a Barros Schelotto. Si el nombre de la ficha trae nombre de pila
+  // ("Aldo Bobadilla"), la primera palabra no cuenta: se juega con apellidos.
+  function surnameTokens(player) {
+    var name = normalize(player.name), full = normalize(player.fullName || ""), words = name.split(" ").filter(Boolean);
+    var hasFirstName = words.length > 1 && (!player.fullName || full === name) && (player.accepted_answers || []).length <= 1;
+    if (hasFirstName) words = words.slice(1);
+    var tokens = words.filter(function (w) { return w.length >= 4 && STOP.indexOf(w) < 0; });
+    // El apellido compuesto entero también vale ("Barros Schelotto").
+    if (hasFirstName && words.length > 1) tokens.push(words.join(" "));
+    return tokens;
+  }
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++)
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function tolerance(word) { return word.length >= 9 ? 2 : word.length >= 5 ? 1 : 0; }
+  // Una sola caja para todo el once. candidates = [{ key, player }].
+  // Devuelve { status: "ok", key, typo } | { status: "ambiguous", keys } | { status: "none" }.
+  // Prioridad: nombre exacto (o alias) > parte del apellido > error de tipeo.
+  function matchGuess(answer, candidates) {
+    var guess = normalize(answer).replace(/[.'´`’]/g, "");
+    if (letterCount(guess) < 3) return { status: "none" };
+    var clean = function (v) { return normalize(v).replace(/[.'´`’]/g, ""); };
+    var answers = function (p) { return [p.name].concat(p.accepted_answers || []).map(clean).filter(Boolean); };
+    function pick(list, typo) {
+      var keys = [...new Set(list)];
+      if (keys.length === 1) return { status: "ok", key: keys[0], typo: !!typo };
+      if (keys.length > 1) return { status: "ambiguous", keys: keys };
+      return null;
+    }
+    var exact = candidates.filter(function (c) { return answers(c.player).indexOf(guess) >= 0; }).map(function (c) { return c.key; });
+    var found = pick(exact);
+    if (found) return found;
+    var token = candidates.filter(function (c) { return surnameTokens(c.player).indexOf(guess) >= 0; }).map(function (c) { return c.key; });
+    found = pick(token);
+    if (found) return found;
+    var best = Infinity, near = [];
+    candidates.forEach(function (c) {
+      answers(c.player).concat(surnameTokens(c.player)).forEach(function (word) {
+        var d = levenshtein(guess, word);
+        if (d > 0 && d <= tolerance(word) && d <= tolerance(guess)) {
+          if (d < best) { best = d; near = [c.key]; }
+          else if (d === best) near.push(c.key);
+        }
+      });
+    });
+    return pick(near, true) || { status: "none" };
+  }
+  // Orden de un partido: el 11, después el resultado y al final los goleadores
+  // (la planilla de goleadores ya muestra el resultado, por eso va última).
   function pendingModes(match, entries, exposureEntries) {
     var played = new Set(entries.filter(function (entry) { return entry.matchId === match.id; }).map(function (entry) { return entry.mode; }));
     if (!played.has("formation")) return eligible([match], "all", "formation").length ? ["formation"] : [];
-    // A scorer sheet already exposes both the result and the lineups, including legacy games.
     if (!resultRevealed(match, exposureEntries || entries) && eligible([match], "all", "result").length) return ["result"];
     return !played.has("scorers") && eligible([match], "all", "scorers").length ? ["scorers"] : [];
   }
   function resultRevealed(match, entries) {
     return entries.some(function (entry) {
-      return entry.matchId === match.id && (entry.mode === "result" || entry.mode === "scorers" ||
-        (entry.mode === "formation" && entry.flowVersion !== 2));
+      return entry.matchId === match.id && (entry.mode === "result" || entry.mode === "scorers");
     });
+  }
+  // Resultado: exacto 4 puntos; si solo acertás quién ganó (o el empate), 1.
+  function scoreResult(home, away, match) {
+    var exact = home === match.homeGoals && away === match.awayGoals;
+    var sign = function (a, b) { return a > b ? 1 : a < b ? -1 : 0; };
+    var outcome = sign(home, away) === sign(match.homeGoals, match.awayGoals);
+    return { points: exact ? 4 : outcome ? 1 : 0, exact: exact, outcome: outcome };
   }
   function scorerHintPlan(match, eliminated, used) {
     if (used >= 3) return [];
@@ -120,16 +203,26 @@
       return options[0].id;
     });
   }
+  // Goleadores: 1 punto por gol acertado, hasta 4. Cada ayuda baja ese máximo en 1.
+  function scorerMax(match) { return Math.min(4, (match.scorers || []).length); }
   function scoreScorers(selected, match, hints) {
     var expected = actualScorers(match).map(normalize), remaining = expected.slice(), matched = 0;
     selected.map(normalize).forEach(function (answer) {
       var index = remaining.indexOf(answer);
       if (index >= 0) { matched++; remaining.splice(index, 1); }
     });
-    var cap = [20, 14, 8, 0][hints || 0] || 0;
+    var max = Math.min(4, expected.length), cap = Math.max(0, max - (hints || 0));
     return { correct: expected.length > 0 && selected.length === expected.length && matched === expected.length,
-      score: expected.length ? Math.round(cap * matched / expected.length) : 0,
+      score: Math.min(matched, cap), max: max, cap: cap,
       matched: matched, total: expected.length, wrong: selected.length - matched };
+  }
+  // Máximo de un partido: 11 del once + 4 del resultado + hasta 4 de goleadores.
+  // Sin el resultado a la vista se cuenta el máximo teórico (4): si no, el total
+  // delataría un 0 a 0 o cuántos goles hubo.
+  function matchMax(match, sides, resultKnown) {
+    var xi = (sides || ["home"]).reduce(function (n, side) { return n + (match[side + "XI"] || []).length; }, 0);
+    var scorers = resultKnown === false ? 4 : eligible([match], "all", "scorers").length ? scorerMax(match) : 0;
+    return xi + (eligible([match], "all", "result").length ? 4 : 0) + scorers;
   }
   function eligible(matches, club, mode) {
     return matches.filter(function (match) {
@@ -176,6 +269,62 @@
       ["F", "FW", "DEL", "CF", "CF-L", "CF-R", "LF", "RF", "LCF", "RCF", "LW", "RW", "ST"]
     ];
     return groups.findIndex(function (group) { return group.includes(code); });
+  }
+  // Lugar de cada jugador en una cancha vertical (ataca hacia arriba; x = 0 la banda
+  // izquierda del equipo, y = 0 el arco rival), en % del ancho y del alto.
+  var POS_XY = {
+    G: [50, 90], GK: [50, 90],
+    SW: [50, 80], CD: [50, 74], "CD-L": [35, 74], "CD-R": [65, 74], LB: [13, 70], RB: [87, 70], LWB: [11, 58], RWB: [89, 58],
+    DM: [50, 61], CM: [50, 50], "CM-L": [33, 51], "CM-R": [67, 51], LM: [13, 46], RM: [87, 46],
+    AM: [50, 35], "AM-L": [31, 35], "AM-R": [69, 35],
+    LW: [15, 23], RW: [85, 23], LF: [27, 19], RF: [73, 19],
+    CF: [50, 16], "CF-L": [37, 17], "CF-R": [63, 17], F: [50, 16], ST: [50, 16], LCF: [37, 17], RCF: [63, 17],
+    D: [50, 73], M: [50, 58], MF: [50, 50]
+  };
+  var GENERIC = { G: 0, GK: 0, ARQ: 0, D: 1, DF: 1, DEF: 1, M: 2, MF: 2, MED: 2, F: 3, FW: 3, DEL: 3 };
+  function pitchLayout(players) {
+    var codes = players.map(function (p) { return String(p.pos || "").toUpperCase(); });
+    if (codes.some(function (c) { return positionRank(c) < 0; })) return { mode: "unknown", spots: [] };
+    var detailed = codes.some(function (c) { return GENERIC[c] === undefined; });
+    var spots;
+    if (!detailed) {
+      // Solo G/D/M/F: cada línea repartida a lo ancho, en el orden de la fuente.
+      var rows = [[], [], [], []], ys = [90, 72, 48, 20];
+      codes.forEach(function (c, i) { rows[GENERIC[c]].push(i); });
+      spots = [];
+      rows.forEach(function (row, r) {
+        row.forEach(function (index, k) {
+          var span = Math.min(74, (row.length - 1) * 26), x = row.length === 1 ? 50 : 50 - span / 2 + k * span / (row.length - 1);
+          spots.push({ index: index, x: x, y: ys[r] });
+        });
+      });
+    } else {
+      spots = codes.map(function (c, i) {
+        var xy = POS_XY[c] || POS_XY[["G", "D", "M", "F"][positionRank(c)]];
+        return { index: i, x: xy[0], y: xy[1] };
+      });
+      // Dos en el mismo lugar ("CM" y "M", o dos "CD"): se abren a los costados.
+      var groups = new Map();
+      spots.forEach(function (s) { var k = s.x + "|" + s.y; groups.set(k, (groups.get(k) || []).concat(s)); });
+      groups.forEach(function (group) {
+        if (group.length < 2) return;
+        group.forEach(function (s, k) { s.x = Math.max(9, Math.min(91, s.x + (k - (group.length - 1) / 2) * 20)); });
+      });
+    }
+    return { mode: detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
+  }
+  // Instancia en castellano a partir de la "zone" de ESPN ("2007 Copa Libertadores, Final").
+  function phaseName(zone) {
+    var z = String(zone || "").toLowerCase();
+    if (/group/.test(z)) return "Fase de grupos";
+    if (/round of 16|octavos/.test(z)) return "Octavos de final";
+    if (/quarter|cuartos/.test(z)) return "Cuartos de final";
+    if (/semi/.test(z)) return "Semifinal";
+    if (/third|tercer/.test(z)) return "Tercer puesto";
+    if (/final/.test(z)) return "Final";
+    if (/round of 32|dieciseisavos/.test(z)) return "Dieciseisavos de final";
+    var fecha = z.match(/(?:fecha|round|jornada|matchday)\s*(\d+)/);
+    return fecha ? "Fecha " + fecha[1] : "";
   }
   function orderedLineup(players) {
     // Keep source indices: hints, answers and drafts must still address the same player.
@@ -246,6 +395,16 @@
     normalize: normalize,
     acceptedAnswer: acceptedAnswer,
     pointsForPlayer: pointsForPlayer,
+    hintMask: hintMask,
+    letterCount: letterCount,
+    surnameTokens: surnameTokens,
+    levenshtein: levenshtein,
+    matchGuess: matchGuess,
+    scoreResult: scoreResult,
+    scorerMax: scorerMax,
+    matchMax: matchMax,
+    pitchLayout: pitchLayout,
+    phaseName: phaseName,
     pendingModes: pendingModes,
     scorerHintPlan: scorerHintPlan,
     scorerCandidates: scorerCandidates,

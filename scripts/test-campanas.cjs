@@ -10,19 +10,71 @@ test('normalization accepts accents, case, whitespace and explicit aliases witho
   assert(!core.acceptedAnswer('Lopez', 'López Muñoz'));
   assert(!core.acceptedAnswer('', ''));
 });
-test('formation hint penalties match the prototype', () => {
-  assert.deepEqual([undefined, 0, 1, 2, 9].map(level => core.pointsForPlayer(level)), [3, 2, 1, 0, 0]);
+test('the 11: one point per player with zero or one hint, none with two or when revealed', () => {
+  assert.deepEqual([undefined, 0, 1, 2, 3, 9].map(h => core.pointsForPlayer(h)), [1, 1, 1, 0, 0, 0]);
+  assert.equal(core.pointsForPlayer(0, true), 0);
 });
 
-test('revealing two letters or half a short surname gives no points', () => {
-  assert.equal(core.pointsForPlayer(undefined, 'Cortés', false), 3);
-  assert.equal(core.pointsForPlayer(0, 'Cortés', false), 2);
-  assert.equal(core.pointsForPlayer(1, 'Cortés', false), 1);
-  assert.equal(core.pointsForPlayer(2, 'Cortés', false), 0);
-  assert.equal(core.pointsForPlayer(1, 'Li', false), 0);
-  assert.equal(core.pointsForPlayer(0, 'Cortés', true), 2);
-  assert.equal(core.pointsForPlayer(1, 'Cortés', true), 1);
-  assert.equal(core.pointsForPlayer(2, 'Cortés', true), 0);
+test('hints: initials and length first, then half the letters, then the surname', () => {
+  assert.equal(core.hintMask('Riquelme', 1), 'R _ _ _ _ _ _ _');
+  assert.equal(core.hintMask('Martínez Quarta', 1), 'M _ _ _ _ _ _ _   Q _ _ _ _ _');
+  assert.equal(core.hintMask('Riquelme', 2).replace(/[^_]/g, '').length, 4);
+  assert.equal(core.hintMask('Riquelme', 3), 'Riquelme');
+  assert.equal(core.hintMask('Riquelme', 0), '');
+});
+test('one box for the whole 11: exact names, surname parts, typos and ambiguity', () => {
+  const xi = [
+    { name: 'Martínez', fullName: 'Gonzalo Martínez', accepted_answers: ['Martínez', 'Gonzalo Martínez'] },
+    { name: 'Martínez Quarta', fullName: 'Lucas Martínez Quarta', accepted_answers: ['Martínez Quarta', 'Lucas Martínez Quarta'] },
+    { name: 'Guillermo Barros Schelotto', accepted_answers: ['Guillermo Barros Schelotto'] },
+    { name: 'de la Cruz', fullName: 'Nicolás de la Cruz', accepted_answers: ['de la Cruz', 'Nicolás de la Cruz'] },
+    { name: 'Pérez', fullName: 'Enzo Pérez', accepted_answers: ['Pérez', 'Enzo Pérez'] },
+    { name: 'Ponzio', fullName: 'Leonardo Ponzio', accepted_answers: ['Ponzio', 'Leonardo Ponzio'] },
+    { name: 'Riquelme', fullName: 'Juan Román Riquelme', accepted_answers: ['Riquelme', 'Juan Román Riquelme'] },
+  ].map((player, i) => ({ key: 'k' + i, player }));
+  const key = guess => { const r = core.matchGuess(guess, xi); return r.status === 'ok' ? r.key : r.status; };
+  assert.equal(key('martinez'), 'k0', 'the exact name wins over a surname part');
+  assert.equal(key('Quarta'), 'k1');
+  assert.equal(key('Lucas Martínez Quarta'), 'k1');
+  assert.equal(key('Schelotto'), 'k2');
+  assert.equal(key('barros schelotto'), 'k2', 'compound surname without the first name');
+  assert.equal(key('Guillermo'), 'none', 'a first name alone is not a surname');
+  assert.equal(key('de la cruz'), 'k3');
+  assert.equal(key('Ponsio'), 'k5');
+  assert.equal(core.matchGuess('Ponsio', xi).typo, true);
+  assert.equal(key('Riquelmi'), 'k6');
+  assert.equal(key('Perz'), 'none', 'short names need the exact spelling');
+  assert.equal(key('Pe'), 'none');
+  assert.equal(key('Román'), 'none');
+  const twins = [{ key: 'a', player: { name: 'Rodriguez' } }, { key: 'b', player: { name: 'Rodríguez' } }];
+  assert.equal(core.matchGuess('rodriguez', twins).status, 'ambiguous');
+});
+test('result: exact 4, right winner or draw 1, otherwise 0', () => {
+  const m = { homeGoals: 3, awayGoals: 1 };
+  assert.equal(core.scoreResult(3, 1, m).points, 4);
+  assert.equal(core.scoreResult(1, 0, m).points, 1);
+  assert.equal(core.scoreResult(1, 1, m).points, 0);
+  assert.equal(core.scoreResult(2, 2, { homeGoals: 0, awayGoals: 0 }).points, 1);
+  assert.equal(core.scoreResult(0, 0, { homeGoals: 0, awayGoals: 0 }).points, 4);
+});
+test('match max is 19 and never leaks the score before it is revealed', () => {
+  const boca = require('../data/campanas/boca-libertadores-2007.json');
+  const nil = boca.matches.find(m => m.id === 'espn-213099'), seven = boca.matches.find(m => m.id === 'espn-213149');
+  assert.equal(core.matchMax(seven, ['home']), 19);
+  assert.equal(core.matchMax(nil, ['away']), 15);
+  assert.equal(core.matchMax(nil, ['away'], false), 19);
+});
+test('every lineup gets a place on the pitch or stays unplaced, never both', () => {
+  const all = [collection, ...require('../data/campanas/catalog.json').collections.map(c => require('../' + c.file))];
+  for (const c of all) for (const m of c.matches) for (const side of ['home', 'away']) {
+    const layout = core.pitchLayout(m[side + 'XI']);
+    if (layout.mode === 'unknown') { assert.equal(layout.spots.length, 0); continue; }
+    assert.equal(layout.spots.length, m[side + 'XI'].length, m.id);
+    for (const s of layout.spots) assert(s.x >= 5 && s.x <= 95 && s.y >= 10 && s.y <= 95, m.id + ' ' + JSON.stringify(s));
+    const keeper = layout.spots.find(s => core.positionRank(m[side + 'XI'][s.index].pos) === 0);
+    assert.equal(keeper.y, 90, m.id);
+  }
+  assert.equal(core.pitchLayout(collection.matches[0].homeXI).mode, 'unknown', 'Apertura 2026 has no roles');
 });
 
 test('every scorer hint removes new non-scorers and the last leaves exactly the authors', () => {
@@ -77,13 +129,14 @@ test('all eligible scorer challenges are solvable including substitutes and repe
     const actual = core.actualScorers(m);
     const candidates = core.scorerCandidates(m);
     assert(actual.every(id => candidates.some(p => p.id === id)), m.id);
-    assert.deepEqual(core.scoreScorers(actual.slice().reverse(), m, 0), { correct: true, score: 20, matched:actual.length,total:actual.length,wrong:0 });
-    assert.deepEqual([0, 1, 2, 3].map(h => core.scoreScorers(actual, m, h).score), [20, 14, 8, 0]);
+    const max = Math.min(4, actual.length);
+    assert.deepEqual(core.scoreScorers(actual.slice().reverse(), m, 0), { correct: true, score: max, max, cap: max, matched:actual.length,total:actual.length,wrong:0 });
+    assert.deepEqual([0, 1, 2, 3].map(h => core.scoreScorers(actual, m, h).score), [0, 1, 2, 3].map(h => Math.max(0, max - h)));
     assert.equal(core.scoreScorers(actual.slice(1), m).correct, false);
   }
   const repeated = eligible.find(m => new Set(core.actualScorers(m)).size < m.scorers.length);
   assert(repeated);
-  assert.equal(core.scoreScorers([...new Set(core.actualScorers(repeated))], repeated).score, Math.round(20*new Set(core.actualScorers(repeated)).size/repeated.scorers.length));
+  assert.equal(core.scoreScorers([...new Set(core.actualScorers(repeated))], repeated).score, Math.min(4, new Set(core.actualScorers(repeated)).size));
 });
 test('club filters accept slugs or names; no-goal and ambiguous games stay out of scorer mode', () => {
   assert.deepEqual(core.eligible(collection.matches, 'aldosivi', 'result'), core.eligible(collection.matches, 'Aldosivi', 'result'));

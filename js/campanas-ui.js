@@ -10,29 +10,32 @@
     );
   const modes = {
     formation: {
-      title: "Formación incompleta",
+      title: "¿Te acordás del 11?",
+      short: "El 11",
       image: "formation",
       description:
-        "Reconstruí el once de tu equipo; si jugás con todos los clubes, completás ambos. Las ayudas reducen los puntos.",
+        "Los once en la cancha, con la camiseta de ese partido. Escribí los apellidos: 1 punto por jugador, aunque uses una pista.",
     },
     scorers: {
-      title: "Bonus goleadores",
+      title: "Goleadores",
+      short: "Goleadores",
       image: "scorers",
       description:
-        "Con el resultado revelado, elegí quién hizo cada gol. Cada acierto suma una parte del bonus.",
+        "¿Quién hizo cada gol? Tocalo en la cancha: 1 punto por gol acertado, hasta 4.",
     },
     result: {
-      title: "Bonus resultado",
+      title: "Resultado",
+      short: "Resultado",
       image: "result",
       description:
-        "Después de completar el once, recordá el marcador. Hasta 20 puntos extra; equivocarte no resta.",
+        "¿Cómo terminó? Exacto suma 4; si acertás el ganador o el empate, 1. Equivocarte no resta.",
     },
   };
   const routes = {
     classic: { title: "Clásico" },
     complete: { title: "Completo" },
   };
-  let data, catalog = [], journeyIndex = [], loadingCollection = false, view = "library",
+  let data, catalog = [], journeyIndex = [], kits = {}, loadingCollection = false, view = "library",
     teams,
     scope = new URLSearchParams(location.search).get("club") || "all",
     round = null;
@@ -63,8 +66,10 @@
   const routeGames = () => C.routeMatches(data.matches, scope, selectedRoute);
   const routeStats = () => C.routeStatus(routeGames(), records(), data.id);
   const modeImage = (mode) => `<img class="mode-photo" src="assets/campanas/${modes[mode].image}.webp" alt="" width="768" height="432" loading="lazy">`;
-  const profileNav = () => `<div class="profile-nav">${profile.get().nickname ? `<button class="back nickname" data-action="profile">${escape(profile.get().nickname)}</button>` : ""}${round ? "" : '<button class="primary" data-action="quick-play">Jugar →</button>'}<button class="archive-button" data-action="medals">Mis campañas ↗</button></div>`;
-  const localNote = '<p class="local-note">Tu apodo, puntos y medallas se guardan en este navegador. No es una cuenta: usar el mismo apodo en otro dispositivo no recupera tu progreso.</p>';
+  // Con sesión iniciada (js/cuenta.js) mostramos el usuario; sin cuenta se juega igual.
+  const username = () => window.TA_CUENTA?.perfil?.username || "";
+  const profileNav = () => `<div class="profile-nav">${username() ? `<a class="back nickname" href="cuenta.html">${escape(username())}</a>` : ""}${round ? "" : '<button class="primary" data-action="quick-play">Jugar →</button>'}<button class="archive-button" data-action="medals">Mis campañas ↗</button></div>`;
+  const localNote = '<p class="local-note">Tus puntos y medallas se guardan en este navegador.</p>';
   const localCrest = slug => slug === "argentina" ? "escudos/argentina-bandera.png" : `escudos/${slug}.png`;
   const crest = (slug, name, className = "") => {
     const match = data?.matches.find(m => m.homeSlug === slug || m.awaySlug === slug);
@@ -137,9 +142,9 @@
   function showHome() {
     round = null;
     if (view !== "library") return showSetup();
-    app.innerHTML = `<div class="section-bar"><span class="eyebrow">CAMPAÑAS TRIBUNAPP</span>${profileNav()}</div>
-      <section class="hero"><div><h1>¿Cuánto sabés<br>de <span>fútbol argentino?</span></h1><div class="hero-tags"><span class="tag">30 CLUBES</span><a class="tag tag-link" href="#historical-campaigns">${catalog.length} CAMPAÑAS HISTÓRICAS</a><span class="tag">FORMACIÓN + BONUS</span></div></div><div class="crest-wall" aria-label="Los 30 clubes del torneo">${teams.map(team=>crest(team.slug,team.name)).join("")}</div></section>
-      <section class="mode-intro" aria-label="Cómo se juega"><div class="club-picker"><div><span class="eyebrow">UN PARTIDO, PASO A PASO</span><h2>Armá el once. Sumá con los bonus.</h2><p class="muted">La formación hace avanzar tu campaña. Después, resultado y goleadores son opcionales.</p></div></div><div class="mode-grid">${Object.entries(modes).sort(([a],[b])=>["formation","result","scorers"].indexOf(a)-["formation","result","scorers"].indexOf(b)).map(([mode,info],index)=>`<article class="mode-card mode-explainer">${modeImage(mode)}<div class="mode-body"><span class="eyebrow">${index===0?"01 · EL DESAFÍO":"0"+(index+1)+" · BONUS OPCIONAL"}</span><h3>${info.title}</h3><p>${info.description}</p></div></article>`).join("")}</div></section>
+    app.innerHTML = `<div class="section-bar"><span class="eyebrow">FUTBOLERO · TRIBUNAPP</span>${profileNav()}</div>
+      <section class="hero"><div><h1>Futbolero<br><span>¿te acordás del 11?</span></h1><div class="hero-tags"><span class="tag">30 CLUBES</span><a class="tag tag-link" href="#historical-campaigns">${catalog.length} CAMPAÑAS HISTÓRICAS</a><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="crest-wall" aria-label="Los 30 clubes del torneo">${teams.map(team=>crest(team.slug,team.name)).join("")}</div></section>
+      <section class="mode-intro" aria-label="Cómo se juega"><div class="club-picker"><div><span class="eyebrow">UN PARTIDO, PASO A PASO</span><h2>Hasta 19 puntos por partido</h2><p class="muted">El 11 hace avanzar tu campaña (11 puntos). Después, el resultado (4) y los goleadores (hasta 4) son opcionales.</p></div></div><div class="mode-grid">${Object.entries(modes).sort(([a],[b])=>["formation","result","scorers"].indexOf(a)-["formation","result","scorers"].indexOf(b)).map(([mode,info],index)=>`<article class="mode-card mode-explainer">${modeImage(mode)}<div class="mode-body"><span class="eyebrow">${index===0?"01 · EL DESAFÍO · 11 PTS":"0"+(index+1)+" · BONUS · "+(mode==="result"?"4 PTS":"HASTA 4 PTS")}</span><h3>${info.title}</h3><p>${info.description}</p></div></article>`).join("")}</div></section>
       <section id="tournaments" class="tournament-library" aria-label="Torneos argentinos"><div class="club-picker"><div><span class="eyebrow">EMPEZÁ POR ACÁ</span><h2>Torneos argentinos</h2></div></div><div class="tournament-card"><div><span class="eyebrow">255 PARTIDOS · 30 CLUBES</span><h3>Apertura 2026</h3><p class="muted">Seguí a tu equipo o recorré el torneo entero.</p><span class="tag">CLÁSICO · COMPLETO</span></div><div class="tournament-choice">${clubSelect()}<button class="primary" data-collection="apertura-2026">Elegir recorrido →</button></div></div></section>
       ${historicalLibrary()}${localNote}`;
   }
@@ -150,8 +155,8 @@
       <section class="hero campaign-hero"><div><span class="eyebrow">ELEGÍ TU RECORRIDO</span><h1>${escape(data.title)}</h1>${data.clubSlug ? "" : `<p>${escape(data.description)}</p>`}<div class="hero-tags"><span class="tag">${C.routeMatches(data.matches,scope,"complete").length} PARTIDOS JUGABLES</span><span class="tag">${escape(scopeName())}</span></div></div>${data.clubSlug ? crest(data.clubSlug,data.club,"campaign-crest") : ""}</section>
       ${data.clubSlug ? "" : `<div class="club-picker"><p class="muted">Jugá con tu club o con todos los equipos.</p>${clubSelect()}</div>`}
       <section aria-label="Recorrido"><div class="club-picker"><div><span class="eyebrow">01 · A TU RITMO</span><h2>¿Cómo querés jugar?</h2></div></div><div class="route-grid">${Object.keys(routes).map(key=>`<button class="route-card" data-route="${key}" aria-pressed="${selectedRoute===key}"><span class="route-name">${routes[key].title}</span> <strong>${C.routeMatches(data.matches,scope,key).length}</strong> <span>partidos</span></button>`).join("")}</div></section>
-      <div class="route-status ${stats.complete?"earned":""}" role="status"><strong>${stats.complete?"✓ Recorrido completado":routes[selectedRoute].title+" · "+stats.done+" de "+stats.total+" partidos"}</strong><span>Completá la formación de cada partido para ganar la medalla. Los bonus suman puntos extra.</span></div>
-      <section class="campaign-start"><div><span class="eyebrow">02 · A LA CANCHA</span><h2>${stats.complete?"Recorrido completo":"Tu próximo partido"}</h2><p class="muted">Primero, el once. Después, bonus opcionales de resultado y goleadores.</p></div><div class="campaign-start-actions"><button class="primary" data-action="campaign-play">${stats.complete?"Ver mis partidos":stats.done?"Continuar campaña":"Empezar campaña"} →</button><button class="back" data-action="archive">Mi archivo ↗</button></div></section>
+      <div class="route-status ${stats.complete?"earned":""}" role="status"><strong>${stats.complete?"✓ Recorrido completado":routes[selectedRoute].title+" · "+stats.done+" de "+stats.total+" partidos"}</strong><span>Completá el 11 de cada partido para ganar la medalla. Resultado y goleadores suman puntos extra.</span></div>
+      <section class="campaign-start"><div><span class="eyebrow">02 · A LA CANCHA</span><h2>${stats.complete?"Recorrido completo":"Tu próximo partido"}</h2><p class="muted">Primero, ¿te acordás del 11? Después, el resultado y los goleadores.</p></div><div class="campaign-start-actions"><button class="primary" data-action="campaign-play">${stats.complete?"Ver mis partidos":stats.done?"Continuar campaña":"Empezar campaña"} →</button><button class="back" data-action="archive">Mi archivo ↗</button></div></section>
       ${localNote}`;
   }
   function showQuickPlay() {
@@ -206,256 +211,319 @@
     });
     refresh();dialog.showModal();dialog.querySelector(`[data-quick-kind="${kind}"]`).focus();
   }
-  let pendingStart = null, profileReturnFocus = null;
-  function askNickname(next) {
-    pendingStart = next;
-    profileReturnFocus = document.activeElement;
-    let dialog = document.getElementById("nickname-dialog");
-    if (!dialog) {
-      dialog = document.createElement("dialog");dialog.id="nickname-dialog";dialog.className="nickname-dialog";
-      dialog.setAttribute("aria-labelledby","nickname-title");
-      dialog.innerHTML='<form id="nickname-form"><span class="eyebrow">TU LUGAR EN LA TRIBUNA</span><h2 id="nickname-title">¿Cómo te llamamos?</h2><p class="muted">Elegí un apodo para tu medallero. Sin email ni contraseña.</p><label for="nickname-input">Tu apodo</label><input id="nickname-input" name="nickname" maxlength="24" required autocomplete="nickname" placeholder="Ej. Fede del Bicho"><p class="local-note">Se guarda en este navegador. No crea una cuenta ni sincroniza otros dispositivos. Tu progreso anterior se conserva.</p><div class="dialog-actions"><button type="button" class="secondary" id="nickname-cancel">Volver</button><button class="primary">Guardar y seguir →</button></div></form>';
-      document.body.append(dialog);
-      dialog.querySelector("#nickname-cancel").addEventListener("click",()=>{ pendingStart=null;dialog.close(); });
-      dialog.addEventListener("cancel",()=>{pendingStart=null;});
-      dialog.addEventListener("close",()=>{profileReturnFocus?.focus({preventScroll:true});});
-      dialog.querySelector("form").addEventListener("submit",event=>{
-        event.preventDefault();
-        const input=dialog.querySelector("input");
-        if (!input.value.trim()) {input.setCustomValidity("Escribí un apodo.");input.reportValidity();return;}
-        profile.save({nickname:input.value});
-        const next=pendingStart;pendingStart=null;dialog.close();
-        if(next) next(); else if(view==="medals") showMedals(); else if(round) renderRound(); else showHome();
-      });
-      dialog.querySelector("input").addEventListener("input",event=>event.target.setCustomValidity(""));
-    }
-    dialog.querySelector("input").value=profile.get().nickname;
-    dialog.showModal();dialog.querySelector("input").focus();
+  // ---------- Camisetas ----------
+  const GK_DEFAULT = { camiseta: "#3c4252", cuello: "#111111", short: "#111111", medias: "#3c4252", numero: "#ffffff" };
+  const KIT_TYPES = { solid: null, stripesV: "bastones", stripesH: "aros", halves: "mitades", band: "franja", bandV: "franjaV", sash: "banda", sashR: "bandaR", svg: "v" };
+  function genericKit(slug) {
+    // Sin camiseta investigada: colores del club de hoy (js/kits.js) o gris neutro.
+    const k = window.KITS?.[slug];
+    if (!k) return { camiseta: "#8a93a6", short: "#2a2f3c", medias: "#8a93a6" };
+    const tipo = KIT_TYPES[k.type];
+    return { camiseta: k.colors[0], dibujo: tipo ? { tipo, color: k.colors[1] || k.colors[0], colores: k.colors, n: 7 } : null,
+      short: "#20242e", medias: k.colors[0] };
   }
+  function kitFor(match, side) {
+    const slug = match[side + "Slug"], camp = kits.campanas?.[data.id] || {};
+    const over = camp.partidos?.[match.id]?.[slug];
+    const id = over?.kit || camp.porDefecto?.[slug], base = id && kits.kits?.[id];
+    if (base) return { kit: base, gk: over?.arquero || base.arquero || GK_DEFAULT, nombre: base.nombre,
+      estado: over?.estado === "confirmado" ? "confirmado" : "aproximado", fuente: over?.fuente || base.fuente };
+    return { kit: genericKit(slug), gk: GK_DEFAULT, estado: "generico" };
+  }
+  const isKeeper = (player) => C.positionRank(player.pos) === 0;
+
+  // ---------- Partido ----------
   function start(matchId, bothTeams = false) {
-    if (!profile.get().nickname) return askNickname(()=>start(matchId,bothTeams));
-    profile.save({route:selectedRoute,mode:"formation"});
-    const seen=records(), options=C.eligible(matchId?scoped():routeGames(),scope,"formation");
-    const chosen=matchId ? options.find(m=>m.id===matchId) : options.find(m=>!seen.some(e=>e.matchId===m.id&&e.mode==="formation"));
-    if(!chosen) return showArchive();
-    const formationSides=C.formationSides(chosen,bothTeams?"all":scope);
-    const existing=seen.filter(e=>e.matchId===chosen.id), saved=existing.find(e=>e.mode==="formation" && (!bothTeams || !e.formationClub || e.formationClub==="all"));
-    const teamGames=new Set(seen.filter(e=>e.mode==="formation").map(e=>e.matchId)).size;
-    activity.start(data.id,scope,selectedRoute,"formation");
-    round={mode:"formation",match:chosen,points:saved?Math.max(0,saved.bestScore):0,solved:new Set(),hints:{},selected:[],eliminated:new Set(),scorerHints:0,
-      completed:!!saved,correct:saved?true:null,saved,formationSides,formationTotal:formationSides.reduce((n,side)=>n+chosen[side+"XI"].length,0),
-      showRival:false,rivalSeen:false,hideNumbers:scope!=="all"&&teamGames>=2,
-      resultRevealed:false,
-      scores:Object.fromEntries(existing.map(e=>[e.mode,Math.max(0,e.bestScore)]))};
-    if(saved) for(const side of formationSides) chosen[side+"XI"].forEach((p,i)=>round.solved.add(playerKey(side,i)));
-    app.innerHTML="";renderRound();focusMain();
+    profile.save({ route: selectedRoute, mode: "formation" });
+    const seen = records(), options = C.eligible(matchId ? scoped() : routeGames(), scope, "formation");
+    const chosen = matchId ? options.find(m => m.id === matchId) : options.find(m => !seen.some(e => e.matchId === m.id && e.mode === "formation"));
+    if (!chosen) return showArchive();
+    const formationSides = C.formationSides(chosen, bothTeams ? "all" : scope);
+    const existing = seen.filter(e => e.matchId === chosen.id),
+      saved = existing.find(e => e.mode === "formation" && (!bothTeams || !e.formationClub || e.formationClub === "all"));
+    activity.start(data.id, scope, selectedRoute, "formation");
+    round = { mode: "formation", match: chosen, points: saved ? Math.max(0, saved.bestScore) : 0,
+      solved: new Set(), revealed: new Set(), hints: {}, selectedKey: null, giveUpArmed: false,
+      selected: [], eliminated: new Set(), scorerHints: 0, scorerResult: null,
+      completed: !!saved, correct: saved ? true : null, saved, formationSides, both: bothTeams,
+      formationTotal: formationSides.reduce((n, side) => n + chosen[side + "XI"].length, 0),
+      showRival: false, rivalSeen: false, resultRevealed: C.resultRevealed(chosen, collectionRecords()),
+      scores: Object.fromEntries(existing.map(e => [e.mode, Math.max(0, e.bestScore)])),
+      details: Object.fromEntries(existing.filter(e => e.detail).map(e => [e.mode, e.detail])) };
+    if (saved) for (const side of formationSides) chosen[side + "XI"].forEach((p, i) => round.solved.add(playerKey(side, i)));
+    app.innerHTML = ""; renderRound(); focusMain();
   }
-  const matchPoints = () => round.points + Object.entries(round.scores).filter(([mode])=>mode!==round.mode).reduce((n,[,points])=>n+points,0);
+  const matchPoints = () => round.points + Object.entries(round.scores).filter(([mode]) => mode !== round.mode).reduce((n, [, points]) => n + points, 0);
   function beginBonus(mode) {
-    if(!round.completed || !pending(round.match).includes(mode) || mode==="formation") return;
-    round.mode=mode;round.points=0;round.completed=false;round.correct=null;round.saved=null;round.skipped=false;
-    round.selected=[];round.eliminated=new Set();round.scorerHints=0;round.scorerResult=null;
-    if(mode==="scorers") round.resultRevealed=true;
-    renderRound();focusMain();
+    if (!round.completed || !pending(round.match).includes(mode) || mode === "formation") return;
+    round.mode = mode; round.points = 0; round.completed = false; round.correct = null; round.saved = null; round.skipped = false;
+    round.selected = []; round.eliminated = new Set(); round.scorerHints = 0; round.scorerResult = null;
+    if (mode === "scorers") round.resultRevealed = true;
+    renderRound(); focusMain();
   }
   function skipResult() {
-    if(!round || !((round.completed&&pending(round.match).includes("result")) || (round.mode==="result"&&!round.completed))) return;
-    round.mode="result";round.points=0;round.completed=false;complete(false,true);
-    if(pending(round.match).includes("scorers")) beginBonus("scorers");
-    else renderRound("Resultado revelado. Conservás todos los puntos de tu formación.");
+    if (!round || !((round.completed && pending(round.match).includes("result")) || (round.mode === "result" && !round.completed))) return;
+    round.mode = "result"; round.points = 0; round.completed = false; complete(false, true);
+    if (pending(round.match).includes("scorers")) beginBonus("scorers");
+    else renderRound("Resultado revelado. Conservás todos los puntos del 11.");
   }
   function revealResult() {
-    if(!round || round.mode!=="formation" || round.resultRevealed) return;
-    // Revealing the score resolves only that bonus, never the unfinished lineup.
-    const existing=collectionRecords().find(e=>e.matchId===round.match.id&&e.mode==="result");
-    const entry=existing || progress.save(data.id,round.match.id,"result",0,data.version,scope,"all",{skipped:true,flowVersion:2});
-    round.scores.result=Math.max(0,entry.bestScore);
-    round.resultRevealed=true;
-    renderRound("Resultado revelado. No suma ni resta puntos. "+(round.completed?"Podés seguir con el bonus de goleadores si está disponible.":"Seguí completando la formación; después vienen los bonus pendientes."));
+    if (!round || round.mode !== "formation" || round.resultRevealed) return;
+    // Ver el resultado cierra solo ese bonus (0 puntos), nunca el once sin terminar.
+    const existing = collectionRecords().find(e => e.matchId === round.match.id && e.mode === "result");
+    const entry = existing || progress.save(data.id, round.match.id, "result", 0, data.version, scope, "all", { skipped: true, detail: "revelado" });
+    round.scores.result = Math.max(0, entry.bestScore);
+    if (!existing) round.details.result = "revelado";
+    round.resultRevealed = true;
+    renderRound("Resultado a la vista: ese bonus ya no suma. " + (round.completed ? "Podés seguir con los goleadores si están disponibles." : "Seguí con el 11."));
   }
   const playerKey = (side, index) => `${side}-${index}`;
   const playerName = (player) => player.accepted_answers?.[0] || player.name;
-  const hiddenNumber = (player) => round.hideNumbers && player.n != null && player.n !== "";
-  const collectionRecords = () => progress.list().filter(e=>e.collectionId===data.id);
+  const collectionRecords = () => progress.list().filter(e => e.collectionId === data.id);
   const pending = (match) => C.pendingModes(match, records(), collectionRecords());
-  function bonusButtons(match) {
-    const next=pending(match)[0];
-    if(next==="result") return `<div class="bonus-offer"><p>Tu formación ya cuenta. ¿Sumamos puntos extra?</p><div class="completion-actions"><button class="primary" data-bonus="result">Bonus resultado · hasta +20</button><button class="back" data-action="skip-result">${C.eligible([match],"all","scorers").length?"Omitir resultado e ir a goleadores →":"Ver resultado · 0 puntos"}</button></div></div>`;
-    if(next==="scorers") return '<div class="bonus-offer"><p>La planilla está completa. Ahora podés sumar con los autores de los goles.</p><button class="primary" data-bonus="scorers">Jugar bonus goleadores · hasta +20</button></div>';
-    if(records().some(e=>e.matchId===match.id&&e.mode==="scorers")) return '<p class="muted">Ya jugaste el bonus de goleadores de este partido. Tus puntos están guardados.</p>';
-    return `<p class="muted">${round.resultRevealed&&!match.scorers.length?"Este partido terminó sin goles: no tiene bonus de goleadores.":"No hay bonus de goleadores disponible para esta ficha."}</p>`;
-  }
-  function stageTrail() {
-    const played=records().filter(e=>e.matchId===round.match.id);
-    return `<ol class="stage-trail" aria-label="Etapas del partido">${["formation","result","scorers"].map((mode,i)=>{
-      const entry=played.find(e=>e.mode===mode), exposed=mode==="result"&&C.resultRevealed(round.match,collectionRecords())&&!entry, unavailable=mode==="scorers"&&round.resultRevealed&&!C.eligible([round.match],"all","scorers").length;
-      return `<li class="${round.mode===mode?"active ":""}${entry||exposed?"done":""} ${unavailable?"unavailable":""}" ${round.mode===mode?'aria-current="step"':""}><span class="stage-number" aria-hidden="true">${entry||exposed?"✓":i+1}</span><span>${mode==="formation"?"Formación":mode==="result"?"Resultado":"Goleadores"}<small>${unavailable?(round.match.scorers.length?"No disponible":"Sin goles"):exposed?"Ya jugado":entry?.skipped?"Revelado · 0 pts":entry?"Jugado":mode==="formation"?"Avance de campaña":"Bonus opcional"}</small></span></li>`;
-    }).join("")}</ol>`;
-  }
-  function completionPanel(status) {
-    if(!round.completed) return "";
-    const title=round.mode==="formation"?"Planilla completa":round.skipped?"Bonus omitido":round.mode==="scorers"&&!round.correct?`${round.scorerResult?.matched||0} de ${round.match.scorers.length} goles acertados`:round.correct?"¡Lo tenías guardado!":"Esta vez no sumaste bonus";
-    const hasBonus=pending(round.match).length>0;
-    return `<section tabindex="-1" class="completion ${round.correct?"success":"neutral"}"><h2>${title}</h2><p><strong>+${round.points} puntos</strong> ${round.mode==="formation"?"por la formación":"en este bonus"}. Total del partido: <strong>${matchPoints()} puntos</strong>.</p><div class="points-breakdown">${["formation","result","scorers"].filter(mode=>Object.hasOwn(round.scores,mode)).map(mode=>`<span>${mode==="formation"?"Formación":mode==="result"?"Resultado":"Goleadores"} <b>${round.scores[mode]} pts</b></span>`).join("")}</div>${round.mode==="scorers"?`<p class="goal-summary">Goleadores: ${escape(round.match.scorers.join(", "))}.</p>`:""}${status.complete?`<p class="medal-earned">✓ Completaste ${routes[selectedRoute].title}. Los bonus siguen siendo opcionales.</p>`:""}${bonusButtons(round.match)}<div class="completion-actions">${hasBonus?'<button class="back" data-action="skip-bonuses">Continuar sin los bonus pendientes →</button>':`<button class="primary" data-action="next">${status.complete?"Ver mi medalla":"Siguiente partido"} →</button>`}</div></section>`;
-  }
-  function playerRow(player, side, index, reference = false) {
-    const key = playerKey(side, index),
-      solved = round.solved.has(key),
-      level = round.hints[key];
-    player = { ...player, name: playerName(player) };
-    const number = !reference && hiddenNumber(player) && level === undefined && !solved ? "—" : (player.n ?? "—");
-    const letterHint = level === undefined || (hiddenNumber(player) && level === 0)
-      ? "" : mask(player.name, Math.max(0, level - (hiddenNumber(player) ? 1 : 0)));
-    return `<li class="player-row ${solved ? "solved" : ""}" data-player="${key}"><span class="shirt-number">${escape(number)}</span>${reference || solved || round.mode !== "formation" ? `<span class="player-name">${escape(player.name)}</span>${solved ? '<span class="solved-mark">✓</span>' : ""}` : `<form data-player-form="${key}"><div class="entry-wrap"><label class="sr-only" for="guess-${key}">Apellido del jugador ${index + 1} de ${escape(side === "home" ? round.match.home : round.match.away)}</label><input id="guess-${key}" name="answer" class="${letterHint ? "hint-placeholder" : ""}" placeholder="${escape(letterHint || "Apellido del jugador")}" title="${escape(letterHint || "Apellido del jugador")}" aria-label="Apellido del jugador ${index + 1}${letterHint ? `, pista: ${escape(letterHint)}` : ""}" autocomplete="off" autocapitalize="words" spellcheck="false" required></div><button class="check-answer" aria-label="Comprobar jugador ${index + 1}" title="Comprobar">✓</button></form><button class="player-hint" data-hint="${key}" title="Pedir una pista para este jugador" aria-label="Pista para jugador ${index + 1}">?</button>`}</li>`;
-  }
-  function mask(name, count) {
-    const letters = [...name],
-      positions = letters
-        .map((letter, index) => (/[\p{L}\p{N}]/u.test(letter) ? index : -1))
-        .filter((index) => index >= 0),
-      order = [];
-    while (positions.length) {
-      order.push(positions.shift());
-      if (positions.length) order.push(positions.pop());
-    }
-    const visible = new Set(order.slice(0, count));
-    return letters
-      .map((letter, index) => (!/[\p{L}\p{N}]/u.test(letter) || visible.has(index) ? letter : "_"))
-      .join(" ");
-  }
-  function scorerRow(candidate) {
-    candidate = { ...candidate, name: playerName(candidate) };
-    const count = round.selected.filter((id) => id === candidate.id).length,
-      actual = C.actualScorers(round.match).filter((id) => id === candidate.id).length;
-    return `<li class="player-row ${round.eliminated.has(candidate.id) && !round.completed ? "eliminated" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : ""}"><span class="shirt-number">${escape(candidate.n ?? "—")}</span><button class="goal-pick ${count ? "selected" : ""}" data-goal="${escape(candidate.id)}" ${round.completed ? "disabled" : ""}><span class="player-name">${escape(candidate.name)}</span><b>${round.completed ? (actual ? `⚽ ×${actual}` : count ? "✕" : "") : count ? `⚽ ×${count}` : "+"}</b></button>${count && !round.completed ? `<button class="undo-goal" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</li>`;
-  }
-  function sheet(side, reference = false) {
-    const match = round.match,
-      name = match[side],
-      slug = match[side + "Slug"],
-      players = match[side + "XI"];
-    let body = C.orderedLineup(players).map(({player, index}) => playerRow(player, side, index, reference)).join("");
-    if (round.mode === "result" && match.availability?.formation === false)
-      body = '<li class="player-row muted">La formación completa no está disponible en esta ficha. Podés jugar a recordar el resultado.</li>';
-    if (round.mode === "scorers") {
-      const candidates = C.orderedLineup(C.scorerCandidates(match).filter((player) => player.team === name)).map(row=>row.player);
-      body = candidates
-        .filter((player) => !player.substitute && !player.rosterUnknown)
-        .map(scorerRow)
-        .join("");
-      const subs = candidates.filter((player) => player.substitute),
-        others = candidates.filter((player) => player.rosterUnknown);
-      const substituteScored = C.scorerCandidates(match).some(player => player.substitute && C.actualScorers(match).includes(player.id));
-      if (subs.length && substituteScored)
-        body += `<li class="sub-heading">SUPLENTES</li>${subs.map(scorerRow).join("")}`;
-      if (others.length)
-        body += `<li class="sub-heading">OTROS JUGADORES DE LA FICHA</li>${others.map(scorerRow).join("")}`;
-    }
-    return `<section class="team-sheet"><div class="sheet-title">${crest(slug, "")}<h2>${escape(name)}</h2><span>${reference ? "REFERENCIA" : round.mode === "scorers" ? "PLANILLA" : "ONCE INICIAL"}</span></div><ol class="player-list">${body}</ol></section>`;
-  }
-  function formationSheets() {
-    if (round.mode !== "formation" || round.formationSides.length === 2) return `<div class="sheets">${sheet("home")}${sheet("away")}</div>`;
-    const side=round.formationSides[0], rival=side==="home"?"away":"home";
-    const showcase=round.match.id==="espn-528144" && !round.completed && !round.solved.size && !Object.keys(round.hints).length && !round.rivalSeen;
-    return `<div class="lineup-toolbar"><span class="muted">Tu once · ${escape(round.match[side])}</span><div><button class="secondary" data-action="toggle-rival" aria-expanded="${round.showRival}" aria-controls="rival-sheet">${round.showRival?"Ocultar rival":"Ver rival"}</button>${showcase?'<button class="text-button" data-action="both-teams">Final de Madrid: jugar ambos once →</button>':""}</div></div><div class="sheets ${round.showRival?"with-rival":"single-team"}">${sheet(side)}<div id="rival-sheet" ${round.showRival?"":"hidden"}>${round.showRival?sheet(rival,true):""}</div></div>${round.showRival?'<p class="rival-note muted">El rival es una referencia: no tenés que completarlo ni consume ayudas o puntos.</p>':""}`;
-  }
-  function renderRound(message = "", tone = "") {
-    const match = round.match,
-      info = modes[round.mode];
-    const drafts = {};
-    app.querySelectorAll("[data-player-form] input").forEach((input) => {
-      drafts[input.id] = input.value;
-    });
-    const activeId = document.activeElement?.id;
-    const activeButton = document.activeElement?.closest("button");
-    const focusAction = activeButton
-      ? ["hint", "goal", "undo", "action"]
-          .map((key) => [key, activeButton.dataset[key]])
-          .find(([, value]) => value !== undefined)
-      : null;
-    const rules =
-      round.mode === "formation"
-        ? `Completá ${round.formationSides.length===1 ? `los ${round.formationTotal} apellidos de ${escape(match[round.formationSides[0]])}` : "los dos once: 22 apellidos"}. Sin ayuda: 3 puntos por jugador; primera ayuda: 2; segunda: 1; desde la tercera: 0. También vale 0 si se revelan dos letras o la mitad del apellido. Equivocarte no resta. ${round.hideNumbers ? "Desde tu tercer partido con este club, la primera pista revela el dorsal, si está disponible." : "Tocá ? al lado de un jugador para pedir una pista."}`
-        : round.mode === "scorers"
-          ? "Tocá un jugador una vez por cada gol. Cada gol acertado suma una parte de los 20 puntos; con ayudas, el máximo baja a 14, 8 o 0. Equivocarte no resta."
-          : "Recordá el marcador final (incluye alargue, no la tanda de penales). Exacto: +20 puntos. Si no acertás, el bonus vale 0.";
-    const status = routeStats();
-    const newlyCompleted=round.completed&&!app.querySelector(".completion");
-    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← Volver a la campaña</button>${profileNav()}</div><div class="game-top"><div><span class="eyebrow">${escape(data.title)} · ${escape(scopeName())}</span><h1>${info.title}</h1></div><div class="points" aria-label="Puntos de esta partida">${matchPoints()} pts · partido</div></div>
-      <div class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos terminados${status.complete ? " · ✓ Medalla obtenida" : ""}</span><button class="back" data-action="archive">Mi archivo ↗</button></div>
-      ${stageTrail()}<section class="match-board" aria-label="Partido"><p class="match-date">${escape(match.date)}</p><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div>${round.mode==="formation"&&!round.resultRevealed?'<button class="reveal-result" data-action="reveal-result">Ver resultado <span>· sin puntos por este bonus</span></button>':""}<p class="venue">${escape(match.stadium)}${round.resultRevealed ? ` · ${escape(match.zone)}` : ""}</p></section>
-      <p class="rules-strip">${rules}</p>
-      ${round.mode === "result" && !round.completed ? `<form id="result-form" class="result-form"><div class="result-inputs"><label><span>${escape(match.home)}</span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.home)}"></label><span class="result-separator" aria-hidden="true">—</span><label><span>${escape(match.away)}</span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.away)}"></label></div><button class="primary">Confirmar resultado</button></form>` : ""}
-      <p class="notice ${tone}" id="game-message" role="status" aria-live="polite">${escape(message || (round.mode === "formation" ? `${round.solved.size} / ${round.formationTotal} apellidos encontrados` : round.mode === "scorers" ? `${round.selected.length} / ${match.scorers.length} goles elegidos` : "Tu formación ya está completa. Este bonus es opcional."))}</p>
-      ${completionPanel(status)}
-      ${round.mode==="result"?"":formationSheets()}
-      ${round.completed?"":`<div class="game-actions">${round.mode === "scorers" ? `<button class="secondary" data-action="scorer-hint" ${C.scorerHintPlan(match,round.eliminated,round.scorerHints).length?"":"disabled"}>? Ayuda (${round.scorerHints}/3)</button><span class="muted">Bonus máximo: ${C.scoreScorers(C.actualScorers(match),match,round.scorerHints).score} puntos</span><button class="primary" data-action="confirm-scorers" ${round.selected.length!==match.scorers.length?"disabled":""}>Confirmar goleadores</button>`:round.mode==="formation"?`<span class="muted">${round.solved.size} / ${round.formationTotal} apellidos</span>`:'<button class="back" data-action="skip-result">Omitir bonus y revelar resultado →</button>'}<button class="secondary" data-action="next">${round.mode==="formation"?"Saltar partido":"Siguiente partido"} →</button></div>`}`;
-    for (const [id, value] of Object.entries(drafts)) {
-      const input = document.getElementById(id);
-      if (input) input.value = value;
-    }
-    if (activeId && document.getElementById(activeId))
-      document.getElementById(activeId).focus({ preventScroll: true });
-    else if (focusAction) {
-      const [key, value] = focusAction;
-      const target = [...app.querySelectorAll("button")].find(
-        (button) =>
-          button.dataset[key] === value && !button.disabled && !button.closest(".eliminated"),
-      );
-      (target || app.querySelector(".completion button") || app).focus({ preventScroll: true });
-    }
-    if(newlyCompleted) {
-      const panel=app.querySelector(".completion");panel.focus({preventScroll:true});panel.scrollIntoView({block:"start"});
-    }
-  }
-  function complete(correct, skipped = false) {
-    if (round.completed) return;
-    round.completed = true;
-    round.correct = correct;
-    round.skipped = skipped;
-    round.scores[round.mode] = round.points;
-    if(round.mode!=="formation") round.resultRevealed=true;
-    const formationClub=round.formationSides.length===1?round.match[round.formationSides[0]+"Slug"]:"all";
-    round.saved = progress.save(data.id, round.match.id, round.mode, round.points, data.version, scope, formationClub, {skipped,flowVersion:2});
-  }
-  function activePlayer(key) {
-    const [side,index]=key.split("-");
-    return round.mode==="formation" && round.formationSides.includes(side) && /^\d+$/.test(index) && Number(index)<round.match[side+"XI"].length;
-  }
+  const otherSide = (side) => side === "home" ? "away" : "home";
   function getPlayer(key) {
     const [side, index] = key.split("-");
     return round.match[side + "XI"][Number(index)];
   }
-  function hint(key) {
-    if (round.completed || !activePlayer(key) || round.solved.has(key)) return;
-    const raw = getPlayer(key),
-      player = { ...raw, name: playerName(raw) },
-      level = round.hints[key] === undefined ? 0 : round.hints[key] + 1;
+  function activeKeys() {
+    return round.formationSides.flatMap(side => round.match[side + "XI"].map((p, i) => playerKey(side, i)));
+  }
+  const openKeys = () => activeKeys().filter(key => !round.solved.has(key) && !round.revealed.has(key));
+  const foundCount = () => round.solved.size + round.revealed.size;
+  // Para compartir: 🟩 sin pistas · 🟨 con una · ⬜ dos o más, o revelado. En orden de cancha.
+  function squares() {
+    return round.formationSides.map(side => {
+      const xi = round.match[side + "XI"], layout = C.pitchLayout(xi);
+      const order = layout.spots.length ? layout.spots.slice().sort((a, b) => b.y - a.y || a.x - b.x).map(s => s.index) : xi.map((p, i) => i);
+      return order.map(i => { const key = playerKey(side, i), h = round.hints[key] || 0;
+        return round.revealed.has(key) || h >= 2 ? "⬜" : h === 1 ? "🟨" : "🟩"; }).join("");
+    }).join(" ");
+  }
+  function bonusButtons(match) {
+    const next = pending(match)[0];
+    if (next === "result") return `<div class="bonus-offer"><p>¿Te acordás cómo terminó?</p><div class="completion-actions"><button class="primary" data-bonus="result">Resultado · hasta +4</button><button class="back" data-action="skip-result">Saltear el resultado →</button></div></div>`;
+    if (next === "scorers") return `<div class="bonus-offer"><p>¿Quién hizo los goles?</p><button class="primary" data-bonus="scorers">Goleadores · hasta +${C.scorerMax(match)}</button></div>`;
+    if (records().some(e => e.matchId === match.id && e.mode === "scorers")) return "";
+    return round.resultRevealed && !match.scorers.length ? '<p class="muted">Terminó sin goles: no hay ronda de goleadores.</p>' : "";
+  }
+  function stageTrail() {
+    const played = records().filter(e => e.matchId === round.match.id);
+    return `<ol class="stage-trail" aria-label="Etapas del partido">${["formation", "result", "scorers"].map((mode, i) => {
+      const entry = played.find(e => e.mode === mode), unavailable = mode === "scorers" && round.resultRevealed && !C.eligible([round.match], "all", "scorers").length;
+      const label = modes[mode].short, max = mode === "formation" ? round.formationTotal : mode === "result" ? 4 : round.resultRevealed ? C.scorerMax(round.match) : 4;
+      return `<li class="${round.mode === mode ? "active " : ""}${entry ? "done" : ""} ${unavailable ? "unavailable" : ""}" ${round.mode === mode ? 'aria-current="step"' : ""}><span class="stage-number" aria-hidden="true">${entry ? "✓" : i + 1}</span><span>${label}<small>${unavailable ? "Sin goles" : entry?.skipped ? (entry.detail === "revelado" ? "Revelado" : "Salteado") : entry ? `${Math.max(0, entry.bestScore)} de ${max} pts` : `hasta ${max} pts`}</small></span></li>`;
+    }).join("")}</ol>`;
+  }
+  function shareText() {
+    const m = round.match, phase = C.phaseName(m.zone), lines = [`Futbolero ⚽ ${data.title}`];
+    lines.push(`${phase ? phase + " · " : ""}${m.home} ${round.resultRevealed ? `${m.homeGoals}-${m.awayGoals}` : "vs"} ${m.away}`);
+    const xi = round.scores.formation, sq = round.details.formation || "";
+    if (xi !== undefined) lines.push(`${modes.formation.title} ${xi}/${round.formationTotal} ${sq}`.trim());
+    if (round.scores.result !== undefined) { const d = round.details.result; lines.push(`Resultado: ${d === "exacto" ? "exacto ✅ +4" : d === "ganador" ? "acerté el ganador ✔️ +1" : d === "salteado" || d === "revelado" ? "—" : "no 🙈"}`); }
+    if (round.scores.scorers !== undefined) lines.push(`Goleadores: ${round.details.scorers || ""} (+${round.scores.scorers})`);
+    lines.push(`Total: ${matchPoints()} de ${C.matchMax(m, round.formationSides, round.resultRevealed)} pts`);
+    lines.push(`${location.origin}/futbolero?collection=${encodeURIComponent(data.id)}`);
+    return lines.join("\n");
+  }
+  async function share() {
+    const text = shareText();
+    try {
+      if (navigator.share) { await navigator.share({ text }); return; }
+      await navigator.clipboard.writeText(text);
+      renderRound("Copiamos tu resultado. Pegalo donde quieras.", "good");
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      renderRound("No pudimos compartir desde este navegador.", "bad");
+    }
+  }
+  function completionPanel(status) {
+    if (!round.completed) return "";
+    const total = matchPoints(), max = C.matchMax(round.match, round.formationSides, round.resultRevealed);
+    const perfect = round.details.formation && !/[🟨⬜]/u.test(round.details.formation) && round.scores.formation === round.formationTotal;
+    const title = round.mode === "formation" ? (perfect ? "¡Once perfecto!" : `${round.scores.formation} de ${round.formationTotal}`) :
+      round.skipped ? "Salteado" : round.mode === "scorers" ? `${round.scorerResult?.matched ?? 0} de ${round.match.scorers.length} goles` :
+      round.details.result === "exacto" ? "¡Resultado exacto!" : round.details.result === "ganador" ? "Acertaste el ganador" : "Esta vez no";
+    const hasBonus = pending(round.match).length > 0;
+    const chips = ["formation", "result", "scorers"].filter(mode => Object.hasOwn(round.scores, mode))
+      .map(mode => `<span>${modes[mode].short} <b>${round.scores[mode]}</b></span>`).join("");
+    return `<section tabindex="-1" class="completion ${round.correct ? "success" : "neutral"}"><h2>${title}</h2>${perfect && round.mode === "formation" ? '<p class="perfect-badge">🏅 Once perfecto · los 11 sin pistas</p>' : ""}<div class="points-breakdown">${chips}<span class="total">Total <b>${total} / ${max}</b></span></div>${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(round.match.scorers.join(", "))}.</p>` : ""}${status.complete ? `<p class="medal-earned">✓ Completaste el recorrido ${routes[selectedRoute].title}.</p>` : ""}${bonusButtons(round.match)}<div class="completion-actions"><button class="secondary" data-action="share">Compartir ↗</button>${hasBonus ? '<button class="back" data-action="skip-bonuses">Siguiente partido sin bonus →</button>' : `<button class="primary" data-action="next">${status.complete ? "Ver mi medalla" : "Siguiente partido"} →</button>`}</div></section>`;
+  }
+
+  // ---------- Cancha ----------
+  function figureLabel(player, key, view) {
+    const name = playerName(player);
+    if (view !== "play") return `<span class="fig-name">${escape(player.name)}</span>`;
+    if (round.solved.has(key)) return `<span class="fig-name ok">${escape(player.name)}</span>`;
+    if (round.revealed.has(key)) return `<span class="fig-name given">${escape(player.name)}</span>`;
+    const level = round.hints[key] || 0;
+    return level ? `<span class="fig-name hint">${escape(C.hintMask(name, level))}</span>` : '<span class="fig-name empty">?</span>';
+  }
+  function figure(player, side, index, view, spot) {
+    const key = playerKey(side, index), info = kitFor(round.match, side), keeper = isKeeper(player);
+    const kit = keeper ? info.gk : info.kit;
+    const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%"` : "";
+    if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, kit, style);
+    const solved = round.solved.has(key) || round.revealed.has(key);
+    const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
+    return `<div class="fig ${view === "play" && round.selectedKey === key ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
+      ? `<button type="button" class="fig-main" data-select="${key}" aria-label="${escape(label)}" aria-pressed="${round.selectedKey === key}">${kitFiguraSVG(kit, { numero: player.n })}</button>`
+      : `<span class="fig-main" role="img" aria-label="${escape(label)}">${kitFiguraSVG(kit, { numero: player.n })}</span>`}${figureLabel(player, key, view)}</div>`;
+  }
+  function scorerFigure(candidate, kit, style = "") {
+    const count = round.selected.filter(id => id === candidate.id).length,
+      actual = C.actualScorers(round.match).filter(id => id === candidate.id).length,
+      out = round.eliminated.has(candidate.id) && !round.completed;
+    const badge = round.completed ? (actual ? `<b class="goal-badge ok">⚽${actual > 1 ? "×" + actual : ""}</b>` : count ? '<b class="goal-badge bad">✕</b>' : "")
+      : count ? `<b class="goal-badge">⚽${count > 1 ? "×" + count : ""}</b>` : "";
+    return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit, { numero: candidate.n })}${badge}</button><span class="fig-name">${escape(candidate.name)}</span>${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
+  }
+  function kitNote(side) {
+    const info = kitFor(round.match, side);
+    const text = info.estado === "confirmado" ? `Ropa de este partido (${escape(info.nombre)})` : info.estado === "aproximado" ? `Ropa aproximada: ${escape(info.nombre)}, sin confirmar para este partido` : "Colores del club (todavía sin la camiseta de la época)";
+    return `<p class="kit-note ${info.estado}">👕 ${text}</p>`;
+  }
+  function pitch(side, view = "play") {
+    const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi);
+    const head = `<div class="pitch-head">${crest(match[side + "Slug"], "")}<h2>${escape(match[side])}</h2><span>${view === "reference" ? "RIVAL · REFERENCIA" : view === "scorers" ? "TITULARES" : "ONCE INICIAL"}</span></div>`;
+    const figures = layout.mode === "unknown"
+      ? `<div class="pitch-grid">${xi.map((p, i) => figure(p, side, i, view)).join("")}</div>`
+      : xi.map((p, i) => figure(p, side, i, view, layout.spots.find(s => s.index === i))).join("");
+    let bench = "";
+    if (view === "scorers") {
+      const candidates = C.scorerCandidates(match).filter(p => p.team === match[side]);
+      const subs = (match[side + "Subs"] || []).map(p => ({ ...p, id: match[side] + "|" + p.name, team: match[side] }));
+      const others = candidates.filter(p => p.rosterUnknown);
+      const info = kitFor(match, side);
+      if (subs.length) bench += `<div class="bench"><span class="eyebrow">INGRESARON</span><div class="bench-row">${subs.map(p => scorerFigure(p, isKeeper(p) ? info.gk : info.kit)).join("")}</div></div>`;
+      if (others.length) bench += `<div class="bench"><span class="eyebrow">OTROS DE LA FICHA</span><div class="bench-row">${others.map(p => scorerFigure(p, info.kit)).join("")}</div></div>`;
+    }
+    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${layout.mode === "lines" ? '<p class="kit-note">Posiciones por línea: la fuente dice defensor, volante o delantero, no el puesto exacto.</p>' : layout.mode === "unknown" ? '<p class="kit-note">La fuente no trae los puestos: los once, sin ubicar en la cancha.</p>' : ""}${kitNote(side)}${bench}</section>`;
+  }
+  function pitches() {
+    const match = round.match;
+    if (round.mode === "scorers") return `<div class="pitches two">${pitch("home", "scorers")}${pitch("away", "scorers")}</div>`;
+    if (round.mode === "result") return `<div class="pitches">${round.formationSides.map(side => pitch(side, "reference")).join("")}</div>`;
+    if (round.formationSides.length === 2) return `<div class="pitches two">${pitch("home")}${pitch("away")}</div>`;
+    const side = round.formationSides[0], rival = otherSide(side);
+    return `<div class="pitches ${round.showRival ? "two" : ""}">${pitch(side)}${round.showRival ? pitch(rival, "reference") : ""}</div>`;
+  }
+  function guessBar() {
+    if (round.mode !== "formation" || round.completed) return "";
+    const key = round.selectedKey, player = key && getPlayer(key);
+    const showcase = round.match.id === "espn-528144" && round.formationSides.length === 1 && !round.solved.size && !Object.keys(round.hints).length && !round.rivalSeen;
+    return `<form id="guess-form" class="guess-form" autocomplete="off"><label class="sr-only" for="guess-input">Apellido de un jugador del once</label><input id="guess-input" name="answer" placeholder="Escribí un apellido…" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button></form>
+      <div class="guess-tools"><button type="button" class="secondary" data-action="hint">💡 Pista${player ? ` · ${player.n != null ? "#" + escape(player.n) : "elegido"}` : ""}</button>${round.formationSides.length === 1 ? `<button type="button" class="secondary" data-action="toggle-rival" aria-expanded="${round.showRival}">${round.showRival ? "Ocultar rival" : "Ver rival"}</button>` : ""}<button type="button" class="back" data-action="give-up">${round.giveUpArmed ? "¿Seguro? Mostrar los que faltan" : "Me rindo"}</button>${showcase ? '<button type="button" class="text-button" data-action="both-teams">Final de Madrid: jugar los dos once →</button>' : ""}</div>`;
+  }
+  function renderRound(message = "", tone = "") {
+    const match = round.match, info = modes[round.mode];
+    const draft = document.getElementById("guess-input")?.value || "";
+    const hadFocus = document.activeElement?.id === "guess-input";
+    const activeButton = document.activeElement?.closest("button");
+    const focusAction = activeButton ? ["select", "goal", "undo", "action", "bonus"].map(key => [key, activeButton.dataset[key]]).find(([, value]) => value !== undefined) : null;
+    const rules = round.mode === "formation"
+      ? `Encontrá ${round.formationSides.length === 1 ? `a los ${round.formationTotal} de ${escape(match[round.formationSides[0]])}` : "a los 22"}: escribí cada apellido en la caja. 1 punto por jugador, aunque hayas usado una pista; con dos pistas ya no suma. Tocá una camiseta para pedir la pista de ese jugador.`
+      : round.mode === "scorers"
+        ? `Tocá al autor de cada gol (una vez por gol). 1 punto por gol acertado, hasta ${C.scorerMax(match)}. Cada ayuda baja ese máximo en 1.`
+        : "¿Cómo terminó? Con alargue, sin penales. Exacto: +4. Si solo acertás el ganador o el empate: +1.";
+    const status = routeStats();
+    const newlyCompleted = round.completed && !app.querySelector(".completion");
+    const phase = C.phaseName(match.zone);
+    const counter = round.mode === "formation" ? `${foundCount()} / ${round.formationTotal} · ${round.points} pts` : round.mode === "scorers" ? `${round.selected.length} / ${match.scorers.length} goles` : "";
+    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← Volver a la campaña</button>${profileNav()}</div><div class="game-top"><div><span class="eyebrow">FUTBOLERO · ${escape(data.title)}</span><h1>${info.title}</h1></div><div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div></div>
+      <div class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span><button class="back" data-action="archive">Mi archivo ↗</button></div>
+      ${stageTrail()}<section class="match-board" aria-label="Partido"><p class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</p><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div>${round.mode === "formation" && !round.resultRevealed ? '<button class="reveal-result" data-action="reveal-result">Ver resultado <span>· ese bonus deja de sumar</span></button>' : ""}<p class="venue">${escape(match.stadium)}</p></section>
+      <p class="rules-strip">${rules}</p>
+      ${round.mode === "result" && !round.completed ? `<form id="result-form" class="result-form"><div class="result-inputs"><label><span>${escape(match.home)}</span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.home)}"></label><span class="result-separator" aria-hidden="true">—</span><label><span>${escape(match.away)}</span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.away)}"></label></div><button class="primary">Confirmar resultado</button></form>` : ""}
+      ${completionPanel(status)}
+      ${guessBar()}
+      <div class="round-status"><p class="notice ${tone}" id="game-message" role="status" aria-live="polite">${escape(message || (round.mode === "formation" ? (round.completed ? "El 11 está completo." : "Escribí un apellido y apretá Enter.") : round.mode === "scorers" ? "Elegí un jugador por cada gol." : "Tu 11 ya cuenta. Este bonus es opcional."))}</p>${counter ? `<span class="counter">${counter}</span>` : ""}</div>
+      ${pitches()}
+      ${round.completed ? "" : `<div class="game-actions">${round.mode === "scorers" ? `<button class="secondary" data-action="scorer-hint" ${C.scorerHintPlan(match, round.eliminated, round.scorerHints).length ? "" : "disabled"}>💡 Ayuda (${round.scorerHints}/3)</button><span class="muted">Máximo: ${C.scoreScorers(C.actualScorers(match), match, round.scorerHints).cap} pts</span><button class="primary" data-action="confirm-scorers" ${round.selected.length !== match.scorers.length ? "disabled" : ""}>Confirmar goleadores</button>` : round.mode === "result" ? '<button class="back" data-action="skip-result">Saltear y ver el resultado →</button>' : ""}<button class="secondary" data-action="next">${round.mode === "formation" ? "Saltar partido" : "Siguiente partido"} →</button></div>`}`;
+    round.justSolved = null;
+    const input = document.getElementById("guess-input");
+    if (input) { input.value = draft; if (hadFocus) input.focus({ preventScroll: true }); }
+    if (!hadFocus && focusAction) {
+      const [key, value] = focusAction;
+      const target = [...app.querySelectorAll("button")].find(button => button.dataset[key] === value && !button.disabled);
+      (target || (key === "select" ? input : null) || app.querySelector(".completion button") || app).focus({ preventScroll: true });
+    }
+    if (newlyCompleted) { const panel = app.querySelector(".completion"); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: "start" }); }
+  }
+  function complete(correct, skipped = false) {
+    if (round.completed) return;
+    round.completed = true; round.correct = correct; round.skipped = skipped;
+    round.scores[round.mode] = round.points;
+    if (round.mode === "formation") round.details.formation = squares();
+    if (skipped) round.details[round.mode] = "salteado";
+    if (round.mode !== "formation") round.resultRevealed = true;
+    const formationClub = round.formationSides.length === 1 ? round.match[round.formationSides[0] + "Slug"] : "all";
+    round.saved = progress.save(data.id, round.match.id, round.mode, round.points, data.version, scope, formationClub, { skipped, detail: round.details[round.mode] });
+  }
+  function guess(answer) {
+    if (round.completed || round.mode !== "formation") return;
+    const candidates = openKeys().map(key => ({ key, player: getPlayer(key) }));
+    const found = C.matchGuess(answer, candidates);
+    const input = document.getElementById("guess-input");
+    if (found.status === "ok") {
+      const key = found.key, player = getPlayer(key), points = C.pointsForPlayer(round.hints[key]);
+      round.points += points; round.solved.add(key); round.justSolved = key;
+      if (round.selectedKey === key) round.selectedKey = null;
+      if (input) input.value = "";
+      if (!openKeys().length) complete(true);
+      return renderRound(`${found.typo ? "Casi: era" : "¡Bien!"} ${player.name}${player.n != null ? ` (#${player.n})` : ""}. ${points ? "+1 punto." : "Ya no suma, pero queda en la cancha."}`, "good");
+    }
+    let text = "No está en este once. Probá con otro.";
+    if (found.status === "ambiguous") text = "Hay más de uno con ese apellido: escribí también el nombre.";
+    else {
+      const done = activeKeys().filter(key => round.solved.has(key) || round.revealed.has(key)).map(key => ({ key, player: getPlayer(key) }));
+      if (C.matchGuess(answer, done).status === "ok") text = "Ese ya está en la cancha.";
+      else if (round.formationSides.length === 1) {
+        const rival = otherSide(round.formationSides[0]);
+        const rivals = round.match[rival + "XI"].map((p, i) => ({ key: playerKey(rival, i), player: p }));
+        if (C.matchGuess(answer, rivals).status === "ok") text = `Ese jugó, pero para ${round.match[rival]}.`;
+        const subs = (round.match[round.formationSides[0] + "Subs"] || []).map((p, i) => ({ key: "sub-" + i, player: p }));
+        if (C.matchGuess(answer, subs).status === "ok") text = "Ese entró desde el banco: no fue titular.";
+      }
+    }
+    const message = document.getElementById("game-message");
+    message.className = "notice bad"; message.textContent = text;
+    input?.setAttribute("aria-invalid", "true"); input?.select();
+  }
+  function hint() {
+    if (round.completed || round.mode !== "formation") return;
+    const open = openKeys();
+    if (!open.length) return;
+    const key = open.includes(round.selectedKey) ? round.selectedKey : open[0];
+    round.selectedKey = key;
+    const player = getPlayer(key), level = (round.hints[key] || 0) + 1;
     round.hints[key] = level;
-    const letterCount = [...player.name].filter((letter) => /[\p{L}\p{N}]/u.test(letter)).length;
-    if (level >= letterCount + (hiddenNumber(player) ? 1 : 0)) {
-      round.solved.add(key);
-      if (round.solved.size === round.formationTotal) complete(true);
-      renderRound(`${player.name} quedó revelado. No suma puntos.`, "");
-    } else
-      renderRound(
-        hiddenNumber(player) && level === 0
-          ? `Revelamos el dorsal ${player.n}.`
-          : `Pista para este jugador. Este apellido ahora vale ${C.pointsForPlayer(level, player.name, hiddenNumber(player))} puntos.`,
-        "",
-      );
-    document.getElementById(`guess-${key}`)?.focus({ preventScroll: true });
+    if (level >= 3) {
+      round.revealed.add(key); round.selectedKey = null;
+      if (!openKeys().length) complete(true);
+      return renderRound(`Era ${player.name}. No suma.`);
+    }
+    renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo. Si lo sacás, todavía vale 1 punto.` : "Segunda pista: ya no suma, pero lo completás.");
+    document.getElementById("guess-input")?.focus({ preventScroll: true });
+  }
+  function giveUp() {
+    if (round.completed || round.mode !== "formation") return;
+    if (!round.giveUpArmed) { round.giveUpArmed = true; return renderRound("Tocá de nuevo para ver a los que faltan. Esos no suman."); }
+    openKeys().forEach(key => { round.revealed.add(key); });
+    round.giveUpArmed = false; round.selectedKey = null;
+    complete(true);
+    renderRound("Ahí están los once. Los que faltaban no suman.");
   }
   function scorerHint() {
     if (round.completed || round.scorerHints >= 3) return;
     const removed = C.scorerHintPlan(round.match, round.eliminated, round.scorerHints);
     if (!removed.length) return;
     round.scorerHints++;
-    removed.forEach((id) => round.eliminated.add(id));
+    removed.forEach(id => round.eliminated.add(id));
     if (!C.scorerHintPlan(round.match, round.eliminated, 0).length) round.scorerHints = 3;
     const previous = round.selected.length;
-    round.selected = round.selected.filter((id) => !round.eliminated.has(id));
-    renderRound(`${round.scorerHints === 3 ? "Quedan únicamente los goleadores; indicá cuántos goles hizo cada uno. Acertar ya no suma puntos." : `Descartamos ${removed.length} jugadores que no convirtieron.`}${previous !== round.selected.length ? " Quitamos las selecciones de esos jugadores." : ""}`);
+    round.selected = round.selected.filter(id => !round.eliminated.has(id));
+    renderRound(`${round.scorerHints === 3 ? "Quedan solo los goleadores: marcá cuántos hizo cada uno." : `Sacamos ${removed.length} jugadores que no hicieron goles.`} Ahora el máximo es ${C.scoreScorers(C.actualScorers(round.match), round.match, round.scorerHints).cap}.${previous !== round.selected.length ? " Quitamos los goles que les habías marcado." : ""}`);
   }
   function showArchive() {
     round=null;
@@ -463,8 +531,8 @@
     const unique=entries.filter((e,i)=>entries.findIndex(other=>other.matchId===e.matchId)===i);
     app.innerHTML=`<div class="section-bar"><button class="back" data-action="home">← Volver a la campaña</button><span class="eyebrow">TU MEMORIA TIENE HISTORIA</span></div><h1 class="display archive-title">Mi archivo</h1><p class="muted">${escape(scopeName())} · ${unique.length} partidos con actividad guardada.</p>${unique.length?`<div class="archive-grid">${unique.map(entry=>{
       const match=data.matches.find(m=>m.id===entry.matchId),completed=entries.filter(e=>e.matchId===match.id),formed=completed.some(e=>e.mode==="formation"),revealed=C.resultRevealed(match,collectionRecords()),next=pending(match)[0];
-      return `<article class="archive-card"><span class="eyebrow">${formed?"FORMACIÓN COMPLETA":"REGISTRO ANTERIOR"}</span><div class="archive-score">${crest(match.homeSlug,match.home)}<b>${revealed?escape(match.score):"? — ?"}</b>${crest(match.awaySlug,match.away)}</div><h2>${escape(match.home)} — ${escape(match.away)}</h2><p>${escape(match.date)}</p>${completed.map(e=>`<p>${e.skipped?"—":"✓"} ${e.mode==="formation"?"Formación":e.mode==="result"?"Bonus resultado":"Bonus goleadores"}: <strong>${Math.max(0,e.bestScore)} pts</strong>${e.skipped?" · omitido":""}</p>`).join("")}<button class="secondary" data-open-match="${escape(match.id)}">${!formed?"Completar formación":next?"Continuar bonus":"Ver ficha"} →</button></article>`;
-    }).join("")}</div>`:'<div class="empty-state"><h2>Tu primera planilla te espera</h2><p class="muted">Completá una formación y encontrala acá.</p><button class="primary" data-action="campaign-play">Jugar →</button></div>'}`;
+      return `<article class="archive-card"><span class="eyebrow">${formed?"EL 11 COMPLETO":"SIN TERMINAR"}</span><div class="archive-score">${crest(match.homeSlug,match.home)}<b>${revealed?escape(match.score):"? — ?"}</b>${crest(match.awaySlug,match.away)}</div><h2>${escape(match.home)} — ${escape(match.away)}</h2><p>${escape(match.date)}</p>${completed.map(e=>`<p>${e.skipped?"—":"✓"} ${modes[e.mode].short}: <strong>${Math.max(0,e.bestScore)} pts</strong>${e.skipped?" · omitido":""}</p>`).join("")}<button class="secondary" data-open-match="${escape(match.id)}">${!formed?"Completar el 11":next?"Seguir con los bonus":"Ver el partido"} →</button></article>`;
+    }).join("")}</div>`:'<div class="empty-state"><h2>Tu primera planilla te espera</h2><p class="muted">Completá un 11 y encontralo acá.</p><button class="primary" data-action="campaign-play">Jugar →</button></div>'}`;
     focusMain();
   }
   function showMedals() {
@@ -486,9 +554,9 @@
     const visible=cards.filter(card=>medalState==="all"||card.state===medalState);
     const totalPoints=journeyIndex.reduce((sum,item)=>sum+C.routeStatus(C.routeMatches(item.matches,"all","complete"),entries,item.id).score,0);
     const medalCount=cards.reduce((sum,c)=>sum+c.medals.filter(m=>m.complete).length,0);
-    app.innerHTML=`<div class="section-bar"><button class="back" data-action="library">← Todas las campañas</button><div class="profile-nav"><button class="primary" data-action="quick-play">Jugar →</button><button class="back" data-action="profile">${profile.get().nickname?"Cambiar apodo":"Elegir apodo"}</button></div></div>
-      <section class="medal-hero"><span class="eyebrow">TU HISTORIA EN LA TRIBUNA</span><h1>Mis campañas</h1><p>${profile.get().nickname?`${escape(profile.get().nickname)}, tu memoria tiene premio.`:"Tu próxima medalla empieza con un partido."}</p><div class="hero-tags"><span class="tag">${totalPoints} PUNTOS · MEJORES MARCAS</span><span class="tag">${medalCount} ${medalCount===1?"MEDALLA":"MEDALLAS"} EN ESTA VISTA</span></div></section>
-      ${personal.length?`<div class="medal-filters"><label>Club<select id="medal-club"><option value="all">Todos mis clubes</option>${allClubs.map(([slug,name])=>`<option value="${escape(slug)}" ${medalClub===slug?"selected":""}>${escape(name)}</option>`).join("")}</select></label><label>Recorrido<select id="medal-route">${Object.entries(routes).map(([key,info])=>`<option value="${key}" ${medalRoute===key?"selected":""}>${info.title}</option>`).join("")}</select></label><label>Estado<select id="medal-state">${[["all","Todos"],["started","En juego"],["complete","Completadas"]].map(([key,name])=>`<option value="${key}" ${medalState===key?"selected":""}>${name}</option>`).join("")}</select></label></div><p class="muted medal-explanation">Sólo las campañas que empezaste. Completá la formación de cada partido para ganar cada medalla. Los bonus suman puntos extra. Los puntos conservan tu mejor marca.</p>`:""}
+    app.innerHTML=`<div class="section-bar"><button class="back" data-action="library">← Todas las campañas</button><div class="profile-nav"><button class="primary" data-action="quick-play">Jugar →</button></div></div>
+      <section class="medal-hero"><span class="eyebrow">TU HISTORIA EN LA TRIBUNA</span><h1>Mis campañas</h1><p>${username()?`${escape(username())}, tu memoria tiene premio.`:"Tu próxima medalla empieza con un partido."}</p><div class="hero-tags"><span class="tag">${totalPoints} PUNTOS · MEJORES MARCAS</span><span class="tag">${medalCount} ${medalCount===1?"MEDALLA":"MEDALLAS"} EN ESTA VISTA</span></div></section>
+      ${personal.length?`<div class="medal-filters"><label>Club<select id="medal-club"><option value="all">Todos mis clubes</option>${allClubs.map(([slug,name])=>`<option value="${escape(slug)}" ${medalClub===slug?"selected":""}>${escape(name)}</option>`).join("")}</select></label><label>Recorrido<select id="medal-route">${Object.entries(routes).map(([key,info])=>`<option value="${key}" ${medalRoute===key?"selected":""}>${info.title}</option>`).join("")}</select></label><label>Estado<select id="medal-state">${[["all","Todos"],["started","En juego"],["complete","Completadas"]].map(([key,name])=>`<option value="${key}" ${medalState===key?"selected":""}>${name}</option>`).join("")}</select></label></div><p class="muted medal-explanation">Sólo las campañas que empezaste. Completá el 11 de cada partido para ganar cada medalla. Resultado y goleadores suman puntos extra. Los puntos conservan tu mejor marca.</p>`:""}
       <div class="medal-grid">${visible.map(({item,medals,current,state,club})=>`<article class="medal-card ${state}" data-medal-collection="${escape(item.id)}" data-medal-club="${escape(club)}"><div class="medal-card-heading">${item.clubSlug||club!=="all"?crest(item.clubSlug||club,""): '<span class="tournament-monogram" aria-hidden="true">26</span>'}<span class="medal-state">${state==="complete"?"✓ Completada":"En juego"}</span></div><h2>${escape(item.title)}</h2>${!item.clubSlug?`<p class="muted">${escape(tournamentNames.get(club)||"Todos los equipos")}</p>`:""}<div class="medal-badges">${medals.map(m=>`<span class="medal-badge ${m.complete?"earned":m.done?"started":""}" title="${routes[m.key].title}: ${m.done} de ${m.total} partidos"><span class="medal-progress-label"><span>${routes[m.key].title}</span><small>${m.complete?"✓ Completado":`${m.done} / ${m.total} partidos`}</small></span><span class="medal-track" aria-hidden="true"><span style="width:${m.total?100*m.done/m.total:0}%"></span></span></span>`).join("")}</div><button class="secondary" data-medal-open="${escape(item.id)}" data-scope="${escape(club)}">${current.complete?"Ver campaña":`Continuar ${routes[medalRoute].title.toLowerCase()}`} →</button></article>`).join("")}</div>${visible.length?"":personal.length?'<div class="empty-state"><h2>Todavía no hay campañas con este filtro</h2><p class="muted">Cambiá el estado o elegí otro recorrido.</p></div>':'<div class="empty-state"><h2>Tu primera campaña te espera</h2><p class="muted">Cuando empieces a jugar, la vas a encontrar acá.</p><button class="primary" data-action="quick-play">Jugar ahora →</button></div>'}${localNote}`;
     focusMain();
   }
@@ -536,7 +604,6 @@
     if(action==="skip-result") return skipResult();
     if(action==="reveal-result") return revealResult();
     if(action==="quick-play") return showQuickPlay();
-    if(action==="profile") return askNickname(null);
     if(action==="medals") return showMedals();
     if (action === "library") {
       const url = new URL(location.href);url.searchParams.delete("collection");history.replaceState(null,"",url);
@@ -550,6 +617,17 @@
     }
     if (action === "archive") return showArchive();
     if (!round) return;
+    if (action !== "give-up" && round.giveUpArmed) round.giveUpArmed = false;
+    if (action === "share") return share();
+    if (button.dataset.select && round.mode === "formation" && !round.completed) {
+      const key = button.dataset.select;
+      round.selectedKey = round.selectedKey === key ? null : key;
+      renderRound(round.selectedKey ? `Elegiste al ${getPlayer(key).n != null ? "#" + getPlayer(key).n : "jugador"}. Escribí su apellido o pedí una pista.` : "");
+      if (round.selectedKey) document.getElementById("guess-input")?.focus({ preventScroll: true });
+      return;
+    }
+    if (action === "hint") return hint();
+    if (action === "give-up") return giveUp();
     if(action==="toggle-rival" && round.mode==="formation" && round.formationSides.length===1) {
       round.showRival=!round.showRival;round.rivalSeen=true;return renderRound();
     }
@@ -557,9 +635,9 @@
     if (action === "next" || (action === "skip-bonuses" && round.completed)) {
       return nextRound();
     }
-    if (button.dataset.hint) return hint(button.dataset.hint);
     if (
       button.dataset.goal &&
+      round.mode === "scorers" &&
       !round.completed &&
       !round.eliminated.has(button.dataset.goal) &&
       round.selected.length < round.match.scorers.length
@@ -581,14 +659,18 @@
       const result = C.scoreScorers(round.selected, round.match, round.scorerHints);
       round.points = result.score;
       round.scorerResult = result;
+      round.details.scorers = `${result.matched}/${result.total}`;
       complete(result.correct);
       renderRound(
         result.correct
-          ? "¡Acertaste todos los goleadores!"
-          : `Acertaste ${result.matched} de ${result.total} goles: +${result.score} puntos. Los errores no restan.`,
+          ? `¡Todos los goles! +${result.score}.`
+          : `Acertaste ${result.matched} de ${result.total} goles: +${result.score}. Los errores no restan.`,
         result.correct ? "good" : "",
       );
     }
+  });
+  app.addEventListener("input", (event) => {
+    if (event.target.id === "guess-input") event.target.removeAttribute("aria-invalid");
   });
   app.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -599,40 +681,24 @@
         home = Number(values.get("home")),
         away = Number(values.get("away"));
       if (!form.checkValidity() || !Number.isInteger(home) || !Number.isInteger(away)) return;
-      const correct = home === round.match.homeGoals && away === round.match.awayGoals;
-      round.points = correct ? 20 : 0;
-      complete(correct);
+      const result = C.scoreResult(home, away, round.match);
+      round.points = result.points;
+      round.details.result = result.exact ? "exacto" : result.outcome ? "ganador" : "no";
+      complete(result.exact);
       renderRound(
-        correct ? "¡Resultado exacto! +20 puntos." : `El partido terminó ${round.match.score}. Bonus: 0 puntos; conservás lo ganado.`,
-        correct ? "good" : "bad",
+        result.exact ? "¡Resultado exacto! +4." : result.outcome ? `Terminó ${round.match.score}: acertaste el ${round.match.homeGoals === round.match.awayGoals ? "empate" : "ganador"}, +1.` : `Terminó ${round.match.score}. Esta vez no suma; no resta.`,
+        result.exact || result.outcome ? "good" : "bad",
       );
-    } else if (form.dataset.playerForm) {
-      if(!activePlayer(form.dataset.playerForm)) return;
-      const key = form.dataset.playerForm,
-        player = getPlayer(key);
-      if (round.solved.has(key)) return;
+    } else if (form.id === "guess-form") {
       const answer = new FormData(form).get("answer");
-      if (!C.acceptedAnswer(answer, player)) {
-        const message = document.getElementById("game-message");
-        message.className = "notice bad";
-        message.textContent = "Todavía no. Probá otro apellido o pedí una pista con ?.";
-        form.querySelector("input").setAttribute("aria-invalid", "true");
-        return;
-      }
-      const pendingKeys = [...app.querySelectorAll("[data-player-form]")].map(
-        (item) => item.dataset.playerForm,
-      );
-      const nextKey =
-        pendingKeys[pendingKeys.indexOf(key) + 1] || pendingKeys.find((item) => item !== key);
-      const points = C.pointsForPlayer(round.hints[key], playerName(player), hiddenNumber(player));
-      round.points += points;
-      round.solved.add(key);
-      if (round.solved.size === round.formationTotal) complete(true);
-      renderRound(`¡Bien! ${playerName(player)} estaba en la planilla. +${points} puntos.`, "good");
-      if (!round.completed && nextKey)
-        document.getElementById(`guess-${nextKey}`)?.focus({ preventScroll: true });
+      if (String(answer || "").trim()) guess(answer);
     }
   });
+  // cuenta.js carga después: cuando la sesión está lista, refrescamos el usuario del encabezado.
+  window.addEventListener("load", () => window.TA_CUENTA?.onCambio?.(() => {
+    const nav = app.querySelector(".section-bar .profile-nav");
+    if (nav && view !== "medals") nav.outerHTML = profileNav();
+  }));
   try {
     const response = await fetch("data/campanas/catalog.json");
     if (!response.ok) throw new Error("No se pudo cargar el catálogo");
@@ -641,6 +707,8 @@
     const indexResponse=await fetch("data/campanas/recorridos.json");
     if(!indexResponse.ok) throw new Error("No se pudo cargar el índice de recorridos");
     journeyIndex=(await indexResponse.json()).collections;
+    // Las camisetas no frenan el juego: sin el archivo, cada equipo sale con sus colores.
+    kits=await fetch("data/campanas/kits.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
     const requested = new URLSearchParams(location.search).get("collection");
     if (requested && (requested === "apertura-2026" || catalog.some(item=>item.id===requested))) await loadCollection(requested);
     else await showLibrary();

@@ -60,28 +60,26 @@ test('Apertura club routes only include that club and unavailable scorer modes s
     assert(core.eligible(selected,'all','scorers').every(m=>m.scorers.length));
   }
 });
-test('nickname and preferences preserve existing progress and best marks across shorter and longer routes', () => {
+test('preferences preserve existing progress and best marks across shorter and longer routes', () => {
   const raw=new Map(); const storage={getItem:key=>raw.get(key),setItem:(key,value)=>raw.set(key,value)};
   const saved=progress.open(storage,e=>{throw e;});
-  saved.save('one','a','result',20,1);
+  saved.save('one','a','result',4,1);
   const original=raw.get(progress.KEY);
   const profile=progress.openProfile(storage,e=>{throw e;});
-  profile.save({nickname:'  Fede  ',route:'classic'});
+  profile.save({route:'complete'});
   assert.equal(raw.get(progress.KEY),original);
-  assert.deepEqual(progress.openProfile(storage,e=>{throw e;}).get(),{nickname:'Fede',route:'classic',mode:'formation'});
-  profile.save({nickname:'Otro apodo'});
-  assert.equal(raw.get(progress.KEY),original);
-  saved.save('one','a','result',20,1);saved.save('one','a','result',-5,1);
-  assert.equal(saved.list().length,1);assert.equal(saved.list()[0].bestScore,20);
+  assert.deepEqual(progress.openProfile(storage,e=>{throw e;}).get(),{route:'complete',mode:'formation'});
+  saved.save('one','a','result',4,1);saved.save('one','a','result',0,1);
+  assert.equal(saved.list().length,1);assert.equal(saved.list()[0].bestScore,4);
 });
-test('local profile validates preferences, bounds nicknames and survives unavailable storage in memory', () => {
+test('local profile validates preferences and survives unavailable storage in memory', () => {
   const errors=[];
   const profile=progress.openProfile({getItem:()=>JSON.stringify({nickname:123,route:'unknown',mode:'bad'}),setItem(){throw Error('quota');}},e=>errors.push(e));
-  assert.deepEqual(profile.get(),{nickname:'',route:'classic',mode:'formation'});
-  profile.save({nickname:'X'.repeat(100),mode:'result'});
-  assert.equal(profile.get().nickname.length,24);assert.equal(profile.get().mode,'result');assert.equal(errors.length,1);
+  assert.deepEqual(profile.get(),{route:'classic',mode:'formation'});
+  profile.save({mode:'result'});
+  assert.equal(profile.get().mode,'result');assert.equal(errors.length,1);
   const malformed=progress.openProfile({getItem:()=>'{bad'},e=>errors.push(e));
-  assert.equal(malformed.get().nickname,'');assert.equal(errors.length,2);
+  assert.deepEqual(malformed.get(),{route:'classic',mode:'formation'});assert.equal(errors.length,2);
 });
 test('formation challenges follow the selected club at home or away, or both with all teams', () => {
   const match={homeSlug:'bocajuniors',awaySlug:'arsenal'};
@@ -138,12 +136,12 @@ test('retiring Express preserves completed matches, scores and activity under Cl
   const store=progress.open(storage,fail);
   for(const id of [0,5,9,14,18]) store.save('one',String(id),'formation',33,1);
   const before=raw.get(progress.KEY);
-  raw.set(progress.PROFILE_KEY,JSON.stringify({nickname:'Bicho',route:'express',mode:'formation'}));
+  raw.set(progress.PROFILE_KEY,JSON.stringify({route:'express',mode:'formation'}));
   raw.set(progress.ACTIVITY_KEY,JSON.stringify([{collectionId:'one',club:'all',route:'express',mode:'formation',startedAt:'2026-10-31T10:00:00Z'}]));
   const profile=progress.openProfile(storage,fail),activity=progress.openActivity(storage,fail);
-  assert.equal(profile.get().route,'classic');assert.equal(profile.get().nickname,'Bicho');
+  assert.equal(profile.get().route,'classic');
   assert.equal(activity.list()[0].route,'classic');
-  profile.save({nickname:'Bicho'});activity.start('one','all','express','formation');
+  profile.save({mode:'formation'});activity.start('one','all','express','formation');
   assert.equal(JSON.parse(raw.get(progress.PROFILE_KEY)).route,'classic');
   assert.equal(JSON.parse(raw.get(progress.ACTIVITY_KEY))[0].route,'classic');
   assert.equal(raw.get(progress.KEY),before,'match records are never rewritten by route migration');

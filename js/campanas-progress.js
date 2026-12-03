@@ -1,6 +1,7 @@
 (function (root) {
   "use strict";
-  const KEY = "tribunapp.campanas.progress.v1";
+  // Futbolero (2026-12): reglas nuevas (11 + 4 + 4), claves nuevas. El juego no había salido.
+  const KEY = "tribunapp.futbolero.progress.v1";
   function validEntry(entry) {
     return (
       entry &&
@@ -67,7 +68,9 @@
           updatedAt: now,
           dataVersion,
           ...(options.skipped ? { skipped: true } : {}),
-          ...(options.flowVersion === 2 ? { flowVersion: 2 } : {}),
+          // Detalle para compartir (🟩🟨⬜ del 11, "exacto", "2/3"): el de la mejor marca.
+          ...(typeof options.detail === "string" && (!previous || score >= previous.bestScore) ? { detail: options.detail.slice(0, 80) }
+            : previous?.detail ? { detail: previous.detail } : {}),
         };
         entries = entries.filter((entry) => entry !== previous).concat(next);
         try {
@@ -79,7 +82,7 @@
       },
     };
   }
-  const ACTIVITY_KEY = "tribunapp.campanas.activity.v1";
+  const ACTIVITY_KEY = "tribunapp.futbolero.activity.v1";
   function openActivity(storage, onError) {
     let entries = [];
     try {
@@ -104,11 +107,10 @@
       },
     };
   }
-  const PROFILE_KEY = "tribunapp.campanas.profile.v1";
+  const PROFILE_KEY = "tribunapp.futbolero.profile.v1";
   function openProfile(storage, onError) {
-    let value = { nickname: "", route: "classic", mode: "formation" };
+    let value = { route: "classic", mode: "formation" };
     const clean = (input) => ({
-      nickname: typeof input?.nickname === "string" ? [...input.nickname.replace(/[\u0000-\u001f\u007f]/g, "").trim()].slice(0, 24).join("") : "",
       route: input?.route === "complete" ? "complete" : "classic",
       mode: ["formation", "scorers", "result", "random"].includes(input?.mode) ? input.mode : "formation",
     });
