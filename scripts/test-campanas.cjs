@@ -240,3 +240,31 @@ test('duplicate stored keys merge best score and attempts without inflating comp
   assert.equal(store.list().find(entry => entry.mode === 'result').attempts, 5);
   assert.equal(progress.open(storage, error => { throw error; }).list().length, 2);
 });
+test('lineups given only by lines get a believable place for every player (laterals wide, centrales in the middle)', () => {
+  const assignSlots = require('./campanas-puestos.cjs');
+  const all = require('../data/campanas/catalog.json').collections.map(c => require('../' + c.file));
+  const lines = { G: 0, GK: 0, D: 1, M: 2, F: 3 };
+  let placed = 0;
+  for (const c of all) for (const m of c.matches) for (const side of ['home', 'away']) {
+    const xi = m[side + 'XI'];
+    if (!xi.some(p => p.slot)) continue;
+    placed++;
+    assert(xi.every(p => p.slot), m.id + ' every player or none');
+    assert.equal(new Set(xi.map(p => p.slot)).size, 11, m.id + ' two players in the same spot');
+    assert.equal(xi.filter(p => ['RB', 'RWB'].includes(p.slot)).length <= 1 && xi.filter(p => ['LB', 'LWB'].includes(p.slot)).length <= 1, true, m.id + ' two laterals on one side');
+    for (const p of xi) {
+      assert(p.pos in lines, m.id + ' slots only replace generic lines');
+      assert.equal(core.positionRank(p.slot === 'G' ? 'G' : p.slot), lines[p.pos], m.id + ' ' + p.name + ' keeps the line the source gave');
+    }
+    assert.equal(core.pitchLayout(xi).mode, 'approx');
+    // Re-running the importer step must not move anyone.
+    const copy = JSON.parse(JSON.stringify(m));
+    assert.deepEqual(assignSlots(copy, c.id)[side + 'XI'], xi, m.id + ' slots are stable');
+  }
+  assert(placed >= 200, 'line-only lineups are placed: ' + placed);
+  const boca = all.find(c => c.id === 'boca-libertadores-2007'), final = boca.matches.find(m => m.id === 'espn-218995');
+  const slot = name => final.awayXI.find(p => p.name === name).slot;
+  assert.equal(slot('Ibarra'), 'RB'); assert.equal(slot('Rodríguez'), 'LB');
+  assert.deepEqual([slot('Diaz'), slot('Morel Rodríguez')], ['CD-R', 'CD-L']);
+  assert.deepEqual([slot('Banega'), slot('Ledesma'), slot('Cardozo'), slot('Riquelme')], ['DM', 'CM-R', 'CM-L', 'AM']);
+});
