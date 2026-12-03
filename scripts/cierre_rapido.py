@@ -74,7 +74,7 @@ def candidatos(liga, copas, ahora=None):
                       "fetch_liga_fixtures.py para traer el partido real de la API")
                 continue
             out.append({'comp': 'liga', 'entry': e, 'api_id': str(e['api_id'])})
-    for key in ('libertadores', 'sudamericana'):
+    for key in ('libertadores', 'sudamericana', 'copaargentina'):
         for p in ((copas.get(key) or {}).get('partidos')) or []:
             if p.get('short') in FT or not p.get('utcTime'):
                 continue

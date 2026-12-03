@@ -27,7 +27,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 OUT  = ROOT / 'data' / 'fixtures' / 'copas.json'
 SEASON = 2026
-COPAS = [('libertadores', 13), ('sudamericana', 11)]
+# Copa Argentina (130): se sumó para la final Boca-Platense (2/12/2026). Los dos
+# equipos son argentinos, así que cada partido tiene slug de los dos lados.
+COPAS = [('libertadores', 13), ('sudamericana', 11), ('copaargentina', 130)]
 
 from apikey import get_api_key, api_headers
 API_KEY = get_api_key()   # env API_SPORTS_KEY o scripts/.apikey (gitignored); nunca hardcodeada

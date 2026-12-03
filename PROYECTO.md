@@ -17,7 +17,7 @@
 ## 1. Qué es TribunApp
 
 Una web para **hinchas de los 30 clubes de la Liga Profesional Argentina** (y de los clubes
-argentinos en Libertadores y Sudamericana). Producción: **www.tribunapp.com.ar**.
+argentinos en Libertadores, Sudamericana y la final de la Copa Argentina). Producción: **www.tribunapp.com.ar**.
 
 Lo que puede hacer un hincha:
 
@@ -195,7 +195,7 @@ número de fecha (las postergaciones rompen el orden).
 | Ruta | Contenido | Lo genera |
 |---|---|---|
 | `fixtures/liga.json` | Los 240 partidos del Clausura (estado, marcador, kickoff) | `fetch_liga_fixtures.py` / `cierre_rapido.py` |
-| `fixtures/copas.json` | Ronda actual de Libertadores y Sudamericana | `fetch_copas_fixtures.py` |
+| `fixtures/copas.json` | Ronda actual de Libertadores, Sudamericana y Copa Argentina (final 2026) | `fetch_copas_fixtures.py` |
 | `fixtures/{slug}.json`, `{slug}_{copa}.json` | Fixture por club | `fetch_fixtures.py` (Argentinos es manual) |
 | `partidos/index.json` + `partidos/{id}.json` | Ficha de cada partido jugado: goles, formaciones, stats de equipo y por jugador (154 al 18/9) | `cierre_rapido.py`, `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` |
 | `planteles/{slug}.json` | Plantel de cada club (dorsal, nombre, posición) | `fetch_planteles_liga.py` |
@@ -361,9 +361,10 @@ Configuración del entorno (ícono de nube → engranaje):
 | Rama | Para qué | Estado |
 |---|---|---|
 | `master` | Producción | Fuente de verdad |
-| `login` | **Login opcional** (cuenta con mail/Google, usuario, club, perfil público/privado, votos por usuario), **íconos + app instalable** y **barras fijas de sección** en `club.html`. Sale de `master`; el trabajo de fútbol argentino que dependa de la cuenta sigue ahí | En pruebas (preview de Vercel), pasa a `master` con el OK final de Fede |
+| `login` | **Rama de lanzamiento** (desde el 3/12/2026): **login opcional** (cuenta con mail/Google, usuario, club, perfil público/privado, votos por usuario) + juego **Campañas** (`campanas.html`) + **Armá tu plantel** (`plantel.html`). Sale de `master`; cuando `master` avanza se le mergea | En pruebas (preview de Vercel), pasa a `master` con el OK final de Fede |
 | `eurotribunapp` | **Prototipo Eurotribunapp** (Champions + 5 grandes ligas) con su propio header, kits y votos. Quedó **aparte**: no incluye el login ni el resto de `login` | Congelada, sin mergear |
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
+| `campanas` | Origen del juego Campañas (18/9–31/10). **Sin historia común con `master`**: la PR #142 no se puede mergear. El juego ya se portó a `login` | Congelada: seguir en `login` |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |

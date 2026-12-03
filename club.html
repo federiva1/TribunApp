@@ -21,6 +21,8 @@
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -148,7 +150,48 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   font-size: 11px; letter-spacing: 1px;
   color: rgba(255,255,255,0.5); margin-top: 5px;
 }
+/* ===== FICHA DEL CLUB: próximo partido con
+   los dos equipos, últimos 5 y plantel en una caja subdividida por puesto ===== */
+.ch-prox { margin: 14px 14px 0; border-radius: 14px; border: 1px solid rgba(79,195,247,0.35); background: rgba(79,195,247,0.07);
+  padding: 12px 10px 10px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; }
+.ch-prox[hidden], .ch-forma[hidden], .ch-caja[hidden] { display: none; }
+.ch-prox .cab { grid-column: 1 / -1; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #4fc3f7; margin-bottom: 2px; }
+.ch-prox .eq { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center; text-decoration: none; color: inherit;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.ch-prox .eq img { width: 46px; height: 46px; object-fit: contain; }
+.ch-prox .eq.yo { color: #ffd54f; }
+.ch-prox .vs { text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; color: rgba(255,255,255,0.6); line-height: 1.3; }
+.ch-prox .vs b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 2px; color: #fff; line-height: 1; }
+.ch-forma { display: flex; gap: 6px; margin: 12px 14px 0; align-items: center; flex-wrap: wrap;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.55); }
+.ch-forma .f { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 13px; color: #06120a; cursor: default; }
+.ch-forma .f.W { background: #2ad572; } .ch-forma .f.D { background: #9aa3b5; } .ch-forma .f.L { background: #ef5350; color: #fff; }
+.ch-caja { margin: 2px 14px 18px; padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025); }
+.ch-caja > h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 3px; font-size: 18px; color: #e8edf7; margin: 0 0 10px 2px; }
+.ch-caja > h2 small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px; color: rgba(255,255,255,0.45); margin-left: 6px; }
+.ch-sbox { padding: 9px 10px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); background: rgba(0,0,0,0.22); margin-bottom: 9px; }
+.ch-sbox > h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 2px; font-size: 15px; color: rgba(255,255,255,0.65); margin: 0 0 8px; }
+.ch-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 6px; }
+.ch-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.ch-chip .ap { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-dt { margin: 10px 2px 0; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; color: rgba(255,255,255,0.7); }
+.ch-dt b { color: #fff; font-weight: 600; }
+@media (min-width: 980px) { .ch-prox { max-width: 560px; margin-left: auto; margin-right: auto; } .ch-forma { justify-content: center; } }
 /* ===== GRID DE 4 SECCIONES (home del club) ===== */
+/* Copa terminada: banner del campeón + tiles de formación/puntajes bloqueados */
+#copa-fin-banner { max-width: 920px; margin: 14px auto 0; padding: 0 16px; }
+#copa-fin-banner[hidden] { display: none; }
+.cfb { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid rgba(255,213,79,0.5); background: radial-gradient(circle at 12% 50%, rgba(255,213,79,0.22), transparent 55%), rgba(255,255,255,0.04); }
+.cfb img { width: 54px; height: 54px; object-fit: contain; flex: 0 0 auto; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.5)); }
+.cfb-t { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: #ffd54f; line-height: 1.05; }
+.cfb-s { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+.club-tile.bloqueado { cursor: not-allowed; filter: grayscale(0.85) brightness(0.7); }
+.club-tile.bloqueado:hover { border-color: rgba(255,255,255,0.08); }
+.club-tile.bloqueado:active { transform: none; }
+.club-tile.bloqueado .club-tile-title::after { content: ' 🔒'; font-size: 0.8em; }
 .club-grid {
   display: grid; grid-template-columns: 1fr; gap: 12px;   /* una sola columna: las fotos se ven completas y grandes */
   padding: 14px; max-width: 560px; margin: 0 auto;
@@ -201,6 +244,10 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tile-puntajes     .club-tile-photo { background-image: url('fotos/secciones/puntajes.jpg'); }
 .tile-estadisticas .club-tile-photo { background-image: url('fotos/secciones/estadisticas.jpg'); }
 .tile-tribunapp    .club-tile-photo { background-image: url('fotos/secciones/est-tribunapp.jpg'); }
+.tile-plantel      .club-tile-photo { background-image: url('fotos/secciones/formacion.jpg'); filter: hue-rotate(150deg) saturate(1.1); }
+/* Armá tu plantel (plantel.html, viene de la rama pizarra): solo en la liga, no en contexto copa */
+.tile-plantel { display: none; }
+.tile-plantel .tile-nuevo { position: absolute; top: 12px; right: 12px; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px; color: #111; background: #f5c518; border-radius: 6px; padding: 2px 8px; }
 .club-tile-title {
   font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1.8px;
   color: #fff; line-height: 1.05;
@@ -253,6 +300,15 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .ov-home { flex: 0 0 auto; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: rgba(255,255,255,0.85);
   border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07); text-decoration: none; }
 body.ov-abierto #lang-hint-bar { display: none; }
+/* El emblema de TribunApp en lugar de la casita, y el header del sitio
+   visible arriba de las secciones (el overlay arranca debajo: --hdr-h lo mide openSection) */
+.ov-home { border: none; background: none; width: 40px; }
+.ov-home img { width: 30px; height: auto; display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+.ov-home:hover { background: rgba(255,255,255,0.08); }
+.overlay-screen { top: var(--hdr-h, 0px); }
+body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú ☰ despliega por encima de la sección */
+/* el "← Inicio" del club se saca: para volver al inicio está el logo del header */
+.club-header-back { display: none !important; }
 .ov-home:hover { background: rgba(255,255,255,0.14); color: #fff; }
 @media (max-width: 430px) { .ov-back .ov-club { display: none; } .ov-back { padding: 0 11px 0 9px; } }   /* en el celular alcanza con la flecha y el escudo: el título entra completo */
 @media (max-width: 380px) { .ov-title { font-size: 15px; letter-spacing: 1.2px; } .ov-back { padding: 0 9px 0 7px; } }
@@ -275,6 +331,60 @@ body.ov-abierto #lang-hint-bar { display: none; }
 .pl { position: absolute; border: 1.5px solid rgba(255,255,255,0.5); }
 .pc { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); }
 
+/* ===== FORMACIÓN Y PUNTAJES: barra con contador, banco por puesto, tarjetas de puntaje ===== */
+.fm-head { text-align: center; margin: 2px 0 10px; }
+.fm-rival { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; color: #fff; line-height: 1.1; }
+.fm-hint { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+.fm-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fm-cnt { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; color: rgba(255,255,255,0.75); line-height: 1; }
+.fm-cnt b { font-weight: 400; color: #ffd54f; }
+.fm-cnt small { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.45); margin-left: 6px; }
+.fm-sp { flex: 1; }
+.fm-btn { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 1.2px; color: #fff; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 9px 12px; cursor: pointer; white-space: nowrap; }
+.fm-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); }
+.fm-btn.pri { background: #ffd54f; color: #151100; border-color: #ffd54f; }
+.fm-acc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+.fm-acc .fm-btn { flex: 1 1 auto; }
+.fm-caja { margin-top: 12px; padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025); }
+.fm-caja > h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 3px; font-size: 18px; color: #e8edf7; margin: 0 0 10px 2px; }
+.fm-caja > h2 small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px; color: rgba(255,255,255,0.45); margin-left: 6px; }
+.fm-sbox { padding: 9px 10px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); background: rgba(0,0,0,0.22); margin-bottom: 9px; }
+.fm-sbox:last-child { margin-bottom: 0; }
+.fm-sbox > h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 2px; font-size: 15px; color: rgba(255,255,255,0.65); margin: 0 0 8px; }
+.fm-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+#player-grid.fm-on { display: block; max-height: none; overflow: visible; padding: 0; }
+.fm-bgrid .player-chip { background: transparent; border-color: transparent; min-height: 0; padding: 4px 2px; }
+.fm-bgrid .player-chip:hover { background: rgba(255,255,255,0.06); }
+.fm-bgrid .player-chip .chip-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.fm-bgrid .player-chip.create { border: 1px dashed rgba(255,255,255,0.3); }
+/* Puntajes: una tarjeta por jugador con la escala debajo */
+#scores-list .score-player-row { flex-wrap: wrap; padding: 9px 11px; border-radius: 12px; border-color: rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); }
+#scores-list .score-player-row.voted { border-color: rgba(42,213,114,0.4); }
+#scores-list .score-player-row .score-player-name { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 600; }
+#scores-list .score-player-row .score-btns { flex: 1 0 100%; justify-content: stretch; gap: 4px; margin-top: 2px; }
+#scores-list .score-player-row .score-btn { flex: 1 0 26px; max-width: 44px; width: auto; height: 30px; border-radius: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #fff; }
+#scores-list .score-player-row .score-btn.sp { max-width: 56px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; }
+#scores-list .score-player-row .score-btn.selected { background: #ffd54f; border-color: #ffd54f; color: #151100; }
+.scores-section-title { font-family: 'Bebas Neue', sans-serif !important; letter-spacing: 2.5px !important; font-size: 17px !important; color: #e8edf7 !important; margin: 14px 0 6px !important; }
+/* Tarjeta del partido de los puntajes (en lugar del banner con emoji) */
+.sc-match { margin: 2px 0 10px; border-radius: 14px; border: 1px solid rgba(79,195,247,0.35); background: rgba(79,195,247,0.07);
+  padding: 12px 10px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 6px; }
+.sc-match:empty { display: none; }
+.sc-match .cab { grid-column: 1 / -1; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #4fc3f7; margin-bottom: 2px; }
+.sc-match .eq { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.sc-match .eq img { width: 46px; height: 46px; object-fit: contain; }
+.sc-match .eq.yo { color: #ffd54f; }
+.sc-match .res { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 3px; color: #fff; line-height: 1; text-align: center; padding: 0 6px; }
+.sc-help { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); text-align: center; margin: 0 0 10px; }
+.demo-aviso { margin: 0 0 10px; padding: 8px 11px; border-radius: 10px; border: 1px dashed rgba(255,213,79,0.6); background: rgba(255,213,79,0.08);
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: #ffd54f; text-align: center; }
+.demo-aviso[hidden] { display: none; }
+.sc-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.sc-bar .fm-cnt { font-size: 24px; }
 /* ===== PLAYER GRID ===== */
 #player-grid {
   display: grid; grid-template-columns: repeat(4, 1fr);
@@ -333,7 +443,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 .player-bubble .fallback-num { font-family: 'Bebas Neue', sans-serif; font-size: var(--pfs, 16px); color: #fff; }
 .player-numtag {
   font-size: var(--ntfs, 10px); color: var(--tag-fg, #fff); font-weight: 500;
-  background: var(--club-color); border: 1.5px solid #fff;
+  background: var(--tag-bg, var(--club-color)); border: 1.5px solid var(--tag-borde, #fff);
   border-radius: 8px; padding: 1px 5px; margin-top: 2px;
   line-height: 1.3; white-space: nowrap;
 }
@@ -843,6 +953,10 @@ body.ov-abierto #lang-hint-bar { display: none; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span class="header-pill-label">TribunApp</span>
     </a>
+    <a class="header-pill" href="campanas.html" data-help="Campañas: el juego de memoria futbolera. Reconstruí los once de partidos históricos y sumá medallas.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3h13l-3 5 3 5H5"/></svg>
+      <span class="header-pill-label">Campañas</span>
+    </a>
   </div>
 </header>
 
@@ -860,6 +974,11 @@ body.ov-abierto #lang-hint-bar { display: none; }
     <div id="club-color-dots" style="display:flex;gap:5px;align-items:center;margin-left:4px;"></div>
   </header>
 
+  <div id="copa-fin-banner" hidden></div>
+
+  <div class="ch-prox" id="ch-prox" hidden></div>
+  <div class="ch-forma" id="ch-forma" hidden></div>
+
   <!-- MENÚ PRINCIPAL — 4 SECCIONES -->
   <div class="club-grid">
     <div class="club-tile tile-formacion" onclick="openSection('formation')">
@@ -868,6 +987,15 @@ body.ov-abierto #lang-hint-bar { display: none; }
         <div class="club-tile-title">ARMÁ TU FORMACIÓN</div>
         <div class="club-tile-sub" id="tile-formacion-sub"></div>
         <div class="club-tile-desc">Elegí los 11 que pondrías vos</div>
+      </div>
+    </div>
+    <div class="club-tile tile-plantel" id="tile-plantel" onclick="location.href='plantel.html?c='+encodeURIComponent(CLUB_SLUG)">
+      <div class="club-tile-photo"></div>
+      <div class="tile-nuevo">NUEVO</div>
+      <div class="club-tile-body">
+        <div class="club-tile-title">ARMÁ TU PLANTEL</div>
+        <div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>
+        <div class="club-tile-desc">El plantel que querés para el año que viene</div>
       </div>
     </div>
     <div class="club-tile tile-puntajes" onclick="openSection('scores')">
@@ -893,13 +1021,15 @@ body.ov-abierto #lang-hint-bar { display: none; }
       </div>
     </div>
   </div>
+
+  <div class="ch-caja" id="ch-caja" hidden></div>
 </div>
 </div>
 
 <!-- ===== PANTALLA FORMACIÓN ===== -->
 <div class="overlay-screen" id="formation-screen">
 <div class="overlay-inner" id="formation-app">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('formation')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ARMÁ TU FORMACIÓN</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('formation')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ARMÁ TU FORMACIÓN</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
 
   <!-- Aviso: formación cerrada durante la ventana de puntajes -->
   <!-- RESULTADOS FORMACIÓN -->
@@ -914,10 +1044,15 @@ body.ov-abierto #lang-hint-bar { display: none; }
   </div>
 
   <!-- FORMACIÓN principal -->
-  <div id="formation-header" style="text-align:center;margin-bottom:10px;">
-    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">⚽ Armá tu formación</h1>
-    <div id="formation-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--club-color);letter-spacing:1px;margin-top:2px;"></div>
-    <p style="font-size:11px;color:#888;margin-top:4px;">Arrastrá jugadores del banco a la cancha</p>
+  <div id="formation-header" class="fm-head">
+    <div id="formation-rival-tag" class="fm-rival"></div>
+    <div class="fm-hint">Tocá un jugador del banco para ponerlo · arrastralo para moverlo · ✕ para sacarlo</div>
+  </div>
+  <div class="fm-bar" id="action-bar">
+    <div class="fm-cnt"><b id="count2">0</b>/11<small>en la cancha</small></div>
+    <div class="fm-sp"></div>
+    <button type="button" class="fm-btn" id="limpiar-btn">LIMPIAR</button>
+    <button type="button" class="fm-btn pri" id="confirm-btn" disabled>Enviar a encuesta</button>
   </div>
 
   <div id="pitch-row" style="display:flex;align-items:stretch;gap:6px;">
@@ -946,24 +1081,17 @@ body.ov-abierto #lang-hint-bar { display: none; }
     </div>
   </div>
 
-  <div id="bottom" style="margin-top:10px;">
-    <div style="font-size:11px;color:#666;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
-      <span>Banco · soltá acá para quitar</span>
-      <span><span style="color:var(--club-color);font-size:13px;font-weight:500;" id="count">0</span><span style="color:#555;font-size:11px;">/11</span></span>
-    </div>
-    <div id="player-grid"></div>
-  </div>
-
-  <div id="action-bar" style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
-    <div style="font-size:12px;color:#888;">Titulares: <b id="count2" style="color:var(--club-color);font-size:15px;">0</b>/11</div>
-    <div style="display:flex;gap:6px;">
-      <button id="save-pitch-btn" data-solo="1" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:9px 12px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>⬇</button>
-      <button id="download-pitch-btn" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:9px 12px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>𝕏</button>
-      <button id="confirm-btn" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;background:var(--club-color);color:#fff;border:none;border-radius:8px;padding:9px 14px;cursor:not-allowed;opacity:0.3;transition:opacity 0.3s;" disabled>Enviar a encuesta</button>
-    </div>
+  <div class="fm-acc">
+    <button type="button" class="fm-btn" id="save-pitch-btn" data-solo="1" disabled>⬇ DESCARGAR</button>
+    <button type="button" class="fm-btn" id="download-pitch-btn" disabled>COMPARTIR</button>
+    <button type="button" class="fm-btn" id="gente-btn">👥 EQUIPOS DE LA GENTE</button>
   </div>
   <div id="nopartido-hint">Todavía no hay un próximo partido confirmado: podés armar, descargar y compartir tu formación, pero no enviarla a la encuesta.</div>
   <div id="custom-hint">Tenés un jugador creado: podés descargar y compartir, pero no enviar a la encuesta.</div>
+  <div class="fm-caja" id="bottom">
+    <h2>BANCO <small><span id="count">0</span>/11 en la cancha · soltá acá para sacar</small></h2>
+    <div id="player-grid"></div>
+  </div>
   <!-- Los resultados de la gente viven en la sección Est. TribunApp -->
   <div style="margin-top:6px;display:none;">
     <button id="ver-resultados-btn" style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;background:transparent;color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:8px;cursor:pointer;width:100%;">Ver resultados →</button>
@@ -974,21 +1102,18 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- ===== PANTALLA PUNTAJES ===== -->
 <div class="overlay-screen" id="scores-screen">
 <div class="overlay-inner" id="scores-app">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('scores')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">PONÉ TU PUNTAJE</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
-  <div style="width:100%;height:110px;background:url('fotos/bg-puntajes.png') center/cover no-repeat;border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden;">
-    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.15) 0%,rgba(26,26,46,0.88) 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:10px 14px;gap:2px;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;line-height:1;">⭐ PUNTUÁ EL PARTIDO</div>
-      <div id="scores-rival-tag" style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--club-color);letter-spacing:1px;line-height:1;"></div>
-    </div>
-  </div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('scores')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title"></div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
+  <div class="sc-match" id="sc-match"></div>
+  <div class="sc-help">Puntuá del 1 al 10 a cada jugador que jugó · S/P si entró muy poco</div>
+  <div id="demo-puntajes-aviso" class="demo-aviso" hidden>MODO DEMO · puntajes abiertos para probar: lo que envíes no se guarda y los resultados de la gente son ficticios</div>
+  <div class="sc-bar" id="sc-bar" hidden><div class="fm-cnt"><b id="sc-n">0</b>/<span id="sc-tot">0</span><small>jugadores puntuados</small></div></div>
   <div id="scores-list"></div>
   <div id="scores-closed-msg" style="display:none;text-align:center;padding:30px;font-size:13px;color:#555;"></div>
   <button id="scores-confirm-btn">Confirmar puntajes</button>
 
   <!-- Post-confirmación: 2 solapas (Tus puntajes | Resultados globales) -->
   <div id="scores-results-screen">
-    <h2>⭐ Puntajes</h2>
-    <div class="subtitle" id="scores-post-sub"></div>
+    <div class="sc-match" id="sc-match-res"></div>
     <div style="display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:12px;">
       <button id="scores-tab-mine" onclick="switchScoresTab('mine')" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;border:none;border-radius:7px;padding:8px 4px;cursor:pointer;background:var(--club-color);color:#fff;">Tus puntajes</button>
       <button id="scores-tab-global" onclick="switchScoresTab('global')" style="flex:1;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;border:none;border-radius:7px;padding:8px 4px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.4);">Resultados globales</button>
@@ -1012,7 +1137,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- ===== PANTALLA FECHAS ===== -->
 <div class="overlay-screen" id="fechas-screen">
 <div class="overlay-inner">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('fechas')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FECHAS</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('fechas')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FECHAS</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
     <h1 id="fechas-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📅 Apertura 2026</h1>
     <div style="font-size:11px;color:#888;margin-top:3px;">Seleccioná una fecha</div>
@@ -1024,7 +1149,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- PANTALLA FECHA ANTERIOR -->
 <div id="prev-fecha-screen" style="display:none;position:fixed;inset:0;z-index:300;background:var(--dark);overflow-y:auto;">
 <div style="background:var(--dark2);padding:12px;max-width:560px;margin:0 auto;min-height:100vh;">
-  <div class="ov-bar"><button class="ov-back" id="back-prev-fecha-btn" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FECHA ANTERIOR</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" id="back-prev-fecha-btn" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FECHA ANTERIOR</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div id="prev-fecha-header" style="text-align:center;margin-bottom:14px;"></div>
   <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:#555;text-transform:uppercase;margin:14px 0 8px;">⚽ Formaciones de la gente</div>
   <div id="prev-fecha-formations"><div style="text-align:center;color:#555;padding:20px;font-size:13px;">Cargando...</div></div>
@@ -1038,7 +1163,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- PANTALLA FIXTURE -->
 <div class="overlay-screen" id="fixture-screen">
 <div class="overlay-inner">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('fixture')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FIXTURE</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('fixture')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FIXTURE</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
     <h1 id="fixture-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📋 FIXTURE 2026</h1>
     <div id="fixture-screen-sub" style="font-size:11px;color:#888;margin-top:3px;">Apertura · Liga Profesional</div>
@@ -1054,7 +1179,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- PANTALLA ESTADÍSTICAS -->
 <div class="overlay-screen" id="stats-screen">
 <div class="overlay-inner">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('stats')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ESTADÍSTICAS</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('stats')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ESTADÍSTICAS</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
     <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📊 ESTADÍSTICAS</h1>
     <div id="stats-season-label" style="font-size:11px;color:#888;margin-top:3px;">Temporada 2026</div>
@@ -1066,7 +1191,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- ===== PANTALLA ESTADÍSTICAS DEL CLUB (individual, por fecha) ===== -->
 <div class="overlay-screen" id="estad-screen">
 <div class="overlay-inner">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('estad')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ESTADÍSTICAS</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('estad')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ESTADÍSTICAS</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:14px;">
     <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📊 ESTADÍSTICAS</h1>
     <div id="estad-club-label" style="font-size:11px;color:#888;margin-top:3px;"></div>
@@ -1079,7 +1204,7 @@ body.ov-abierto #lang-hint-bar { display: none; }
 <!-- ===== PANTALLA EST. TRIBUNAPP (votos de la gente) ===== -->
 <div class="overlay-screen" id="tribunapp-screen">
 <div class="overlay-inner">
-  <div class="ov-bar"><button class="ov-back" onclick="volverClub('tribunapp')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">EST. TRIBUNAPP</div><a class="ov-home" href="index.html" title="Inicio" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a></div>
+  <div class="ov-bar"><button class="ov-back" onclick="volverClub('tribunapp')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">EST. TRIBUNAPP</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:14px;">
     <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">👥 EST. TRIBUNAPP</h1>
     <div id="tribunapp-label" style="font-size:11px;color:#888;margin-top:3px;">Lo que vota la gente</div>
@@ -1127,14 +1252,21 @@ const _pathSlug = URL_ALIAS[(_pathSegs[0] || '').toLowerCase()] || '';
 const _pathCopa = (_pathSegs[1] || '').toLowerCase();
 const CLUB_SLUG = ((params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase()) || _pathSlug;
 const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
-const COPA      = (_copaRaw === 'libertadores' || _copaRaw === 'sudamericana') ? _copaRaw : '';
+// Armá tu plantel (plantel.html): en la liga, para los 30 clubes (en la rama pizarra se probó solo con Argentinos).
+document.addEventListener('DOMContentLoaded', () => {
+  const t = document.getElementById('tile-plantel');
+  if (t && !_copaRaw) t.style.display = 'flex';
+});
+const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
+const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina'
 const CLUB = CLUBES_CONFIG[CLUB_SLUG];
 
 // Nomenclatura única: si se entró por la URL vieja (club.html?c=...) en el
 // dominio con rewrites (Vercel), la barra se reescribe a la amigable. En el
 // mirror de GitHub Pages no (ahí /river no existe y recargar daría 404).
 (function () {
-  if (!CLUB || _pathSlug) return;
+  // Copa Argentina: sin rewrite /boca/copaargentina en vercel.json → queda la URL con ?c=&copa=
+  if (!CLUB || _pathSlug || COPA === 'copaargentina') return;
   const host = location.hostname;
   if (host !== 'tribunapp.com.ar' && !host.endsWith('.tribunapp.com.ar') && !host.endsWith('.vercel.app')) return;
   const alias = Object.keys(URL_ALIAS).find(a => URL_ALIAS[a] === CLUB_SLUG);
@@ -1163,8 +1295,13 @@ document.documentElement.style.setProperty('--club-color', CLUB.color);
 // Defensa (#f5c518) el blanco da 1.63 de contraste: no se lee. Se calcula la
 // luminancia del color del club y se pasa a negro solo cuando el blanco no llega
 // a 3, asi los rojos y azules siguen en blanco como hasta ahora.
+// `colorEtiqueta` (opcional, js/clubes.js) cambia solo el fondo de la etiqueta del
+// nombre, sin tocar el color de acento del club (Platense: blanca con letra negra).
+document.documentElement.style.setProperty('--tag-bg', CLUB.colorEtiqueta || CLUB.color);
+// etiqueta clara: borde oscuro suave en lugar del blanco, que no se vería
+if (/^#f/i.test(CLUB.colorEtiqueta || '')) document.documentElement.style.setProperty('--tag-borde', 'rgba(0,0,0,0.35)');
 (function () {
-  const h = String(CLUB.color || '').trim();
+  const h = String(CLUB.colorEtiqueta || CLUB.color || '').trim();
   const m = /^#([0-9a-f]{6})$/i.exec(h);
   if (!m) return;
   const c = i => { const v = parseInt(m[1].substr(i, 2), 16) / 255;
@@ -1175,8 +1312,8 @@ document.documentElement.style.setProperty('--club-color', CLUB.color);
 })();
 document.documentElement.style.setProperty('--club-color2', CLUB.colorSecundario);
 document.title = `TribunApp — ${CLUB.nombre}`;
-const COMPETENCIA_LABEL = COPA === 'libertadores' ? 'Copa Libertadores 2026' : COPA === 'sudamericana' ? 'Copa Sudamericana 2026' : 'Liga Profesional Argentina 2026';
-const COMPETENCIA_SHORT = COPA === 'libertadores' ? 'Copa Libertadores' : COPA === 'sudamericana' ? 'Copa Sudamericana' : 'Apertura · Liga Profesional';
+const COMPETENCIA_LABEL = COPA ? COPAS_INFO[COPA].nombre + ' 2026' : 'Liga Profesional Argentina 2026';
+const COMPETENCIA_SHORT = COPA ? COPAS_INFO[COPA].nombre : 'Apertura · Liga Profesional';
 document.getElementById('club-sub-header').textContent = COMPETENCIA_LABEL;
 document.getElementById('fechas-screen-title').textContent = '📅 ' + COMPETENCIA_LABEL.replace(' 2026','') + ' 2026';
 document.getElementById('fixture-screen-title').textContent = '📋 FIXTURE 2026';
@@ -1193,6 +1330,7 @@ document.getElementById('stats-season-label').textContent = COMPETENCIA_SHORT + 
 let RIVAL = (
   COPA === 'libertadores' ? CLUB.rivalLibertadores :
   COPA === 'sudamericana' ? CLUB.rivalSudamericana :
+  COPA ? '' :
   CLUB.rivalActual
 ) || 'Por definir';
 
@@ -1217,6 +1355,14 @@ let SCORES_FORMACION = '';
 // después se cierran y se abre la formación
 // de la fecha siguiente. Se calcula client-side en applyGating() (no hay archivo de estado).
 let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
+// Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, la formación de esa
+// copa queda cerrada y el home del club muestra al campeón. Los puntajes de la FINAL siguen la
+// ventana normal (PUNTAJES_VENTANA_H desde el kickoff) y después se cierran también.
+let COPA_FIN = null;
+// MODO DEMO de puntajes, solo con ?demo=1 en la URL (para mostrar o probar la pantalla): los
+// puntajes del último partido de liga se abren aunque haya pasado la ventana, lo que se envía NO va
+// a Supabase ni a localStorage, y "Resultados globales" muestra notas ficticias de 37 hinchas.
+const DEMO_PUNTAJES = !COPA && new URLSearchParams(location.search).get('demo') === '1';
 
 // Claves de localStorage scopeadas POR PARTIDO. Antes eran `${CLUB_SLUG}_puntajes`
 // y `${CLUB_SLUG}_formacion`, sin la fecha: el flag de "ya votaste" quedaba puesto
@@ -1229,7 +1375,7 @@ let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
 // se lee ni se escribe nada, para no volver a mezclar un partido con otro.
 // Puntajes → SCORES_MATCH_DATE (el partido que se está puntuando).
 // Formación → FECHA_ACTUAL (el próximo partido).
-function lsScoresKey()     { return SCORES_MATCH_DATE ? `${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes` : null; }
+function lsScoresKey()     { return SCORES_MATCH_DATE ? `${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes${DEMO_PUNTAJES ? '_demo' : ''}` : null; }
 function lsScoresDataKey() { const k = lsScoresKey(); return k && k + '_data'; }   // ojo: null + '_data' es "null_data", truthy
 function lsFormKey()       { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion` : null; }
 function lsFormDataKey()   { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion_data` : null; }
@@ -1273,7 +1419,7 @@ document.getElementById('club-nombre-header').textContent = CLUB.nombre;
   document.getElementById('club-color-dots').appendChild(img);
 }
 document.getElementById('formation-rival-tag').textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
-document.getElementById('scores-rival-tag').textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
+{ const st = document.getElementById('scores-rival-tag'); if (st) st.textContent = RIVAL !== 'Por definir' ? `${CLUB.nombreCorto} vs ${RIVAL}` : ''; }
 // Labels de filtro en resultados
 const _rlbl = document.getElementById('results-club-label'); if (_rlbl) _rlbl.textContent = CLUB.nombreCorto;
 const _slbl = document.getElementById('scores-club-label');  if (_slbl) _slbl.textContent = CLUB.nombreCorto;
@@ -1299,7 +1445,7 @@ let userScores = {}, scoresWasReady = false;
 let _scoresGlobalAvg = {}, _scoresGlobalVotos = 0;
 
 const pitch = document.getElementById('pitch');
-const grid = document.getElementById('player-grid');
+const grid = document.getElementById('player-grid'); grid.classList.add('fm-on');
 const resultsScreen = document.getElementById('results-screen');
 const toast = document.getElementById('toast');
 
@@ -1314,11 +1460,24 @@ function updatePlayerSizes() {
 const ro = new ResizeObserver(() => updatePlayerSizes());
 ro.observe(pitch); updatePlayerSizes();
 
+// Alto del header del sitio: las secciones (overlay fijo) arrancan debajo, así el header queda a la vista.
+function _medirHeader() {
+  const h = document.getElementById('site-header');
+  document.documentElement.style.setProperty('--hdr-h', (h ? h.getBoundingClientRect().bottom : 0) + 'px');
+}
+window.addEventListener('resize', () => { if (document.body.classList.contains('ov-abierto')) _medirHeader(); });
 function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
 
 // ---- Navegación ----
 function openSection(section) {
-  document.body.classList.add('ov-abierto');     // oculta el aviso de idioma de ui-help.js: taparía la barra de arriba
+  if (COPA_FIN && !_copaFinOverride() && (section === 'formation' || (section === 'scores' && !PUNTAJES_OPEN))) {
+    const cn = COPA_LBL;
+    showToast(PUNTAJES_OPEN ? `La ${cn} ya terminó: no hay más formaciones. Todavía podés puntuar la final.`
+                            : `La ${cn} ya terminó: no hay más formaciones ni puntajes.`);
+    return;
+  }
+  document.body.classList.add('ov-abierto');
+  window.scrollTo(0, 0); _medirHeader();     // oculta el aviso de idioma de ui-help.js: taparía la barra de arriba
   document.getElementById('home-screen').style.display = 'none';
   ['formation', 'scores', 'fechas', 'fixture', 'stats', 'estad', 'tribunapp'].forEach(s => {
     const el = document.getElementById(s + '-screen');
@@ -1844,6 +2003,8 @@ function _shCardVertical(o) {
   const clubColor = getComputedStyle(document.documentElement).getPropertyValue('--club-color').trim() || '#e53935';
   // Mismo criterio que la cancha: sobre el amarillo de Central/Defensa el blanco no se lee.
   const tagFg = getComputedStyle(document.documentElement).getPropertyValue('--tag-fg').trim() || '#fff';
+  const tagBg = getComputedStyle(document.documentElement).getPropertyValue('--tag-bg').trim() || clubColor;
+  const tagBorde = getComputedStyle(document.documentElement).getPropertyValue('--tag-borde').trim() || '#fff';
   o.jugadores.forEach(j => {
     const el = document.createElement('div');
     el.style.cssText = `position:absolute;left:${j.xPct}%;top:${j.yPct}%;transform:translate(-50%,-50%);`
@@ -1859,8 +2020,8 @@ function _shCardVertical(o) {
     num.textContent = j.num || ''; bubble.appendChild(num);
     if (j.val != null) { bubble.style.overflow = 'visible'; bubble.appendChild(_shBadgeVertical(j.val, size)); }
     const tag = document.createElement('div');
-    tag.style.cssText = `font-size:${Math.round(size * 0.27)}px;color:${tagFg};font-weight:500;background:${clubColor};`
-      + `border:1.5px solid #fff;border-radius:8px;padding:1px 6px;margin-top:2px;line-height:1.3;white-space:nowrap;`;
+    tag.style.cssText = `font-size:${Math.round(size * 0.27)}px;color:${tagFg};font-weight:500;background:${tagBg};`
+      + `border:1.5px solid ${tagBorde};border-radius:8px;padding:1px 6px;margin-top:2px;line-height:1.3;white-space:nowrap;`;
     tag.textContent = _shApellido(j.name);   // solo apellido: el número ya identifica
     el.appendChild(bubble); el.appendChild(tag); cancha.appendChild(el);
   });
@@ -2063,6 +2224,19 @@ function renderGrid() {
     grid.innerHTML = '<div style="text-align:center;color:#555;padding:20px;font-size:12px;grid-column:1/-1;">El plantel aún no está cargado.</div>';
     return;
   }
+  // Banco en cajas por puesto
+  const GRUPOS_BANCO = [['keepers', 'ARQUEROS'], ['defenders', 'DEFENSORES'], ['midfielders', 'MEDIOCAMPISTAS'], ['attackers', 'DELANTEROS'], ['', 'OTROS']];
+  const cajas = {};
+  GRUPOS_BANCO.forEach(([k, lbl]) => {
+    const n = squad.filter(p => k ? p.position === k : !GRUPOS_BANCO.some(g => g[0] && g[0] === p.position)).length;
+    if (!n) return;
+    const box = document.createElement('div'); box.className = 'fm-sbox';
+    box.innerHTML = `<h3>${lbl} · ${n}</h3>`;
+    const g = document.createElement('div'); g.className = 'fm-bgrid'; box.appendChild(g);
+    grid.appendChild(box); cajas[k] = g;
+  });
+  const cajaDe = p => cajas[p.position] || cajas[''] || grid;
+  const apellidoBanco = n => { const t = (n || '').trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(' ') : n; };
   squad.forEach(p => {
     const used = onPitch.find(x => _pKey(x) === _pKey(p));
     const isInjured = INJURED.includes(p.num);
@@ -2071,7 +2245,8 @@ function renderGrid() {
     const chip = document.createElement('div');
     chip.className = 'player-chip' + (used ? ' used' : '') + (blocked ? ' injured' : '');
     chip.appendChild(kitChip(CLUB_SLUG, p.num, 36));
-    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = p.name; chip.appendChild(nm);
+    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = apellidoBanco(p.name); chip.appendChild(nm);
+    chip.title = p.name;
     if (isInjured) { const b = document.createElement('div'); b.className = 'injury-badge'; b.textContent = '✚'; b.style.color = '#fff'; b.style.fontWeight = '700'; chip.appendChild(b); }
     if (isSuspended) { const b = document.createElement('div'); b.className = 'injury-badge'; b.style.background = '#f9a825'; b.textContent = '🟨'; chip.appendChild(b); }
     if (!used && !blocked) {
@@ -2083,7 +2258,7 @@ function renderGrid() {
       chip.addEventListener('mousedown', e => { e.preventDefault(); draggingNew = p; });
       chip.addEventListener('click', e => { if (!isOver(pitch, e.clientX, e.clientY)) placeFromBench(p); });
     }
-    grid.appendChild(chip);
+    cajaDe(p).appendChild(chip);
   });
   // Último chip: "+ Crear" — un jugador inventado (no está en el plantel).
   const crear = document.createElement('div');
@@ -2092,7 +2267,10 @@ function renderGrid() {
   const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = 'Crear';
   crear.appendChild(plus); crear.appendChild(nm);
   crear.addEventListener('click', abrirCrearJugador);
-  grid.appendChild(crear);
+  const boxC = document.createElement('div'); boxC.className = 'fm-sbox';
+  boxC.innerHTML = '<h3>¿FALTA ALGUNO?</h3>';
+  const gC = document.createElement('div'); gC.className = 'fm-bgrid'; gC.appendChild(crear); boxC.appendChild(gC);
+  grid.appendChild(boxC);
 }
 
 // ---- Crear jugador ----
@@ -2343,8 +2521,17 @@ function _shAgendarFormacion() {
   if (onPitch.length !== 11) return;
   _shTimerForm = setTimeout(() => _shPregenerar('formacion', _shOptsFormacion()), 700);
 }
-document.getElementById('download-pitch-btn').addEventListener('click', function () { _shFormacion(this, '𝕏'); });
-document.getElementById('save-pitch-btn').addEventListener('click', function () { _shFormacion(this, '⬇'); });
+document.getElementById('download-pitch-btn').addEventListener('click', function () { _shFormacion(this, 'COMPARTIR'); });
+document.getElementById('save-pitch-btn').addEventListener('click', function () { _shFormacion(this, '⬇ DESCARGAR'); });
+// LIMPIAR: saca a todos de la cancha (no toca lo ya enviado).
+document.getElementById('limpiar-btn').addEventListener('click', () => {
+  onPitch.forEach(p => p.el && p.el.remove()); onPitch.splice(0, onPitch.length);
+  updateCounter(); renderGrid();
+});
+// Equipos de la gente: la misma vista que el link de los resultados.
+document.getElementById('gente-btn').addEventListener('click', () => {
+  document.getElementById('results-screen').style.display = 'none'; _ta.view = 'equipos'; openSection('tribunapp');
+});
 
 // ---- Enviar a encuesta ----
 document.getElementById('confirm-btn').addEventListener('click', async () => {
@@ -2681,6 +2868,7 @@ function renderScores() {
         info.appendChild(sub);
       }
       row.appendChild(info);
+      if (p.tipo !== 'dt' && p.min != null) { const mn = document.createElement('div'); mn.className = 'score-player-sub'; mn.style.marginLeft = 'auto'; mn.textContent = `${p.min}'`; row.appendChild(mn); }
       const btns = document.createElement('div'); btns.className = 'score-btns';
       if (p.id in userScores) row.classList.add('voted');
       for (let i = 1; i <= 10; i++) {
@@ -2705,10 +2893,18 @@ function renderScores() {
   renderGroup('TITULARES', titulares);
   renderGroup('SUPLENTES QUE INGRESARON', suplentes);
   renderGroup('DIRECTOR TÉCNICO', dts);
+  checkScoresReady();
 }
 
 function checkScoresReady() {
+  const da = document.getElementById('demo-puntajes-aviso'); if (da) da.hidden = !(DEMO_PUNTAJES && scoresSquad.length);
   const isReady = scoresSquad.length > 0 && scoresSquad.every(p => p.id in userScores);
+  const scb = document.getElementById('sc-bar');
+  if (scb) {
+    scb.hidden = !scoresSquad.length;
+    document.getElementById('sc-n').textContent = scoresSquad.filter(p => p.id in userScores).length;
+    document.getElementById('sc-tot').textContent = scoresSquad.length;
+  }
   const btn = document.getElementById('scores-confirm-btn');
   if (isReady && !scoresWasReady) { btn.classList.remove('ready'); void btn.offsetWidth; btn.classList.add('ready'); }
   else if (!isReady) btn.classList.remove('ready');
@@ -2745,6 +2941,10 @@ document.getElementById('scores-confirm-btn').addEventListener('click', async ()
   const btn = document.getElementById('scores-confirm-btn');
   if (lsGet(lsScoresKey()) || scoresSent) return;
   if (!scoresSquad.length || !scoresSquad.every(p => p.id in userScores)) return;
+  if (DEMO_PUNTAJES) {   // demo: no se guarda nada; se va directo a los resultados (ficticios)
+    showToast('Modo demo: tus puntajes no se guardaron');
+    enterPostScores(); return;
+  }
   scoresSent = true;
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
@@ -2800,6 +3000,8 @@ function _renderScoreRows(cont, players, fmt) {
 // Tras confirmar: pantalla con 2 solapas (Tus puntajes | Resultados globales).
 function enterPostScores() {
   document.getElementById('scores-results-screen').style.display = 'flex';
+  _renderScoresMatch();
+  document.getElementById('scores-screen').scrollTo(0, 0);
   const sub = document.getElementById('scores-post-sub');
   if (sub) sub.textContent = `${CLUB.nombreCorto} vs ${SCORES_RIVAL}`;
   switchScoresTab('mine');
@@ -2833,6 +3035,24 @@ document.getElementById('back-scores-results-btn').addEventListener('click', () 
 document.getElementById('download-my-scores-btn').addEventListener('click', function () { downloadMyScores(this); });
 document.getElementById('save-my-scores-btn').addEventListener('click', function () { downloadMyScores(this); });
 
+// Demo: 37 hinchas ficticios + los puntajes que puso el usuario. Cada jugador tiene una nota base
+// fija (sale de su id, así no cambia al recargar) y cada hincha se aparta un poco de esa base.
+function _puntajesFicticios() {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const base = id => 4.6 + (Math.abs(Math.sin(Number(String(id).replace(/\D/g, '') || 1) * 12.9898)) * 4.2);
+  const rows = [];
+  for (let h = 0; h < 37; h++) {
+    const pts = {};
+    scoresSquad.forEach(p => {
+      if (p.tipo === 'suplente' && (p.min || 0) < 20 && rnd() < 0.45) { pts[p.id] = null; return; }   // S/P
+      pts[p.id] = Math.max(1, Math.min(10, Math.round(base(p.id) + (rnd() - 0.5) * 3)));
+    });
+    rows.push({ puntajes: pts });
+  }
+  rows.push({ puntajes: { ...userScores } });
+  return rows;
+}
 async function showScoresResults() {
   const list = document.getElementById('scores-results-list');
   const totalEl = document.getElementById('scores-total-votes');
@@ -2840,8 +3060,8 @@ async function showScoresResults() {
   try {
     let url = `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(SCORES_RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (SCORES_MATCH_DATE) url += `&match_date=eq.${SCORES_MATCH_DATE}`;
-    const res = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
-    const data = await res.json();
+    const data = DEMO_PUNTAJES ? _puntajesFicticios()
+      : await (await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })).json();
     if (!data.length) { list.innerHTML = '<div style="color:#555;text-align:center;padding:20px;">Sin resultados aún. ¡Sé el primero!</div>'; totalEl.textContent = ''; return; }
     totalEl.textContent = `${data.length} hincha${data.length !== 1 ? 's' : ''} puntu${data.length !== 1 ? 'aron' : 'ó'}`;
     const sum = {}, cnt = {};
@@ -3110,7 +3330,7 @@ async function renderFixture() {
 
   if (_fixtureCache) { _renderFixtureList(_filterByTorneo(_fixtureCache), cont); return; }
   cont.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div>';
-  const leagueId = COPA === 'libertadores' ? 13 : COPA === 'sudamericana' ? 11 : 128;
+  const leagueId = COPA ? COPAS_INFO[COPA].league : 128;
   try {
     const res = await fetch(`/api/apisports/fixtures?team=${CLUB.id}&season=2026&league=${leagueId}`);
     const d = await res.json();
@@ -4120,6 +4340,104 @@ async function fillTiles() {
   else if (pSub) pSub.textContent = 'Al terminar el partido';
 }
 fillTiles();
+renderFichaClub();
+
+// Ficha del club: próximo partido con los dos equipos, últimos 5
+// (solo liga) y plantel por puesto con el kit del club + DT del último partido.
+async function renderFichaClub() {
+  const nomCorto = slug => (CLUBES_CONFIG[slug] || {}).nombreCorto || slug;
+  const diaHora = utc => {
+    const d = new Date(utc), o = { timeZone: 'America/Argentina/Buenos_Aires' };
+    const dia = new Intl.DateTimeFormat('es-AR', { ...o, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+    const hora = new Intl.DateTimeFormat('es-AR', { ...o, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    return `${dia}<br>${hora} hs`;
+  };
+  // --- Próximo partido ---
+  try {
+    let prox = null, cab = '';
+    if (!COPA) {
+      const { proximo } = await clubLigaMatches();
+      if (proximo) {
+        prox = { utc: proximo.status && proximo.status.utcTime, home: proximo.home, away: proximo.away };
+        cab = `${etiquetaFecha(proximo.fecha)} · Torneo local`;
+      }
+    } else {
+      const copas = await fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+      const ps = (((copas || {})[COPA]) || {}).partidos || [];
+      const p = ps.filter(q => (q.home.slug === CLUB_SLUG || q.away.slug === CLUB_SLUG) && q.utcTime && new Date(q.utcTime) > new Date())
+                  .sort((a, b) => a.utcTime.localeCompare(b.utcTime))[0];
+      if (p) { prox = { utc: p.utcTime, home: p.home, away: p.away }; cab = `${COPA_LBL} · ${_copaInstancia(p, ps)}`; }
+    }
+    const el = document.getElementById('ch-prox');
+    if (prox && el) {
+      const eq = t => {
+        const nom = t.slug ? nomCorto(t.slug) : (typeof nombreCopa === 'function' ? nombreCopa(t.name) : t.name);
+        const src = t.slug ? `escudos/${t.slug}.png` : (_escudoCopaLocal(t.logo) || t.logo || '');
+        const inner = `<img src="${src}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(nom)}</span>`;
+        return t.slug ? `<a class="eq${t.slug === CLUB_SLUG ? ' yo' : ''}" href="club.html?c=${t.slug}">${inner}</a>` : `<div class="eq">${inner}</div>`;
+      };
+      el.innerHTML = `<div class="cab">Próximo partido · ${escapeHtml(cab)}</div>` + eq(prox.home)
+        + `<div class="vs"><b>VS</b>${prox.utc ? diaHora(prox.utc) : 'A confirmar'}</div>` + eq(prox.away);
+      el.hidden = false;
+    }
+  } catch (e) {}
+  // --- Últimos 5 (torneo local) ---
+  // Solo para los que siguen en competencia: con próximo partido, o que ganaron su último
+  // partido de playoffs (la ronda siguiente puede no estar publicada todavía; incluye al campeón).
+  // Los que no clasificaron o quedaron eliminados no muestran la racha.
+  try {
+    if (!COPA) {
+      const { mine, proximo, ultimo } = await clubLigaMatches();
+      const sigue = !!proximo || !!(ultimo && ultimo.fase && ultimo.winner === CLUB_SLUG);
+      const jugados = sigue ? mine.filter(p => p.status.finished && p.home_score != null).slice(-5) : [];
+      const el = document.getElementById('ch-forma');
+      if (jugados.length && el) {
+        const letra = { W: 'G', D: 'E', L: 'P' };
+        el.innerHTML = 'Últimos: ' + jugados.map(p => {
+          const loc = p.home.slug === CLUB_SLUG, gf = loc ? p.home_score : p.away_score, gc = loc ? p.away_score : p.home_score;
+          let r = gf > gc ? 'W' : gf < gc ? 'L' : 'D';
+          if (r === 'D' && p.winner && (p.home_pen != null || p.fase)) r = p.winner === CLUB_SLUG ? 'W' : 'L';   // playoff definido por penales (winner = slug)
+          const riv = nomCorto((loc ? p.away : p.home).slug) || (loc ? p.away : p.home).name;
+          return `<div class="f ${r}" title="${escapeHtml(`${loc ? 'vs' : 'en cancha de'} ${riv} · ${gf}-${gc}`)}">${letra[r]}</div>`;
+        }).join('');
+        el.hidden = false;
+      }
+    }
+  } catch (e) {}
+  // --- Plantel por puesto + DT ---
+  try {
+    const pl = await fetch(`data/planteles/${CLUB_SLUG}.json`).then(r => r.ok ? r.json() : []);
+    const caja = document.getElementById('ch-caja');
+    if (!pl.length || !caja) return;
+    const grupos = [['keepers', 'ARQUEROS'], ['defenders', 'DEFENSORES'], ['midfielders', 'MEDIOCAMPISTAS'], ['attackers', 'DELANTEROS']];
+    const apellido = n => { const p = (n || '').trim().split(/\s+/); return p.length > 1 ? p.slice(1).join(' ') : n; };
+    const numOrd = j => (j.num === '' || j.num == null) ? 999 : Number(j.num);
+    caja.innerHTML = `<h2>PLANTEL<small>${pl.length} jugadores</small></h2>`;
+    grupos.forEach(([k, lbl]) => {
+      const js = pl.filter(j => (j.position || '') === k).sort((a, b) => numOrd(a) - numOrd(b));
+      if (!js.length) return;
+      const box = document.createElement('div'); box.className = 'ch-sbox';
+      box.innerHTML = `<h3>${lbl} · ${js.length}</h3>`;
+      const chips = document.createElement('div'); chips.className = 'ch-chips';
+      js.forEach(j => {
+        const c = document.createElement('div'); c.className = 'ch-chip'; c.title = j.name;
+        c.appendChild(kitChip(CLUB_SLUG, j.num, 40));
+        const ap = document.createElement('div'); ap.className = 'ap'; ap.textContent = apellido(j.name); c.appendChild(ap);
+        chips.appendChild(c);
+      });
+      box.appendChild(chips); caja.appendChild(box);
+    });
+    caja.hidden = false;
+    // DT del último partido con ficha
+    const idx = await fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []);
+    const ult = idx.filter(e => e.local === CLUB_SLUG || e.visitante === CLUB_SLUG).sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')).pop();
+    if (ult) {
+      const d = await fetch(`data/partidos/${ult.id}.json`).then(r => r.ok ? r.json() : null);
+      const dt = ((((d || {}).jugadores || {})[CLUB_SLUG]) || []).find(j => j.tipo === 'dt');
+      if (dt && dt.nombre) caja.insertAdjacentHTML('beforeend', `<div class="ch-dt">Director técnico: <b>${escapeHtml(dt.nombre)}</b></div>`);
+    }
+  } catch (e) {}
+}
 
 // Resuelve RIVAL + FECHA_ACTUAL (match_date) del próximo partido real de liga.
 // Va acá y no arriba: clubLigaMatches lee _ligaMine, un `let` que recién queda
@@ -4167,6 +4485,7 @@ async function resolveMatchContext() {
     }
     await resolveCopaRivalEscudo();
     await resolveCopaScoresContext();
+    await resolveCopaFin();
     applyGating();
     refreshMatchTags();
     updateCopaTiles();
@@ -4243,7 +4562,7 @@ async function resolveCopaScoresContext() {
     // El rival de copa es extranjero (sin slug propio), así que acá se matchea por
     // club + competición de ESTA copa + día. index.json guarda el día UTC y
     // SCORES_MATCH_DATE el local AR → tolerancia de 1 día, igual que en liga.
-    const compRe = COPA === 'libertadores' ? /libertadores/i : /sudamericana/i;
+    const compRe = COPAS_INFO[COPA].re;
     const mismoDia = e => !!e.fecha &&
       Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(SCORES_MATCH_DATE + 'T12:00:00Z')) <= 36 * 3600 * 1000;
     const entry = idx.find(e => (e.local === CLUB_SLUG || e.visitante === CLUB_SLUG) &&
@@ -4280,11 +4599,19 @@ async function resolveCopaScoresContext() {
 // Tiles del home en modo copa: formación → próximo cruce, puntajes → último jugado.
 // (En modo liga los arma fillTiles/updateTilesGating con liga.json.)
 function updateCopaTiles() {
+  const bloq = !!COPA_FIN && !_copaFinOverride();
+  const bloqP = bloq && !PUNTAJES_OPEN;        // la final se puede puntuar durante la ventana normal
+  document.querySelectorAll('.tile-formacion').forEach(t => t.classList.toggle('bloqueado', bloq));
+  document.querySelectorAll('.tile-puntajes').forEach(t => t.classList.toggle('bloqueado', bloqP));
+  const terminado = '<span style="color:#ffd54f;">Torneo terminado</span>';
+  if (bloq) { const e = document.getElementById('tile-formacion-sub'); if (e) e.innerHTML = terminado; }
+  if (bloqP) { const e = document.getElementById('tile-puntaje-sub'); if (e) e.innerHTML = terminado; }
+  if (bloqP) return;
   const badge = open => open ? ' <span style="color:#66bb6a;font-weight:600;">· Abierto</span>' : ' <span style="color:#777;">· Cerrado</span>';
-  const copaLbl = COPA === 'libertadores' ? 'Libertadores' : 'Sudamericana';
+  const copaLbl = COPA_LBL;
   const fSub = document.getElementById('tile-formacion-sub');
   const pSub = document.getElementById('tile-puntaje-sub');
-  if (fSub) {
+  if (fSub && !bloq) {
     if (RIVAL && RIVAL !== 'Por definir') fSub.innerHTML = `${copaLbl} · vs ${escapeHtml(RIVAL)}${badge(FORMACION_OPEN)}`;
     else fSub.textContent = 'Sin próximo partido';
   }
@@ -4363,10 +4690,57 @@ function applyGating() {
   const extendido = !!hasta && Date.now() < Date.parse(hasta);
   PUNTAJES_OPEN = override || (hasData && (dentroVentana || extendido));
   FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
+  if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
+  if (COPA_FIN && !_copaFinOverride()) FORMACION_OPEN = false;   // puntajes: ventana normal (la final se puntúa)
+}
+// ?testpuntajes=1 / ?testformacion=1 siguen abriendo todo para probar, aunque la copa haya terminado.
+function _copaFinOverride() {
+  const qs = new URLSearchParams(location.search);
+  return qs.get('testpuntajes') === '1' || qs.get('testformacion') === '1';
+}
+// Copa terminada: lee copas.json, guarda COPA_FIN y arma el banner del campeón.
+async function resolveCopaFin() {
+  const copas = await fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  COPA_FIN = copaCampeon((copas || {})[COPA]);
+  const el = document.getElementById('copa-fin-banner');
+  if (!el) return;
+  if (!COPA_FIN) { el.hidden = true; return; }
+  const copaLbl = COPA_LBL;
+  const c = COPA_FIN.campeon, sc = COPA_FIN.subcampeon;
+  const nom = t => t.slug ? ((CLUBES_CONFIG[t.slug] || {}).nombreCorto || t.name) : nombreCopa(t.name);
+  const esc = t => t.slug ? `escudos/${t.slug}.png` : (_escudoCopaLocal(t.logo) || t.logo || '');
+  const pen = COPA_FIN.pen ? ` (${COPA_FIN.pen[0]}-${COPA_FIN.pen[1]} pen.)` : '';
+  const res = `${escapeHtml(nom(c))} ${COPA_FIN.gc}-${COPA_FIN.gs} ${escapeHtml(nom(sc))}${pen}`;
+  const esCampeon = c.slug === CLUB_SLUG;
+  const finalAbierta = Date.now() - Date.parse(COPA_FIN.final.utcTime) < PUNTAJES_VENTANA_H * 3600 * 1000;
+  const jugoFinal = c.slug === CLUB_SLUG || sc.slug === CLUB_SLUG;
+  const cierre = finalAbierta && jugoFinal ? 'Formación cerrada · Puntajes de la final abiertos' : 'Formación y puntajes cerrados';
+  el.innerHTML = `<div class="cfb"><img src="${esc(c)}" alt="" onerror="this.style.display='none'"><div>` +
+    `<div class="cfb-t">${esCampeon ? `🏆 Campeón de la ${copaLbl} 2026` : `La ${copaLbl} 2026 terminó`}</div>` +
+    `<div class="cfb-s">${esCampeon ? `Final: ${res}` : `Campeón: ${escapeHtml(nom(c))} · Final: ${res}`} · ${cierre}</div>` +
+    `</div></div>`;
+  el.hidden = false;
+}
+
+// Tarjeta del partido a puntuar: escudos + resultado visto desde el club (club a la izquierda).
+function _renderScoresMatch() {
+  const html = !SCORES_RIVAL ? '' : (() => {
+    const rivNom = SCORES_RIVAL_SLUG ? ((CLUBES_CONFIG[SCORES_RIVAL_SLUG] || {}).nombreCorto || SCORES_RIVAL)
+                                     : (typeof nombreCopa === 'function' ? nombreCopa(SCORES_RIVAL) : SCORES_RIVAL);
+    const rivEsc = SCORES_RIVAL_SLUG ? `escudos/${SCORES_RIVAL_SLUG}.png` : (SCORES_RIVAL_ESCUDO || '');
+    const cab = SCORES_FECHA_NUM ? etiquetaFecha(SCORES_FECHA_NUM) : (SCORES_INSTANCIA || COPA_LBL);
+    const [gf, gc] = (SCORES_MARCADOR || '').split('-');
+    return `<div class="cab">Puntajes del partido${cab ? ' · ' + escapeHtml(cab) : ''}</div>`
+      + `<div class="eq yo"><img src="escudos/${CLUB_SLUG}.png" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(CLUB.nombreCorto || CLUB.nombre)}</span></div>`
+      + `<div class="res">${SCORES_MARCADOR ? `${gf} - ${gc}` : 'VS'}</div>`
+      + `<div class="eq"><img src="${rivEsc}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(rivNom)}</span></div>`;
+  })();
+  ['sc-match', 'sc-match-res'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = html; });
 }
 
 // Tags de rival: formación = próximo; puntajes = último jugado.
 function refreshMatchTags() {
+  _renderScoresMatch();
   const ftag = (RIVAL && RIVAL !== 'Por definir') ? `${CLUB.nombreCorto} vs ${RIVAL}` : '';
   const stag = SCORES_RIVAL ? `${CLUB.nombreCorto} vs ${SCORES_RIVAL}` : '';
   const ft = document.getElementById('formation-rival-tag'); if (ft) ft.textContent = ftag;
@@ -4440,10 +4814,8 @@ async function renderEstadClub() {
       // Filtrar por la competición del modo actual: data/partidos mezcla liga y
       // copas (el pipeline procesa ambas), y sin esto los partidos de copa
       // aparecerían en la barra de fechas de la página de liga y viceversa.
-      const esCopa = e => /libertadores|sudamericana/i.test(e.competicion || '');
-      const deEsteModo = COPA === 'libertadores' ? (e => /libertadores/i.test(e.competicion || ''))
-                       : COPA === 'sudamericana'  ? (e => /sudamericana/i.test(e.competicion || ''))
-                       : (e => !esCopa(e));
+      const deEsteModo = COPA ? (e => COPAS_INFO[COPA].re.test(e.competicion || ''))
+                              : (e => !esCompCopa(e.competicion));
       _ec.idx = all.filter(e => (e.local === CLUB_SLUG || e.visitante === CLUB_SLUG) && deEsteModo(e))
                    .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
     } catch (e) { _ec.idx = []; }

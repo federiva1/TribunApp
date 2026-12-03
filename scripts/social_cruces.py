@@ -369,7 +369,7 @@ body{width:760px;height:950px;font-family:'Barlow Condensed',sans-serif;color:#f
 nodos_global = {}
 
 
-COPAS_NOMBRE = {'libertadores': 'COPA LIBERTADORES', 'sudamericana': 'COPA SUDAMERICANA'}
+COPAS_NOMBRE = {'libertadores': 'COPA LIBERTADORES', 'sudamericana': 'COPA SUDAMERICANA', 'copaargentina': 'COPA ARGENTINA'}
 
 
 def generar_campeon_copa(copa, path, escala=2):
