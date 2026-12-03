@@ -3,6 +3,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),base='http://campanas.test/campanas.html';
 const data=require('../data/campanas/boca-libertadores-2007.json');
+// The search box starts closed on phones: open it from the tool bar before typing.
+async function guessBox(page){const input=page.locator('#guess-input');if(await input.count()&&!await input.isVisible())await page.locator('.bar-search-btn').click();return input;}
 const KEY='tribunapp.futbolero.progress.v1',PROFILE='tribunapp.futbolero.profile.v1',ACTIVITY='tribunapp.futbolero.activity.v1';
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{})});
@@ -47,7 +49,7 @@ const KEY='tribunapp.futbolero.progress.v1',PROFILE='tribunapp.futbolero.profile
   const tops=await page.locator('.team-pitch').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));assert(Math.abs(tops[0]-tops[1])<1);
   assert.equal(await page.locator('.team-pitch.reference [data-select]').count(),0);
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  for(const p of target.awayXI) {const input=page.locator('#guess-input');await input.fill(p.accepted_answers?.at(-1)||p.name);await input.press('Enter');}
+  for(const p of target.awayXI) {const input=(await guessBox(page));await input.fill(p.accepted_answers?.at(-1)||p.name);await input.press('Enter');}
   assert.equal(await page.locator('.points').textContent(),'11 pts','rival formation points are not duplicated');
   // An old formation under the rival club never showed the score, so the result bonus is still open.
   assert.equal(await page.locator('[data-bonus="result"]').count(),1);assert.equal(await page.locator('[data-bonus="scorers"]').count(),0);

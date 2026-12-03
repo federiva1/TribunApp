@@ -3,6 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),asse
 const C=require('../js/campanas-core.js'),catalog=require('../data/campanas/catalog.json').collections;
 const root=path.resolve(__dirname,'..'),base='http://campanas.test/campanas.html',KEY='tribunapp.futbolero.progress.v1';
 const boca=require('../data/campanas/boca-libertadores-2007.json');
+// The search box starts closed on phones: open it from the tool bar before typing.
+async function guessBox(page){const input=page.locator('#guess-input');if(await input.count()&&!await input.isVisible())await page.locator('.bar-search-btn').click();return input;}
 async function assets(page){await page.route('**/*',async route=>{
   const url=new URL(route.request().url());if(url.hostname!=='campanas.test')return route.abort();
   const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
@@ -15,14 +17,14 @@ function entry(collection,match,mode='formation',extra={}){return {collectionId:
 async function seed(page,entries){await page.evaluate(({KEY,entries})=>localStorage.setItem(KEY,JSON.stringify({schemaVersion:1,entries})),{KEY,entries});}
 async function open(page,data){await page.goto(base+'?collection='+data.id+'&route=complete');await page.locator('[data-action="campaign-play"]').waitFor();}
 async function solve(page,match,sides){for(const side of sides)for(const p of match[side+'XI']){
-  const input=page.locator('#guess-input');if(!await input.count())return;
+  const input=(await guessBox(page));if(!await input.count())return;
   await input.fill(p.accepted_answers?.at(-1)||p.name);await input.press('Enter');
 }}
 // Give up on every remaining player through the hint ladder (3rd hint reveals him: 0 points).
 async function hintAll(page){let uses=0;while(await page.locator('[data-select]').count()){
   assert(++uses<200);const fig=page.locator('[data-select]').first();
   if(await fig.getAttribute('aria-pressed')!=='true')await fig.click();
-  await page.locator('[data-action="hint"]').click();
+  await page.locator('.play-bar [data-action="hint"]').click();
 }}
 const pts=async page=>page.locator('.points').textContent();
 async function result(page,home,away){await page.locator('#result-form input[name="home"]').fill(String(home));await page.locator('#result-form input[name="away"]').fill(String(away));await page.locator('#result-form .primary').click();}
@@ -68,13 +70,13 @@ async function centered(page){
   const rest=boca.matches.filter(m=>m.id!==target.id).map(m=>entry(boca,m));
   await seed(page,rest);await open(page,boca);await page.locator('[data-action="campaign-play"]').click();
   assert.equal(await page.locator('[data-select^="away-"]').count(),11);assert.equal(await page.locator('[data-select^="home-"]').count(),0);
-  await page.locator('#guess-input').fill('borrador');await page.locator('[data-action="toggle-rival"]').click();
-  assert.equal(await page.locator('#guess-input').inputValue(),'borrador');
+  await (await guessBox(page)).fill('borrador');await page.locator('[data-action="toggle-rival"]').click();
+  assert.equal(await (await guessBox(page)).inputValue(),'borrador');
   const sheets=await page.locator('.team-pitch').evaluateAll(els=>els.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
   assert.equal(sheets.length,2);assert(Math.abs(sheets[0].top-sheets[1].top)<1);assert(Math.abs(sheets[0].width-sheets[1].width)<1);
   assert.equal(await page.locator('.team-pitch.reference [data-select]').count(),0);
   await page.locator('[data-action="toggle-rival"]').click();
-  await page.locator('[data-select="away-6"]').click();await page.locator('[data-action="hint"]').click();
+  await page.locator('[data-select="away-6"]').click();await page.locator('.play-bar [data-action="hint"]').click();
   await solve(page,target,['away']);
   assert.match(await page.locator('.completion h2').textContent(),/11 de 11/);assert.equal(await page.locator('.perfect-badge').count(),0);
   assert.equal(await pts(page),'11 pts');
@@ -131,13 +133,13 @@ async function centered(page){
   assert.equal(await page.locator('.score-value').textContent(),'? — ?','even a saved formation opens without displaying the score');
   // Reveal during formation: keep drafts, points and hints; persist only the 0-point result.
   await seed(page,rest);await open(page,boca);await page.locator('[data-action="campaign-play"]').click();
-  await page.locator('[data-select="away-6"]').click();await page.locator('[data-action="hint"]').click();
-  await page.locator('#guess-input').fill('borrador');
+  await page.locator('[data-select="away-6"]').click();await page.locator('.play-bar [data-action="hint"]').click();
+  await (await guessBox(page)).fill('borrador');
   const mask=await page.locator('.fig-name.hint').textContent();
   assert.equal(await page.locator('.score-value').textContent(),'? — ?');
   await page.locator('[data-action="reveal-result"]').click();
   assert.equal(await page.locator('.score-value').textContent(),target.score);
-  assert.equal(await page.locator('#guess-input').inputValue(),'borrador');
+  assert.equal(await (await guessBox(page)).inputValue(),'borrador');
   assert.equal(await page.locator('.fig-name.hint').textContent(),mask);
   assert.equal(await pts(page),'0 pts');
   assert.equal(await page.locator('[data-select]').count(),11);

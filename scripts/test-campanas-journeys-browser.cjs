@@ -2,10 +2,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const assert=require('node:assert/strict');
 const core=require('../js/campanas-core.js');
+// The search box starts closed on phones: open it from the tool bar before typing.
+async function guessBox(page){const input=page.locator('#guess-input');if(await input.count()&&!await input.isVisible())await page.locator('.bar-search-btn').click();return input;}
 const root=path.resolve(__dirname,'..');
 const url='http://campanas.test/campanas.html';
 const KEY='tribunapp.futbolero.progress.v1';
-async function solve(page,match,side){for(const p of match[side+'XI']){const input=page.locator('#guess-input');await input.fill(p.accepted_answers?.at(-1)||p.name);await input.press('Enter');}}
+async function solve(page,match,side){for(const p of match[side+'XI']){const input=(await guessBox(page));await input.fill(p.accepted_answers?.at(-1)||p.name);await input.press('Enter');}}
 function entry(collection,match,mode='formation',score=11) {
   return {collectionId:collection.id,matchId:match.id,mode,bestScore:score,lastScore:score,attempts:1,
     completedAt:'2026-10-01T10:00:00.000Z',updatedAt:'2026-10-01T10:00:00.000Z'};

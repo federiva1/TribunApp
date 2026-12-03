@@ -2,9 +2,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const assert=require('node:assert/strict');
 const core=require('../js/campanas-core.js');
+// The search box starts closed on phones: open it from the tool bar before typing.
+async function guessBox(page){const input=page.locator('#guess-input');if(await input.count()&&!await input.isVisible())await page.locator('.bar-search-btn').click();return input;}
 const root=path.resolve(__dirname,'..'),base='http://campanas.test/campanas.html';
 const KEY='tribunapp.futbolero.progress.v1';
-async function solve(page,match,sides){for(const side of sides)for(const p of match[side+'XI']){await page.locator('#guess-input').fill(p.accepted_answers?.at(-1)||p.name);await page.locator('#guess-input').press('Enter');}}
+async function solve(page,match,sides){for(const side of sides)for(const p of match[side+'XI']){await (await guessBox(page)).fill(p.accepted_answers?.at(-1)||p.name);await (await guessBox(page)).press('Enter');}}
 (async()=>{
   const browser=await chromium.launch({headless:true,...(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{})});
   try {
@@ -83,8 +85,15 @@ async function solve(page,match,sides){for(const side of sides)for(const p of ma
     const side=match.homeSlug===data.clubSlug?'home':'away',rival=side==='home'?'away':'home';
     assert.equal(await page.locator(`[data-select^="${rival}-"]`).count(),0);
     assert.equal(await page.locator('.team-pitch').count(),1);
-    assert.match(await page.locator('.counter').textContent(),/0 \/ 11/);
-    const input=page.locator('#guess-input');
+    assert.match(await page.locator('.play-bar .counter').textContent(),/0 \/ 11/);
+    // Phone tool bar: one slim row, search closed until asked for; Escape closes it again.
+    assert(!await page.locator('#guess-input').isVisible(),'search starts closed on phones');
+    assert((await page.locator('.play-bar').boundingBox()).height<70,'slim tool bar');
+    await page.locator('.bar-search-btn').click();
+    assert(await page.locator('#guess-input').isVisible());
+    await page.keyboard.press('Escape');
+    assert(!await page.locator('#guess-input').isVisible(),'Escape closes the search');
+    const input=(await guessBox(page));
     await input.fill('respuesta en curso');
     await page.locator('[data-action="toggle-rival"]').click();
     assert.equal(await input.inputValue(),'respuesta en curso');
@@ -95,7 +104,7 @@ async function solve(page,match,sides){for(const side of sides)for(const p of ma
     assert.equal(await input.inputValue(),'respuesta en curso');
     await page.locator(`[data-select="${side}-0"]`).click();
     assert.equal(await page.locator('.fig.selected').count(),1);
-    await page.locator('[data-action="hint"]').click();
+    await page.locator('.play-bar [data-action="hint"]').click();
     await input.fill('');
     assert.match(await page.locator('.fig-name.hint').textContent(),/_/);
     assert.equal(await page.locator('[data-select]').count(),11);

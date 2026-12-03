@@ -3,6 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),asse
 const C=require('../js/campanas-core.js');
 const root=path.resolve(__dirname,'..'),base='http://campanas.test/campanas.html',KEY='tribunapp.futbolero.progress.v1';
 const collections=[1990,2022].map(year=>require('../data/campanas/argentina-mundial-'+year+'.json'));
+// The search box starts closed on phones: open it from the tool bar before typing.
+async function guessBox(page){const input=page.locator('#guess-input');if(await input.count()&&!await input.isVisible())await page.locator('.bar-search-btn').click();return input;}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{})});
  try {
@@ -42,7 +44,7 @@ const collections=[1990,2022].map(year=>require('../data/campanas/argentina-mund
    assert.equal(await page.locator('.score-value').textContent(),'? — ?');
    if(id==='espn-197984')await page.screenshot({path:path.join(os.tmpdir(),'campanas-argentina-1990-mobile.png'),fullPage:true});
    const side=match.homeSlug==='argentina'?'home':'away';
-   for(const p of match[side+'XI']){await page.locator('#guess-input').fill(p.accepted_answers.at(-1));await page.locator('#guess-input').press('Enter');}
+   for(const p of match[side+'XI']){await (await guessBox(page)).fill(p.accepted_answers.at(-1));await (await guessBox(page)).press('Enter');}
    assert.match(await page.locator('.completion h2').textContent(),/Once perfecto/);
    assert.equal(await page.locator('.points').textContent(),'11 pts');
    await page.locator('[data-bonus="result"]').click();
