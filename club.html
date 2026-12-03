@@ -244,6 +244,10 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tile-puntajes     .club-tile-photo { background-image: url('fotos/secciones/puntajes.jpg'); }
 .tile-estadisticas .club-tile-photo { background-image: url('fotos/secciones/estadisticas.jpg'); }
 .tile-tribunapp    .club-tile-photo { background-image: url('fotos/secciones/est-tribunapp.jpg'); }
+.tile-plantel      .club-tile-photo { background-image: url('fotos/secciones/formacion.jpg'); filter: hue-rotate(150deg) saturate(1.1); }
+/* Armá tu plantel (plantel.html, viene de la rama pizarra): solo en la liga, no en contexto copa */
+.tile-plantel { display: none; }
+.tile-plantel .tile-nuevo { position: absolute; top: 12px; right: 12px; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px; color: #111; background: #f5c518; border-radius: 6px; padding: 2px 8px; }
 .club-tile-title {
   font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1.8px;
   color: #fff; line-height: 1.05;
@@ -949,6 +953,10 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span class="header-pill-label">TribunApp</span>
     </a>
+    <a class="header-pill" href="campanas.html" data-help="Campañas: el juego de memoria futbolera. Reconstruí los once de partidos históricos y sumá medallas.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3h13l-3 5 3 5H5"/></svg>
+      <span class="header-pill-label">Campañas</span>
+    </a>
   </div>
 </header>
 
@@ -979,6 +987,15 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
         <div class="club-tile-title">ARMÁ TU FORMACIÓN</div>
         <div class="club-tile-sub" id="tile-formacion-sub"></div>
         <div class="club-tile-desc">Elegí los 11 que pondrías vos</div>
+      </div>
+    </div>
+    <div class="club-tile tile-plantel" id="tile-plantel" onclick="location.href='plantel.html?c='+encodeURIComponent(CLUB_SLUG)">
+      <div class="club-tile-photo"></div>
+      <div class="tile-nuevo">NUEVO</div>
+      <div class="club-tile-body">
+        <div class="club-tile-title">ARMÁ TU PLANTEL</div>
+        <div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>
+        <div class="club-tile-desc">El plantel que querés para el año que viene</div>
       </div>
     </div>
     <div class="club-tile tile-puntajes" onclick="openSection('scores')">
@@ -1235,6 +1252,11 @@ const _pathSlug = URL_ALIAS[(_pathSegs[0] || '').toLowerCase()] || '';
 const _pathCopa = (_pathSegs[1] || '').toLowerCase();
 const CLUB_SLUG = ((params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase()) || _pathSlug;
 const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
+// Armá tu plantel (plantel.html): en la liga, para los 30 clubes (en la rama pizarra se probó solo con Argentinos).
+document.addEventListener('DOMContentLoaded', () => {
+  const t = document.getElementById('tile-plantel');
+  if (t && !_copaRaw) t.style.display = 'flex';
+});
 const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
 const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina'
 const CLUB = CLUBES_CONFIG[CLUB_SLUG];
