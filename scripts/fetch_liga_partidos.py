@@ -253,6 +253,17 @@ def reconstruir_jugadores_desde_fotmob(nd, payload, ls, vs) -> bool:
         def armar(p, tipo):
             flat, is_gk = flat_by_id.get(p.get('id'), ({}, False))
             mins = sfm.to_int(flat.get('Minutes played'))
+            if not mins:
+                # FotMob a veces publica los playerStats SIN "Minutes played" (caso real:
+                # Boca-Platense, final de la Copa Argentina 2026): los minutos salen de los
+                # cambios del propio lineup (performance.substitutionEvents).
+                evs = ((p.get('performance') or {}).get('substitutionEvents')) or []
+                t_in = next((e.get('time') for e in evs if e.get('type') == 'subIn'), None)
+                t_out = next((e.get('time') for e in evs if e.get('type') == 'subOut'), None)
+                if tipo == 'titular':
+                    mins = int(t_out) if t_out else 90
+                elif t_in is not None:
+                    mins = max(1, (int(t_out) if t_out else 90) - int(t_in))
             if tipo == 'suplente' and not mins:
                 return None               # suplentes que no ingresaron: fuera
             h = p.get('horizontalLayout') or {}
