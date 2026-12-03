@@ -1239,3 +1239,88 @@ h3,
     transition: none !important;
   }
 }
+
+/* ===== Futbolero: la canchita con las camisetas (2026-12) ===== */
+.pitches { display:grid; grid-template-columns:minmax(0, 520px); justify-content:center; gap:22px; margin:6px 0 20px; }
+.pitches.two { grid-template-columns:repeat(2, minmax(0, 520px)); }
+.team-pitch { border:1px solid var(--border); border-radius:12px; background:var(--dark2); overflow:hidden; }
+.pitch-head { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); }
+.pitch-head img { width:23px; height:28px; object-fit:contain; }
+.pitch-head h2 { font-size:21px; }
+.pitch-head span { margin-left:auto; font-family:"Barlow Condensed", sans-serif; font-size:11px; letter-spacing:.06em; color:var(--muted); }
+.pitch {
+  position:relative; margin:12px; aspect-ratio:68 / 92; border-radius:8px; overflow:hidden;
+  background:repeating-linear-gradient(180deg, #1f7a3d 0 9.09%, #1b6f37 9.09% 18.18%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
+}
+.pitch.unknown { aspect-ratio:auto; padding:14px 6px; }
+.pitch-lines span { position:absolute; border:2px solid rgba(255,255,255,.55); pointer-events:none; }
+.pitch-lines .halfway { left:0; right:0; top:50%; height:0; border-width:2px 0 0; }
+.pitch-lines .circle { left:50%; top:50%; width:24%; aspect-ratio:1; transform:translate(-50%, -50%); border-radius:50%; }
+.pitch-lines .box { left:22%; right:22%; height:15%; }
+.pitch-lines .box.top { top:-2px; border-top:0; }
+.pitch-lines .box.bottom { bottom:-2px; border-bottom:0; }
+.pitch.unknown .pitch-lines { display:none; }
+.pitch-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px 4px; justify-items:center; }
+.fig { position:absolute; width:23%; transform:translate(-50%, -42%); display:flex; flex-direction:column; align-items:center; gap:2px; z-index:1; }
+.pitch-grid .fig, .bench-row .fig { position:relative; transform:none; width:auto; min-width:0; max-width:96px; }
+.fig-main { display:block; padding:0; border:0; background:none; border-radius:10px; line-height:0; position:relative; color:inherit; }
+.fig-main .kit-figura { width:clamp(32px, 10.5vw, 58px); height:auto; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); transition:transform .15s; }
+button.fig-main:hover .kit-figura { transform:translateY(-2px); }
+button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.fig.selected .fig-main { outline:2px solid var(--gold); outline-offset:3px; }
+.fig.selected .kit-figura { transform:translateY(-3px) scale(1.06); }
+.fig-name {
+  max-width:100%; padding:2px 6px; border-radius:6px; background:rgba(8,10,20,.82);
+  font-family:"Barlow Condensed", sans-serif; font-size:12px; font-weight:700; line-height:1.15; letter-spacing:.01em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; color:#fff;
+}
+.fig-name.empty { color:var(--muted); min-width:26px; }
+.fig-name.hint { color:var(--gold); letter-spacing:.04em; font-size:11px; }
+.fig-name.ok { color:#0d0d1a; background:var(--verde); }
+.fig-name.given { color:#d8dbe8; background:rgba(120,126,150,.85); }
+.fig.just .fig-name.ok { animation:fig-pop .5s ease-out; }
+@keyframes fig-pop { 0% { transform:scale(.6); } 60% { transform:scale(1.15); } 100% { transform:scale(1); } }
+.fig.scorer .fig-main:disabled { cursor:default; opacity:1; }
+.fig.scorer.quiet { opacity:.55; }
+.fig.scorer.out { opacity:.32; }
+.goal-badge { position:absolute; top:-6px; right:-10px; padding:1px 5px; border-radius:9px; background:#fff; color:#0d0d1a; font-size:11px; line-height:1.4; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.goal-badge.ok { background:var(--verde); }
+.goal-badge.bad { background:#ff9a97; }
+.fig-undo { position:absolute; top:-8px; left:-8px; width:22px; height:22px; border-radius:50%; border:0; background:var(--dark); color:#fff; font-weight:700; line-height:1; box-shadow:0 0 0 1px var(--border); }
+.fig.goal-correct .fig-name { background:var(--verde); color:#0d0d1a; }
+.fig.goal-wrong .fig-name { background:#7a2b2b; }
+.kit-note { margin:0 14px 10px; font-size:11px; color:var(--muted); }
+.kit-note.confirmado { color:#9fe6bd; }
+.bench { padding:4px 12px 14px; }
+.bench .eyebrow { display:block; margin:0 2px 8px; }
+.bench-row { display:flex; flex-wrap:wrap; gap:10px 6px; }
+.guess-form { display:flex; gap:8px; max-width:520px; margin:6px auto 10px; }
+.guess-form input {
+  flex:1; min-width:0; min-height:50px; padding:10px 16px; border-radius:10px; border:1px solid var(--border);
+  background:#1b1b2b; color:#fff; font-size:17px;
+}
+.guess-form input:focus { outline:2px solid var(--gold); outline-offset:1px; }
+.guess-form input[aria-invalid="true"] { border-color:#ff9a97; animation:guess-shake .3s; }
+@keyframes guess-shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+.guess-form .primary { min-width:58px; min-height:50px; padding:0 18px; font-size:20px; }
+.guess-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:620px; margin:0 auto 6px; }
+.guess-tools .secondary, .guess-tools .back { min-height:40px; padding:8px 16px; }
+.round-status { display:flex; align-items:baseline; justify-content:center; gap:14px; flex-wrap:wrap; margin:4px 0 6px; text-align:center; }
+.round-status .notice { margin:0; }
+.round-status .counter { font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:700; color:var(--gold); white-space:nowrap; }
+.perfect-badge { display:inline-block; margin:6px 0 0; padding:6px 12px; border-radius:999px; background:rgba(245,197,24,.14); color:var(--gold); font-weight:700; }
+.points-breakdown .total { color:#fff; }
+@media (max-width:900px) {
+  .pitches.two { grid-template-columns:minmax(0, 520px); }
+}
+@media (max-width:600px) {
+  .pitch { margin:8px; }
+  .fig-name { font-size:11px; padding:1px 4px; }
+  .fig-name.hint { font-size:10px; letter-spacing:0; }
+  .pitch-head { padding:10px 12px; }
+  .guess-form input { font-size:16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fig.just .fig-name.ok, .guess-form input[aria-invalid="true"] { animation:none; }
+}

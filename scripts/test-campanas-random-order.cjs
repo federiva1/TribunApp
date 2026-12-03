@@ -38,43 +38,46 @@ test('Caranta is first and Boca role corrections retain their sources and surviv
   assert.deepEqual(raw,match);
 });
 
-test('bonus sequence protects unseen results, including reloads, skips and old scorer games',()=>{
+test('bonus sequence protects unseen results, including reloads and skips',()=>{
   const match=collections.find(c=>c.id==='boca-libertadores-2007').matches.find(m=>m.id==='espn-213122');
   const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},error=e=>{throw e;};
   let store=P.open(storage,error);
   assert.deepEqual(C.pendingModes(match,[]),['formation']);
-  store.save('boca',match.id,'formation',33,1,'bocajuniors','bocajuniors',{flowVersion:2});
+  store.save('boca',match.id,'formation',9,1,'bocajuniors','bocajuniors',{detail:'🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜'});
   store=P.open(storage,error);
   assert.deepEqual(C.pendingModes(match,store.list()),['result']);
-  assert.equal(C.resultRevealed(match,store.list()),false);
-  store.save('boca',match.id,'result',0,1,'bocajuniors','all',{flowVersion:2,skipped:true});
+  assert.equal(C.resultRevealed(match,store.list()),false,'finishing the 11 does not expose the score');
+  assert.equal(store.list()[0].detail,'🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜');
+  store.save('boca',match.id,'result',0,1,'bocajuniors','all',{skipped:true});
   store=P.open(storage,error);
   assert(store.list().find(e=>e.mode==='result').skipped);
   assert(C.resultRevealed(match,store.list()));
   assert.deepEqual(C.pendingModes(match,store.list()),['scorers']);
-  store.save('boca',match.id,'scorers',10,1);
+  store.save('boca',match.id,'scorers',2,1);
   assert.deepEqual(C.pendingModes(match,store.list()),[]);
-  const legacy=[{matchId:match.id,mode:'formation',bestScore:33}];
-  assert(C.resultRevealed(match,legacy),'old formation screens already exposed the result');
-  assert.deepEqual(C.pendingModes(match,legacy),['scorers']);
-  legacy.push({matchId:match.id,mode:'scorers',bestScore:0});
-  assert.deepEqual(C.pendingModes(match,legacy),[]);
-  const newClub=[{matchId:match.id,mode:'formation',flowVersion:2}];
-  assert.deepEqual(C.pendingModes(match,newClub,legacy),['scorers'],'changing club cannot unlock an exposed result');
+  const otherClub=[{matchId:match.id,mode:'formation'}], exposed=[{matchId:match.id,mode:'result'}];
+  assert.deepEqual(C.pendingModes(match,otherClub,exposed),['scorers'],'changing club cannot unlock an exposed result');
   const zero=collections[0].matches.find(m=>!m.scorers.length);
-  assert.deepEqual(C.pendingModes(zero,[{matchId:zero.id,mode:'formation',flowVersion:2}]),['result']);
-  assert.deepEqual(C.pendingModes(zero,[{matchId:zero.id,mode:'formation',flowVersion:2},{matchId:zero.id,mode:'result'}]),[]);
+  assert.deepEqual(C.pendingModes(zero,[{matchId:zero.id,mode:'formation'}]),['result']);
+  assert.deepEqual(C.pendingModes(zero,[{matchId:zero.id,mode:'formation'},{matchId:zero.id,mode:'result'}]),[]);
 });
 
-test('scorer bonus rewards partial goals, respects repeated scorers and never deducts points',()=>{
+test('scorers: 1 point per goal up to 4, each help lowers the max, never deducts',()=>{
   const match=collections.find(c=>c.id==='boca-libertadores-2007').matches.find(m=>m.id==='espn-213122');
   const [a,b]=C.actualScorers(match);
   const wrong=C.scorerCandidates(match).find(p=>![a,b].includes(p.id)).id;
-  assert.deepEqual(C.scoreScorers([a,wrong],match,0),{correct:false,score:10,matched:1,total:2,wrong:1});
-  assert.deepEqual([0,1,2,3].map(h=>C.scoreScorers([a,wrong],match,h).score),[10,7,4,0]);
+  assert.deepEqual(C.scoreScorers([a,wrong],match,0),{correct:false,score:1,max:2,cap:2,matched:1,total:2,wrong:1});
+  assert.deepEqual([0,1,2,3].map(h=>C.scoreScorers([a,b],match,h).score),[2,1,0,0]);
+  assert.deepEqual([0,1,2].map(h=>C.scoreScorers([a,wrong],match,h).score),[1,1,0]);
   assert.equal(C.scoreScorers([wrong,wrong],match,0).score,0);
-  assert.equal(C.scoreScorers([a,a],match,0).score,10,'a goal cannot be counted twice');
+  assert.equal(C.scoreScorers([a,a],match,0).score,1,'a goal cannot be counted twice');
   const double={...match,scorers:[match.scorers[0],match.scorers[0]],scorerTeams:[match.scorerTeams[0],match.scorerTeams[0]]};
-  assert.equal(C.scoreScorers([a,a],double,0).score,20);
-  assert.equal(C.scoreScorers([a,wrong],double,0).score,10);
+  assert.equal(C.scoreScorers([a,a],double,0).score,2);
+  // Goleada: 7 goles, el máximo sigue siendo 4.
+  const seven=collections.find(c=>c.id==='boca-libertadores-2007').matches.find(m=>m.id==='espn-213149');
+  const all=C.actualScorers(seven);
+  assert.equal(all.length,7);
+  assert.deepEqual(C.scoreScorers(all,seven,0),{correct:true,score:4,max:4,cap:4,matched:7,total:7,wrong:0});
+  assert.equal(C.scoreScorers(all,seven,3).score,1);
+  assert.equal(C.scorerMax(seven),4);assert.equal(C.scorerMax(match),2);
 });
