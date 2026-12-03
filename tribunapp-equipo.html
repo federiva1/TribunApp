@@ -14,6 +14,8 @@
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -188,7 +190,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
   </div>
 </header>
 <div style="max-width:480px;margin:0 auto;background:var(--dark2,#0d111f);">
-  <div style="padding:8px 16px 0;">
+  <div style="padding:8px 16px 0;" id="ta-volver">
     <a href="estadisticas-tribunapp.html" style="font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;color:rgba(255,255,255,.5);text-decoration:none;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.5)'" onclick="var p=new URLSearchParams(location.search); if(p.get('from')==='club'){location.href='club.html?c='+encodeURIComponent(p.get('c')||''); return false;}">← Volver</a>
   </div>
   <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 8px;border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -212,6 +214,16 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 <script src="js/config.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
+<script src="js/barra-club.js"></script>
+<script>
+// Desde un tile del club (from=club): barra "← escudo CLUB | EST. TRIBUNAPP | emblema", como en club.html
+(function () {
+  const q = new URLSearchParams(location.search), slug = q.get('c') || '';
+  if (q.get('from') !== 'club' || typeof CLUBES_CONFIG === 'undefined' || !CLUBES_CONFIG[slug]) return;
+  barraClub({ reemplazar: document.getElementById('ta-volver'), slug, titulo: 'EST. TRIBUNAPP',
+              volver: 'club.html?c=' + encodeURIComponent(slug) });
+})();
+</script>
 <script src="js/kits.js"></script>
 <script>
 // Nombres de los clubes (de CLUBES_CONFIG). Sin rastro de selecciones del Mundial.
@@ -288,11 +300,12 @@ async function buildPuntLookup(slug) {
 // Competición de un partido a partir de la fecha del voto, cruzando con data/partidos
 // (misma fuente que estadísticas). Auto-aplica el whitelist: solo los clubes vivos en
 // copa tienen data/partidos de copa, así que solo ellos muestran el selector.
-var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana'];
+var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina'];
 function compGroup(competicion) {
   var c = (competicion || '').toLowerCase();
   if (c.indexOf('libertadores') >= 0) return 'Libertadores';
   if (c.indexOf('sudamericana') >= 0) return 'Sudamericana';
+  if (c.indexOf('copa argentina') >= 0) return 'Copa Argentina';
   return 'Liga';
 }
 function _dDiff(a, b) {
@@ -683,7 +696,7 @@ async function init() {
     CLUB_MATCHES.push({ key: 'liga:' + p.api_id, date: _diaAR(utc), group: 'Liga', fechaNum: p.fecha, ronda: null, leg: '',
                         rivalSlug: opp.slug || '', rivalNom: (opp.slug && NAMES_ES[opp.slug]) || opp.name || '' });
   });
-  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana']].forEach(function(pair) {
+  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana'], ['copaargentina', 'Copa Argentina']].forEach(function(pair) {
     var lista = (((copasJson || {})[pair[0]]) || {}).partidos || [];
     lista.forEach(function(p) {
       if (!(p.home && p.away && (p.home.slug === slug || p.away.slug === slug)) || !p.utcTime) return;

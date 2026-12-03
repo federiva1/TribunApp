@@ -74,6 +74,9 @@ const CLUBES_CONFIG = {
     id: 1064, nombre: 'Platense', nombreCorto: 'Platense',
     color: '#003087', colorSecundario: '#f5c518',
     colores: ['#6d4c41', '#fff'],
+    // Etiqueta del nombre en la cancha (formación/placas): blanca con letra negra.
+    // El azul de `color` es un placeholder y sobre el kit marrón no quedaba (pedido de Fede).
+    colorEtiqueta: '#ffffff',
     rivalLibertadores: 'Coquimbo Unido',
     rivalActual: 'Cen. Córdoba',
     squad: []
@@ -287,4 +290,37 @@ function etiquetaFecha(n, corta) {
   if (n == null || n === '') return '';
   if (FASES_PLAYOFF[n]) return corta ? FASES_PLAYOFF_CORTAS[n] : FASES_PLAYOFF[n];
   return corta ? 'F' + n : 'Fecha ' + n;
+}
+
+// Copas que sigue la app: clave de copas.json / ?copa= / sufijo de los fixtures por club.
+// `re` reconoce la copa en el campo `competicion` de data/partidos ("Copa Argentina 2026").
+// La Copa Argentina se sumó para la final 2026 (Boca-Platense, 2/12): los dos son argentinos.
+var COPAS_INFO = {
+  libertadores:  { nombre: 'Copa Libertadores', corto: 'Libertadores',   league: 13,  cls: 'lib', re: /libertadores/i },
+  sudamericana:  { nombre: 'Copa Sudamericana', corto: 'Sudamericana',   league: 11,  cls: 'sud', re: /sudamericana/i },
+  copaargentina: { nombre: 'Copa Argentina',    corto: 'Copa Argentina', league: 130, cls: 'arg', re: /copa argentina/i },
+};
+var COPAS_KEYS = Object.keys(COPAS_INFO);
+// ¿La competición de una ficha (data/partidos) es una copa? (si no, es la liga)
+function esCompCopa(comp) { return /libertadores|sudamericana|copa argentina/i.test(comp || ''); }
+
+// Copa terminada: la ronda de copas.json es la Final y todos sus partidos ya tienen
+// ganador. Devuelve { final, campeon, subcampeon, gc, gs, pen } (campeon/subcampeon =
+// {slug, name, logo} de copas.json; gc/gs = goles del campeón y del subcampeón) o null.
+// La usan index.html (tarjeta de campeón en COPAS) y club.html (cierra formación y
+// puntajes de esa copa). Con una final de ida y vuelta el ganador sale de la vuelta.
+// Nombres de api-sports de rivales extranjeros que conviene mostrar en castellano.
+var NOMBRES_COPA = { 'Atletico-MG': 'Atlético Mineiro', 'Sao Paulo': 'San Pablo', 'Atletico Nacional': 'Atlético Nacional' };
+function nombreCopa(name) { return NOMBRES_COPA[name] || name || ''; }
+function copaCampeon(copaObj) {
+  if (!copaObj || !/^final$/i.test(copaObj.ronda || '')) return null;
+  var finales = (copaObj.partidos || []).filter(function (p) { return /^final$/i.test(p.ronda || copaObj.ronda); })
+    .sort(function (a, b) { return (a.utcTime || '').localeCompare(b.utcTime || ''); });
+  if (!finales.length) return null;
+  var f = finales[finales.length - 1];
+  if (f.winner !== 'home' && f.winner !== 'away') return null;
+  var c = f.winner === 'home' ? f.home : f.away, s = f.winner === 'home' ? f.away : f.home;
+  var gc = f.winner === 'home' ? f.home_score : f.away_score, gs = f.winner === 'home' ? f.away_score : f.home_score;
+  var pc = f.winner === 'home' ? f.home_pen : f.away_pen, ps = f.winner === 'home' ? f.away_pen : f.home_pen;
+  return { final: f, campeon: c, subcampeon: s, gc: gc, gs: gs, pen: (pc != null && ps != null) ? [pc, ps] : null };
 }

@@ -15,6 +15,8 @@
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -46,6 +48,7 @@
   --lib-light: #66bb6a;
   --sud-color: #e65100;
   --sud-light: #ffa726;
+  --arg-light: #4fc3f7;
   --gold: #f5c518;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -453,6 +456,39 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-rival { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: rgba(255,255,255,0.4); text-align: center; }
 .copa-ronda-mini { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.45); text-align: center; }
 .copa-result { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; color: var(--gold); }
+/* Copa terminada: tarjeta del campeón en lugar de los cruces (copaCampeon en js/clubes.js) */
+.copa-campeon { flex: 1 0 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 22px 14px 18px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,213,79,0.55);
+  background: radial-gradient(circle at 50% 35%, rgba(255,213,79,0.20), transparent 62%), rgba(255,255,255,0.04);
+  box-shadow: 0 0 0 1px rgba(255,213,79,0.12) inset, 0 10px 30px rgba(0,0,0,0.25); }
+.copa-campeon.sud { background: radial-gradient(circle at 50% 35%, rgba(255,167,38,0.24), transparent 62%), rgba(230,81,0,0.07); }
+.copa-campeon.lib { background: radial-gradient(circle at 50% 35%, rgba(102,187,106,0.22), transparent 62%), rgba(27,94,32,0.08); }
+/* Copa Argentina (final única 2026, Boca-Platense): celeste, a todo el ancho arriba de Libertadores/Sudamericana */
+.copa-arg { margin-bottom: 30px; }
+.copa-arg .copa-grid { max-width: 520px; margin: 0 auto; }
+.sec-header.arg { gap: 16px; justify-content: center; border-bottom: none; padding-bottom: 0; margin-bottom: 18px; --c: 79,195,247; }
+.sec-header.arg::before, .sec-header.arg::after { content: ''; flex: 1; height: 2px; border-radius: 2px; }
+.sec-header.arg::before { background: linear-gradient(90deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg::after { background: linear-gradient(270deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg .sec-box { display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+  border: 1px solid rgba(var(--c),0.5); border-radius: 10px; background: rgba(var(--c),0.10); }
+.sec-header.arg .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; text-shadow: 0 0 14px rgba(var(--c),0.55); }
+.sec-badge.arg { background: rgba(2,119,189,0.22); border: 1px solid rgba(79,195,247,0.4); color: var(--arg-light); }
+.sec-ronda.arg, .copa-fecha.arg { color: var(--arg-light); }
+.copa-card.arg:hover { background: rgba(2,119,189,0.18); border-color: rgba(79,195,247,0.5); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(2,119,189,0.25); }
+.copa-campeon.arg { background: radial-gradient(circle at 50% 35%, rgba(79,195,247,0.22), transparent 62%), rgba(2,119,189,0.08); }
+.live-card.arg { background: rgba(2,119,189,0.08); border-color: rgba(79,195,247,0.4); }
+.live-card.arg:hover { background: rgba(2,119,189,0.14); border-color: rgba(79,195,247,0.65); }
+.live-card.arg .live-card-min { color: var(--arg-light); }
+@media (max-width: 560px) { .sec-header.arg { gap: 10px; margin-bottom: 14px; } .sec-header.arg .sec-box { padding: 8px 14px; gap: 8px; } }
+.copa-campeon .cc-copa { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(255,193,7,0.45)); }
+.copa-campeon .cc-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; color: #ffd54f; line-height: 1; }
+.copa-campeon .escudo-img { width: 86px; height: 86px; object-fit: contain; margin: 6px 0 2px; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.5)); }
+.copa-campeon .cc-nom { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #fff; line-height: 1; }
+.copa-campeon .cc-final { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.copa-campeon .cc-final b { color: #fff; font-weight: 600; }
+.copa-campeon .cc-fin { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-top: 6px; }
 .copa-empty { text-align: center; padding: 22px 8px; color: rgba(255,255,255,0.3); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; flex: 1 0 100%; }
 .escudo-img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
 .equipo-nombre {
@@ -537,8 +573,19 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       </div>
     </div>
 
-    <!-- COPAS: Libertadores | Sudamericana -->
+    <!-- COPAS: Copa Argentina (arriba, a todo el ancho) + Libertadores | Sudamericana -->
     <div id="vista-copas" style="display:none;">
+      <section class="copa-arg" id="arg-sec" hidden>
+        <div class="sec-header arg">
+          <span class="sec-box">
+            <span class="sec-title">COPA ARGENTINA</span>
+            <span class="sec-ronda arg" id="arg-ronda"></span>
+            <span class="sec-badge arg">2026</span>
+          </span>
+        </div>
+        <div class="copa-fecha arg" id="arg-fecha" hidden></div>
+        <div class="copa-grid" id="arg-grid"></div>
+      </section>
       <div class="dos-cols">
         <section>
           <div class="sec-header lib">
@@ -634,13 +681,13 @@ function cambiarVista(v) {
 // ── COPAS: equipos en carrera con rival + resultado + ronda (desde copas.json) ──
 function copaInfoEquipos(copa) {
   const info = {};
-  (copa.partidos || []).forEach(p => {
-    const arg = p.home.slug ? p.home : (p.away.slug ? p.away : null);
-    if (!arg) return;
-    const argIsHome = p.home.slug === arg.slug;
+  // Copa Argentina: los dos lados son argentinos y cada uno lleva su tarjeta.
+  (copa.partidos || []).forEach(p => [p.home, p.away].filter(t => t.slug).forEach(arg => {
+    const argIsHome = p.home === arg;
     const riv = argIsHome ? p.away : p.home;
-    const it = info[arg.slug] || { rival: riv.name, resultados: [] };
-    if (riv.name !== it.rival) { it.rival = riv.name; it.resultados = []; }
+    const rivNom = riv.slug ? nombreCorto(riv.slug) : riv.name;
+    const it = info[arg.slug] || { rival: rivNom, resultados: [] };
+    if (rivNom !== it.rival) { it.rival = rivNom; it.resultados = []; }
     if (p.ronda) it.ronda = p.ronda;
     if (p.home_score != null && p.away_score != null) {
       const gf = argIsHome ? p.home_score : p.away_score;
@@ -648,7 +695,7 @@ function copaInfoEquipos(copa) {
       it.resultados.push(`${gf}-${gc}`);
     }
     info[arg.slug] = it;
-  });
+  }));
   return info;
 }
 // Fecha de la final (hora argentina), cuando la copa ya está en esa instancia.
@@ -671,11 +718,34 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
   const mixtas = rondas.length > 1;
   document.getElementById(rondaId).textContent = mixtas ? '' : (copaObj.ronda || '');
   const fEl = document.getElementById(gridId.replace('-grid', '-fecha'));
+  // Copa terminada → solo el campeón (sin link: formación y puntajes de la copa ya cerraron)
+  const camp = copaCampeon(copaObj);
+  if (camp) {
+    document.getElementById(rondaId).textContent = 'Campeón';
+    if (fEl) { fEl.innerHTML = ''; fEl.hidden = true; }
+    const g = document.getElementById(gridId);
+    const nom = t => t.slug ? nombreCorto(t.slug) : nombreCopa(t.name);
+    const escSrc = t => {
+      if (t.slug) return `escudos/${t.slug}.png`;
+      const m = /\/(\d+)\.png/.exec(t.logo || '');
+      return m ? `escudos/copa/${m[1]}.png` : (t.logo || '');
+    };
+    const d = new Date(camp.final.utcTime);
+    const dia = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'long' }).format(d);
+    const pen = camp.pen ? ` (${camp.pen[0]}-${camp.pen[1]} pen.)` : '';
+    g.innerHTML = `<div class="copa-campeon ${cls}">` +
+      `<div class="cc-copa">🏆</div><div class="cc-tit">CAMPEÓN</div>` +
+      `<img class="escudo-img" src="${escSrc(camp.campeon)}" alt="${nom(camp.campeon)}" onerror="this.style.opacity=0.3">` +
+      `<div class="cc-nom">${nom(camp.campeon).toUpperCase()}</div>` +
+      `<div class="cc-final">Final · ${dia} · <b>${nom(camp.campeon)} ${camp.gc}-${camp.gs} ${nom(camp.subcampeon)}</b>${pen}</div>` +
+      `<div class="cc-fin">Torneo finalizado</div></div>`;
+    return;
+  }
   const fTxt = mixtas ? '' : fechaFinalCopa(copaObj);
   if (fEl) { fEl.innerHTML = fTxt; fEl.hidden = !fTxt; }
   const grid = document.getElementById(gridId);
   grid.innerHTML = '';
-  const slugs = [...new Set((copaObj.partidos || []).map(p => p.home.slug || p.away.slug).filter(Boolean))];
+  const slugs = [...new Set((copaObj.partidos || []).flatMap(p => [p.home.slug, p.away.slug]).filter(Boolean))];
   if (!slugs.length) { grid.innerHTML = '<div class="copa-empty">Sin equipos en carrera</div>'; return; }
   const info = copaInfoEquipos(copaObj);
   slugs.sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es')).forEach(slug => {
@@ -686,7 +756,7 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
     const res = (i.resultados && i.resultados.length) ? `<div class="copa-result">${i.resultados.join('  ·  ')}</div>` : '';
     const a = document.createElement('a');
     a.className = `copa-card ${cls}`;
-    a.href = `club.html?c=${slug}&copa=${cls === 'lib' ? 'libertadores' : 'sudamericana'}`;
+    a.href = `club.html?c=${slug}&copa=${COPAS_KEYS.find(k => COPAS_INFO[k].cls === cls)}`;
     a.innerHTML =
       `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
       `<div class="equipo-nombre">${nombre}</div>${ronda}${rival}${res}`;
@@ -702,6 +772,10 @@ renderGrid(ZONA_B, 'zonaB-grid');
   try { copas = await (await fetch(`data/fixtures/copas.json?t=${Date.now()}`)).json(); } catch (e) {}
   renderCopaGrid(copas.libertadores, 'lib', 'lib-grid', 'lib-ronda');
   renderCopaGrid(copas.sudamericana, 'sud', 'sud-grid', 'sud-ronda');
+  if (copas.copaargentina) {
+    document.getElementById('arg-sec').hidden = false;
+    renderCopaGrid(copas.copaargentina, 'arg', 'arg-grid', 'arg-ronda');
+  }
 })();
 
 // ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──
@@ -763,12 +837,12 @@ renderGrid(ZONA_B, 'zonaB-grid');
         home: { slug: p.home.slug, name: p.home.name }, away: { slug: p.away.slug, name: p.away.name },
       };
     });
-    [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana']].forEach(([key, lbl]) => {
+    COPAS_KEYS.map(k => [k, COPAS_INFO[k].corto]).forEach(([key, lbl]) => {
       ((((copas || {})[key]) || {}).partidos || []).forEach(p => {
         if (!p.api_id) return;
         MATCHES[String(p.api_id)] = {
           etiqueta: lbl, href: `fixture.html?copa=${key}`,
-          cls: key === 'sudamericana' ? 'sud' : '',
+          cls: key === 'libertadores' ? '' : COPAS_INFO[key].cls,
           home: { slug: p.home.slug, name: p.home.name, logo: p.home.logo },
           away: { slug: p.away.slug, name: p.away.name, logo: p.away.logo },
         };

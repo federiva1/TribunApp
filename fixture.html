@@ -14,6 +14,8 @@
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -45,6 +47,7 @@
   --lib-light: #66bb6a;
   --lib-color: #1b5e20;
   --sud-light: #ffa726;
+  --arg-light: #4fc3f7;
   --sud-color: #e65100;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -124,6 +127,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 }
 .copa-subtab.lib.active { color: #fff; background: rgba(27,94,32,0.35); border-color: rgba(102,187,106,0.6); }
 .copa-subtab.sud.active { color: #fff; background: rgba(230,81,0,0.25); border-color: rgba(255,167,38,0.6); }
+.copa-subtab.arg.active { color: #fff; background: rgba(2,119,189,0.3); border-color: rgba(79,195,247,0.6); }
 
 /* ===== ACORDEÓN DE FECHA ===== */
 /* vista por hoja: flechas ← FECHA N → + botón "Ver todas" */
@@ -159,12 +163,14 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-ronda-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; text-align: center; margin-bottom: 4px; }
 .copa-ronda-title.lib { color: var(--lib-light); }
 .copa-ronda-title.sud { color: var(--sud-light); }
+.copa-ronda-title.arg { color: var(--arg-light); }
 .lista-plana + .copa-ronda-title { margin-top: 18px; }
 
 /* ===== TARJETA DE PARTIDO ===== */
 .partido-card { display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 11px; padding: 9px 12px; border-left: 3px solid transparent; }
 .partido-card.lib { border-left-color: rgba(102,187,106,0.55); }
 .partido-card.sud { border-left-color: rgba(255,167,38,0.55); }
+.partido-card.arg { border-left-color: rgba(79,195,247,0.55); }
 .partido-meta { display: flex; align-items: center; gap: 8px; }
 .partido-meta .etq { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
 .partido-meta .etq.leg { padding: 1px 7px; border-radius: 10px; background: rgba(255,255,255,0.06); }
@@ -285,6 +291,7 @@ a.ficha-toggle { text-decoration: none; box-sizing: border-box; }
     <div class="copa-subtabs" id="copa-subtabs" style="display:none;">
       <button class="copa-subtab lib active" data-copa="libertadores">Libertadores</button>
       <button class="copa-subtab sud" data-copa="sudamericana">Sudamericana</button>
+      <button class="copa-subtab arg" data-copa="copaargentina">Copa Argentina</button>
     </div>
     <div id="partidos-wrap"></div>
   </div>
@@ -303,11 +310,11 @@ const EN_CURSO = new Set(['1H','HT','2H','ET','BT','P','SUSP']);
 let LIGA = [], COPAS = {}, STATS_IDX = {}, STATS_RAW = [];
 let faseActiva = 'clausura';   // 'clausura' | 'copas'
 let copaActiva = 'libertadores';
-// Deep-link desde el index (tira EN JUEGO): ?copa=libertadores|sudamericana
+// Deep-link desde el index (tira EN JUEGO / COPAS): ?copa=libertadores|sudamericana|copaargentina
 // abre directo en el tab COPAS con esa copa seleccionada.
 {
   const _copaQS = new URLSearchParams(location.search).get('copa');
-  if (_copaQS === 'libertadores' || _copaQS === 'sudamericana') {
+  if (COPAS_INFO[_copaQS]) {
     faseActiva = 'copas'; copaActiva = _copaQS;
   }
 }
@@ -387,6 +394,12 @@ async function cargar() {
     LIGA = await rl.json();
     try { if (rpo && rpo.ok) LIGA = LIGA.concat(playoffsProvisorios(await rpo.json(), LIGA)); } catch (e) {}
     COPAS = rc && rc.ok ? await rc.json() : {};
+    // Sin ?copa=, el tab Copas abre en la primera copa con un partido por jugar
+    // (con Libertadores y Sudamericana terminadas, la Copa Argentina).
+    if (!COPAS_INFO[new URLSearchParams(location.search).get('copa')]) {
+      const viva = COPAS_KEYS.find(k => (((COPAS[k] || {}).partidos) || []).some(q => !['FT', 'AET', 'PEN'].includes(q.short)));
+      if (viva) copaActiva = viva;
+    }
     // Extensión manual de la ventana de puntajes por partido (misma fuente que club.html).
     try { PUNTAJES_HASTA = rh && rh.ok ? await rh.json() : {}; } catch (e) { PUNTAJES_HASTA = {}; }
     // Índice de partidos con estadísticas cargadas: clave local|visitante|fecha → id
@@ -430,7 +443,7 @@ async function actualizarEnVivo() {
       cambio = true; hayEnVivo = true;
     });
     // Copas: mismo merge. Su shape es plano (short/elapsed al tope, sin objeto status).
-    const copaPartidos = ['libertadores', 'sudamericana']
+    const copaPartidos = COPAS_KEYS
       .flatMap(k => ((COPAS[k] || {}).partidos) || []);
     const _mergeCopa = (p, fx) => {
       const st = fx.fixture.status;
@@ -654,7 +667,7 @@ function renderCopas() {
   }
   let partidos = copa.partidos;
   if (teamFilter) partidos = partidos.filter(p => p.home.slug === teamFilter || p.away.slug === teamFilter);
-  const cls = copaActiva === 'libertadores' ? 'lib' : 'sud';
+  const cls = COPAS_INFO[copaActiva].cls;
   if (!partidos.length) {
     const nombre = teamFilter ? nombreCorto(teamFilter) : '';
     wrap.innerHTML += `<div class="empty-msg">${nombre ? nombre + ' no juega esta copa' : 'Sin partidos'}</div>`;
@@ -664,7 +677,9 @@ function renderCopas() {
   const legLabel = (p, idx, arr) => {
     const key = [p.home.name, p.away.name].sort().join('|');
     const before = arr.slice(0, idx).some(q => [q.home.name, q.away.name].sort().join('|') === key);
-    return before ? 'Vuelta' : 'Ida';
+    if (before) return 'Vuelta';
+    // partido único (final de la Copa Argentina): sin etiqueta de ida
+    return arr.slice(idx + 1).some(q => [q.home.name, q.away.name].sort().join('|') === key) ? 'Ida' : '';
   };
   // Con rondas solapadas cada partido trae su `ronda`: se agrupa y se pone un
   // título por grupo (el orden cronológico ya deja la ronda pendiente primero).
@@ -943,7 +958,7 @@ function statsIdForCopa(p) {
   if (!arg) return null;
   const fecha = (p.utcTime || '').slice(0, 10);
   if (!fecha) return null;
-  const compRe = copaActiva === 'libertadores' ? /libertadores/i : /sudamericana/i;
+  const compRe = COPAS_INFO[copaActiva].re;
   const e = STATS_RAW.find(e => (e.local === arg || e.visitante === arg)
     && compRe.test(e.competicion || '')
     && e.fecha && Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(fecha + 'T12:00:00Z')) <= 36 * 3600 * 1000);
@@ -981,7 +996,7 @@ function cardCopa(p, copaCls, leg) {
        </div>`
     : '';
   card.innerHTML =
-    `<div class="partido-meta"><span class="etq leg">${leg}</span>${metaHora(pseudo)}</div>
+    `<div class="partido-meta">${leg ? `<span class="etq leg">${leg}</span>` : ''}${metaHora(pseudo)}</div>
      <div class="partido-fila">${ladoCopa(p.home, clsH)}${marcador(hs, as, p.home_pen, p.away_pen)}${ladoCopa(p.away, clsA)}</div>
      ${started ? `<div class="partido-acciones">${acciones}<div class="ficha-panel" data-fid="${fid}" hidden></div></div>`
                : `<div class="partido-acciones">${armarAccion(p.home, p.away, p.utcTime, copaActiva)}</div>`}`;

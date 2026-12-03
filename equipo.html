@@ -14,6 +14,8 @@
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1080,7 +1082,7 @@ html.deep-stats #estadisticas-screen { display: block; }
 <!-- ===== OVERLAY: ESTADÍSTICAS ===== -->
 <div class="overlay-screen" id="estadisticas-screen">
 <div class="overlay-inner">
-  <button class="back-btn" onclick="(function(){var p=new URLSearchParams(location.search); if(p.get('from')==='club'){location.href='club.html?c='+encodeURIComponent(p.get('c')||'');} else if(p.get('s')==='estadisticas'){location.href='estadisticas-torneo.html';} else {closeSection('estadisticas');}})()">← Volver</button>
+  <button class="back-btn" id="stats-volver" onclick="(function(){var p=new URLSearchParams(location.search); if(p.get('from')==='club'){location.href='club.html?c='+encodeURIComponent(p.get('c')||'');} else if(p.get('s')==='estadisticas'){location.href='estadisticas-torneo.html';} else {closeSection('estadisticas');}})()">← Volver</button>
   <div class="screen-title-row">
     <img id="stats-escudo" class="stats-escudo" alt="" onerror="this.style.display='none'">
     <div class="screen-title">ESTADÍSTICAS</div>
@@ -1318,6 +1320,17 @@ html.deep-stats #estadisticas-screen { display: block; }
 </script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
+<script src="js/barra-club.js"></script>
+<script>
+// Desde un tile del club (from=club): barra "← escudo CLUB | ESTADÍSTICAS | emblema", como en club.html
+(function () {
+  const q = new URLSearchParams(location.search), slug = q.get('c') || '';
+  if (q.get('from') !== 'club' || typeof CLUBES_CONFIG === 'undefined' || !CLUBES_CONFIG[slug]) return;
+  const b = barraClub({ reemplazar: document.getElementById('stats-volver'), slug, titulo: 'ESTADÍSTICAS',
+                        volver: 'club.html?c=' + encodeURIComponent(slug), pad: '14px' });
+  const tr = b && b.parentElement.querySelector('.screen-title-row'); if (tr) tr.style.display = 'none';
+})();
+</script>
 <script src="js/kits.js"></script>
 <script src="js/ficha-cancha.js"></script>
 <script>
@@ -2818,11 +2831,12 @@ let _eqUnicoPend = null;         // { id, t0, timer } — armado agendado, todav
 let _eqUnicoRecien = false;      // true solo en el render que ARMA la subsección (anima la entrada)
 
 // Grupo de competición para el selector (Liga engloba Apertura/Clausura).
-const EQ_COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana'];
+const EQ_COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina'];
 function _eqCompGroup(competicion){
   const c = (competicion || '').toLowerCase();
   if (c.includes('libertadores')) return 'Libertadores';
   if (c.includes('sudamericana')) return 'Sudamericana';
+  if (c.includes('copa argentina')) return 'Copa Argentina';
   return 'Liga';
 }
 

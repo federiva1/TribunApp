@@ -54,7 +54,7 @@ def partidos_del_dia(fecha):
         copas = json.loads((ROOT / 'data' / 'fixtures' / 'copas.json').read_text(encoding='utf-8'))
     except FileNotFoundError:
         copas = {}
-    for key in ('libertadores', 'sudamericana'):
+    for key in ('libertadores', 'sudamericana', 'copaargentina'):
         todos = [p for p in (((copas.get(key) or {}).get('partidos')) or []) if p.get('utcTime')]
         for p in todos:
             ko = datetime.fromisoformat(p['utcTime']).astimezone(AR)
@@ -120,10 +120,17 @@ def filtrar(partidos, cruces):
 
 
 def _copa_esc(logo_url):
-    """Rival de copa sin slug: escudos/copa/{id}.png (lo baja fetch_escudos_copa)."""
+    """Rival de copa sin slug: escudos/copa/{id}.png (lo baja fetch_escudos_copa). Si existe
+    la versión para redes escudos/placas/copa/{id}.png (con estrellas, ej. la roja de
+    Palmeiras), se usa esa; la web sigue con escudos/copa/."""
     m = re.search(r'/(\d+)\.png', logo_url or '')
-    p = ROOT / 'escudos' / 'copa' / f'{m.group(1)}.png' if m else None
-    return p if (p and p.exists()) else None
+    if not m:
+        return None
+    for p in (ROOT / 'escudos' / 'placas' / 'copa' / f'{m.group(1)}.png',
+              ROOT / 'escudos' / 'copa' / f'{m.group(1)}.png'):
+        if p.exists():
+            return p
+    return None
 
 
 def _nombre(slug, fallback):
@@ -140,7 +147,8 @@ def _torneo_label(m):
     if m.get('fecha_num'):
         return _local_label(m)
     base = {'libertadores': 'COPA LIBERTADORES',
-            'sudamericana': 'COPA SUDAMERICANA'}.get(m['comp'], 'TORNEO LOCAL')
+            'sudamericana': 'COPA SUDAMERICANA',
+            'copaargentina': 'COPA ARGENTINA'}.get(m['comp'], 'TORNEO LOCAL')
     partes = [base] + [x.upper() for x in (m.get('ronda'), m.get('pata')) if x]
     return ' · '.join(partes)
 

@@ -58,6 +58,7 @@ COMPS = {
     'liga':         {'league': 128, 'label': None,                       'copa': False},
     'libertadores': {'league': 13,  'label': 'Copa Libertadores 2026',   'copa': True},
     'sudamericana': {'league': 11,  'label': 'Copa Sudamericana 2026',    'copa': True},
+    'copaargentina': {'league': 130, 'label': 'Copa Argentina 2026',      'copa': True},
 }
 
 
@@ -84,6 +85,30 @@ def resolve_fotmob_url(fotmob_id: int, date_str: str):
 # Dias tras los cuales un partido sin stats individuales se da por cerrado y no se
 # vuelve a escribir (FotMob ya no las va a publicar).
 VENTANA_REPROCESO_DIAS = 5
+
+
+# Playoffs del torneo local: el id de la ficha es "{local}-{visitante}", igual que en la fase
+# regular. Si ese cruce ya se jugó con el mismo local (caso real: Vélez-Independiente F3 y
+# cuartos del Clausura 2026), la ficha del playoff pisaba o se salteaba por la vieja. En ese caso
+# va con sufijo de instancia ("velezsarsfield-independiente-cuartos"); la web busca la ficha
+# por local + visitante + día en index.json, así que el id solo tiene que ser único.
+_SUFIJO_PLAYOFF = (('round of 16', 'octavos'), ('quarter', 'cuartos'), ('semi', 'semis'), ('final', 'final'))
+
+
+def _oid_partido(ls: str, vs: str, date: str, rnd: str, copa: bool) -> str:
+    base = f'{ls}-{vs}'
+    r = (rnd or '').lower()
+    suf = next((v for k, v in _SUFIJO_PLAYOFF if k in r), None) if not copa else None
+    if not suf:
+        return base
+    f = fmm.PARTIDOS_DIR / f'{base}.json'
+    if not f.exists():
+        return base
+    try:
+        fecha_vieja = json.loads(f.read_text(encoding='utf-8'))['partido'].get('fecha')
+    except Exception:
+        return base
+    return base if fecha_vieja == date else f'{base}-{suf}'
 
 
 def already_enriched(out_id: str) -> bool:
@@ -228,6 +253,17 @@ def reconstruir_jugadores_desde_fotmob(nd, payload, ls, vs) -> bool:
         def armar(p, tipo):
             flat, is_gk = flat_by_id.get(p.get('id'), ({}, False))
             mins = sfm.to_int(flat.get('Minutes played'))
+            if not mins:
+                # FotMob a veces publica los playerStats SIN "Minutes played" (caso real:
+                # Boca-Platense, final de la Copa Argentina 2026): los minutos salen de los
+                # cambios del propio lineup (performance.substitutionEvents).
+                evs = ((p.get('performance') or {}).get('substitutionEvents')) or []
+                t_in = next((e.get('time') for e in evs if e.get('type') == 'subIn'), None)
+                t_out = next((e.get('time') for e in evs if e.get('type') == 'subOut'), None)
+                if tipo == 'titular':
+                    mins = int(t_out) if t_out else 90
+                elif t_in is not None:
+                    mins = max(1, (int(t_out) if t_out else 90) - int(t_in))
             if tipo == 'suplente' and not mins:
                 return None               # suplentes que no ingresaron: fuera
             h = p.get('horizontalLayout') or {}
@@ -321,7 +357,7 @@ def main() -> int:
     ap.add_argument('--date', default=None, help='Solo el/los partido(s) de esta fecha YYYY-MM-DD')
     ap.add_argument('--torneo', default='clausura', help='(liga) clausura | apertura | all')
     ap.add_argument('--competicion', default='liga',
-                    help='liga | libertadores | sudamericana | copas | all')
+                    help='liga | libertadores | sudamericana | copaargentina | copas | all')
     ap.add_argument('--desde', default=COPA_DESDE,
                     help=f'(copa) fecha mínima YYYY-MM-DD; no carga partidos anteriores (default {COPA_DESDE})')
     ap.add_argument('--limit', type=int, default=0, help='Procesar solo los primeros N (probar)')
@@ -330,7 +366,7 @@ def main() -> int:
     if args.competicion == 'all':
         comps = list(COMPS.keys())
     elif args.competicion == 'copas':
-        comps = ['libertadores', 'sudamericana']
+        comps = ['libertadores', 'sudamericana', 'copaargentina']
     else:
         comps = [args.competicion]
 
@@ -364,7 +400,7 @@ def main() -> int:
                 continue
             comp_label = cfg['label'] if cfg['copa'] else competicion_de(rnd)
             todo.append({
-                'fid': f['fixture']['id'], 'oid': f'{ls}-{vs}', 'ls': ls, 'vs': vs,
+                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa'] and cname != 'copaargentina'), 'ls': ls, 'vs': vs,
                 'comp': comp_label, 'date': date,
             })
 
