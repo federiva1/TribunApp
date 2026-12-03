@@ -1241,15 +1241,15 @@ h3,
 }
 
 /* ===== Futbolero: la canchita con las camisetas (2026-12) ===== */
-.pitches { display:grid; grid-template-columns:minmax(0, 520px); justify-content:center; gap:22px; margin:6px 0 20px; }
-.pitches.two { grid-template-columns:repeat(2, minmax(0, 520px)); }
-.team-pitch { border:1px solid var(--border); border-radius:12px; background:var(--dark2); overflow:hidden; }
+.pitches { display:grid; grid-template-columns:minmax(0, 430px); justify-content:center; gap:22px; margin:6px 0 14px; }
+.pitches.two { grid-template-columns:repeat(2, minmax(0, 430px)); }
+.team-pitch { border:1px solid var(--border); border-radius:12px; background:var(--dark2); }
 .pitch-head { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); }
 .pitch-head img { width:23px; height:28px; object-fit:contain; }
 .pitch-head h2 { font-size:21px; }
 .pitch-head span { margin-left:auto; font-family:"Barlow Condensed", sans-serif; font-size:11px; letter-spacing:.06em; color:var(--muted); }
 .pitch {
-  position:relative; margin:12px; aspect-ratio:68 / 92; border-radius:8px; overflow:hidden;
+  position:relative; margin:12px; aspect-ratio:68 / 92; border-radius:8px;
   background:repeating-linear-gradient(180deg, #1f7a3d 0 9.09%, #1b6f37 9.09% 18.18%);
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
 }
@@ -1262,16 +1262,22 @@ h3,
 .pitch-lines .box.bottom { bottom:-2px; border-bottom:0; }
 .pitch.unknown .pitch-lines { display:none; }
 .pitch-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px 4px; justify-items:center; }
-.fig { position:absolute; width:23%; transform:translate(-50%, -42%); display:flex; flex-direction:column; align-items:center; gap:2px; z-index:1; }
+.fig { position:absolute; width:22%; transform:translate(-50%, -40%); display:flex; flex-direction:column; align-items:center; gap:2px; z-index:1; }
 .pitch-grid .fig, .bench-row .fig { position:relative; transform:none; width:auto; min-width:0; max-width:96px; }
 .fig-main { display:block; padding:0; border:0; background:none; border-radius:10px; line-height:0; position:relative; color:inherit; }
-.fig-main .kit-figura { width:clamp(32px, 10.5vw, 58px); height:auto; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); transition:transform .15s; }
+.fig-main .kit-figura { width:clamp(26px, 8vw, 40px); height:auto; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); transition:transform .15s; }
 button.fig-main:hover .kit-figura { transform:translateY(-2px); }
 button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.fig.selected { z-index:20; }
 .fig.selected .fig-main { outline:2px solid var(--gold); outline-offset:3px; }
 .fig.selected .kit-figura { transform:translateY(-3px) scale(1.06); }
+.fig-label { display:flex; align-items:center; justify-content:center; gap:3px; width:max-content; max-width:min(118px, 30vw); min-width:0; }
+.fig-num {
+  flex:none; min-width:18px; padding:1px 4px; border-radius:5px; background:#fff; color:#0d0d1a;
+  font-family:"Barlow Condensed", sans-serif; font-size:12px; font-weight:700; line-height:1.2; text-align:center;
+}
 .fig-name {
-  max-width:100%; padding:2px 6px; border-radius:6px; background:rgba(8,10,20,.82);
+  min-width:0; max-width:100%; padding:2px 6px; border-radius:6px; background:rgba(8,10,20,.82);
   font-family:"Barlow Condensed", sans-serif; font-size:12px; font-weight:700; line-height:1.15; letter-spacing:.01em;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; color:#fff;
 }
@@ -1295,15 +1301,43 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
 .bench { padding:4px 12px 14px; }
 .bench .eyebrow { display:block; margin:0 2px 8px; }
 .bench-row { display:flex; flex-wrap:wrap; gap:10px 6px; }
+.fig-pop {
+  position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); z-index:30; width:min(240px, 78vw);
+  padding:8px; border-radius:12px; background:#121222; border:1px solid var(--gold); box-shadow:0 10px 26px rgba(0,0,0,.55);
+}
+.fig-pop { scroll-margin:80px 0 150px; }
+.fig-pop.up { top:auto; bottom:calc(100% + 6px); }
+.fig-pop.al-left { left:-6px; transform:none; }
+.fig-pop.al-right { left:auto; right:-6px; transform:none; }
+.fig-pop .guess-form { margin:0; max-width:none; }
+.fig-pop .guess-form input { min-height:42px; padding:8px 12px; font-size:16px; }
+.fig-pop .guess-form .primary { min-width:44px; min-height:42px; padding:0 12px; font-size:18px; }
+.pop-tools { display:flex; gap:6px; margin-top:6px; }
+.pop-tools button { flex:1; min-height:34px; padding:6px 10px; font-size:13px; }
+.guess-dock {
+  position:sticky; bottom:0; z-index:40; max-width:620px; margin:0 auto 12px; padding:10px 12px 8px;
+  border:1px solid var(--border); border-radius:14px; background:rgba(13,13,26,.96); box-shadow:0 -8px 22px rgba(0,0,0,.45);
+}
+.guess-dock .round-status { margin:0 0 6px; }
+.guess-dock .guess-form { margin:0 auto 8px; }
+.guess-dock .guess-tools { margin:0 auto; }
+.pitch-options { display:flex; justify-content:center; gap:0; margin:2px auto 8px; }
+.pitch-options button {
+  min-height:32px; padding:5px 14px; border:1px solid var(--border); background:transparent; color:var(--muted);
+  font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+}
+.pitch-options button:first-child { border-radius:999px 0 0 999px; }
+.pitch-options button:last-child { border-radius:0 999px 999px 0; border-left:0; }
+.pitch-options button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#0d0d1a; }
 .guess-form { display:flex; gap:8px; max-width:520px; margin:6px auto 10px; }
 .guess-form input {
-  flex:1; min-width:0; min-height:50px; padding:10px 16px; border-radius:10px; border:1px solid var(--border);
+  flex:1; min-width:0; min-height:46px; padding:10px 16px; border-radius:10px; border:1px solid var(--border);
   background:#1b1b2b; color:#fff; font-size:17px;
 }
 .guess-form input:focus { outline:2px solid var(--gold); outline-offset:1px; }
 .guess-form input[aria-invalid="true"] { border-color:#ff9a97; animation:guess-shake .3s; }
 @keyframes guess-shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
-.guess-form .primary { min-width:58px; min-height:50px; padding:0 18px; font-size:20px; }
+.guess-form .primary { min-width:54px; min-height:46px; padding:0 18px; font-size:20px; }
 .guess-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:620px; margin:0 auto 6px; }
 .guess-tools .secondary, .guess-tools .back { min-height:40px; padding:8px 16px; }
 .round-status { display:flex; align-items:baseline; justify-content:center; gap:14px; flex-wrap:wrap; margin:4px 0 6px; text-align:center; }
@@ -1312,11 +1346,13 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
 .perfect-badge { display:inline-block; margin:6px 0 0; padding:6px 12px; border-radius:999px; background:rgba(245,197,24,.14); color:var(--gold); font-weight:700; }
 .points-breakdown .total { color:#fff; }
 @media (max-width:900px) {
-  .pitches.two { grid-template-columns:minmax(0, 520px); }
+  .pitches.two { grid-template-columns:minmax(0, 430px); }
 }
 @media (max-width:600px) {
   .pitch { margin:8px; }
   .fig-name { font-size:11px; padding:1px 4px; }
+  .fig-num { font-size:11px; min-width:15px; padding:0 3px; }
+  .guess-dock { margin:0 -4px 8px; border-radius:12px 12px 0 0; }
   .fig-name.hint { font-size:10px; letter-spacing:0; }
   .pitch-head { padding:10px 12px; }
   .guess-form input { font-size:16px; }
