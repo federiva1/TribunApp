@@ -250,9 +250,12 @@
       completed: !!saved, correct: saved ? true : null, saved, formationSides, both: bothTeams,
       formationTotal: formationSides.reduce((n, side) => n + chosen[side + "XI"].length, 0),
       showRival: false, rivalSeen: false, resultRevealed: C.resultRevealed(chosen, collectionRecords()),
+      rulesOpen: !profile.get().reglas,
       scores: Object.fromEntries(existing.map(e => [e.mode, Math.max(0, e.bestScore)])),
       details: Object.fromEntries(existing.filter(e => e.detail).map(e => [e.mode, e.detail])) };
     if (saved) for (const side of formationSides) chosen[side + "XI"].forEach((p, i) => round.solved.add(playerKey(side, i)));
+    // Las reglas del 11 se muestran abiertas la primera vez; después quedan detrás del botón "?".
+    if (round.rulesOpen) profile.save({ reglas: true });
     app.innerHTML = ""; renderRound(); focusMain();
   }
   const matchPoints = () => round.points + Object.entries(round.scores).filter(([mode]) => mode !== round.mode).reduce((n, [, points]) => n + points, 0);
@@ -408,7 +411,7 @@
       if (subs.length) bench += `<div class="bench"><span class="eyebrow">INGRESARON</span><div class="bench-row">${subs.map(p => scorerFigure(p, isKeeper(p) ? info.gk : info.kit)).join("")}</div></div>`;
       if (others.length) bench += `<div class="bench"><span class="eyebrow">OTROS DE LA FICHA</span><div class="bench-row">${others.map(p => scorerFigure(p, info.kit)).join("")}</div></div>`;
     }
-    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${layout.mode === "lines" ? '<p class="kit-note">Posiciones por línea: la fuente dice defensor, volante o delantero, no el puesto exacto.</p>' : layout.mode === "unknown" ? '<p class="kit-note">La fuente no trae los puestos: los once, sin ubicar en la cancha.</p>' : ""}${kitNote(side)}${bench}</section>`;
+    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${layout.mode === "approx" ? '<p class="kit-note">Puestos aproximados: la fuente solo dice defensor, volante o delantero.</p>' : layout.mode === "lines" ? '<p class="kit-note">Posiciones por línea: la fuente dice defensor, volante o delantero, no el puesto exacto.</p>' : layout.mode === "unknown" ? '<p class="kit-note">La fuente no trae los puestos: los once, sin ubicar en la cancha.</p>' : ""}${kitNote(side)}${bench}</section>`;
   }
   function pitches() {
     const match = round.match;
@@ -459,17 +462,21 @@
     // En el 11, el contador, el mensaje y los botones viven en la barra de herramientas.
     const docked = round.mode === "formation" && !round.completed;
     const twoPitches = round.mode === "scorers" || round.formationSides.length === 2 || (round.mode === "formation" && round.showRival);
-    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← Volver a la campaña</button>${profileNav()}</div><div class="game-top"><div><span class="eyebrow">FUTBOLERO · ${escape(data.title)}</span><h1>${info.title}</h1></div><div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div></div>
-      <div class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span><button class="back" data-action="archive">Mi archivo ↗</button></div>
-      ${stageTrail()}<section class="match-board" aria-label="Partido"><p class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</p><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div>${round.mode === "formation" && !round.resultRevealed ? '<button class="reveal-result" data-action="reveal-result">Ver resultado <span>· ese bonus deja de sumar</span></button>' : ""}<p class="venue">${escape(match.stadium)}</p></section>
-      <p class="rules-strip">${rules}</p>
+    // Cabecera compacta: la cancha tiene que entrar entera en la pantalla (en la compu, al 100 %).
+    // En el 11, el marcador y las reglas van al costado de la cancha en pantallas anchas (.play-info).
+    const rulesFold = round.mode === "formation";
+    const board = `<section class="match-board" aria-label="Partido"><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div><p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p>${round.mode === "formation" && !round.resultRevealed ? '<button class="reveal-result" data-action="reveal-result">Ver resultado <span>· ese bonus deja de sumar</span></button>' : ""}</section>`;
+    const rulesBlock = `<p class="rules-strip${rulesFold && !round.rulesOpen ? " folded" : ""}" id="rules-strip">${rules}</p>`;
+    app.innerHTML = `<div class="section-bar game-bar"><button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div><div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links"><button class="back" data-action="archive">Mi archivo ↗</button>${profileNav()}</div></div>
+      ${docked ? "" : board + rulesBlock}
       ${round.mode === "result" && !round.completed ? `<form id="result-form" class="result-form"><div class="result-inputs"><label><span>${escape(match.home)}</span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.home)}"></label><span class="result-separator" aria-hidden="true">—</span><label><span>${escape(match.away)}</span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.away)}"></label></div><button class="primary">Confirmar resultado</button></form>` : ""}
       ${completionPanel(status)}
       ${docked ? "" : statusBlock}
       ${docked ? showcaseLink() : numberToggle()}
-      <div class="play-area${twoPitches ? " two" : ""}${docked ? " with-bar" : ""}"><div class="play-main">${pitches()}</div>${docked ? guessBar(message, tone) : ""}</div>
+      <div class="play-area${twoPitches ? " two" : ""}${docked ? " with-bar" : ""}">${docked ? `<div class="play-info">${board}${rulesBlock}</div>` : ""}<div class="play-main">${pitches()}</div>${docked ? guessBar(message, tone) : ""}</div>
       ${round.completed ? "" : `<div class="game-actions">${round.mode === "scorers" ? `<button class="secondary" data-action="scorer-hint" ${C.scorerHintPlan(match, round.eliminated, round.scorerHints).length ? "" : "disabled"}>💡 Ayuda (${round.scorerHints}/3)</button><span class="muted">Máximo: ${C.scoreScorers(C.actualScorers(match), match, round.scorerHints).cap} pts</span><button class="primary" data-action="confirm-scorers" ${round.selected.length !== match.scorers.length ? "disabled" : ""}>Confirmar goleadores</button>` : round.mode === "result" ? '<button class="back" data-action="skip-result">Saltear y ver el resultado →</button>' : ""}<button class="secondary" data-action="next">${round.mode === "formation" ? "Saltar partido" : "Siguiente partido"} →</button></div>`}`;
     round.justSolved = null;
+    fitPitch();
     const input = document.getElementById("guess-input");
     if (input) { if (inputCtx(input) === draftCtx) input.value = draft; if (hadFocus) input.focus({ preventScroll: true }); }
     if (!hadFocus && focusAction) {
@@ -479,6 +486,20 @@
     }
     if (newlyCompleted) { const panel = app.querySelector(".completion"); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: "start" }); }
   }
+  // En el 11, la cancha entra entera en la pantalla sin scrollear: su ancho sale del alto que queda
+  // debajo de su borde (y, en el celular, arriba de la barra fija). Nunca menos de lo cómodo para tocar.
+  function fitPitch() {
+    const pitch = round && round.mode === "formation" && !round.completed && app.querySelector(".play-main .pitch:not(.unknown)");
+    if (!pitch) return app.style.removeProperty("--pitch-w");
+    const css = getComputedStyle(pitch), marginX = parseFloat(css.marginLeft) + parseFloat(css.marginRight);
+    const bar = innerWidth < 1000 ? app.querySelector(".play-bar") : null;
+    const fieldH = innerHeight - (pitch.getBoundingClientRect().top + scrollY) - parseFloat(css.marginBottom) - (bar ? bar.offsetHeight + 14 : 0) - 10;
+    const floor = Math.min(pitch.closest(".pitches").clientWidth, innerWidth < 600 ? innerWidth * .84 : 300);
+    app.style.setProperty("--pitch-w", Math.round(Math.max(floor, fieldH * 68 / 92 + marginX)) + "px");
+  }
+  let fitTimer = 0;
+  addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitPitch, 120); });
+  document.fonts?.ready.then(() => fitPitch());
   function complete(correct, skipped = false) {
     if (round.completed) return;
     round.completed = true; round.correct = correct; round.skipped = skipped;
@@ -680,6 +701,10 @@
         app.querySelector(".fig-pop")?.scrollIntoView({ block: "nearest" });
       }
       return;
+    }
+    if (action === "rules" && round.mode === "formation") {
+      round.rulesOpen = !round.rulesOpen; renderRound("", "quiet");
+      return app.querySelector('[data-action="rules"]')?.focus({ preventScroll: true });
     }
     if (action === "hint") return hint();
     if (action === "give-up") return giveUp();

@@ -265,7 +265,7 @@
     var groups = [
       ["G", "GK", "ARQ"],
       ["D", "DF", "DEF", "CD", "CD-L", "CD-R", "LB", "RB", "SW", "LWB", "RWB"],
-      ["M", "MF", "MED", "DM", "CM", "CM-L", "CM-R", "LM", "RM", "AM", "AM-L", "AM-R"],
+      ["M", "MF", "MED", "DM", "DM-L", "DM-R", "CM", "CM-L", "CM-R", "LM", "RM", "AM", "AM-L", "AM-R"],
       ["F", "FW", "DEL", "CF", "CF-L", "CF-R", "LF", "RF", "LCF", "RCF", "LW", "RW", "ST"]
     ];
     return groups.findIndex(function (group) { return group.includes(code); });
@@ -274,8 +274,8 @@
   // izquierda del equipo, y = 0 el arco rival), en % del ancho y del alto.
   var POS_XY = {
     G: [50, 90], GK: [50, 90],
-    SW: [50, 80], CD: [50, 74], "CD-L": [35, 74], "CD-R": [65, 74], LB: [13, 70], RB: [87, 70], LWB: [11, 58], RWB: [89, 58],
-    DM: [50, 61], CM: [50, 50], "CM-L": [33, 51], "CM-R": [67, 51], LM: [13, 46], RM: [87, 46],
+    SW: [50, 82], CD: [50, 76], "CD-L": [35, 76], "CD-R": [65, 76], LB: [13, 72], RB: [87, 72], LWB: [11, 60], RWB: [89, 60],
+    DM: [50, 59], "DM-L": [40, 58], "DM-R": [60, 58], CM: [50, 50], "CM-L": [33, 51], "CM-R": [67, 51], LM: [13, 46], RM: [87, 46],
     AM: [50, 35], "AM-L": [31, 35], "AM-R": [69, 35],
     LW: [15, 23], RW: [85, 23], LF: [27, 19], RF: [73, 19],
     CF: [50, 16], "CF-L": [37, 17], "CF-R": [63, 17], F: [50, 16], ST: [50, 16], LCF: [37, 17], RCF: [63, 17],
@@ -283,7 +283,9 @@
   };
   var GENERIC = { G: 0, GK: 0, ARQ: 0, D: 1, DF: 1, DEF: 1, M: 2, MF: 2, MED: 2, F: 3, FW: 3, DEL: 3 };
   function pitchLayout(players) {
-    var codes = players.map(function (p) { return String(p.pos || "").toUpperCase(); });
+    // `slot`: el puesto aproximado (scripts/campanas-puestos.cjs) de los onces que la fuente da solo por líneas.
+    var approx = players.length > 0 && players.every(function (p) { return p.slot && POS_XY[String(p.slot).toUpperCase()]; });
+    var codes = players.map(function (p) { return String((approx ? p.slot : p.pos) || "").toUpperCase(); });
     if (codes.some(function (c) { return positionRank(c) < 0; })) return { mode: "unknown", spots: [] };
     var detailed = codes.some(function (c) { return GENERIC[c] === undefined; });
     var spots;
@@ -311,7 +313,7 @@
         group.forEach(function (s, k) { s.x = Math.max(9, Math.min(91, s.x + (k - (group.length - 1) / 2) * 20)); });
       });
     }
-    return { mode: detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
+    return { mode: approx ? "approx" : detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
   }
   // Instancia en castellano a partir de la "zone" de ESPN ("2007 Copa Libertadores, Final").
   function phaseName(zone) {
