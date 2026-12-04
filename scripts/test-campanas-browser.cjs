@@ -191,7 +191,26 @@ async function centered(page){
   assert(await blocked.locator('#storage-notice').isVisible());await solve(blocked,zero,['away']);
   await blocked.locator('[data-bonus="result"]').click();await result(blocked,0,0);
   assert.equal(await blocked.locator('.points').textContent(),'15 pts');await blocked.close();
+  // Phone keyboard (the visual viewport shrinks, the page does not): typing in a player's box hides the bottom
+  // bar and keeps the box and its player above the keyboard; the bar's search box rests on the keyboard.
+  const phone=await browser.newContext({viewport:{width:390,height:664},isMobile:true,hasTouch:true}),kbPage=await phone.newPage();await assets(kbPage);
+  await kbPage.addInitScript(()=>{const vv=new EventTarget();Object.assign(vv,{offsetTop:0,scale:1,kb:0});
+    Object.defineProperty(vv,'height',{get:()=>innerHeight-vv.kb});Object.defineProperty(window,'visualViewport',{get:()=>vv,configurable:true});});
+  const keyboard=async px=>kbPage.evaluate(px=>{visualViewport.kb=px;visualViewport.dispatchEvent(new Event('resize'));},px);
+  const box=async sel=>kbPage.locator(sel).evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom};});
+  await open(kbPage,boca);await kbPage.locator('[data-action="campaign-play"]').click();await kbPage.locator('[data-select]').first().waitFor();
+  const lowest=await kbPage.locator('[data-select]').evaluateAll(bs=>bs.sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top)[0].dataset.select);
+  await kbPage.locator(`[data-select="${lowest}"]`).click();await keyboard(330);
+  assert.equal(await kbPage.locator('.play-bar').evaluate(e=>getComputedStyle(e).visibility),'hidden','no floating bar over the pitch while typing');
+  const pop=await box('.fig-pop'),gk=await box('.fig:has(.fig-pop) .fig-main'),visible=await kbPage.evaluate(()=>visualViewport.height);
+  assert(pop.top>=0&&gk.bottom<=visible-7,`box and player above the keyboard (${pop.top}-${gk.bottom} of ${visible})`);
+  await keyboard(0);await kbPage.locator('[data-action="deselect"]').click();
+  assert.equal(await kbPage.locator('.play-bar').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await kbPage.locator('.bar-search-btn').click();await keyboard(330);
+  const bar=await box('.play-bar');assert(Math.abs(bar.bottom-(664-330-6))<2,'search bar rests on the keyboard');
+  assert.equal(await kbPage.locator('.play-bar .bar-tools').isVisible(),false);
+  await phone.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS: 27 campaign starts on the pitch; unified flow; hidden result and archive reload; centered desktop/mobile inputs; partial/zero/skip bonuses; medals; aligned rival; revealed results; Madrid 22; blocked storage.');
+  console.log('PASS: 27 campaign starts on the pitch; unified flow; hidden result and archive reload; centered desktop/mobile inputs; partial/zero/skip bonuses; medals; aligned rival; revealed results; Madrid 22; blocked storage; phone keyboard.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
