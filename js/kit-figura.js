@@ -8,11 +8,15 @@
 //   dibujo:   { tipo, ... },       opcional (ver abajo)
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
 //   mangas:   "#hex",              default = camiseta
+//   tiras:    { color, n?: 3, hasta?: "manga"|"cuello" }  tiras de Adidas por el borde de arriba de la
+//            manga, del puño al hombro; con "cuello" siguen por el hombro y bajan por el cuello en V
+//            (Argentina suplente 1990). Con tiras la manga va lisa, del color de `mangas`.
 //   parche:   { color, desde?, hasta? }  bloque arriba de la manga, cerca del puño (0..1 desde el hombro)
 //   puños:    "#hex" | { color, ribetes:["#hex", ...] }
-//   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"boton"|"mao", color, ribetes:["#hex", ...] }
+//   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"boton"|"mao", color, ribetes:["#hex", ...], ancho? }
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
-//   short:    "#hex",  shortRibete: "#hex"  (franja al costado)
+//   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
+//            la franja),  shortRuedo: "#hex"  (borde de abajo)
 //   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color, n?, desde?, alto? }
 // }
 // dibujo.tipo (las alturas, en % del torso: 0 = cuello, 100 = ruedo):
@@ -104,10 +108,10 @@
     return '';
   }
 
-  function mangas(kit, base) {
+  function mangas(kit, base, id) {
     var out = '', corte = kit.corte === 'raglan' ? 'raglan' : 'normal';
     var m = color(kit.mangas, base);
-    if (m !== base) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
+    if (m !== base || kit.tiras) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
     if (kit.parche) {
       var t1 = kit.parche.desde != null ? kit.parche.desde : 0.55, t2 = kit.parche.hasta != null ? kit.parche.hasta : 0.86, prof = kit.parche.profundo || 0.55;
       var a = lerp(S, C, t1), b = lerp(S, C, t2), b2 = lerp(b, lerp(A, D, t2), prof), a2 = lerp(a, lerp(A, D, t1), prof);
@@ -121,7 +125,43 @@
       out += band(0, 0.16, color(pc, m));
       rib.forEach(function (c, i) { out += band(0.03 + i * 0.05, 0.055 + i * 0.05, color(c, m)); });
     }
+    return out + tiras(kit.tiras, m, id, corte);
+  }
+
+  // Línea paralela a un recorrido, a `o` hacia su derecha (hacia adentro de la camiseta), con las
+  // esquinas a inglete; `ext0`/`ext1` la estiran antes del primer punto y después del último.
+  function paralela(pts, o, ext0, ext1) {
+    var segs = [], i, out = [];
+    for (i = 0; i < pts.length - 1; i++) {
+      var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], L = Math.sqrt(dx * dx + dy * dy);
+      segs.push({ d: [dx / L, dy / L], n: [-dy / L, dx / L] });
+    }
+    var f = segs[0], l = segs[segs.length - 1], z = pts[pts.length - 1];
+    out.push([pts[0][0] + o * f.n[0] - ext0 * f.d[0], pts[0][1] + o * f.n[1] - ext0 * f.d[1]]);
+    for (i = 1; i < pts.length - 1; i++) {
+      var a = segs[i - 1].n, b = segs[i].n, k = o / (1 + a[0] * b[0] + a[1] * b[1]);
+      out.push([pts[i][0] + (a[0] + b[0]) * k, pts[i][1] + (a[1] + b[1]) * k]);
+    }
+    out.push([z[0] + o * l.n[0] + ext1 * l.d[0], z[1] + o * l.n[1] + ext1 * l.d[1]]);
     return out;
+  }
+
+  // Tiras de Adidas: del puño (C) por el borde de arriba de la manga hasta el hombro (S); con
+  // hasta "cuello" siguen por el hombro hasta el cuello y bajan por la V hasta juntarse en el medio.
+  function tiras(t, m, id, corte) {
+    if (!t) return '';
+    var n = t.n || 3, sw = 0.8, gap = 0.6, alV = t.hasta === 'cuello';
+    var pts = alV ? [C, S, [25, 5], [32, 12.8]] : [C, S, [25, 5]], c = color(t.color, '#ffffff'), lines = '';
+    for (var i = 0; i < n; i++) {
+      var o = 0.5 + sw / 2 + i * (sw + gap);
+      // En la V se estira hasta x = 32 para que se junte con la del otro lado.
+      lines += '<polyline points="' + paralela(pts, o, 1.5, alV ? o * 7.8 / 7 : 0).map(p).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
+    }
+    var both = lines + '<g transform="translate(' + W + ',0) scale(-1,1)">' + lines + '</g>';
+    if (alV) return both;
+    // Solo en la manga: se recorta con la costura.
+    return '<clipPath id="' + id + 'm"><path d="' + SLEEVE[corte] + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)"/></clipPath>' +
+      '<g clip-path="url(#' + id + 'm)">' + both + '</g>';
   }
 
   function cuello(kit, base, m) {
@@ -130,7 +170,7 @@
     var interior = '<path d="M25,5 Q32,11.5 39,5 Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
     var linea = tipo === 'v' ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : 'M25,5 Q32,11.5 39,5';
     if (tipo === 'v' || tipo === 'cruzado') interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
-    var out = interior + '<path d="' + linea + '" fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    var out = interior + '<path d="' + linea + '" fill="none" stroke="' + c + '" stroke-width="' + ((cu && cu.ancho) || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
     rib.forEach(function (rc, i) {
       out += '<path d="' + linea + '" fill="none" stroke="' + color(rc, c) + '" stroke-width="' + (0.55) + '" stroke-linejoin="round" transform="translate(0,' + (-0.75 + i * 0.95).toFixed(2) + ')"/>';
     });
@@ -172,18 +212,32 @@
       var mf = kit.mediasFranjas, alto = mf && mf.alto || 1.15;
       if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + 0.95)).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.color, medias) + '"/>';
     });
-    var shorts = '<path d="M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z" fill="' + shortC + '" stroke="' + borde + '" stroke-width="0.9" stroke-linejoin="round"/>' +
-      (kit.shortRibete ? '<path d="M14.6,48.6 L12.6,59.9 L14.3,60.2 L16.1,48.9 Z M49.4,48.6 L51.4,59.9 L49.7,60.2 L47.9,48.9 Z" fill="' + color(kit.shortRibete, shortC) + '"/>' : '');
+    var SHORT = 'M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z';
+    var rib = color(kit.shortRibete, shortC), shorts;
+    if (kit.shortTiras > 1 || kit.shortRuedo) {
+      // Tiras finas al costado y/o borde de abajo, recortados con el pantalón y debajo del contorno.
+      var det = '';
+      for (var t = 0; kit.shortRibete && t < (kit.shortTiras || 1); t++) {
+        var a = 0.45 + t * 1.05, tira = [[14.6 + a, 47.6], [12.4 + a, 61], [13 + a, 61], [15.2 + a, 47.6]];
+        det += poly(tira, rib) + poly(espejo(tira), rib);
+      }
+      if (kit.shortRuedo) det += '<path d="M11,60.2 Q22,61.7 31,60.2 M33,60.2 Q42,61.7 53,60.2" fill="none" stroke="' + color(kit.shortRuedo, shortC) + '" stroke-width="1.5"/>';
+      shorts = '<g clip-path="url(#' + id + 's)"><path d="' + SHORT + '" fill="' + shortC + '"/>' + det + '</g>' +
+        '<path d="' + SHORT + '" fill="none" stroke="' + borde + '" stroke-width="0.9" stroke-linejoin="round"/>';
+    } else {
+      shorts = '<path d="' + SHORT + '" fill="' + shortC + '" stroke="' + borde + '" stroke-width="0.9" stroke-linejoin="round"/>' +
+        (kit.shortRibete ? '<path d="M14.6,48.6 L12.6,59.9 L14.3,60.2 L16.1,48.9 Z M49.4,48.6 L51.4,59.9 L49.7,60.2 L47.9,48.9 Z" fill="' + rib + '"/>' : '');
+    }
     var shirt = '<g clip-path="url(#' + id + ')"><rect x="0" y="0" width="' + W + '" height="56" fill="' + base + '"/>' +
       (kit.laterales ? '<rect x="' + TX1 + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/><rect x="' + (TX2 - 3.8) + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/>' : '') +
-      dibujo(kit.dibujo, base, kit) + mangas(kit, base) +
+      dibujo(kit.dibujo, base, kit) + mangas(kit, base, id) +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
       '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) +
       '<path d="' + SHIRT + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
     return '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>' +
-      '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath>' +
+      '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath><clipPath id="' + id + 's"><path d="' + SHORT + '"/></clipPath>' +
       '<linearGradient id="' + id + 'v" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".17"/><stop offset=".3" stop-color="#000" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".17"/></linearGradient></defs>' +
       socks + shorts + shirt + '</svg>';
   }
