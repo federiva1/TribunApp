@@ -68,19 +68,19 @@ test('preferences preserve existing progress and best marks across shorter and l
   const profile=progress.openProfile(storage,e=>{throw e;});
   profile.save({route:'complete'});
   assert.equal(raw.get(progress.KEY),original);
-  assert.deepEqual(progress.openProfile(storage,e=>{throw e;}).get(),{route:'complete',mode:'formation',numeros:true,reglas:false});
+  assert.deepEqual(progress.openProfile(storage,e=>{throw e;}).get(),{route:'complete',mode:'formation',numeros:true});
   saved.save('one','a','result',4,1);saved.save('one','a','result',0,1);
   assert.equal(saved.list().length,1);assert.equal(saved.list()[0].bestScore,4);
 });
 test('local profile validates preferences and survives unavailable storage in memory', () => {
   const errors=[];
   const profile=progress.openProfile({getItem:()=>JSON.stringify({nickname:123,route:'unknown',mode:'bad'}),setItem(){throw Error('quota');}},e=>errors.push(e));
-  assert.deepEqual(profile.get(),{route:'classic',mode:'formation',numeros:true,reglas:false});
+  assert.deepEqual(profile.get(),{route:'classic',mode:'formation',numeros:true});
   profile.save({mode:'result'});
   assert.equal(profile.get().mode,'result');assert.equal(errors.length,1);
   assert.equal(profile.save({numeros:false}).numeros,false,'the number toggle is remembered');errors.pop();
   const malformed=progress.openProfile({getItem:()=>'{bad'},e=>errors.push(e));
-  assert.deepEqual(malformed.get(),{route:'classic',mode:'formation',numeros:true,reglas:false});assert.equal(errors.length,2);
+  assert.deepEqual(malformed.get(),{route:'classic',mode:'formation',numeros:true});assert.equal(errors.length,2);
 });
 test('formation challenges follow the selected club at home or away, or both with all teams', () => {
   const match={homeSlug:'bocajuniors',awaySlug:'arsenal'};
