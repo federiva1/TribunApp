@@ -379,11 +379,6 @@
       : count ? `<b class="goal-badge">⚽${count > 1 ? "×" + count : ""}</b>` : "";
     return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit)}${badge}</button>${labelRow(candidate, `<span class="fig-name">${escape(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
   }
-  function kitNote(side) {
-    const info = kitFor(round.match, side);
-    const text = info.estado === "confirmado" ? `Ropa de este partido (${escape(info.nombre)})` : info.estado === "aproximado" ? `Ropa aproximada: ${escape(info.nombre)}, sin confirmar para este partido` : "Colores del club (todavía sin la camiseta de la época)";
-    return `<p class="kit-note ${info.estado}">👕 ${text}</p>`;
-  }
   function pitch(side, view = "play") {
     const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi);
     const head = `<div class="pitch-head">${crest(match[side + "Slug"], "")}<h2>${escape(match[side])}</h2><span>${view === "reference" ? "RIVAL · REFERENCIA" : view === "scorers" ? "TITULARES" : "ONCE INICIAL"}</span></div>`;
@@ -399,7 +394,7 @@
       if (subs.length) bench += `<div class="bench"><span class="eyebrow">INGRESARON</span><div class="bench-row">${subs.map(p => scorerFigure(p, isKeeper(p) ? info.gk : info.kit)).join("")}</div></div>`;
       if (others.length) bench += `<div class="bench"><span class="eyebrow">OTROS DE LA FICHA</span><div class="bench-row">${others.map(p => scorerFigure(p, info.kit)).join("")}</div></div>`;
     }
-    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${layout.mode === "approx" ? '<p class="kit-note">Puestos aproximados: la fuente solo dice defensor, volante o delantero.</p>' : layout.mode === "lines" ? '<p class="kit-note">Posiciones por línea: la fuente dice defensor, volante o delantero, no el puesto exacto.</p>' : layout.mode === "unknown" ? '<p class="kit-note">La fuente no trae los puestos: los once, sin ubicar en la cancha.</p>' : ""}${kitNote(side)}${bench}</section>`;
+    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${bench}</section>`;
   }
   function pitches() {
     const match = round.match;
