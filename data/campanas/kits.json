@@ -783,12 +783,83 @@
       "medias": "#7b1f2e",
       "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
       "fuente": "Colores tradicionales del club"
+    },
+    "boca-0607-suplente": {
+      "equipo": "Boca Juniors",
+      "temporada": "2006-07",
+      "nombre": "Suplente Nike 2006-07 (blanca con rayitas azules)",
+      "camiseta": "#ffffff",
+      "corte": "raglan",
+      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 2.8], ["#1a2155", 0.5]], "repetir": 10},
+      "puños": {"color": "#1a2155"},
+      "cuello": {"tipo": "v", "color": "#1a2155"},
+      "escudo": {"fondo": "#1a2359", "borde": "#e2bd5c", "banda": "#e2bd5c", "estrellas": 3},
+      "short": "#1a2155",
+      "medias": "#1a2155",
+      "mediasFranjas": {"color": "#e8c463", "n": 2},
+      "arquero": {"camiseta": "#4a4f5a", "corte": "raglan", "cuello": {"tipo": "cruzado", "color": "#2b2f38"}, "short": "#1b1d22", "medias": "#4a4f5a"},
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (suplente 2006-07: blanca con finas líneas azules, cuello y puños azules, pantalón y medias azules)"
+    },
+    "arsenal-sarandi-blanca": {
+      "equipo": "Arsenal de Sarandí",
+      "temporada": "2022",
+      "nombre": "Alternativa blanca",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "banda", "color": "#6cc4ee"},
+      "cuello": "#d7182a",
+      "short": "#ffffff",
+      "medias": "#ffffff",
+      "mediasDetalle": "#6cc4ee",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Color de camiseta del partido según api-sports (fixtures/lineups de ese partido: rival de blanco); el diseño es aproximado"
+    },
+    "tigre-blanca": {
+      "equipo": "Tigre",
+      "temporada": "2022",
+      "nombre": "Alternativa blanca",
+      "camiseta": "#ffffff",
+      "cuello": "#182a8a",
+      "puños": "#d4232a",
+      "short": "#182a8a",
+      "medias": "#ffffff",
+      "mediasDetalle": "#d4232a",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Color de camiseta del partido según api-sports (fixtures/lineups de ese partido: rival de blanco); el diseño es aproximado"
+    },
+    "rosariocentral-blanca": {
+      "equipo": "Rosario Central",
+      "temporada": "2022",
+      "nombre": "Alternativa blanca",
+      "camiseta": "#ffffff",
+      "cuello": {"tipo": "v", "color": "#063f7c", "ribetes": ["#f9e800"]},
+      "puños": "#063f7c",
+      "short": "#063f7c",
+      "medias": "#ffffff",
+      "mediasDetalle": "#f9e800",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Color de camiseta del partido según api-sports (fixtures/lineups de ese partido: rival de blanco); el diseño es aproximado"
+    },
+    "boca-2223-suplente": {
+      "equipo": "Boca Juniors",
+      "temporada": "2022-23",
+      "nombre": "Suplente Adidas 2022-23 (blanca con franja azul y oro)",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "franja", "color": "#1f3f9c", "desde": 33, "hasta": 51, "ribete": "#f2c200"},
+      "cuello": {"tipo": "redondo", "color": "#1f3f9c"},
+      "puños": "#1f3f9c",
+      "short": "#ffffff",
+      "shortRibete": "#1f3f9c",
+      "shortTiras": 3,
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#1f3f9c", "n": 3, "alto": 0.8},
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (suplente 2022-23: camiseta, pantalón y medias blancas) · https://442.perfil.com/noticias/futbol/boca-y-river-presentaron-sus-nuevas-camisetas-alternativas-antes-del-superclasico.phtml (base blanca, franja azul y oro en el pecho, cuatro estrellas y CABJ en vez del escudo; presentada el 7/9/2022)"
     }
   },
   "campanas": {
     "boca-libertadores-2007": {
       "porDefecto": {"bocajuniors": "boca-0607-titular", "espn-2681": "bolivar", "espn-4814": "cienciano", "espn-223": "toluca", "velezsarsfield": "velez", "espn-2670": "libertad", "espn-6101": "cucuta", "espn-6273": "gremio-tricolor"},
       "partidos": {
+        "espn-216615": {"bocajuniors": {"kit": "boca-0607-suplente", "estado": "confirmado", "fuente": "enunabaldosa.com, \"Boca pijama Nike 2007\": la suplente blanca con finas rayas azules se usó en un partido de Copa Libertadores frente a Vélez; el único en que Boca fue visitante es este (9/5/2007 en Liniers). Lo recordó Fede."}},
         "espn-218994": {"bocajuniors": {"kit": "boca-0607-titular", "estado": "confirmado", "fuente": "http://switchimageproject.blogspot.com/2010/02/boca-juniors-final-copa-libertadores.html (Boca con la titular azul y oro en la ida en la Bombonera)"}},
         "espn-218995": {"bocajuniors": {"kit": "boca-0607-titular-amarillo", "estado": "confirmado", "fuente": "El Gráfico y Diario Panorama: en Porto Alegre, camiseta azul y oro con pantalón y medias amarillas"}}
       }
@@ -842,12 +913,17 @@
     "boca-liga-2022": {
       "porDefecto": {"bocajuniors": "boca-2223-titular", "espn-2635": "arsenal-sarandi", "espn-11989": "centralcordoba-sde", "espn-20": "union", "espn-19": "talleres", "espn-10374": "patronato", "espn-7": "colon", "espn-6756": "godoycruz", "espn-10158": "sarmiento", "lanus": "lanus", "independiente": "independiente", "racingclub": "racing", "velezsarsfield": "velez"},
       "partidos": {
-        "espn-635650": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635650": {"bocajuniors": {"kit": "boca-2122-titular"}, "espn-2635": {"kit": "arsenal-sarandi-blanca", "fuente": "api-sports (fixtures/lineups) da a este rival de blanco en la Bombonera; el diseño de la alternativa es aproximado"}},
         "espn-635286": {"bocajuniors": {"kit": "boca-2122-titular"}},
-        "espn-635301": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635301": {"bocajuniors": {"kit": "boca-2122-titular"}, "tigre": {"kit": "tigre-blanca", "fuente": "api-sports (fixtures/lineups) da a este rival de blanco en la Bombonera; el diseño de la alternativa es aproximado"}},
         "espn-635315": {"bocajuniors": {"kit": "boca-2122-titular"}},
         "espn-635327": {"bocajuniors": {"kit": "boca-2122-titular"}},
-        "espn-635341": {"bocajuniors": {"kit": "boca-2223-titular", "estado": "confirmado", "fuente": "Goal: la titular 2022-23 se estrenó el 1/7/2022 ante Banfield en la Bombonera"}}
+        "espn-635341": {"bocajuniors": {"kit": "boca-2223-titular", "estado": "confirmado", "fuente": "Goal: la titular 2022-23 se estrenó el 1/7/2022 ante Banfield en la Bombonera"}},
+        "espn-635449": {"rosariocentral": {"kit": "rosariocentral-blanca", "fuente": "api-sports (fixtures/lineups) da a este rival de blanco en la Bombonera; el diseño de la alternativa es aproximado"}},
+        "espn-635496": {"bocajuniors": {"kit": "boca-2223-suplente", "estado": "confirmado", "fuente": "https://www.mdzol.com/deportes/2022/9/1/como-es-la-camiseta-alternativa-que-boca-estrenara-el-domingo-ante-colon-271066.html (la estrenó ante Colón) · api-sports (fixtures/lineups de este partido) da a Boca de blanco, y desde el 4/9/2022 la alternativa blanca era esta"}},
+        "espn-635522": {"bocajuniors": {"kit": "boca-2223-suplente", "fuente": "api-sports (fixtures/lineups de este partido) da a Boca de blanco, y desde el 4/9/2022 la alternativa blanca era esta"}},
+        "espn-635599": {"bocajuniors": {"kit": "boca-2223-suplente", "fuente": "api-sports (fixtures/lineups de este partido) da a Boca de blanco, y desde el 4/9/2022 la alternativa blanca era esta"}},
+        "espn-635614": {"bocajuniors": {"kit": "boca-2223-suplente", "fuente": "api-sports (fixtures/lineups de este partido) da a Boca de blanco, y desde el 4/9/2022 la alternativa blanca era esta"}}
       }
     }
   }

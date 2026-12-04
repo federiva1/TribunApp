@@ -412,4 +412,11 @@ test('Boca, River and Selección campaigns dress every team: no grey kit, real h
     assert.equal(r15.partidos[final].riverplate.kit, 'river-1415-titular');
     assert.equal(r15.partidos[final]['espn-232'].kit, 'tigres-1516-titular');
   }
+  // Repaso por partido (4/12/2026): las alternativas que sí se usaron.
+  const b07 = kits.campanas['boca-libertadores-2007'];
+  assert.equal(b07.partidos['espn-216615'].bocajuniors.kit, 'boca-0607-suplente', 'en Liniers 2007, la blanca con rayitas');
+  assert.equal(b22.partidos['espn-635496'].bocajuniors.kit, 'boca-2223-suplente', 'la blanca 2022-23 se estrenó ante Colón');
+  assert.equal(b22.partidos['espn-635449'].rosariocentral.kit, 'rosariocentral-blanca', 'Central de blanco en la Bombonera');
+  for (const c of [b07, b22]) for (const [mid, sides] of Object.entries(c.partidos))
+    for (const [slug, o] of Object.entries(sides)) assert.ok(kits.kits[o.kit] && (o.fuente || kits.kits[o.kit].fuente), `${mid} ${slug}: kit inexistente o sin fuente`);
 });
