@@ -1303,6 +1303,15 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
 .pop-tools { display:flex; gap:6px; margin-top:6px; }
 .pop-tools button { flex:1; min-height:34px; padding:6px 10px; font-size:13px; }
 /* Barra de herramientas del 11: finita y fija abajo (celular), panel al costado de la cancha (pantallas anchas). */
+/* Con el teclado del celular abierto (syncTyping en js/campanas-ui.js): escribiendo en la caja de un jugador la
+   barra se esconde; con el buscador, la barra (solo la caja) va pegada arriba del teclado. */
+@media (max-width:999px) {
+  body.typing-pop .play-bar { visibility:hidden; }
+  /* Lugar abajo para poder subir hasta el arquero y que su caja quede arriba del teclado. */
+  body.typing-pop .play-area.with-bar { padding-bottom:45vh; }
+  body.typing-bar .play-bar { position:fixed; top:var(--kb-top); bottom:auto; left:8px; right:8px; max-width:none; margin:0; }
+  body.typing-bar .play-bar .bar-tools { display:none; }
+}
 .play-area { position:relative; }
 .showcase-link { margin:0 0 6px; text-align:center; }
 .play-bar {

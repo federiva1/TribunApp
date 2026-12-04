@@ -474,6 +474,7 @@
       (target || (key === "select" ? input : null) || app.querySelector(".completion button") || app).focus({ preventScroll: true });
     }
     if (newlyCompleted) { const panel = app.querySelector(".completion"); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: "start" }); }
+    syncTyping();
   }
   // En el 11, la cancha entra entera en la pantalla sin scrollear: su ancho sale del alto que queda
   // debajo de su borde (y, en el celular, arriba de la barra fija). Nunca menos de lo cómodo para tocar.
@@ -489,6 +490,36 @@
   let fitTimer = 0;
   addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitPitch, 120); });
   document.fonts?.ready.then(() => fitPitch());
+  // Escribir en el celular: el teclado achica solo la parte visible (visualViewport), no la página, así que la
+  // barra pegada abajo queda flotando sobre la cancha. Con el teclado abierto: escribiendo en la caja de un
+  // jugador, la barra se esconde y la caja queda con su jugador arriba del teclado; con el buscador de la
+  // barra, la barra (solo la caja) se apoya sobre el teclado.
+  const vv = window.visualViewport;
+  const keyboardOpen = () => vv ? innerHeight - vv.height * (vv.scale || 1) > 120 : matchMedia("(pointer: coarse)").matches;
+  function syncTyping(reveal = false) {
+    const el = document.activeElement;
+    const place = el && el.id === "guess-input" && innerWidth < 1000 && keyboardOpen() ? (el.closest(".fig-pop") ? "pop" : el.closest(".play-bar") && vv ? "bar" : "") : "";
+    document.body.classList.toggle("typing-pop", place === "pop");
+    document.body.classList.toggle("typing-bar", place === "bar");
+    const bar = place === "bar" && app.querySelector(".play-bar");
+    if (bar) app.style.setProperty("--kb-top", Math.round(vv.offsetTop + vv.height - bar.offsetHeight - 6) + "px");
+    if (place === "pop" && reveal) revealPop();
+  }
+  // La caja y su jugador, enteros en la parte visible (arriba del teclado); si no entran los dos, gana la caja.
+  function revealPop() {
+    const pop = app.querySelector(".fig-pop");
+    if (!pop) return;
+    const a = pop.getBoundingClientRect(), b = (pop.closest(".fig")?.querySelector(".fig-main") || pop).getBoundingClientRect();
+    const top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom);
+    const viewTop = (vv ? vv.offsetTop : 0) + 8, viewBottom = (vv ? vv.offsetTop + vv.height : innerHeight) - 8;
+    let delta = top < viewTop ? top - viewTop : 0;
+    if (bottom - delta > viewBottom) delta = bottom - viewBottom;
+    if (Math.abs(delta) > 1) scrollBy(0, delta);
+  }
+  document.addEventListener("focusin", () => syncTyping());
+  document.addEventListener("focusout", () => setTimeout(syncTyping, 0));
+  vv?.addEventListener("resize", () => syncTyping(true));
+  vv?.addEventListener("scroll", () => { if (document.body.classList.contains("typing-bar")) syncTyping(); });
   function complete(correct, skipped = false) {
     if (round.completed) return;
     round.completed = true; round.correct = correct; round.skipped = skipped;
@@ -685,8 +716,9 @@
       renderRound(round.selectedKey ? `Elegiste al ${getPlayer(key).n != null ? "#" + getPlayer(key).n : "jugador"}. Escribí su apellido o pedí una pista.` : "", "quiet");
       if (round.selectedKey) {
         document.getElementById("guess-input")?.focus({ preventScroll: true });
-        // Que la caja quede a la vista y no tapada por la barra fija de abajo.
-        app.querySelector(".fig-pop")?.scrollIntoView({ block: "nearest" });
+        // Que la caja quede a la vista: arriba del teclado si ya está abierto; si no, sin que la tape la barra de abajo.
+        if (document.body.classList.contains("typing-pop")) revealPop();
+        else app.querySelector(".fig-pop")?.scrollIntoView({ block: "nearest" });
       }
       return;
     }
