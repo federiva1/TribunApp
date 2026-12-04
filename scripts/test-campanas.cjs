@@ -77,6 +77,24 @@ test('every lineup gets a place on the pitch or stays unplaced, never both', () 
   assert.equal(core.pitchLayout(collection.matches[0].homeXI).mode, 'unknown', 'Apertura 2026 has no roles');
 });
 
+test('pitch lines are evenly spread: no hanging forwards and nobody stacked right in front of another', () => {
+  const all = require('../data/campanas/catalog.json').collections.map(c => require('../' + c.file));
+  const outfieldGap = spots => { const ys = spots.filter(s => s.y < 85).map(s => s.y).sort((a, b) => a - b); return Math.max(...ys.slice(1).map((y, i) => y - ys[i])); };
+  for (const c of all) for (const m of c.matches) for (const side of ['home', 'away']) {
+    const layout = core.pitchLayout(m[side + 'XI']);
+    if (layout.mode === 'unknown') continue;
+    const id = c.id + ' ' + m.id + ' ' + side;
+    assert(outfieldGap(layout.spots) <= 29, id + ' lines too far apart');
+    assert(Math.max(...layout.spots.filter(s => s.y < 85).map(s => s.y)) <= 76.5, id + ' a defender on top of the keeper');
+    for (const low of layout.spots) for (const up of layout.spots) {
+      const dy = low.y - up.y;
+      if (dy >= 3.5 && Math.abs(up.x - low.x) < 15) assert(dy >= 13.5 - 1e-9, id + ' stacked: ' + JSON.stringify([up, low]));
+    }
+  }
+  // Argentina–Camerún 1990 (5-3-2 without a playmaker): the midfield used to sit 34 % behind the forwards.
+  const arg = all.find(c => c.id === 'argentina-mundial-1990'), cmr = arg.matches.find(m => m.id === 'espn-197982');
+  assert(outfieldGap(core.pitchLayout(cmr.homeXI).spots) <= 25);
+});
 test('every scorer hint removes new non-scorers and the last leaves exactly the authors', () => {
   for (const match of core.eligible(collection.matches, 'all', 'scorers')) {
     const eliminated = new Set();

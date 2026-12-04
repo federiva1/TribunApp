@@ -1459,7 +1459,7 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .match-meta .match-date { font-size:12px; }
 /* Los jugadores se dibujan en proporción a la cancha (que achica para entrar en la pantalla). */
 .pitch { container-type:inline-size; }
-.pitch .fig-main .kit-figura { width:clamp(28px, 11.6cqw, 58px); }
+.pitch .fig-main .kit-figura { width:clamp(26px, 10.4cqw, 52px); }
 /* En una fila apretada (línea de tres centrales) cada nombre ocupa hasta donde empieza el del vecino. */
 .pitch .fig[style*="--room"] .fig-label { max-width:min(118px, 30vw, calc(var(--room) * 1cqw - 4px)); gap:2px; }
 .pitch .fig[style*="--room"] .fig-name { padding:2px 4px; font-size:min(12px, 3.3cqw); }
