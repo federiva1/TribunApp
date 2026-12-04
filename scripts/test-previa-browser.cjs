@@ -1,0 +1,93 @@
+// Recorre la previa de las semis en el navegador: los 4 partidos (el 11, el resultado y los goleadores),
+// la pantalla final con las dos semis y el link de cada semi según la hora.
+// Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-previa-browser.cjs
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const previa = require('../data/campanas/previa-semis-2026.json');
+const BASE = process.env.BASE || 'http://127.0.0.1:3031';
+
+async function abrir(browser, viewport, now) {
+  const page = await browser.newPage({ viewport });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(/googletagmanager|fonts\.g/, r => r.abort());
+  if (now) await page.clock.setFixedTime(new Date(now));
+  await page.goto(`${BASE}/previa.html`);
+  await page.waitForSelector('.previa-hero');
+  return { page, errors };
+}
+async function escribir(page, nombre) {
+  if (!(await page.isVisible('#guess-input'))) await page.click('.bar-search-btn');
+  await page.fill('#guess-input', nombre);
+  await page.press('#guess-input', 'Enter');
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    // 1) Los cuatro partidos, en el celular, antes de las semis.
+    const { page, errors } = await abrir(browser, { width: 390, height: 844 }, '2026-12-05T15:00:00Z');
+    const ctas = await page.$$eval('.previa-domingo .previa-cta', as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+    assert.deepEqual(ctas, [['Armá tu River o tu Independiente →', 'puntuar.html?p=river-independiente&modo=armar'],
+      ['Armá tu Central o tu Boca →', 'puntuar.html?p=central-boca&modo=armar']]);
+    assert.match(await page.textContent('.previa-block .eyebrow'), /Domingo 6\/12 · 19:00/);
+    await page.click('.campaign-start [data-previa-play]');
+    for (const [i, m] of previa.matches.entries()) {
+      await page.waitForSelector('.pitch');
+      const side = m.homeSlug === m.previa.club ? 'home' : 'away';
+      assert.match(await page.textContent('.pitch-head h2'), new RegExp(m[side]), `${m.id}: el once de ${m[side]}`);
+      for (const p of m[side + 'XI']) await escribir(page, p.name);
+      await page.waitForSelector('.completion');
+      // Después de cada 11, la invitación a armar el equipo para la semi de ese partido.
+      const semi = previa.previa.semis.find(s => s.id === m.previa.semi);
+      assert.equal(await page.getAttribute('.previa-next .previa-cta', 'href'), `puntuar.html?p=${semi.armar}&modo=armar`);
+      assert.match(await page.textContent('.points-breakdown'), /El 11\s*11/);
+      // Resultado exacto.
+      await page.click('[data-bonus="result"]');
+      await page.fill('input[name="home"]', String(m.homeGoals));
+      await page.fill('input[name="away"]', String(m.awayGoals));
+      await page.click('#result-form .primary');
+      await page.waitForSelector('.completion');
+      // Goleadores (con el gol en contra de 2021 y el doblete de Colidio).
+      await page.click('[data-bonus="scorers"]');
+      await page.waitForSelector('[data-goal]');
+      for (const [k, name] of m.scorers.entries()) await page.click(`[data-goal="${m.scorerTeams[k]}|${name}"]`);
+      await page.click('[data-action="confirm-scorers"]');
+      await page.waitForSelector('.completion');
+      assert.match(await page.textContent('.completion h2'), /goles/);
+      await page.click('[data-action="next"]');
+      if (i < previa.matches.length - 1) await page.waitForSelector(`.journey-strip`);
+    }
+    await page.waitForSelector('.previa-end');
+    const total = previa.matches.reduce((n, m) => n + 11 + 4 + Math.min(4, m.scorers.length), 0);
+    assert.equal(await page.textContent('.previa-end h2'), `${total} puntos`);
+    assert.equal(await page.locator('.previa-domingo .previa-cta').count(), 2);
+    // De vuelta en la previa: los 4 jugados, con su resultado.
+    await page.click('.section-bar [data-action="home"]');
+    assert.equal(await page.locator('.previa-match.done').count(), 4);
+    assert.match(await page.textContent('.campaign-start h2'), /Previa completa/);
+    assert.deepEqual(errors, []);
+    await page.close();
+
+    // 2) Durante y después de cada semi, el link cambia (la landing decide qué mostrar).
+    const vivo = await abrir(browser, { width: 1280, height: 860 }, '2026-12-06T22:30:00Z');
+    const textos = await vivo.page.$$eval('.previa-domingo .previa-cta', as => as.map(a => a.textContent.trim()));
+    assert.deepEqual(textos, ['Seguilo en vivo →', 'Armá tu Central o tu Boca →']);
+    await vivo.page.close();
+    const despues = await abrir(browser, { width: 1280, height: 860 }, '2026-12-07T05:00:00Z');
+    const links = await despues.page.$$eval('.previa-domingo .previa-cta', as => as.map(a => a.getAttribute('href')));
+    assert.deepEqual(links, ['puntuar.html?p=river-independiente&modo=puntuar', 'puntuar.html?p=central-boca&modo=puntuar']);
+    await despues.page.close();
+
+    // 3) Pantalla angosta: nada se sale de la página.
+    for (const width of [320, 360]) {
+      const angosta = await abrir(browser, { width, height: 740 }, '2026-12-05T15:00:00Z');
+      const ancho = await angosta.page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(ancho <= width, `${width}px: la página mide ${ancho}`);
+      await angosta.page.close();
+    }
+    console.log('previa ok');
+  } finally {
+    await browser.close();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

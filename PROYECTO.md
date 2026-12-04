@@ -103,6 +103,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 | `index.html` | `/` | Home: tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
+| `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego Futbolero acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
 | `fixture.html` | — | Fixture por fecha (liga) y por ronda (copas), con marcador en vivo y pestañas por partido |
 | `estadisticas.html?p={id}` | — | Ficha completa de un partido: **Estadísticas / Formaciones / Tabla** |
 | `estadisticas-torneo.html` | — | Landing de estadísticas: goleadores/asistidores del torneo + grilla de los 30 clubes |
@@ -168,6 +169,19 @@ Por cada partido, según el momento:
   **corregido** con los partidos terminados que la API todavía no contó (`js/standings-fix.js`).
 - Promedios usa totales históricos 2024-2025 fijos (`PROMEDIO_HIST`, **recalcular en 2027**).
 - **Tabla xG** ("tabla moral"): cada partido se define por la parte entera del xG de cada equipo. **Fuera de la web desde el 2026-10-11** (pedido de Fede); el archivo se sigue generando.
+
+### Previa (`/previa`)
+- Mientras se esperan las semis: **¿te acordás del 11?** de 4 partidos — River 2-0 Independiente (2025) y
+  River 1-3 Independiente (2009) en el Monumental; Central 1-0 Boca (2019) y Central 1-2 Boca (2021) en el
+  Gigante. En cada uno se adivina el once del que ganó; después, resultado y goleadores (bonus).
+- Al terminar cada partido aparece la semi de ese partido con el botón **"Armá tu River o tu Independiente"**
+  (o Central/Boca), que va a la landing `/armar/…`: antes del partido lleva a la formación, en vivo a la
+  ficha y después a los puntajes (el texto del botón cambia solo con la hora, que sale de `liga.json`).
+  Al terminar los cuatro, una pantalla final con el puntaje y las dos semis.
+- Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la
+  biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
+  `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.
+  Pruebas: `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs`.
 
 ### Ayuda e idioma
 - Íconos de ayuda por sección (`data-help`, `js/ui-help.js`).
