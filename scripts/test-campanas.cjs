@@ -320,3 +320,20 @@ test('Selección campaigns: confirmed kit for both teams in every match, a phase
   assert.equal(core.matchGuess('Dibu', [dibu, { key: 'lautaro', player: lautaro }]).key, 'dibu');
   assert.equal(core.matchGuess('Martinez', [dibu, { key: 'lautaro', player: lautaro }]).status, 'ambiguous');
 });
+
+test('Argentina 1990 kits: no crest, plain sleeves with Adidas stripes (shoulder and V on the blue one), three stripes on the shorts', () => {
+  const { kitFiguraSVG } = require('../js/kit-figura.js');
+  const kits = require('../data/campanas/kits.json').kits;
+  const ids = Object.keys(kits).filter(id => id.startsWith('arg-1990'));
+  assert.equal(ids.length, 4);
+  for (const id of ids) {
+    const kit = kits[id], svg = kitFiguraSVG(kit);
+    assert.equal(kit.escudo, undefined, id + ' goes without a crest');
+    assert(!svg.includes('M-3,-3.4'), id + ' draws no crest');
+    assert.equal((svg.match(/<polyline /g) || []).length, 6, id + ' has three stripes on each sleeve');
+    assert.equal(kit.shortTiras, 3, id + ' has three stripes on the shorts');
+    assert.equal(kit.tiras.hasta === 'cuello', kit.camiseta !== '#ffffff', id + ': only the blue one runs the stripes down the V');
+  }
+  // The other kits keep their crest.
+  assert(kitFiguraSVG(kits['arg-2022-titular']).includes('M-3,-3.4'));
+});
