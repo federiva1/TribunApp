@@ -131,29 +131,18 @@ async function centered(page){
   await seed(page,[entry(boca,target)]);await open(page,boca);await page.locator('[data-action="archive"]').click();await page.locator(`[data-open-match="${target.id}"]`).click();
   assert.equal(await page.locator('[data-bonus="result"]').count(),1);assert.equal(await page.locator('[data-bonus="scorers"]').count(),0);
   assert.equal(await page.locator('.score-value').textContent(),'? — ?','even a saved formation opens without displaying the score');
-  // Reveal during formation: keep drafts, points and hints; persist only the 0-point result.
+  // There is no 'see the result' button during the 11: the score stays hidden until the bonus.
   await seed(page,rest);await open(page,boca);await page.locator('[data-action="campaign-play"]').click();
-  await page.locator('[data-select="away-6"]').click();await page.locator('.play-bar [data-action="hint"]').click();
-  await (await guessBox(page)).fill('borrador');
-  const mask=await page.locator('.fig-name.hint').textContent();
   assert.equal(await page.locator('.score-value').textContent(),'? — ?');
-  await page.locator('[data-action="reveal-result"]').click();
-  assert.equal(await page.locator('.score-value').textContent(),target.score);
-  assert.equal(await (await guessBox(page)).inputValue(),'borrador');
-  assert.equal(await page.locator('.fig-name.hint').textContent(),mask);
-  assert.equal(await pts(page),'0 pts');
-  assert.equal(await page.locator('[data-select]').count(),11);
-  assert.equal(await page.locator('[data-bonus], .completion').count(),0);
-  assert.match(await page.locator('.stage-trail li').nth(1).textContent(),/✓ResultadoRevelado/);
-  saved=await page.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)).entries,KEY);
-  assert.equal(saved.filter(e=>e.matchId===target.id).length,1);
-  assert.equal(saved.find(e=>e.matchId===target.id).mode,'result');
-  assert.equal(saved.find(e=>e.matchId===target.id).bestScore,0);
-  assert(saved.find(e=>e.matchId===target.id).skipped);
+  assert.equal(await page.locator('[data-action="reveal-result"]').count(),0);
+  assert.equal(await page.locator('#rules-strip').isVisible(),false,'the game description stays behind the ? button');
+  await page.locator('[data-action="rules"]').click();assert(await page.locator('#rules-strip').isVisible());
+  // A result already seen (skipped bonus) keeps the score visible while playing the 11.
+  await seed(page,[...rest,entry(boca,target,'result',{bestScore:0,skipped:true,detail:'salteado'})]);
   // After a reload the already-seen score stays visible and cannot create another attempt.
   await page.reload();await page.locator('[data-action="campaign-play"]').click();
   assert.equal(await page.locator('.score-value').textContent(),target.score);
-  assert.equal(await page.locator('[data-action="reveal-result"]').count(),0);
+  assert.equal(await pts(page),'0 pts');
   saved=await page.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)).entries,KEY);
   assert.equal(saved.find(e=>e.matchId===target.id&&e.mode==='result').attempts,1);
   // An 11 fully revealed through hints (0 points) still offers scorers before Next.
@@ -174,14 +163,15 @@ async function centered(page){
   await page.locator('[data-action="campaign-play"]').click();
   assert.equal(await page.locator('.score-value').textContent(),target.score);
   assert.equal(await pts(page),'4 pts');
-  assert.equal(await page.locator('[data-action="reveal-result"]').count(),0);
   // A goalless match must not leak its 0–0 through the stage trail before reveal.
   await seed(page,[]);await open(page,boca);await page.locator('[data-action="campaign-play"]').click();
   assert.equal(await page.locator('.score-value').textContent(),'? — ?');
   assert.doesNotMatch(await page.locator('.stage-trail').textContent(),/Sin goles/);
   assert.match(await page.locator('.stage-trail').textContent(),/hasta 4 pts/);
-  await page.screenshot({path:path.join(os.tmpdir(),'campanas-ver-resultado-mobile.png'),fullPage:true});
-  await page.locator('[data-action="reveal-result"]').click();await solve(page,zero,['away']);
+  await solve(page,zero,['away']);
+  assert.equal(await page.locator('.score-value').textContent(),'? — ?','finishing the 11 still hides the score');
+  await page.locator('.completion [data-action="skip-result"]').click();
+  assert.equal(await page.locator('.score-value').textContent(),zero.score);
   assert.equal(await page.locator('[data-bonus]').count(),0);
   assert.match(await page.locator('.completion').textContent(),/erminó sin goles/);
   assert.equal(await page.locator('.completion [data-action="next"]').count(),1);

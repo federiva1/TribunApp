@@ -453,20 +453,6 @@ h3,
   letter-spacing: 3px;
   white-space: nowrap;
 }
-.reveal-result {
-  display: block;
-  margin: -6px auto 12px;
-  padding: 7px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--celeste);
-  font-size: 12px;
-  cursor: pointer;
-}
-.reveal-result span {
-  color: var(--muted);
-}
 .venue {
   font-size: 11px;
   color: var(--muted);
@@ -1464,7 +1450,6 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .score-value { font-size:32px; letter-spacing:2px; }
 .match-meta { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:2px 14px; margin:2px 0 0; font-size:11px; color:var(--muted); }
 .match-meta .match-date { font-size:12px; }
-.reveal-result { margin:6px auto 0; padding:4px 10px; }
 /* Los jugadores se dibujan en proporción a la cancha (que achica para entrar en la pantalla). */
 .pitch { container-type:inline-size; }
 .pitch .fig-main .kit-figura { width:clamp(28px, 11.6cqw, 58px); }
@@ -1511,12 +1496,22 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .score-value { font-size:26px; letter-spacing:1px; }
   .match-meta { gap:0 10px; margin-top:3px; }
   .match-meta .match-date { font-size:11px; letter-spacing:.5px; }
-  .reveal-result { display:inline-block; margin:4px 0 0; padding:3px 9px; font-size:11.5px; }
   .match-board { text-align:center; }
   .rules-strip { padding:8px 12px; font-size:12.5px; }
+  /* En el celular, lo que va arriba de la cancha se achica al mínimo para que ella suba. */
+  #campanas:has(.game-bar) { padding-top:6px; }
+  .game-bar { row-gap:4px; }
+  .match-board { margin-bottom:6px; padding:5px 10px; }
+  .match-meta { margin-top:1px; }
+  .play-area.with-bar .pitch-head { padding:4px 10px; }
+  .play-area.with-bar .pitch-head img { width:16px; height:19px; }
+  .play-area.with-bar .pitch-head h2 { font-size:15px; }
+  .play-area.with-bar .pitch-head span { font-size:10px; }
+  .play-area.with-bar .pitch { margin:6px; }
+  .pitches { margin-top:0; }
 }
 @media (min-width:1000px) {
-  /* En el 11 con una sola cancha: marcador y reglas a la izquierda, herramientas a la derecha. */
+  /* En el 11 con una sola cancha: marcador a la izquierda, herramientas a la derecha. */
   .play-area.with-bar { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); }
   .play-area.with-bar > .play-info { grid-column:1; grid-row:1; justify-self:end; width:min(300px, 100%); position:sticky; top:16px; margin-top:2px; }
   .play-area.with-bar > .play-main, .play-area.with-bar > .play-bar { grid-row:1; }
@@ -1526,8 +1521,6 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .play-info .score-team img { width:44px; height:52px; }
   .play-info .score-value { font-size:34px; }
   .play-info .match-meta { flex-direction:column; align-items:center; margin-top:8px; }
-  .play-info .rules-strip.folded { display:block; }
-  .game-top.side-info .help-btn { display:none; }
   .play-area.with-bar.two > .play-info { grid-column:1 / -1; position:static; width:auto; justify-self:stretch; }
   .play-area.with-bar.two > .play-main, .play-area.with-bar.two > .play-bar { grid-row:2; }
   .play-area.with-bar.two .play-info .scoreboard { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:16px; }
@@ -1535,6 +1528,5 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .play-area.with-bar.two .play-info .score-team.away { flex-direction:row-reverse; }
   .play-area.with-bar.two .play-info .score-team img { width:34px; height:40px; }
   .play-area.with-bar.two .play-info .match-meta { flex-direction:row; justify-content:center; }
-  .play-area.with-bar.two .play-info .rules-strip.folded { display:none; }
   .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, min(480px, var(--pitch-w, 480px)))); }
 }

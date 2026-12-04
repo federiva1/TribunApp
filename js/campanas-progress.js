@@ -109,13 +109,11 @@
   }
   const PROFILE_KEY = "tribunapp.futbolero.profile.v1";
   function openProfile(storage, onError) {
-    let value = { route: "classic", mode: "formation", numeros: true, reglas: false };
+    let value = { route: "classic", mode: "formation", numeros: true };
     const clean = (input) => ({
       route: input?.route === "complete" ? "complete" : "classic",
       mode: ["formation", "scorers", "result", "random"].includes(input?.mode) ? input.mode : "formation",
       numeros: input?.numeros !== false,
-      // Ya vio las reglas del 11 al menos una vez: después quedan detrás del botón "?".
-      reglas: input?.reglas === true,
     });
     try { const raw = storage.getItem(PROFILE_KEY); if (raw) value = clean(JSON.parse(raw)); }
     catch (error) { onError(error); }

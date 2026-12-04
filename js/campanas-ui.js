@@ -250,12 +250,10 @@
       completed: !!saved, correct: saved ? true : null, saved, formationSides, both: bothTeams,
       formationTotal: formationSides.reduce((n, side) => n + chosen[side + "XI"].length, 0),
       showRival: false, rivalSeen: false, resultRevealed: C.resultRevealed(chosen, collectionRecords()),
-      rulesOpen: !profile.get().reglas,
+      rulesOpen: false,
       scores: Object.fromEntries(existing.map(e => [e.mode, Math.max(0, e.bestScore)])),
       details: Object.fromEntries(existing.filter(e => e.detail).map(e => [e.mode, e.detail])) };
     if (saved) for (const side of formationSides) chosen[side + "XI"].forEach((p, i) => round.solved.add(playerKey(side, i)));
-    // Las reglas del 11 se muestran abiertas la primera vez; después quedan detrás del botón "?".
-    if (round.rulesOpen) profile.save({ reglas: true });
     app.innerHTML = ""; renderRound(); focusMain();
   }
   const matchPoints = () => round.points + Object.entries(round.scores).filter(([mode]) => mode !== round.mode).reduce((n, [, points]) => n + points, 0);
@@ -271,16 +269,6 @@
     round.mode = "result"; round.points = 0; round.completed = false; complete(false, true);
     if (pending(round.match).includes("scorers")) beginBonus("scorers");
     else renderRound("Resultado revelado. Conservás todos los puntos del 11.");
-  }
-  function revealResult() {
-    if (!round || round.mode !== "formation" || round.resultRevealed) return;
-    // Ver el resultado cierra solo ese bonus (0 puntos), nunca el once sin terminar.
-    const existing = collectionRecords().find(e => e.matchId === round.match.id && e.mode === "result");
-    const entry = existing || progress.save(data.id, round.match.id, "result", 0, data.version, scope, "all", { skipped: true, detail: "revelado" });
-    round.scores.result = Math.max(0, entry.bestScore);
-    if (!existing) round.details.result = "revelado";
-    round.resultRevealed = true;
-    renderRound("Resultado a la vista: ese bonus ya no suma. " + (round.completed ? "Podés seguir con los goleadores si están disponibles." : "Seguí con el 11."));
   }
   const playerKey = (side, index) => `${side}-${index}`;
   const playerName = (player) => player.accepted_answers?.[0] || player.name;
@@ -463,9 +451,10 @@
     const docked = round.mode === "formation" && !round.completed;
     const twoPitches = round.mode === "scorers" || round.formationSides.length === 2 || (round.mode === "formation" && round.showRival);
     // Cabecera compacta: la cancha tiene que entrar entera en la pantalla (en la compu, al 100 %).
-    // En el 11, el marcador y las reglas van al costado de la cancha en pantallas anchas (.play-info).
+    // En el 11, el marcador va al costado de la cancha en pantallas anchas (.play-info). La descripción del juego
+    // no se muestra: queda detrás del botón "?".
     const rulesFold = round.mode === "formation";
-    const board = `<section class="match-board" aria-label="Partido"><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div><p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p>${round.mode === "formation" && !round.resultRevealed ? '<button class="reveal-result" data-action="reveal-result">Ver resultado <span>· ese bonus deja de sumar</span></button>' : ""}</section>`;
+    const board = `<section class="match-board" aria-label="Partido"><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div><p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p></section>`;
     const rulesBlock = `<p class="rules-strip${rulesFold && !round.rulesOpen ? " folded" : ""}" id="rules-strip">${rules}</p>`;
     app.innerHTML = `<div class="section-bar game-bar"><button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div><div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links"><button class="back" data-action="archive">Mi archivo ↗</button>${profileNav()}</div></div>
       ${docked ? "" : board + rulesBlock}
@@ -663,7 +652,6 @@
     const action = button.dataset.action;
     if(action==="campaign-play") return start();
     if(action==="skip-result") return skipResult();
-    if(action==="reveal-result") return revealResult();
     if(action==="quick-play") return showQuickPlay();
     if(action==="medals") return showMedals();
     if (action === "library") {
