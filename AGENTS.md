@@ -163,6 +163,15 @@ que cada camiseta se parezca a la real, después que cada partido tenga la ropa 
 7. **Probar** (sección 8) y sumar una prueba en `scripts/test-campanas.cjs` si la regla nueva lo amerita
    (ej. "Argentina 2022 sin escudo", "ningún equipo sale gris").
 
+**Qué camiseta se usó en cada partido (desde 2019 en copas, 2022 en la liga):** api-sports guarda el color de
+la ropa de cada partido en `fixtures/lineups` (`response[].team.colors.player.primary` y
+`.goalkeeper.primary`). Primero `fixtures?league=128&season=2022&team=451` (Boca; River es 435) para los ids,
+después `fixtures/lineups?fixture=<id>`. Calibración del 4/12/2026: en los 7 partidos de Argentina 2022 coincide
+con en.wikipedia (incluida la suplente ante Polonia). **Ojo:** en la liga a veces repite el color de siempre del
+club aunque se haya usado otra camiseta (Boca de amarillo en La Plata y en el Monumental en marzo de 2022 figura
+azul), así que sirve cuando **se aparta** del color habitual, no cuando lo repite. Solo da el color, no el
+diseño. La Libertadores no tiene datos antes de 2019 (2007, 2015 y 2018 no están).
+
 Fuentes que **no** se pueden leer desde la nube de Claude: ESPN, RSSSF, YouTube, Goal, diarios argentinos
 (la red del entorno solo permite algunos hosts). Desde otra herramienta con navegador, fotos y resúmenes de
 cada partido son la mejor forma de confirmar qué camiseta se usó.
@@ -188,13 +197,21 @@ server local se entra por `campanas.html`.
 
 **Hecho:** ubicación corregida en las 6 campañas grandes (0 superposiciones en los 336 partidos); camisetas
 de las 6 campañas dibujadas desde las plantillas de Wikipedia; Selección 1990 y 2022 con la ropa confirmada de
-cada partido; ningún equipo gris en esas 6.
+cada partido; ningún equipo gris en esas 6. Repaso por partido del 4/12 (sección 10): Vélez–Boca 2007 con la
+suplente, Boca 2022 con la suplente blanca desde Colón y tres rivales con su alternativa en la Bombonera.
 
-**En curso, repaso partido por partido de qué camiseta se usó** (pedido de Fede del 4/12): Fede marcó que en
-**Vélez–Boca de la Libertadores 2007 (vuelta de octavos, Liniers, 9/5/2007, `espn-216615`) Boca usó la
-suplente** (la 2006-07 era blanca con rayas finas azules, pantalón y medias azules) y está con la titular.
-Hay que revisar todos los partidos de visitante (y los rivales que visitan a Boca/River con colores parecidos)
-de las 4 campañas de clubes. Ver la sección 10 con lo verificado hasta ahora.
+**Quedan dudosos** (sin fuente que diga qué camiseta se usó; están con la titular):
+- Boca 2022, de visitante antes del 4/9/2022: San Lorenzo (`espn-635346`), Patronato (`espn-635410`), Racing
+  (`espn-635433`) y Defensa y Justicia (`espn-635471`). api-sports da a Boca con camiseta clara; en esa época
+  Boca tenía la suplente gris 2021-22 (es.wikipedia: todo `#EBEBEB`) y la alternativa amarilla "Casa Amarilla"
+  (estrenada el 13/3/2022 en La Plata y usada en el Monumental el 20/3/2022).
+- Boca–River 2022 (`espn-635508`): api-sports da a River de negro; River presentó la alternativa roja (1986) el
+  7/9/2022. Está con la titular blanca.
+- Otros rivales que api-sports da con otro color en la Bombonera 2022: Huracán rojo, Aldosivi blanco,
+  Independiente blanco. Sin cambiar.
+- River 2015: San José–River en Oruro (`espn-411929`), los dos de blanco y azul/blanco; River tenía la suplente
+  negra 2014-15 y desde el 19/5/2015 la tercera roja y negra. River 2018 de visitante (Flamengo, Emelec, Santa
+  Fe, Grêmio): sin choque de colores, quedan con la titular.
 
 **Postergado por Fede (no empezar sin que lo pida):** temporizador + modo Mezcla, desafíos/ranking, reloj de
 ajedrez 1 vs 1 en vivo, "Partido del día", colores de los escudos de los clubes, el error de los apellidos
@@ -206,9 +223,17 @@ Formato: campaña · partido · qué se verificó · fuente · estado.
 
 - boca-libertadores-2007 · final ida y vuelta (`espn-218994`, `espn-218995`) · Boca titular en la Bombonera; en
   Porto Alegre titular con pantalón y medias amarillas · switchimageproject, El Gráfico, Diario Panorama · confirmado.
-- boca-libertadores-2007 · Vélez–Boca (`espn-216615`) · Boca con la suplente según Fede · pendiente de fuente.
+- boca-libertadores-2007 · Vélez–Boca (`espn-216615`) · Boca con la suplente 2006-07 (`boca-0607-suplente`,
+  blanca con rayitas azules) · enunabaldosa.com "Boca pijama Nike 2007" (se usó ante Vélez en la Copa; el único
+  de visitante es este) + Fede · confirmado.
+- boca-libertadores-2007 · resto de visitante (Bolívar, Toluca, Cienciano, Libertad, Cúcuta) · sin choque de
+  colores, titular · aproximado.
 - river-libertadores-2018 · Racing–River ida (`espn-511433`) suplente roja; Independiente–River ida
   (`espn-526517`) alternativa violeta; finales · Bolavip, Líbero, Elonce, Footy Headlines · confirmado.
 - river-libertadores-2015 · las dos finales con Tigres · en.wikipedia 2015 Copa Libertadores finals · confirmado.
 - boca-liga-2022 · Boca–Banfield (`espn-635341`) estreno de la titular 2022-23 · Goal · confirmado.
+- boca-liga-2022 · Colón–Boca (`espn-635496`) estreno de la suplente blanca 2022-23 (`boca-2223-suplente`) ·
+  MDZ + api-sports · confirmado. Lanús, Sarmiento y Newell's de visitante con la misma · api-sports · aproximado.
+- boca-liga-2022 · en la Bombonera, Arsenal (`espn-635650`), Tigre (`espn-635301`) y Rosario Central
+  (`espn-635449`) de blanco · api-sports · aproximado (el diseño de esas alternativas es aproximado).
 - argentina-mundial-1990 y 2022 · los 14 partidos · páginas de cada partido/grupo en en.wikipedia · confirmado.
