@@ -7,12 +7,15 @@
 //   corte:    "raglan" | "normal", costura de la manga (default normal)
 //   dibujo:   { tipo, ... },       opcional (ver abajo)
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
+//   costados: ["#hex", ...],       líneas finas a los costados del torso, de la axila al ruedo (Adidas)
 //   mangas:   "#hex",              default = camiseta
-//   tiras:    { color, n?: 3, hasta?: "manga"|"cuello" }  tiras de Adidas por el borde de arriba de la
-//            manga, del puño al hombro; con "cuello" siguen por el hombro y bajan por el cuello en V
-//            (Argentina suplente 1990). Con tiras la manga va lisa, del color de `mangas`.
+//   tiras:    { color, n?: 3, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
+//            de la manga, del puño al hombro; con "hombro" siguen por el hombro hasta el cuello (Argentina
+//            2022) y con "cuello" además bajan por el cuello en V (Argentina suplente 1990). Con tiras la
+//            manga va lisa, del color de `mangas`.
 //   parche:   { color, desde?, hasta? }  bloque arriba de la manga, cerca del puño (0..1 desde el hombro)
-//   puños:    "#hex" | { color, ribetes:["#hex", ...] }
+//   puños:    "#hex" | { color, ribetes:["#hex", ...], paso?, grosor? }  ribetes paralelos al borde de la
+//            manga (paso y grosor en fracción del largo de la manga; default 0.05 y 0.025)
 //   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"boton"|"mao", color, ribetes:["#hex", ...], ancho? }
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
@@ -29,6 +32,8 @@
 //   mitades  { color }                      mitad derecha (vista de frente) en `color`
 //   franjaV  { color }                      franja vertical central
 //   v        { color }                      V en el pecho (Vélez)
+//   zigzag   { color, paso?, desde? }       filas de zigzag finas, en tono (River suplente 2017-18)
+//   llamas   { colores:[...], desde? }      llamas que suben desde el ruedo hasta `desde` (Argentina suplente 2022)
 (function (root) {
   'use strict';
   var uid = 0;
@@ -105,6 +110,26 @@
     if (d.tipo === 'mitades') return '<rect x="32" y="0" width="32" height="56" fill="' + color(d.color, base) + '"/>';
     if (d.tipo === 'franjaV') return '<rect x="26.5" y="0" width="11" height="56" fill="' + color(d.color, base) + '"/>';
     if (d.tipo === 'v') return '<polygon points="14,8 23,5.5 32,21 41,5.5 50,8 32,30" fill="' + color(d.color, base) + '"/>';
+    if (d.tipo === 'zigzag') {
+      // Filas de picos (^) apenas más oscuros que la camiseta; las mangas lisas se dibujan encima.
+      var zc = color(d.color, sombra(base, -0.15)), paso = d.paso || 4.2, per = 5.2, amp = 1.4;
+      for (var zy = yTorso(d.desde != null ? d.desde : 14); zy < 56; zy += paso) {
+        var zp = [];
+        for (var zk = 0, zx = -per; zx <= W + per; zk++, zx += per / 2) zp.push(zx.toFixed(2) + ',' + (zy + (zk % 2 ? -amp : 0)).toFixed(2));
+        out += '<polyline points="' + zp.join(' ') + '" fill="none" stroke="' + zc + '" stroke-width="1" stroke-linejoin="miter"/>';
+      }
+      return out;
+    }
+    if (d.tipo === 'llamas') {
+      // Llamas finas que suben desde el ruedo, de alturas distintas (siempre las mismas: no es azar).
+      var lc = d.colores && d.colores.length ? d.colores : [sombra(base, 0.3)], tope = yTorso(d.desde != null ? d.desde : 40);
+      var ALTO = [0.55, 0.9, 0.35, 1, 0.6, 0.8, 0.45, 0.95, 0.5, 0.75, 0.4, 0.85, 0.6];
+      for (i = 0; i < ALTO.length; i++) {
+        var lx = TX1 - 1 + i * 3.1, ly = 56 - (56 - tope) * ALTO[i];
+        out += '<polygon points="' + [[lx, 56], [lx + 0.7, ly + 3], [lx + 1.4, ly], [lx + 2, ly + 2.5], [lx + 3.1, 56]].map(p).join(' ') + '" fill="' + color(lc[i % lc.length], base) + '"/>';
+      }
+      return out;
+    }
     return '';
   }
 
@@ -123,7 +148,8 @@
       // Puño: franja paralela al borde de la manga (C→D), hacia el hombro.
       var band = function (t0, t1, c) { return ambas([lerp(C, S, t0), lerp(D, A, t0 * 1.6), lerp(D, A, t1 * 1.6), lerp(C, S, t1)], c); };
       out += band(0, 0.16, color(pc, m));
-      rib.forEach(function (c, i) { out += band(0.03 + i * 0.05, 0.055 + i * 0.05, color(c, m)); });
+      var paso = (typeof pu === 'object' && pu.paso) || 0.05, grosor = (typeof pu === 'object' && pu.grosor) || 0.025;
+      rib.forEach(function (c, i) { out += band(0.03 + i * paso, 0.03 + grosor + i * paso, color(c, m)); });
     }
     return out + tiras(kit.tiras, m, id, corte);
   }
@@ -150,7 +176,7 @@
   // hasta "cuello" siguen por el hombro hasta el cuello y bajan por la V hasta juntarse en el medio.
   function tiras(t, m, id, corte) {
     if (!t) return '';
-    var n = t.n || 3, sw = 0.8, gap = 0.6, alV = t.hasta === 'cuello';
+    var n = t.n || 3, sw = 0.8, gap = 0.6, alV = t.hasta === 'cuello', alHombro = alV || t.hasta === 'hombro';
     var pts = alV ? [C, S, [25, 5], [32, 12.8]] : [C, S, [25, 5]], c = color(t.color, '#ffffff'), lines = '';
     for (var i = 0; i < n; i++) {
       var o = 0.5 + sw / 2 + i * (sw + gap);
@@ -158,7 +184,7 @@
       lines += '<polyline points="' + paralela(pts, o, 1.5, alV ? o * 7.8 / 7 : 0).map(p).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
     }
     var both = lines + '<g transform="translate(' + W + ',0) scale(-1,1)">' + lines + '</g>';
-    if (alV) return both;
+    if (alHombro) return both;
     // Solo en la manga: se recorta con la costura.
     return '<clipPath id="' + id + 'm"><path d="' + SLEEVE[corte] + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)"/></clipPath>' +
       '<g clip-path="url(#' + id + 'm)">' + both + '</g>';
@@ -230,7 +256,12 @@
     }
     var shirt = '<g clip-path="url(#' + id + ')"><rect x="0" y="0" width="' + W + '" height="56" fill="' + base + '"/>' +
       (kit.laterales ? '<rect x="' + TX1 + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/><rect x="' + (TX2 - 3.8) + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/>' : '') +
-      dibujo(kit.dibujo, base, kit) + mangas(kit, base, id) +
+      dibujo(kit.dibujo, base, kit) +
+      (kit.costados || []).map(function (c, i) {
+        var cx = TX1 + 0.6 + i * 1.05;
+        return '<rect x="' + cx.toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/><rect x="' + (W - cx - 0.75).toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/>';
+      }).join('') +
+      mangas(kit, base, id) +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
       '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) +

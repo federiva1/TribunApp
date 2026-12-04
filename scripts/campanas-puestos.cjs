@@ -2,8 +2,10 @@
 // delantero. Respeta la línea de la fuente y elige, dentro de cada línea, el dibujo y el lugar de cada
 // uno según su puesto habitual (scripts/campanas-puestos.json) o, si no está, su número de camiseta.
 // Escribe `slot` (un código de la cancha de js/campanas-core.js); `pos` queda como lo dio la fuente.
+// `lineas` (en el mismo JSON) corrige la línea de un jugador en un partido puntual, cuando la fuente no la da
+// ("-") o la da mal (siete volantes y dos defensores); el resto del once sigue la línea de la fuente.
 const fs = require('node:fs'), path = require('node:path');
-const { roles: ROLES } = require('./campanas-puestos.json');
+const { roles: ROLES, lineas: LINEAS = {} } = require('./campanas-puestos.json');
 
 const GENERIC = { G: 0, GK: 0, D: 1, DF: 1, M: 2, MF: 2, F: 3, FW: 3 };
 // Mismo sistema de coordenadas que POS_XY de js/campanas-core.js: x = 0 la banda izquierda del equipo, y = 0 el arco rival.
@@ -40,7 +42,9 @@ const SHAPES = {
     1: [[['RB', 'CD-R', 'CD', 'CD-L', 'LB'], 0], [['RWB', 'CD-R', 'CD', 'CD-L', 'LWB'], 1]],
     2: [[['RM', 'CM-R', 'DM', 'CM-L', 'LM'], 0], [['RM', 'DM-R', 'DM-L', 'LM', 'AM'], 1], [['RM', 'CM-R', 'CM-L', 'LM', 'AM'], 2], [['DM-R', 'DM-L', 'AM-R', 'AM', 'AM-L'], 3]]
   },
-  6: { 2: [[['RM', 'DM-R', 'DM-L', 'LM', 'AM-R', 'AM-L'], 0], [['RM', 'CM-R', 'DM', 'CM-L', 'LM', 'AM'], 1]] }
+  6: { 2: [[['RM', 'DM-R', 'DM-L', 'LM', 'AM-R', 'AM-L'], 0], [['RM', 'CM-R', 'DM', 'CM-L', 'LM', 'AM'], 1]] },
+  // Siete volantes (y dos defensores): la fuente cuenta a los carrileros como volantes.
+  7: { 2: [[['RWB', 'DM-R', 'DM-L', 'LWB', 'AM-R', 'AM', 'AM-L'], 0]] }
 };
 // Sin puesto conocido: el número de camiseta, con la numeración clásica (la brasileña es otra).
 const BRAZIL = new Set(['Grêmio', 'Cruzeiro', 'Goiás', 'Ponte Preta', 'Brasil']);
@@ -85,7 +89,8 @@ function placeLine(players, line, collectionId, team, taken = new Set()) {
 function assignSlots(match, collectionId) {
   for (const side of ['home', 'away']) {
     const xi = match[side + 'XI'] || [];
-    const lines = xi.map(p => GENERIC[String(p.pos ?? '').toUpperCase()]);
+    const fix = LINEAS[collectionId]?.[match.id] || {};
+    const lines = xi.map(p => GENERIC[String(fix[p.name] ?? p.pos ?? '').toUpperCase()]);
     // Solo los onces que la fuente da por líneas: si alguno trae el puesto exacto (o ninguno), no se toca.
     if (xi.length !== 11 || lines.some(l => l === undefined) || lines.filter(l => l === 0).length !== 1) { xi.forEach(p => delete p.slot); continue; }
     const slots = new Array(11);
