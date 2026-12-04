@@ -63,20 +63,26 @@
       "medias": "#ffffff",
       "arquero": {"camiseta": "#e8c21c", "cuello": "#151515", "short": "#151515", "medias": "#e8c21c"},
       "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético River Plate (titular 2017-18: blanca con banda roja, cuello blanco con botón, pantalón negro con vivos blancos, medias blancas)",
-      "shortRibete": "#e9e9e9"
+      "shortRibete": "#ffffff",
+      "shortTiras": 3,
+      "costados": ["#d4d4d4"]
     },
     "river-1718-suplente-roja": {
       "equipo": "River Plate",
       "temporada": "2017-18",
       "nombre": "Suplente roja Adidas 2017-18",
-      "camiseta": "#e01b24",
-      "cuello": {"tipo": "redondo", "color": "#ffffff"},
-      "short": "#a00d12",
-      "medias": "#a00d12",
+      "camiseta": "#e8141e",
+      "cuello": {"tipo": "v", "color": "#9d0a0f"},
+      "short": "#9d0a0f",
+      "medias": "#e8141e",
       "arquero": {"camiseta": "#e8c21c", "cuello": "#151515", "short": "#151515", "medias": "#e8c21c"},
       "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético River Plate (alternativa 2017-18) · https://bolavip.com/america/Muy-Independiente-revelan-la-camiseta-que-va-usar-River-contra-Racing-20180809-0076.html ; https://lapaginamillonaria.com/riverplate/Las-25-camisetas-mas-lindas-que-tuvo-River-ranking-con-fotos-20220202-0008.html (roja en dos tonos con plateado, usada en la ida ante Racing)",
-      "mangas": "#a10d12",
-      "shortRibete": "#ffffff"
+      "mangas": "#9d0a0f",
+      "shortRibete": "#ffffff",
+      "puños": "#e8141e",
+      "dibujo": {"tipo": "zigzag", "color": "#c80f17"},
+      "costados": ["#ffffff", "#c3c3c3"],
+      "shortTiras": 3
     },
     "river-1819-titular": {
       "equipo": "River Plate",
@@ -89,8 +95,9 @@
       "medias": "#ffffff",
       "arquero": {"camiseta": "#bb1111", "mangas": "#9a0c0c", "cuello": {"tipo": "redondo", "color": "#1c1c1c"}, "short": "#202020", "shortRibete": "#bb1111", "medias": "#202020"},
       "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético River Plate (titular 2018-19: banda roja ancha, cuello en V rojo con bordes negros, pantalón negro, medias blancas con rayas rojas) · https://www.footyheadlines.com/7086415617/exclusive-adidas-to-release-copa-libertadores-winning-river-plate-2018-remake-kit-in-2028.html (la de la final de Madrid); arquero (Armani) de rojo en la ida: https://www.elonce.com/deportes/asn-serna-la-vestimenta-de-la-primera-gran-final-de-la-libertadores.htm",
-      "shortRibete": "#e9e9e9",
-      "mediasFranjas": {"color": "#e3101f", "n": 3}
+      "shortRibete": "#ffffff",
+      "mediasFranjas": {"color": "#e3101f", "n": 3},
+      "shortTiras": 3
     },
     "river-1819-suplente-violeta": {
       "equipo": "River Plate",
@@ -100,10 +107,11 @@
       "cuello": {"tipo": "redondo", "color": "#ffffff"},
       "short": "#55129a",
       "medias": "#55129a",
-      "mediasDetalle": "#ffffff",
       "arquero": {"camiseta": "#bb1111", "mangas": "#9a0c0c", "cuello": {"tipo": "redondo", "color": "#1c1c1c"}, "short": "#202020", "shortRibete": "#bb1111", "medias": "#202020"},
       "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético River Plate (alternativa 2018-19) · https://libero.pe/futbol-internacional/1318173-alianza-lima-river-plate-presenta-nueva-camiseta-color-morada-igual-intimos ; https://diariodecuyo.com.ar/pasiondeportiva/River-estrenara-su-camiseta-violeta-ante-San-Martin-20180914-0021.html (alternativa violeta, usada en la ida ante Independiente)",
-      "shortRibete": "#ffffff"
+      "shortRibete": "#ffffff",
+      "shortTiras": 3,
+      "mediasFranjas": {"color": "#ffffff", "n": 3, "alto": 0.8}
     },
     "gremio-tricolor": {
       "equipo": "Grêmio",
@@ -155,7 +163,7 @@
     },
     "velez": {
       "equipo": "Vélez Sarsfield",
-      "temporada": "2007",
+      "temporada": "2007 / 2022",
       "nombre": "Titular blanca con la V azul",
       "camiseta": "#ffffff",
       "dibujo": {"tipo": "v", "color": "#1f4fa3"},
@@ -227,7 +235,7 @@
     },
     "racing": {
       "equipo": "Racing Club",
-      "temporada": "2018",
+      "temporada": "2018 / 2022",
       "nombre": "Titular a bastones celestes y blancos",
       "camiseta": "#4fa8e0",
       "dibujo": {"tipo": "bastones", "colores": ["#4fa8e0", "#ffffff"], "n": 7},
@@ -240,7 +248,7 @@
     },
     "independiente": {
       "equipo": "Independiente",
-      "temporada": "2018",
+      "temporada": "2018 / 2022",
       "nombre": "Titular roja",
       "camiseta": "#d0021b",
       "cuello": "#ffffff",
@@ -320,62 +328,67 @@
       "temporada": "2022",
       "nombre": "Titular Adidas 2022",
       "camiseta": "#ffffff",
-      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 3},
+      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 4], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 1},
       "mangas": "#ffffff",
       "puños": "#111111",
       "cuello": {"tipo": "redondo", "color": "#111111"},
-      "escudo": {"fondo": "#6cb2ea", "borde": "#c9a54a", "banda": "#ffffff", "estrellas": 2},
       "short": "#111111",
       "shortRibete": "#ffffff",
       "medias": "#ffffff",
       "mediasFranjas": {"color": "#6cb2ea", "n": 2},
-      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón negro, medias blancas)"
+      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón negro, medias blancas)",
+      "tiras": {"color": "#111111", "n": 3, "hasta": "hombro"},
+      "shortTiras": 3
     },
     "arg-2022-titular-medias-negras": {
       "equipo": "Argentina",
       "temporada": "2022",
       "nombre": "Titular Adidas 2022 con medias negras",
       "camiseta": "#ffffff",
-      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 3},
+      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 4], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 1},
       "mangas": "#ffffff",
       "puños": "#111111",
       "cuello": {"tipo": "redondo", "color": "#111111"},
-      "escudo": {"fondo": "#6cb2ea", "borde": "#c9a54a", "banda": "#ffffff", "estrellas": 2},
       "short": "#111111",
       "shortRibete": "#ffffff",
       "medias": "#141414",
       "mediasFranjas": {"color": "#6cb2ea", "n": 2},
-      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón y medias negras)"
+      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón y medias negras)",
+      "tiras": {"color": "#111111", "n": 3, "hasta": "hombro"},
+      "shortTiras": 3
     },
     "arg-2022-titular-pantalon-blanco": {
       "equipo": "Argentina",
       "temporada": "2022",
       "nombre": "Titular Adidas 2022 con pantalón blanco",
       "camiseta": "#ffffff",
-      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 3},
+      "dibujo": {"tipo": "bastones", "franjas": [["#ffffff", 4], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6], ["#ffffff", 6], ["#6cb2ea", 6]], "repetir": 1},
       "mangas": "#ffffff",
       "puños": "#111111",
       "cuello": {"tipo": "redondo", "color": "#111111"},
-      "escudo": {"fondo": "#6cb2ea", "borde": "#c9a54a", "banda": "#ffffff", "estrellas": 2},
       "short": "#ffffff",
       "shortRibete": "#111111",
       "medias": "#ffffff",
       "mediasFranjas": {"color": "#6cb2ea", "n": 2},
-      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón y medias blancas)"
+      "fuente": "Plantilla de kit del partido en en.wikipedia (pantalón y medias blancas)",
+      "tiras": {"color": "#111111", "n": 3, "hasta": "hombro"},
+      "shortTiras": 3
     },
     "arg-2022-suplente": {
       "equipo": "Argentina",
       "temporada": "2022",
       "nombre": "Suplente violeta Adidas 2022",
       "camiseta": "#26247d",
-      "puños": {"color": "#26247d", "ribetes": ["#7a5fd6"]},
+      "puños": {"color": "#26247d", "ribetes": ["#8764d0"]},
       "cuello": {"tipo": "redondo", "color": "#1d1b63"},
-      "escudo": {"fondo": "#6cb2ea", "borde": "#c9a54a", "banda": "#ffffff", "estrellas": 2},
       "short": "#26247d",
-      "shortRibete": "#7a5fd6",
+      "shortRibete": "#8764d0",
       "medias": "#26247d",
-      "mediasFranjas": {"color": "#7a5fd6", "n": 1},
-      "fuente": "Plantilla de kit del partido en en.wikipedia (violeta, pantalón y medias violetas)"
+      "mediasFranjas": {"color": "#8764d0", "n": 3, "alto": 0.8},
+      "fuente": "Plantilla de kit del partido en en.wikipedia (violeta, pantalón y medias violetas)",
+      "dibujo": {"tipo": "llamas", "colores": ["#5b4bcd", "#8764d0", "#7157ce"], "desde": 38},
+      "tiras": {"color": "#8764d0", "n": 3, "hasta": "hombro"},
+      "shortTiras": 3
     },
     "camerun-1990": {
       "equipo": "Camerún",
@@ -539,6 +552,237 @@
       "short": "#22204f",
       "medias": "#22204f",
       "fuente": "Plantilla de kit del partido en en.wikipedia (azul oscura entera)"
+    },
+    "river-1415-titular": {
+      "equipo": "River Plate",
+      "temporada": "2014-16",
+      "nombre": "Titular Adidas 2014-16",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bandaR", "color": "#e3101f", "ancho": 7.2, "pendiente": 0.92, "centro": 33},
+      "cuello": {"tipo": "redondo", "color": "#f2f2f2", "ribetes": ["#d9d9d9"]},
+      "puños": {"color": "#ffffff", "ribetes": ["#e3101f", "#e3101f", "#e3101f", "#e3101f", "#e3101f"], "paso": 0.085, "grosor": 0.045},
+      "short": "#111111",
+      "shortRibete": "#e3101f",
+      "shortTiras": 2,
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#e3101f", "n": 1, "desde": 10, "alto": 3},
+      "arquero": {"camiseta": "#1b1b1b", "cuello": "#1b1b1b", "short": "#1b1b1b", "medias": "#1b1b1b"},
+      "fuente": "Dibujo del kit en en.wikipedia, 2015 Copa Libertadores finals (titular 2014-16: blanca con banda roja, puños a rayas rojas, pantalón negro con vivos rojos, medias blancas con detalle rojo)"
+    },
+    "cruzeiro": {
+      "equipo": "Cruzeiro",
+      "temporada": "2015",
+      "nombre": "Titular azul",
+      "camiseta": "#1c3f94",
+      "cuello": "#ffffff",
+      "short": "#ffffff",
+      "medias": "#ffffff",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "guarani": {
+      "equipo": "Guaraní",
+      "temporada": "2015",
+      "nombre": "Titular aurinegra",
+      "camiseta": "#f5d000",
+      "dibujo": {"tipo": "bastones", "colores": ["#f5d000", "#111111"], "n": 9},
+      "cuello": "#111111",
+      "short": "#111111",
+      "medias": "#111111",
+      "mediasDetalle": "#f5d000",
+      "arquero": {"camiseta": "#7a7f8c", "short": "#2b2b2b", "medias": "#7a7f8c"},
+      "fuente": "Colores tradicionales del club (amarilla y negra a bastones, pantalón negro): https://www.footballkitarchive.com/club-guarani-kits/"
+    },
+    "sanjose": {
+      "equipo": "San José",
+      "temporada": "2015",
+      "nombre": "Titular blanca",
+      "camiseta": "#ffffff",
+      "cuello": "#1f4e9c",
+      "puños": "#1f4e9c",
+      "short": "#1f4e9c",
+      "medias": "#ffffff",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club (azul y blanco): https://en.wikipedia.org/wiki/Club_San_Jos%C3%A9"
+    },
+    "juanaurich": {
+      "equipo": "Juan Aurich",
+      "temporada": "2015",
+      "nombre": "Titular roja",
+      "camiseta": "#d0021b",
+      "cuello": "#ffffff",
+      "short": "#ffffff",
+      "medias": "#d0021b",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club (rojo y blanco): https://en.wikipedia.org/wiki/Juan_Aurich"
+    },
+    "boca-1415-titular": {
+      "equipo": "Boca Juniors",
+      "temporada": "2014-15",
+      "nombre": "Titular Nike 2014-15",
+      "camiseta": "#0d1d4f",
+      "dibujo": {"tipo": "franja", "color": "#ffd200", "desde": 35, "hasta": 53},
+      "cuello": {"tipo": "boton", "color": "#0d1d4f"},
+      "short": "#0d1d4f",
+      "medias": "#0d1d4f",
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (titular 2014-15: azul oscuro con franja amarilla, cuello con botones, pantalón y medias azules)"
+    },
+    "boca-2122-titular": {
+      "equipo": "Boca Juniors",
+      "temporada": "2021-22",
+      "nombre": "Titular Adidas 2021-22",
+      "camiseta": "#1a35b0",
+      "dibujo": {"tipo": "franja", "color": "#ffd400", "desde": 34, "hasta": 52},
+      "cuello": {"tipo": "redondo", "color": "#1a35b0", "ribetes": ["#ffd400"]},
+      "short": "#1a35b0",
+      "shortRibete": "#ffd400",
+      "shortTiras": 3,
+      "medias": "#ffd400",
+      "mediasFranjas": {"color": "#1a35b0", "n": 3, "alto": 0.8},
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (titular 2021-22: azul con franja amarilla, pantalón azul con tres tiras amarillas, medias amarillas)"
+    },
+    "boca-2223-titular": {
+      "equipo": "Boca Juniors",
+      "temporada": "2022-23",
+      "nombre": "Titular Adidas 2022-23",
+      "camiseta": "#1f56d6",
+      "dibujo": {"tipo": "franja", "color": "#ffdc00", "desde": 36, "hasta": 52},
+      "cuello": {"tipo": "polo", "color": "#ffdc00"},
+      "puños": "#ffdc00",
+      "short": "#1f56d6",
+      "shortRibete": "#ffdc00",
+      "shortTiras": 3,
+      "shortRuedo": "#ffdc00",
+      "medias": "#1f56d6",
+      "mediasFranjas": {"color": "#ffdc00", "n": 3, "alto": 0.8},
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (titular 2022-23: azul más claro con franja amarilla, cuello polo y borde de las mangas amarillos, pantalón azul con tres tiras, medias azules con tiras amarillas) · https://www.goal.com/es/noticias/boca-camiseta-titular-2022-2023-dise%C3%B1o-precio/bltfb9d4d21fec447f4"
+    },
+    "tigres-1516-titular": {
+      "equipo": "Tigres UANL",
+      "temporada": "2015-16",
+      "nombre": "Titular amarilla Adidas 2015-16",
+      "camiseta": "#ffd011",
+      "mangas": "#1340b0",
+      "tiras": {"color": "#ffd011", "n": 3, "hasta": "hombro"},
+      "cuello": {"tipo": "polo", "color": "#1340b0"},
+      "short": "#ffd011",
+      "shortRibete": "#1340b0",
+      "shortTiras": 3,
+      "shortRuedo": "#1340b0",
+      "medias": "#ffd011",
+      "mediasFranjas": {"color": "#1340b0", "n": 3, "alto": 0.8},
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Dibujo del kit en en.wikipedia, 2015 Copa Libertadores finals (amarilla con mangas azules, pantalón amarillo con tiras azules, medias amarillas)"
+    },
+    "arsenal-sarandi": {
+      "equipo": "Arsenal de Sarandí",
+      "temporada": "2022",
+      "nombre": "Titular celeste con banda roja",
+      "camiseta": "#6cc4ee",
+      "dibujo": {"tipo": "banda", "color": "#d7182a"},
+      "cuello": "#d7182a",
+      "short": "#6cc4ee",
+      "medias": "#6cc4ee",
+      "mediasDetalle": "#d7182a",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "centralcordoba-sde": {
+      "equipo": "Central Córdoba (SdE)",
+      "temporada": "2022",
+      "nombre": "Titular a bastones negros y blancos",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bastones", "colores": ["#171717", "#ffffff"], "n": 9},
+      "cuello": "#171717",
+      "short": "#171717",
+      "medias": "#171717",
+      "mediasDetalle": "#ffffff",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "union": {
+      "equipo": "Unión",
+      "temporada": "2022",
+      "nombre": "Titular a rayas rojas y blancas",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bastones", "colores": ["#e11b22", "#ffffff"], "n": 11},
+      "cuello": "#e11b22",
+      "short": "#171717",
+      "medias": "#e11b22",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "talleres": {
+      "equipo": "Talleres",
+      "temporada": "2022",
+      "nombre": "Titular a bastones azules y blancos",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bastones", "colores": ["#1f2c63", "#ffffff"], "n": 7},
+      "cuello": "#1f2c63",
+      "short": "#1f2c63",
+      "medias": "#1f2c63",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "patronato": {
+      "equipo": "Patronato",
+      "temporada": "2022",
+      "nombre": "Titular a bastones rojos y negros",
+      "camiseta": "#d0021b",
+      "dibujo": {"tipo": "bastones", "colores": ["#d0021b", "#171717"], "n": 7},
+      "cuello": "#171717",
+      "short": "#171717",
+      "medias": "#171717",
+      "mediasDetalle": "#d0021b",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "colon": {
+      "equipo": "Colón",
+      "temporada": "2022",
+      "nombre": "Titular rojinegra a mitades",
+      "camiseta": "#d0021b",
+      "dibujo": {"tipo": "mitades", "color": "#171717"},
+      "cuello": "#171717",
+      "short": "#171717",
+      "medias": "#171717",
+      "mediasDetalle": "#d0021b",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "godoycruz": {
+      "equipo": "Godoy Cruz",
+      "temporada": "2022",
+      "nombre": "Titular a bastones azules y blancos",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bastones", "colores": ["#1b3f8f", "#ffffff"], "n": 7},
+      "cuello": "#1b3f8f",
+      "short": "#1b3f8f",
+      "medias": "#1b3f8f",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "sarmiento": {
+      "equipo": "Sarmiento",
+      "temporada": "2022",
+      "nombre": "Titular verde",
+      "camiseta": "#1b8a3e",
+      "cuello": "#ffffff",
+      "short": "#ffffff",
+      "medias": "#1b8a3e",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
+    },
+    "lanus": {
+      "equipo": "Lanús",
+      "temporada": "2022",
+      "nombre": "Titular granate",
+      "camiseta": "#7b1f2e",
+      "cuello": "#ffffff",
+      "short": "#7b1f2e",
+      "medias": "#7b1f2e",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Colores tradicionales del club"
     }
   },
   "campanas": {
@@ -586,6 +830,24 @@
         "espn-633844": {"espn-449": {"kit": "paisesbajos-2022", "estado": "confirmado", "fuente": "en.wikipedia, Battle of Lusail: plantilla de kit del partido"}, "argentina": {"kit": "arg-2022-titular-pantalon-blanco", "estado": "confirmado", "fuente": "en.wikipedia, Battle of Lusail: plantilla de kit del partido"}},
         "espn-633847": {"argentina": {"kit": "arg-2022-titular-pantalon-blanco", "estado": "confirmado", "fuente": "en.wikipedia, 2022 FIFA World Cup knockout stage: plantilla de kit del partido"}, "espn-477": {"kit": "croacia-2022-suplente", "estado": "confirmado", "fuente": "en.wikipedia, 2022 FIFA World Cup knockout stage: plantilla de kit del partido"}},
         "espn-633850": {"argentina": {"kit": "arg-2022-titular-pantalon-blanco", "estado": "confirmado", "fuente": "en.wikipedia, 2022 FIFA World Cup final: plantilla de kit del partido"}, "espn-478": {"kit": "francia-2022", "estado": "confirmado", "fuente": "en.wikipedia, 2022 FIFA World Cup final: plantilla de kit del partido"}}
+      }
+    },
+    "river-libertadores-2015": {
+      "porDefecto": {"riverplate": "river-1415-titular", "espn-232": "tigres-1516-titular", "espn-2022": "cruzeiro", "espn-7385": "guarani", "espn-6052": "sanjose", "espn-9446": "juanaurich", "bocajuniors": "boca-1415-titular"},
+      "partidos": {
+        "espn-431453": {"riverplate": {"kit": "river-1415-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2015 Copa Libertadores finals: River con la titular blanca con banda roja y pantalón negro"}, "espn-232": {"kit": "tigres-1516-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2015 Copa Libertadores finals: Tigres de amarillo"}},
+        "espn-431452": {"riverplate": {"kit": "river-1415-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2015 Copa Libertadores finals: River con la titular blanca con banda roja y pantalón negro"}, "espn-232": {"kit": "tigres-1516-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2015 Copa Libertadores finals: Tigres de amarillo"}}
+      }
+    },
+    "boca-liga-2022": {
+      "porDefecto": {"bocajuniors": "boca-2223-titular", "espn-2635": "arsenal-sarandi", "espn-11989": "centralcordoba-sde", "espn-20": "union", "espn-19": "talleres", "espn-10374": "patronato", "espn-7": "colon", "espn-6756": "godoycruz", "espn-10158": "sarmiento", "lanus": "lanus", "independiente": "independiente", "racingclub": "racing", "velezsarsfield": "velez"},
+      "partidos": {
+        "espn-635650": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635286": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635301": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635315": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635327": {"bocajuniors": {"kit": "boca-2122-titular"}},
+        "espn-635341": {"bocajuniors": {"kit": "boca-2223-titular", "estado": "confirmado", "fuente": "Goal: la titular 2022-23 se estrenó el 1/7/2022 ante Banfield en la Bombonera"}}
       }
     }
   }

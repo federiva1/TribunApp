@@ -262,17 +262,22 @@ test('lineups given only by lines get a believable place for every player (later
   const assignSlots = require('./campanas-puestos.cjs');
   const all = require('../data/campanas/catalog.json').collections.map(c => require('../' + c.file));
   const lines = { G: 0, GK: 0, D: 1, M: 2, F: 3 };
+  const { lineas } = require('./campanas-puestos.json');
   let placed = 0;
   for (const c of all) for (const m of c.matches) for (const side of ['home', 'away']) {
     const xi = m[side + 'XI'];
     if (!xi.some(p => p.slot)) continue;
+    const fix = (lineas[c.id] || {})[m.id] || {};
     placed++;
     assert(xi.every(p => p.slot), m.id + ' every player or none');
     assert.equal(new Set(xi.map(p => p.slot)).size, 11, m.id + ' two players in the same spot');
     assert.equal(xi.filter(p => ['RB', 'RWB'].includes(p.slot)).length <= 1 && xi.filter(p => ['LB', 'LWB'].includes(p.slot)).length <= 1, true, m.id + ' two laterals on one side');
     for (const p of xi) {
-      assert(p.pos in lines, m.id + ' slots only replace generic lines');
-      assert.equal(core.positionRank(p.slot === 'G' ? 'G' : p.slot), lines[p.pos], m.id + ' ' + p.name + ' keeps the line the source gave');
+      const line = fix[p.name] ?? p.pos;
+      assert(line in lines, m.id + ' slots only replace generic lines');
+      // Siete volantes: la fuente contó a los carrileros como volantes.
+      if (/^(RWB|LWB)$/.test(p.slot) && line === 'M') continue;
+      assert.equal(core.positionRank(p.slot === 'G' ? 'G' : p.slot), lines[line], m.id + ' ' + p.name + ' keeps the line the source gave');
     }
     assert.equal(core.pitchLayout(xi).mode, 'approx');
     // Re-running the importer step must not move anyone.
@@ -334,6 +339,77 @@ test('Argentina 1990 kits: no crest, plain sleeves with Adidas stripes (shoulder
     assert.equal(kit.shortTiras, 3, id + ' has three stripes on the shorts');
     assert.equal(kit.tiras.hasta === 'cuello', kit.camiseta !== '#ffffff', id + ': only the blue one runs the stripes down the V');
   }
-  // The other kits keep their crest.
-  assert(kitFiguraSVG(kits['arg-2022-titular']).includes('M-3,-3.4'));
+  // 2022: no crest either; the three black stripes run over the shoulder to the collar (not down a V) and
+  // the sky-blue stripes leave wide white sides, as in the match templates. Other kits keep their crest.
+  const ids22 = Object.keys(kits).filter(id => id.startsWith('arg-2022'));
+  assert.equal(ids22.length, 4);
+  for (const id of ids22) {
+    const kit = kits[id], svg = kitFiguraSVG(kit);
+    assert.equal(kit.escudo, undefined, id + ' goes without a crest');
+    assert(!svg.includes('M-3,-3.4') && !/<clipPath id="kf\d+m">/.test(svg), id + ' no crest, stripes not clipped to the sleeve');
+    assert.equal(kit.tiras.hasta, 'hombro');
+    assert.equal(kit.shortTiras, 3);
+  }
+  assert.deepEqual(kits['arg-2022-titular'].dibujo.franjas.map(f => f[1]), [4, 6, 6, 6, 6, 6]);
+  assert(kitFiguraSVG(kits['boca-1819-titular']).includes('M-3,-3.4'));
+});
+test('ESPN codes read by formation: Boca, River and Selección campaigns place every player where he played', () => {
+  const load = id => require('../data/campanas/' + id + '.json');
+  const six = ['boca-libertadores-2007', 'boca-liga-2022', 'river-libertadores-2015', 'river-libertadores-2018', 'argentina-mundial-1990', 'argentina-mundial-2022'];
+  for (const id of six) for (const m of load(id).matches) for (const side of ['home', 'away'])
+    assert.notEqual(core.pitchLayout(m[side + 'XI']).mode, 'unknown', id + ' ' + m.id + ' ' + side + ' has an empty pitch');
+  const spotOf = (id, matchId) => {
+    const m = load(id).matches.find(x => x.id === matchId);
+    return name => {
+      for (const side of ['home', 'away']) {
+        const xi = m[side + 'XI'], i = xi.findIndex(p => p.name === name);
+        if (i >= 0) return core.pitchLayout(xi).spots.find(s => s.index === i);
+      }
+      throw new Error(name + ' not in ' + matchId);
+    };
+  };
+  // Racing-River 2018: "M" next to "CF-R" is the other striker (Pratto stood behind Scocco) and Racing's "SW" is the holding midfielder.
+  let at = spotOf('river-libertadores-2018', 'espn-511433');
+  assert(at('Pratto').y <= 25 && Math.abs(at('Pratto').x - at('Scocco').x) >= 20, 'Pratto up front, beside Scocco');
+  assert(at('Dominguez').y < 66 && at('Dominguez').y > 45, 'SW in midfield');
+  // Santa Fe-River 2018 (4-2-3-1): LM and RM are the double pivot, AM-L and AM-R the wingers.
+  at = spotOf('river-libertadores-2018', 'espn-501016');
+  for (const n of ['Perlaza', 'Roa']) assert(at(n).x > 30 && at(n).x < 70, n + ' in the middle');
+  assert(at('Pajoy').x < at('Perlaza').x && at('Plata').x > at('Roa').x, 'wingers outside the pivot');
+  // Final 2022 (4-3-3): LM and RM are the interiors, LF and RF the wingers.
+  at = spotOf('argentina-mundial-2022', 'espn-633850');
+  assert(at('Mac Allister').x > 25 && at('De Paul').x < 75 && at('Di María').x < at('Mac Allister').x && at('Messi').x > at('De Paul').x);
+  // River 2018 (4-2-2-2): the pair behind the strikers opens wider than the double pivot instead of three columns.
+  at = spotOf('river-libertadores-2018', 'espn-501045');
+  assert(at('Martínez').x <= at('Pérez').x - 10 && at('Fernández').x >= at('Ponzio').x + 10);
+  // Boca 2007: Cúcuta in the second leg (two players without a line) plays the first leg's diamond,
+  // and Cienciano's seven midfielders include the two wing-backs.
+  const b07 = load('boca-libertadores-2007'), slots = (matchId, side) => Object.fromEntries(b07.matches.find(x => x.id === matchId)[side + 'XI'].map(p => [p.name, p.slot]));
+  const cuc = slots('espn-218898', 'away');
+  assert.deepEqual([cuc.Florez, cuc.Torres, cuc.Pajoy, cuc.Martinez], ['DM', 'AM', 'CF-L', 'CF-R']);
+  const cie = slots('espn-213115', 'away');
+  assert.deepEqual([cie['De La Haza'], cie['Mariño Márquez'], cie['Saraz López']], ['RWB', 'LWB', 'CF']);
+});
+test('Boca, River and Selección campaigns dress every team: no grey kit, real home shirts for River 2015 and Boca 2022', () => {
+  const kits = require('../data/campanas/kits.json');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/kits.js'), 'utf8');
+  const KITS = new Function(src + '; return KITS;')();
+  const ids = ['boca-libertadores-2007', 'boca-liga-2022', 'river-libertadores-2015', 'river-libertadores-2018', 'argentina-mundial-1990', 'argentina-mundial-2022'];
+  for (const id of ids) {
+    const c = require('../data/campanas/' + id + '.json'), camp = kits.campanas[id] || {};
+    for (const m of c.matches) for (const side of ['home', 'away']) {
+      const slug = m[side + 'Slug'], kit = camp.partidos?.[m.id]?.[slug]?.kit || camp.porDefecto?.[slug];
+      assert.ok(kit ? kits.kits[kit] : KITS[slug], `${id} ${m.id}: ${m[side]} sale gris`);
+      if (kit) assert.ok(kits.kits[kit].fuente, `${kit} sin fuente`);
+    }
+  }
+  const b22 = kits.campanas['boca-liga-2022'];
+  assert.equal(b22.porDefecto.bocajuniors, 'boca-2223-titular');
+  assert.equal(b22.partidos['espn-635327'].bocajuniors.kit, 'boca-2122-titular', 'antes del 1/7/2022 todavía la 2021-22');
+  assert.equal(b22.partidos['espn-635341'].bocajuniors.estado, 'confirmado', 'estreno de la 2022-23 ante Banfield');
+  const r15 = kits.campanas['river-libertadores-2015'];
+  for (const final of ['espn-431453', 'espn-431452']) {
+    assert.equal(r15.partidos[final].riverplate.kit, 'river-1415-titular');
+    assert.equal(r15.partidos[final]['espn-232'].kit, 'tigres-1516-titular');
+  }
 });

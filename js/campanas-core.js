@@ -282,12 +282,47 @@
     D: [50, 73], M: [50, 58], MF: [50, 50]
   };
   var GENERIC = { G: 0, GK: 0, ARQ: 0, D: 1, DF: 1, DEF: 1, M: 2, MF: 2, MED: 2, F: 3, FW: 3, DEL: 3 };
+  // ESPN nombra los puestos según el dibujo, así que el mismo código va en lugares distintos según la formación.
+  // `ajustesEspn` reconoce los dibujos donde los lugares de siempre quedan mal (relevado en las 30 campañas):
+  // - "M" junto a "CF-R" (4-1-2-1-2: Pratto, Benedetto, Villa…) y "F" junto a "RCF": son el otro delantero.
+  // - "SW" con otros 3 o 4 defensores: es el volante central (Kranevitter, Varela, Redondo, Zuculini…).
+  // - 4-2-3-1 (LM y RM + AM-L, AM y AM-R, sin volante central): LM y RM son el doble cinco y AM-L/AM-R los
+  //   extremos (Santa Fe-River 2018: Perlaza y Roa quedaban abiertos sobre la banda).
+  // - 4-3-3 (CM + LM y RM + LF y RF): LM y RM son los interiores, no van pegados a la banda, y LF/RF los extremos.
+  // - Rombo (AM + LM y RM + un solo volante central + dos delanteros): LM y RM son los interiores.
+  // - 4-2-2-2 (CM-L/CM-R + AM-L/AM-R + CF-L/CF-R, el River de Gallardo): con los lugares de siempre los tres
+  //   pares quedaban encolumnados; el doble cinco se cierra y los dos de arriba se abren hacia las bandas.
+  var DIBUJOS = [
+    { nombre: "4-2-3-1", tiene: ["LM", "RM", "AM-L", "AM-R", "AM"], sin: /^(CM|DM)/,
+      xy: { LM: [37, 57], RM: [63, 57], "AM-L": [21, 35], "AM-R": [79, 35] } },
+    { nombre: "4-3-3", tiene: ["CM", "LM", "RM", "LF", "RF"], sin: /^(CM-|DM|AM)/,
+      xy: { CM: [50, 57], LM: [30, 49], RM: [70, 49], LF: [18, 22], RF: [82, 22] } },
+    { nombre: "rombo", tiene: ["AM", "LM", "RM", "CF-L", "CF-R"], sin: /^(CM-|DM-|AM-)/, uno: /^(CM|DM)$/,
+      xy: { LM: [28, 48], RM: [72, 48], CM: [50, 59], DM: [50, 59] } },
+    { nombre: "4-2-2-2", tiene: ["CM-L", "CM-R", "AM-L", "AM-R", "CF-L", "CF-R"], sin: /^(DM|AM|CM|LM|RM|F)$/,
+      xy: { "CM-L": [38, 56], "CM-R": [62, 56], "AM-L": [23, 35], "AM-R": [77, 35] } }
+  ];
+  function ajustesEspn(codes) {
+    var has = function (c) { return codes.includes(c); };
+    var defensores = codes.filter(function (c) { return /^(CD|CD-L|CD-R|LB|RB)$/.test(c); }).length;
+    var cambio = {};
+    if (has("M") && has("CF-R") && !has("CF-L") && !has("F")) cambio.M = "CF-L";
+    if (has("F") && has("RCF") && !has("LCF") && !has("CF-L")) cambio.F = "CF-L";
+    if (has("SW") && defensores >= 3 && !has("DM")) cambio.SW = "DM";
+    var finales = codes.map(function (c) { return cambio[c] || c; });
+    var dibujo = DIBUJOS.find(function (d) {
+      return d.tiene.every(function (c) { return finales.includes(c); }) &&
+        !finales.some(function (c) { return d.sin.test(c); }) &&
+        (!d.uno || finales.filter(function (c) { return d.uno.test(c); }).length === 1);
+    });
+    return { codes: finales, xy: dibujo ? dibujo.xy : {}, dibujo: dibujo ? dibujo.nombre : "" };
+  }
   // Líneas parejas de arriba abajo. Cada puesto tiene una altura fija y en algunos dibujos (un 5-3-2 sin
   // enganche) los volantes quedaban pegados a los defensores, la defensa pegada al arquero y los delanteros
   // descolgados. Las líneas (alturas a menos de 7,5 % entre sí) se acercan a un reparto parejo entre los
   // delanteros y la defensa, que no pasa de 72 % (el arquero queda en 90). Dentro de una línea se respetan
   // los escalones de la fuente (el lateral un poco más adelante que el central, el extremo que el 9).
-  var LINE_GAP = 7.5, BALANCE = 0.7, DEEPEST = 72, STACK_X = 15, STACK_Y = 13.5;
+  var LINE_GAP = 7.5, BALANCE = 0.7, DEEPEST = 72, STACK_X = 15, STACK_Y = 14.5, KIT_HALF = 5.5;
   function balanceLines(spots) {
     var field = spots.filter(function (s) { return s.y < 85; }).sort(function (a, b) { return a.y - b.y; });
     var lines = [];
@@ -323,8 +358,9 @@
         });
       });
     } else {
-      spots = codes.map(function (c, i) {
-        var xy = POS_XY[c] || POS_XY[["G", "D", "M", "F"][positionRank(c)]];
+      var espn = approx ? { codes: codes, xy: {} } : ajustesEspn(codes);
+      spots = espn.codes.map(function (c, i) {
+        var xy = espn.xy[c] || POS_XY[c] || POS_XY[["G", "D", "M", "F"][positionRank(c)]];
         return { index: i, x: xy[0], y: xy[1] };
       });
       // Dos en el mismo lugar ("CM" y "M", o dos "CD"): se abren a los costados.
@@ -355,8 +391,14 @@
         if (dy >= 3.5 && dy < STACK_Y && Math.abs(up.x - low.x) < STACK_X) up.y = Math.max(12, low.y - STACK_Y);
       });
     });
+    // También cuenta el que está un poco más abajo y al costado (rombo: un interior y el cinco): el nombre,
+    // que va debajo de la camiseta, se corta antes de llegar a la suya (media camiseta ≈ KIT_HALF % del ancho).
     spots.forEach(function (s) {
-      s.room = spots.reduce(function (min, o) { return sameRow(o, s) ? Math.min(min, Math.abs(o.x - s.x)) : min; }, 100);
+      s.room = spots.reduce(function (min, o) {
+        if (sameRow(o, s)) return Math.min(min, Math.abs(o.x - s.x));
+        var dy = o.y - s.y;
+        return dy >= 3.5 && dy < STACK_Y ? Math.min(min, 2 * (Math.abs(o.x - s.x) - KIT_HALF)) : min;
+      }, 100);
     });
     return { mode: approx ? "approx" : detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
   }
