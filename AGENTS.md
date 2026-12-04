@@ -200,7 +200,8 @@ de las 6 campañas dibujadas desde las plantillas de Wikipedia; Selección 1990 
 cada partido; ningún equipo gris en esas 6. Repaso por partido del 4/12 (sección 10): Vélez–Boca 2007 con la
 suplente, Boca 2022 con la suplente blanca desde Colón y tres rivales con su alternativa en la Bombonera.
 
-**Quedan dudosos** (sin fuente que diga qué camiseta se usó; están con la titular):
+**Quedan dudosos** (sin fuente que diga qué camiseta se usó; están con la titular). La lista completa, con
+los partidos sin verificar, está en `scripts/kits/DUDAS-CAMISETAS.md`:
 - Boca 2022, de visitante antes del 4/9/2022: San Lorenzo (`espn-635346`), Patronato (`espn-635410`), Racing
   (`espn-635433`) y Defensa y Justicia (`espn-635471`). api-sports da a Boca con camiseta clara; en esa época
   Boca tenía la suplente gris 2021-22 (es.wikipedia: todo `#EBEBEB`) y la alternativa amarilla "Casa Amarilla"
