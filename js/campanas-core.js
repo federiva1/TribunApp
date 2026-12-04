@@ -274,7 +274,7 @@
   // izquierda del equipo, y = 0 el arco rival), en % del ancho y del alto.
   var POS_XY = {
     G: [50, 90], GK: [50, 90],
-    SW: [50, 82], CD: [50, 76], "CD-L": [32, 76], "CD-R": [68, 76], LB: [13, 72], RB: [87, 72], LWB: [11, 60], RWB: [89, 60],
+    SW: [50, 76], CD: [50, 76], "CD-L": [32, 76], "CD-R": [68, 76], LB: [13, 72], RB: [87, 72], LWB: [11, 60], RWB: [89, 60],
     DM: [50, 59], "DM-L": [40, 58], "DM-R": [60, 58], CM: [50, 50], "CM-L": [33, 51], "CM-R": [67, 51], LM: [13, 46], RM: [87, 46],
     AM: [50, 35], "AM-L": [31, 35], "AM-R": [69, 35],
     LW: [15, 23], RW: [85, 23], LF: [27, 19], RF: [73, 19],
@@ -282,6 +282,28 @@
     D: [50, 73], M: [50, 58], MF: [50, 50]
   };
   var GENERIC = { G: 0, GK: 0, ARQ: 0, D: 1, DF: 1, DEF: 1, M: 2, MF: 2, MED: 2, F: 3, FW: 3, DEL: 3 };
+  // Líneas parejas de arriba abajo. Cada puesto tiene una altura fija y en algunos dibujos (un 5-3-2 sin
+  // enganche) los volantes quedaban pegados a los defensores, la defensa pegada al arquero y los delanteros
+  // descolgados. Las líneas (alturas a menos de 7,5 % entre sí) se acercan a un reparto parejo entre los
+  // delanteros y la defensa, que no pasa de 72 % (el arquero queda en 90). Dentro de una línea se respetan
+  // los escalones de la fuente (el lateral un poco más adelante que el central, el extremo que el 9).
+  var LINE_GAP = 7.5, BALANCE = 0.7, DEEPEST = 72, STACK_X = 15, STACK_Y = 13.5;
+  function balanceLines(spots) {
+    var field = spots.filter(function (s) { return s.y < 85; }).sort(function (a, b) { return a.y - b.y; });
+    var lines = [];
+    field.forEach(function (s, i) {
+      if (i && s.y - field[i - 1].y <= LINE_GAP) lines[lines.length - 1].push(s); else lines.push([s]);
+    });
+    if (lines.length < 2) return;
+    var mean = lines.map(function (line) { return line.reduce(function (sum, s) { return sum + s.y; }, 0) / line.length; });
+    var first = mean[0], last = mean[lines.length - 1], top = first, bottom = Math.min(last, DEEPEST);
+    if (last - first < 1) return;
+    lines.forEach(function (line, k) {
+      var scaled = top + (mean[k] - first) * (bottom - top) / (last - first), even = top + k * (bottom - top) / (lines.length - 1);
+      var shift = scaled + (even - scaled) * BALANCE - mean[k];
+      line.forEach(function (s) { s.y += shift; });
+    });
+  }
   function pitchLayout(players) {
     // `slot`: el puesto aproximado (scripts/campanas-puestos.cjs) de los onces que la fuente da solo por líneas.
     var approx = players.length > 0 && players.every(function (p) { return p.slot && POS_XY[String(p.slot).toUpperCase()]; });
@@ -313,6 +335,7 @@
         group.forEach(function (s, k) { s.x = Math.max(9, Math.min(91, s.x + (k - (group.length - 1) / 2) * 20)); });
       });
     }
+    if (detailed) balanceLines(spots);
     // Fila apretada (tres centrales, tres volantes juntos): se abre a un mínimo de 20 % entre vecinos.
     // `room` = distancia al vecino más cercano de la misma fila, para que los nombres no se pisen.
     var sameRow = function (a, b) { return a !== b && Math.abs(a.y - b.y) < 3.5; };
@@ -323,6 +346,14 @@
       if (gap >= 20 || (row.length - 1) * 20 > 82) return;
       var mid = Math.max(9 + (row.length - 1) * 10, Math.min(91 - (row.length - 1) * 10, (row[0].x + row[row.length - 1].x) / 2));
       row.forEach(function (o, k) { o.x = mid + (k - (row.length - 1) / 2) * 20; });
+    });
+    // Uno justo delante de otro (misma franja de la cancha) y muy cerca: el de adelante sube hasta que su nombre
+    // no tape la camiseta del de atrás. Se recorre de atrás hacia adelante; el arquero no se mueve.
+    spots.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (low) {
+      spots.forEach(function (up) {
+        var dy = low.y - up.y;
+        if (dy >= 3.5 && dy < STACK_Y && Math.abs(up.x - low.x) < STACK_X) up.y = Math.max(12, low.y - STACK_Y);
+      });
     });
     spots.forEach(function (s) {
       s.room = spots.reduce(function (min, o) { return sameRow(o, s) ? Math.min(min, Math.abs(o.x - s.x)) : min; }, 100);
