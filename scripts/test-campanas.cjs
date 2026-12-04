@@ -267,4 +267,38 @@ test('lineups given only by lines get a believable place for every player (later
   assert.equal(slot('Ibarra'), 'RB'); assert.equal(slot('Rodríguez'), 'LB');
   assert.deepEqual([slot('Diaz'), slot('Morel Rodríguez')], ['CD-R', 'CD-L']);
   assert.deepEqual([slot('Banega'), slot('Ledesma'), slot('Cardozo'), slot('Riquelme')], ['DM', 'CM-R', 'CM-L', 'AM']);
+  // Con carrileros, los volantes no se abren a la misma banda (final del 90: 5-3-2).
+  for (const c of all) for (const m of c.matches) for (const side of ['home', 'away']) {
+    const codes = m[side + 'XI'].map(p => p.slot);
+    assert(!(codes.includes('RWB') && codes.includes('RM')) && !(codes.includes('LWB') && codes.includes('LM')), m.id + ' wing-back and wide midfielder on one side');
+  }
+  const final90 = all.find(c => c.id === 'argentina-mundial-1990').matches.find(m => m.id === 'espn-198023');
+  const arg = name => final90.awayXI.find(p => p.name === name).slot, ger = name => final90.homeXI.find(p => p.name === name).slot;
+  assert.deepEqual([arg('Basualdo'), arg('Sensini'), arg('Lorenzo'), arg('Burruchaga'), arg('Troglio')], ['RWB', 'LWB', 'DM', 'CM-R', 'CM-L']);
+  assert.deepEqual([ger('Berthold'), ger('Brehme'), ger('Matthäus')], ['RB', 'LB', 'DM']);
+  assert(['CD-R', 'CD', 'CD-L'].includes(ger('Kohler')));
+});
+test('Selección campaigns: confirmed kit for both teams in every match, a phase for every match and no repeated surname left short', () => {
+  const kits = require('../data/campanas/kits.json');
+  for (const id of ['argentina-mundial-1990', 'argentina-mundial-2022']) {
+    const c = require('../data/campanas/' + id + '.json'), camp = kits.campanas[id];
+    for (const m of c.matches) {
+      assert(core.phaseName(m.zone), m.id + ' phase');
+      for (const side of ['home', 'away']) {
+        const over = camp.partidos[m.id]?.[m[side + 'Slug']];
+        assert(over && over.estado === 'confirmado' && over.fuente && kits.kits[over.kit], m.id + ' ' + m[side] + ' kit');
+        const all = [...m[side + 'XI'], ...(m[side + 'Subs'] || [])];
+        for (const p of all) {
+          const twin = all.find(q => q !== p && core.normalize(q.name).endsWith(' ' + core.normalize(p.name)));
+          assert(!twin, m.id + ' ' + p.name + ' next to ' + twin?.name);
+        }
+      }
+    }
+  }
+  const mexico = require('../data/campanas/argentina-mundial-2022.json').matches.find(m => m.id === 'espn-633807');
+  const lautaro = mexico.homeXI.find(p => p.n === 22);
+  assert.equal(lautaro.name, 'Lautaro Martínez');
+  const dibu = { key: 'dibu', player: mexico.homeXI.find(p => p.n === 23) };
+  assert.equal(core.matchGuess('Dibu', [dibu, { key: 'lautaro', player: lautaro }]).key, 'dibu');
+  assert.equal(core.matchGuess('Martinez', [dibu, { key: 'lautaro', player: lautaro }]).status, 'ambiguous');
 });

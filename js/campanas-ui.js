@@ -374,7 +374,7 @@
   function figure(player, side, index, view, spot) {
     const key = playerKey(side, index), info = kitFor(round.match, side), keeper = isKeeper(player);
     const kit = keeper ? info.gk : info.kit;
-    const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%"` : "";
+    const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%${spot.room < 30 ? `;--room:${spot.room.toFixed(1)}` : ""}"` : "";
     if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, kit, style);
     const solved = round.solved.has(key) || round.revealed.has(key);
     const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
