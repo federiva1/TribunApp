@@ -181,7 +181,7 @@ async function centered(page){
   await page.locator('[data-action="campaign-play"]').click();await page.locator('[data-action="both-teams"]').click();
   assert.equal(await page.locator('[data-select]').count(),22);await solve(page,final,['home','away']);
   assert.match(await page.locator('.completion h2').textContent(),/Once perfecto/);assert.equal(await pts(page),'22 pts');
-  assert.equal(await page.locator('.team-pitch').first().locator('.kit-note.confirmado').count(),1,'River\'s Madrid kit is confirmed');
+  assert.equal(await page.locator('.kit-note').count(),0,'no notes about positions or kits under the pitch');
   saved=await page.evaluate(KEY=>JSON.parse(localStorage.getItem(KEY)).entries,KEY);
   assert.equal(saved.find(e=>e.matchId===final.id&&e.mode==='formation').formationClub,'all');
   // Storage failure keeps a playable in-memory campaign and reports the limitation.
