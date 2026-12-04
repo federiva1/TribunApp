@@ -66,8 +66,11 @@ function convert(summary, event, def, sourceApi) {
     const roster = [...uniqueRoster.values()];
     rosters.set(side, roster);
     const players = roster.map(player);
+    // Apellido repetido en el plantel: todos con nombre completo. Se decide antes de renombrar;
+    // si no, el último de los repetidos ya no encontraba con quién chocar y quedaba con el apellido solo.
+    const repeated = players.filter(p => players.filter(q => core.normalize(q.name) === core.normalize(p.name)).length > 1);
     for (const p of players) {
-      if (players.filter(q => core.normalize(q.name) === core.normalize(p.name)).length > 1) {
+      if (repeated.includes(p)) {
         p.name = p.fullName;
         p.accepted_answers = [p.fullName];
       }

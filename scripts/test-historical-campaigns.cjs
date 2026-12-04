@@ -42,7 +42,7 @@ test('complete fixtures, provenance and honest mode coverage in every campaign',
         for(const g of m.goalEvents){let s=g.team===m.home?'home':'away';if(g.ownGoal)s=s==='home'?'away':'home';totals[s]++;}
         assert.deepEqual(totals,{home:m.homeGoals,away:m.awayGoals},m.id);
         const actual=core.actualScorers(m);
-        assert.equal(core.scoreScorers(actual,m,0).score,20);
+        assert.equal(core.scoreScorers(actual,m,0).score,core.scorerMax(m),m.id);
         const eliminated=new Set();
         for(let used=0;used<3;used++)for(const id of core.scorerHintPlan(m,eliminated,used))eliminated.add(id);
         assert.deepEqual(new Set(core.scorerCandidates(m).filter(p=>!eliminated.has(p.id)).map(p=>p.id)),new Set(actual));

@@ -274,7 +274,7 @@
   // izquierda del equipo, y = 0 el arco rival), en % del ancho y del alto.
   var POS_XY = {
     G: [50, 90], GK: [50, 90],
-    SW: [50, 82], CD: [50, 76], "CD-L": [35, 76], "CD-R": [65, 76], LB: [13, 72], RB: [87, 72], LWB: [11, 60], RWB: [89, 60],
+    SW: [50, 82], CD: [50, 76], "CD-L": [32, 76], "CD-R": [68, 76], LB: [13, 72], RB: [87, 72], LWB: [11, 60], RWB: [89, 60],
     DM: [50, 59], "DM-L": [40, 58], "DM-R": [60, 58], CM: [50, 50], "CM-L": [33, 51], "CM-R": [67, 51], LM: [13, 46], RM: [87, 46],
     AM: [50, 35], "AM-L": [31, 35], "AM-R": [69, 35],
     LW: [15, 23], RW: [85, 23], LF: [27, 19], RF: [73, 19],
@@ -313,12 +313,26 @@
         group.forEach(function (s, k) { s.x = Math.max(9, Math.min(91, s.x + (k - (group.length - 1) / 2) * 20)); });
       });
     }
+    // Fila apretada (tres centrales, tres volantes juntos): se abre a un mínimo de 20 % entre vecinos.
+    // `room` = distancia al vecino más cercano de la misma fila, para que los nombres no se pisen.
+    var sameRow = function (a, b) { return a !== b && Math.abs(a.y - b.y) < 3.5; };
+    spots.forEach(function (s) {
+      var row = spots.filter(function (o) { return o === s || sameRow(o, s); }).sort(function (a, b) { return a.x - b.x; });
+      if (row.length < 3 || row[0] !== s) return;
+      var gap = Math.min.apply(null, row.slice(1).map(function (o, k) { return o.x - row[k].x; }));
+      if (gap >= 20 || (row.length - 1) * 20 > 82) return;
+      var mid = Math.max(9 + (row.length - 1) * 10, Math.min(91 - (row.length - 1) * 10, (row[0].x + row[row.length - 1].x) / 2));
+      row.forEach(function (o, k) { o.x = mid + (k - (row.length - 1) / 2) * 20; });
+    });
+    spots.forEach(function (s) {
+      s.room = spots.reduce(function (min, o) { return sameRow(o, s) ? Math.min(min, Math.abs(o.x - s.x)) : min; }, 100);
+    });
     return { mode: approx ? "approx" : detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
   }
   // Instancia en castellano a partir de la "zone" de ESPN ("2007 Copa Libertadores, Final").
   function phaseName(zone) {
     var z = String(zone || "").toLowerCase();
-    if (/group/.test(z)) return "Fase de grupos";
+    if (/group|grupo/.test(z)) return "Fase de grupos";
     if (/round of 16|octavos/.test(z)) return "Octavos de final";
     if (/quarter|cuartos/.test(z)) return "Cuartos de final";
     if (/semi/.test(z)) return "Semifinal";
