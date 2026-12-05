@@ -296,7 +296,7 @@
     round = null; view = "previa";
     const stats = previaStatus();
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button></div>
-      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">PREVIA COMPLETA</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions"><button class="secondary" data-action="share-previa">Compartir ↗</button><button class="back" data-action="home">Ver los partidos</button><button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Se borran tus puntos" : "↺ Jugar todo de nuevo"}</button></div></section>
+      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">PREVIA COMPLETA</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions"><button class="secondary" data-action="home">Ver los partidos</button><button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Se borran tus puntos" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${previaSemis()}${localNote}`;
     if (!message) focusMain();
   }
@@ -447,6 +447,7 @@
       renderRound("No pudimos compartir desde este navegador.", "bad");
     }
   }
+  const goalNames = (match) => match.scorers.map((name, i) => match.goalEvents?.[i]?.ownGoal ? `${name} (e/c)` : name).join(", ");
   function completionPanel(status) {
     if (!round.completed) return "";
     const total = matchPoints(), max = C.matchMax(round.match, round.formationSides, round.resultRevealed);
@@ -458,11 +459,12 @@
     const hasBonus = pending(round.match).length > 0;
     const chips = ["formation", "result", "scorers"].filter(mode => Object.hasOwn(round.scores, mode))
       .map(mode => `<span>${modes[mode].short} <b>${round.scores[mode]}</b></span>`).join("");
-    return `<section tabindex="-1" class="completion ${round.correct ? "success" : "neutral"}"><h2>${title}</h2>${perfect && round.mode === "formation" ? '<p class="perfect-badge">🏅 Once perfecto · los 11 sin pistas</p>' : ""}<div class="points-breakdown">${chips}<span class="total">Total <b>${total} / ${max}</b></span></div>${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(round.match.scorers.join(", "))}.</p>` : ""}${status.complete ? `<p class="medal-earned">✓ Completaste el recorrido ${routes[selectedRoute].title}.</p>` : ""}${bonusButtons(round.match)}<div class="completion-actions"><button class="secondary" data-action="share">Compartir ↗</button>${hasBonus ? `<button class="back" data-action="skip-bonuses">Siguiente partido sin bonus →</button>` : `<button class="primary" data-action="next">${status.complete ? "Ver mi medalla" : "Siguiente partido"} →</button>`}</div></section>`;
+    return `<section tabindex="-1" class="completion ${round.correct ? "success" : "neutral"}"><h2>${title}</h2>${perfect && round.mode === "formation" ? '<p class="perfect-badge">🏅 Once perfecto · los 11 sin pistas</p>' : ""}<div class="points-breakdown">${chips}<span class="total">Total <b>${total} / ${max}</b></span></div>${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(goalNames(round.match))}.</p>` : ""}${status.complete ? `<p class="medal-earned">✓ Completaste el recorrido ${routes[selectedRoute].title}.</p>` : ""}${bonusButtons(round.match)}<div class="completion-actions"><button class="secondary" data-action="share">Compartir ↗</button>${hasBonus ? `<button class="back" data-action="skip-bonuses">Siguiente partido sin bonus →</button>` : `<button class="primary" data-action="next">${status.complete ? "Ver mi medalla" : "Siguiente partido"} →</button>`}</div></section>`;
   }
-  // Cierre de cada etapa en la previa, pensado para el que entra por primera vez: arriba lo que sumaste (con Compartir y
-  // Jugar de nuevo al lado, que hablan de eso), después el desafío que sigue como tarjeta de juego (la pregunta, cuánto
-  // suma, Jugar y "No me acuerdo") y abajo, aparte, seguir al partido siguiente.
+  // Cierre de cada etapa en la previa, pensado para el que entra por primera vez: arriba lo que sumaste, después el
+  // desafío que sigue como tarjeta de juego (la pregunta, cuánto suma, Jugar y "No me acuerdo") y abajo, aparte, seguir
+  // al partido siguiente. Sin Compartir ni Jugar de nuevo (Fede: sin login, compartir no suma; volver a jugar queda en
+  // la tarjeta de cada partido de la previa).
   function previaCompletion(status, title, perfect) {
     const match = round.match, next = pending(match)[0], last = status.complete;
     const plus = (n) => n ? `Sumaste ${n} punto${n === 1 ? "" : "s"} más.` : "No sumaste puntos.";
@@ -470,14 +472,12 @@
       ? (perfect ? `<h2>¡Once perfecto!</h2><p class="previa-sumaste">Sumaste ${round.scores.formation} de ${round.formationTotal} puntos.</p>` : `<h2>Sumaste ${round.scores.formation} de ${round.formationTotal} puntos</h2>`)
       : round.skipped ? `<h2>Así terminó</h2><p class="previa-sumaste">${escape(match.home)} <b class="previa-score">${escape(match.score)}</b> ${escape(match.away)}. Los puntos del 11 quedan.</p>`
       : `<h2>${round.mode === "scorers" ? `Acertaste ${round.scorerResult?.matched ?? 0} de ${match.scorers.length} goles` : title}</h2><p class="previa-sumaste">${plus(round.scores[round.mode] || 0)}</p>`;
-    const tools = `<div class="previa-tools"><button class="previa-tool" data-action="share"><span aria-hidden="true">↗</span>Compartir</button><button class="previa-tool" data-previa-replay="${escape(match.id)}"><span aria-hidden="true">↺</span>Jugar de nuevo</button></div>`;
     let reto = "";
     if (next) {
       const max = next === "result" ? 4 : C.scorerMax(match);
       reto = `<div class="previa-reto"><span class="eyebrow">Desafío ${next === "result" ? 2 : 3} de 3 · Puntos extra</span>`
         + `<h3>${next === "result" ? "¿Te acordás del resultado?" : "¿Te acordás quién hizo los goles?"}</h3>`
         + `<p class="previa-reto-sum">Sumá ${max === 1 ? "1 punto" : `hasta ${max} puntos`} más.</p>`
-        + `<p class="previa-reto-how">${next === "result" ? "Resultado exacto: 4 puntos. Si acertás quién ganó (o el empate): 1." : `1 punto por cada gol que aciertes${max < match.scorers.length ? `, hasta ${max}` : ""}.`}</p>`
         + `<button class="primary previa-reto-play" data-bonus="${next}">Jugar →</button>`
         + (next === "result" ? '<button class="text-button previa-reto-skip" data-action="skip-result">No me acuerdo: mostrame cómo terminó</button>' : "")
         + `</div>`;
@@ -487,9 +487,9 @@
     const go = last ? "Ver tu previa" : "Siguiente partido";
     const onward = next ? `<button class="secondary previa-onward" data-action="skip-bonuses">${go} →</button>` : `<button class="primary previa-onward" data-action="next">${go} →</button>`;
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
-      + `${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(match.scorers.join(", "))}.</p>` : ""}`
+      + `${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
       + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la previa.</p>` : ""}`
-      + `${tools}${reto}${sinGoles}<div class="previa-onward-row">${onward}</div>`
+      + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div>`
       + `${semiOf(match) ? `<div class="previa-next">${semiCard(semiOf(match), "Y AHORA")}</div>` : ""}</section>`;
   }
 
@@ -529,8 +529,9 @@
   function scorerFigure(candidate, kit, style = "") {
     const count = round.selected.filter(id => id === candidate.id).length,
       actual = C.actualScorers(round.match).filter(id => id === candidate.id).length,
+      own = round.completed ? C.actualScorers(round.match).filter((id, i) => id === candidate.id && round.match.goalEvents?.[i]?.ownGoal).length : 0,
       out = round.eliminated.has(candidate.id) && !round.completed;
-    const badge = round.completed ? (actual ? `<b class="goal-badge ok">⚽${actual > 1 ? "×" + actual : ""}</b>` : count ? '<b class="goal-badge bad">✕</b>' : "")
+    const badge = round.completed ? (actual ? `<b class="goal-badge ok">⚽${actual > 1 ? "×" + actual : ""}${own ? " e/c" : ""}</b>` : count ? '<b class="goal-badge bad">✕</b>' : "")
       : count ? `<b class="goal-badge">⚽${count > 1 ? "×" + count : ""}</b>` : "";
     return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit)}${badge}</button>${labelRow(candidate, `<span class="fig-name">${escape(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
   }

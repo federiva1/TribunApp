@@ -189,12 +189,17 @@ Por cada partido, según el momento:
     juego completo de `login` cuando se junten las ramas.
   - Al terminar cada etapa, una sola frase: **"Sumaste 8 de 11 puntos"** (o "¡Once perfecto!"),
     "¡Resultado exacto! Sumaste 4 puntos más", "Acertaste 2 de 3 goles". Sin desglose ni total.
-  - **Cierre de cada etapa**, pensado para el que entra por primera vez (segunda tanda del 5/12): arriba lo que
-    sumaste, con **Compartir** y **Jugar de nuevo** al lado; después el desafío que sigue como tarjeta de
-    juego ("Desafío 2 de 3 · Puntos extra", **"¿Te acordás del resultado?"**, "Sumá hasta 4 puntos más",
-    cómo se suma, botón **Jugar** y "No me acuerdo: mostrame cómo terminó"; después lo mismo con los
-    goleadores) y abajo, aparte, **"Siguiente partido"** (antes "Siguiente partido sin bonus"). "No me
-    acuerdo" muestra el resultado ("Así terminó") y deja el desafío de los goleadores.
+  - **Cierre de cada etapa**, pensado para el que entra por primera vez (correcciones del 5/12): arriba lo que
+    sumaste; después el desafío que sigue como tarjeta de juego ("Desafío 2 de 3 · Puntos extra",
+    **"¿Te acordás del resultado?"**, "Sumá hasta 4 puntos más", botón **Jugar** y "No me acuerdo:
+    mostrame cómo terminó"; después lo mismo con los goleadores) y abajo, aparte, **"Siguiente partido"**
+    (antes "Siguiente partido sin bonus"). "No me acuerdo" muestra el resultado ("Así terminó") y deja el
+    desafío de los goleadores. **Sin Compartir** (ni en el cierre ni en la pantalla final: sin login no
+    suma) y sin "Jugar de nuevo" en el cierre (queda en la tarjeta de cada partido de la previa); sin la
+    línea de cómo se suma.
+  - **Gol en contra**: el autor figura en **su** equipo (Torrent, entre los que ingresaron de Central en
+    el 1-2 de 2021), no del lado del que lo festejó, que era una ayuda obvia. Es la misma convención que
+    las campañas de la rama `login` (`ownGoal` en el evento); al revelar se ve "⚽ e/c" y "Torrent (e/c)".
   - **"Saltar partido" pide confirmación** ("¿Saltear este partido?" → Seguir jugando / Sí, saltear): Fede
     lo tocó sin querer y pasaba de una al siguiente. Vale también para el juego completo.
 - **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede

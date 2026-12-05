@@ -80,10 +80,11 @@ async function escribir(page, nombre) {
       assert.match(await page.textContent('.previa-reto .eyebrow'), /Desafío 2 de 3/);
       assert.equal(await page.textContent('.previa-reto h3'), '¿Te acordás del resultado?');
       assert.equal(await page.textContent('.previa-reto-sum'), 'Sumá hasta 4 puntos más.');
+      assert.doesNotMatch(await page.textContent('.previa-reto'), /Resultado exacto: 4/);
       assert.equal((await page.textContent('.previa-reto [data-bonus="result"]')).trim(), 'Jugar →');
       assert.match(await page.textContent('.previa-reto [data-action="skip-result"]'), /No me acuerdo/);
-      // Compartir y Jugar de nuevo arriba, junto a lo que sumaste; seguir, aparte y abajo.
-      assert.equal(await page.locator('.previa-tools [data-action="share"], .previa-tools [data-previa-replay]').count(), 2);
+      // Sin Compartir ni Jugar de nuevo en el cierre (sin login no suman); seguir, aparte y abajo.
+      assert.equal(await page.locator('.completion [data-action="share"], .completion [data-previa-replay]').count(), 0);
       assert.equal(await page.textContent('.previa-onward-row [data-action="skip-bonuses"]'), i < previa.matches.length - 1 ? 'Siguiente partido →' : 'Ver tu previa →');
       // Resultado exacto.
       await page.click('[data-bonus="result"]');
@@ -102,6 +103,7 @@ async function escribir(page, nombre) {
       await page.click('[data-action="confirm-scorers"]');
       await page.waitForSelector('.completion');
       assert.equal(await page.textContent('.completion h2'), `Acertaste ${m.scorers.length} de ${m.scorers.length} goles`);
+      if (m.goalEvents.some(g => g.ownGoal)) assert.match(await page.textContent('.goal-summary'), /Torrent \(e\/c\)/);
       assert.equal(await page.locator('.previa-reto').count(), 0);
       await page.click('.previa-onward-row [data-action="next"]');
       if (i < previa.matches.length - 1) await page.waitForSelector('.previa-back');
@@ -110,6 +112,7 @@ async function escribir(page, nombre) {
     const total = previa.matches.reduce((n, m) => n + 11 + 4 + Math.min(4, m.scorers.length), 0);
     assert.equal(await page.textContent('.previa-end h2'), `${total} puntos`);
     assert.equal(await page.locator('.previa-domingo .previa-cta').count(), 2);
+    assert.equal(await page.locator('[data-action="share-previa"]').count(), 0);
     // De vuelta en la previa: los 4 jugados, con su resultado.
     await page.click('.section-bar [data-action="home"]');
     assert.equal(await page.locator('.previa-match.done').count(), 4);
@@ -124,12 +127,8 @@ async function escribir(page, nombre) {
     await page.click('.section-bar [data-action="home"]');
     assert.equal(await page.locator('.previa-match.done').count(), 3);
     assert.match(await page.textContent('.campaign-start h2'), /Seguí con la previa/);
-    // Lo vuelve a jugar y desde el cierre del partido lo rejuega otra vez.
+    // Lo vuelve a jugar.
     await page.click(`[data-previa-play="${m1.id}"]`);
-    await jugarOnce(page, m1);
-    await page.click(`.completion [data-previa-replay="${m1.id}"]`);
-    await page.waitForSelector('.play-bar');
-    assert.match(await page.textContent('.play-bar .counter'), /^0 \/ 11/);
     await jugarOnce(page, m1);
     await page.click('.section-bar [data-action="home"]');
     assert.equal(await page.locator('.previa-match.done').count(), 4);

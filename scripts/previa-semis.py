@@ -164,9 +164,13 @@ def partido(meta):
             incidencias.append({"type": "substitution", "minute": minuto, "playerIds": ids})
         elif tipo in ("Yellow Card", "Red Card"):
             incidencias.append({"type": "yellow-card" if tipo == "Yellow Card" else "red-card", "minute": minuto, "playerIds": ids})
-    # En contra: el gol va para el equipo que lo recibe a favor (como en las otras campañas), con "(e/c)".
-    m["scorers"] = [nombres[g["playerId"]][0] + (" (e/c)" if g["ownGoal"] else "") for g in goles]
-    m["scorerTeams"] = [g["team"] for g in goles]
+    # En contra: como en las campañas de la rama login, el autor queda en SU equipo (ownGoal: true en el evento).
+    # Si figurara del lado del que lo festejó, en la ronda de goleadores la ayuda sería obvia (pedido de Fede, 5/12).
+    for g in goles:
+        if g["ownGoal"]:
+            g["team"] = nombres[g["playerId"]][1]
+    m["scorers"] = [nombres[g["playerId"]][0] for g in goles]
+    m["scorerTeams"] = [nombres[g["playerId"]][1] for g in goles]
     m["goalEvents"] = goles
     m["incidents"] = incidencias
     assert len(goles) == m["homeGoals"] + m["awayGoals"], f"{m['id']}: goles {len(goles)} vs marcador {m['score']}"

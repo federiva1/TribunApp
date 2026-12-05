@@ -51,8 +51,15 @@ test('goles: uno por gol del marcador, con autor identificable (el en contra de 
     assert.equal(core.eligible([m], 'all', 'scorers').length, 1, `${m.id}: ronda de goleadores`);
   }
   const central = previa.matches.find(x => x.id === 'espn-610130');
-  assert.deepEqual(central.scorerTeams, ['Rosario Central', 'Boca Juniors', 'Boca Juniors']);
+  // El en contra de Torrent: el autor queda en su equipo (Central, entró en el 86'), no del lado de Boca,
+  // así la ronda de goleadores no lo delata. Igual que en las campañas de la rama login.
+  assert.deepEqual(central.scorers, ['Ávila', 'Vázquez', 'Torrent']);
+  assert.deepEqual(central.scorerTeams, ['Rosario Central', 'Boca Juniors', 'Rosario Central']);
   assert.ok(central.goalEvents[2].ownGoal);
+  assert.equal(core.actualScorers(central)[2], 'Rosario Central|Torrent');
+  const torrent = core.scorerCandidates(central).find(p => p.id === 'Rosario Central|Torrent');
+  assert.ok(torrent && torrent.substitute && !torrent.rosterUnknown, 'Torrent, entre los que ingresaron de Central');
+  for (const m of previa.matches) assert.ok(!core.scorerCandidates(m).some(p => p.rosterUnknown), `${m.id}: sin "otros de la ficha"`);
 });
 
 test('cada equipo con la ropa de ese partido (o de esa temporada) y su fuente', () => {

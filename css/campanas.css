@@ -1605,25 +1605,17 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 }
 .previa-back:hover { border-color:rgba(79,195,247,.5); background:rgba(79,195,247,.1); }
 .previa-back-arrow { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:rgba(79,195,247,.16); color:var(--celeste); font-size:17px; line-height:1; }
-/* Previa: cierre de cada etapa. Arriba lo que sumaste con Compartir y Jugar de nuevo; después el desafío que sigue como
-   tarjeta de juego; abajo, aparte, seguir al partido siguiente. */
+/* Previa: cierre de cada etapa. Arriba lo que sumaste; después el desafío que sigue como tarjeta de juego; abajo, aparte,
+   seguir al partido siguiente. */
 .previa-completion { max-width:640px; margin-left:auto; margin-right:auto; }
 .previa-completion .previa-next { max-width:none; }
 .previa-score { white-space:nowrap; color:#fff; }
-.previa-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-.previa-tool {
-  display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:6px 15px 6px 12px; border:1px solid var(--border);
-  border-radius:999px; background:rgba(255,255,255,.04); color:#e3e5ee; font-size:14px; font-weight:600; cursor:pointer;
-}
-.previa-tool span { color:var(--celeste); font-size:16px; line-height:1; }
-.previa-tool:hover { border-color:var(--celeste); }
 .previa-reto {
   margin-top:22px; padding:20px 20px 14px; border-radius:14px; border:1px solid rgba(79,195,247,.45);
   background:radial-gradient(ellipse at 100% 0%, rgba(79,195,247,.16), transparent 62%), #12182b;
 }
 .previa-reto h3 { margin:8px 0 2px; font-size:32px; line-height:1.05; color:#fff; }
 .completion .previa-reto-sum { font-size:17px; font-weight:700; color:var(--gold); line-height:1.4; }
-.completion .previa-reto-how { margin-top:2px; font-size:12px; line-height:1.5; color:var(--muted); }
 .previa-reto-play { display:block; width:100%; margin-top:16px; min-height:52px; font-size:19px; letter-spacing:.02em; }
 .previa-reto-skip { display:block; margin:6px auto 0; font-size:14px; color:#c9d2e3; text-decoration:underline; text-underline-offset:3px; }
 .previa-reto-skip:hover { color:#fff; }
