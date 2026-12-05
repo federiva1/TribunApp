@@ -184,8 +184,8 @@ def main():
     coleccion = {
         "id": "previa-semis-2026", "title": "Previa de semis · Clausura 2026", "version": 1,
         "year": 2026, "achievement": "Semifinales del Clausura 2026",
-        "description": "La última victoria de cada semifinalista en la cancha donde se juega su semi. "
-                       "¿Te acordás de los once?",
+        "description": "¿Te acordás del once? Las últimas victorias de River, Independiente, Central y Boca "
+                       "en la cancha donde se juega su semi.",
         "provenance": "Fichas públicas de ESPN; el once de 2009, de las crónicas del partido (ver scripts/previa-semis.py).",
         "previa": {
             "semis": [
