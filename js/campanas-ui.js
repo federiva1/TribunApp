@@ -411,8 +411,9 @@
   }
   function bonusButtons(match) {
     const next = pending(match)[0];
-    if (next === "result") return `<div class="bonus-offer"><p>¿Te acordás cómo terminó?</p><div class="completion-actions"><button class="primary" data-bonus="result">Resultado · hasta +4</button><button class="back" data-action="skip-result">Saltear el resultado →</button></div></div>`;
-    if (next === "scorers") return `<div class="bonus-offer"><p>¿Quién hizo los goles?</p><button class="primary" data-bonus="scorers">Goleadores · hasta +${C.scorerMax(match)}</button></div>`;
+    if (next === "result") return `<div class="bonus-offer"><p>¿Te acordás cómo terminó?</p><div class="completion-actions"><button class="primary" data-bonus="result">${PREVIA ? "Resultado: sumá hasta 4 puntos más" : "Resultado · hasta +4"}</button><button class="back" data-action="skip-result">Saltear el resultado →</button></div></div>`;
+    if (next === "scorers") { const max = C.scorerMax(match);
+      return `<div class="bonus-offer"><p>¿Quién hizo los goles?</p><button class="primary" data-bonus="scorers">${PREVIA ? `Goleadores: sumá ${max === 1 ? "1 punto" : `hasta ${max} puntos`} más` : `Goleadores · hasta +${max}`}</button></div>`; }
     if (records().some(e => e.matchId === match.id && e.mode === "scorers")) return "";
     return round.resultRevealed && !match.scorers.length ? '<p class="muted">Terminó sin goles: no hay ronda de goleadores.</p>' : "";
   }
@@ -456,16 +457,26 @@
     const hasBonus = pending(round.match).length > 0;
     const chips = ["formation", "result", "scorers"].filter(mode => Object.hasOwn(round.scores, mode))
       .map(mode => `<span>${modes[mode].short} <b>${round.scores[mode]}</b></span>`).join("");
-    return `<section tabindex="-1" class="completion ${round.correct ? "success" : "neutral"}"><h2>${title}</h2>${perfect && round.mode === "formation" ? '<p class="perfect-badge">🏅 Once perfecto · los 11 sin pistas</p>' : ""}<div class="points-breakdown">${chips}<span class="total">Total <b>${total} / ${max}</b></span></div>${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(round.match.scorers.join(", "))}.</p>` : ""}${status.complete ? `<p class="medal-earned">✓ ${PREVIA ? `Jugaste los ${status.total} partidos de la previa.` : `Completaste el recorrido ${routes[selectedRoute].title}.`}</p>` : ""}${bonusButtons(round.match)}<div class="completion-actions"><button class="secondary" data-action="share">Compartir ↗</button>${PREVIA ? `<button class="back" data-previa-replay="${escape(round.match.id)}">↺ Jugar de nuevo</button>` : ""}${hasBonus ? `<button class="back" data-action="skip-bonuses">${PREVIA && status.complete ? "Terminar sin bonus" : "Siguiente partido sin bonus"} →</button>` : `<button class="primary" data-action="next">${status.complete ? (PREVIA ? "Ver tu previa" : "Ver mi medalla") : "Siguiente partido"} →</button>`}</div>${PREVIA && semiOf(round.match) ? `<div class="previa-next">${semiCard(semiOf(round.match), "Y AHORA")}</div>` : ""}</section>`;
+    // En la previa: "Sumaste 8 de 11 puntos" y listo (sin el desglose ni el total del partido).
+    const plus = (n) => n ? `Sumaste ${n} punto${n === 1 ? "" : "s"} más.` : "No sumaste puntos.";
+    const previaHead = !PREVIA ? "" : round.mode === "formation"
+      ? (perfect ? `<h2>¡Once perfecto!</h2><p class="previa-sumaste">Sumaste ${round.scores.formation} de ${round.formationTotal} puntos.</p>` : `<h2>Sumaste ${round.scores.formation} de ${round.formationTotal} puntos</h2>`)
+      : `<h2>${round.mode === "scorers" && !round.skipped ? `Acertaste ${round.scorerResult?.matched ?? 0} de ${round.match.scorers.length} goles` : title}</h2>${round.skipped ? "" : `<p class="previa-sumaste">${plus(round.scores[round.mode] || 0)}</p>`}`;
+    return `<section tabindex="-1" class="completion ${round.correct ? "success" : "neutral"}">${PREVIA ? previaHead : `<h2>${title}</h2>${perfect && round.mode === "formation" ? '<p class="perfect-badge">🏅 Once perfecto · los 11 sin pistas</p>' : ""}<div class="points-breakdown">${chips}<span class="total">Total <b>${total} / ${max}</b></span></div>`}${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(round.match.scorers.join(", "))}.</p>` : ""}${status.complete ? `<p class="medal-earned">✓ ${PREVIA ? `Jugaste los ${status.total} partidos de la previa.` : `Completaste el recorrido ${routes[selectedRoute].title}.`}</p>` : ""}${bonusButtons(round.match)}<div class="completion-actions"><button class="secondary" data-action="share">Compartir ↗</button>${PREVIA ? `<button class="back" data-previa-replay="${escape(round.match.id)}">↺ Jugar de nuevo</button>` : ""}${hasBonus ? `<button class="back" data-action="skip-bonuses">${PREVIA ? (status.complete ? "Ver tu previa" : "Siguiente partido") : "Siguiente partido sin bonus"} →</button>` : `<button class="primary" data-action="next">${status.complete ? (PREVIA ? "Ver tu previa" : "Ver mi medalla") : "Siguiente partido"} →</button>`}</div>${PREVIA && semiOf(round.match) ? `<div class="previa-next">${semiCard(semiOf(round.match), "Y AHORA")}</div>` : ""}</section>`;
   }
 
   // ---------- Cancha ----------
   const labelRow = (player, name) => `<span class="fig-label">${showNumbers && player.n != null && player.n !== "" ? `<b class="fig-num">${escape(player.n)}</b>` : ""}${name}</span>`;
   const guessFormHTML = (placeholder, extraClass = "", after = "") => `<form id="guess-form" class="guess-form${extraClass}" autocomplete="off"><label class="sr-only" for="guess-input">Apellido de un jugador del once</label><input id="guess-input" name="answer" placeholder="${placeholder}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button>${after}</form>`;
   // Caja para escribir pegada al jugador elegido: abajo de la figura, o arriba si está cerca del arco propio.
-  function guessPop(spot) {
+  // La pista se ve en la misma caja donde se escribe (las letras y si todavía suma), no en un aviso aparte.
+  function guessPop(spot, key) {
     const place = spot ? `${spot.y > 64 ? " up" : ""}${spot.x < 26 ? " al-left" : spot.x > 74 ? " al-right" : ""}` : "";
-    return `<div class="fig-pop${place}">${guessFormHTML("¿Quién es?")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 Pista</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
+    const level = (key && round.hints[key]) || 0;
+    // Cada palabra del apellido entera en un renglón (los compuestos pasan al de abajo, no se cortan).
+    const mask = level ? C.hintMask(playerName(getPlayer(key)), level).split("   ").map(word => `<span>${escape(word)}</span>`).join(" ") : "";
+    const clue = level ? `<p class="pop-hint"><b>${mask}</b><small>${level === 1 ? "Todavía suma 1 punto" : "Ya no suma"}</small></p>` : "";
+    return `<div class="fig-pop${place}">${clue}${guessFormHTML("¿Quién es?")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
   }
   function figureLabel(player, key, view) {
     const name = playerName(player);
@@ -485,7 +496,7 @@
     const open = view === "play" && round.selectedKey === key && !solved && !round.completed;
     return `<div class="fig ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
       ? `<button type="button" class="fig-main" data-select="${key}" aria-label="${escape(label)}" aria-pressed="${round.selectedKey === key}">${kitFiguraSVG(kit)}</button>`
-      : `<span class="fig-main" role="img" aria-label="${escape(label)}">${kitFiguraSVG(kit)}</span>`}${labelRow(player, figureLabel(player, key, view))}${open ? guessPop(spot) : ""}</div>`;
+      : `<span class="fig-main" role="img" aria-label="${escape(label)}">${kitFiguraSVG(kit)}</span>`}${labelRow(player, figureLabel(player, key, view))}${open ? guessPop(spot, key) : ""}</div>`;
   }
   function scorerFigure(candidate, kit, style = "") {
     const count = round.selected.filter(id => id === candidate.id).length,
@@ -568,11 +579,11 @@
     const rulesFold = round.mode === "formation";
     const board = `<section class="match-board" aria-label="Partido"><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div><p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p></section>`;
     const rulesBlock = `<p class="rules-strip${rulesFold && !round.rulesOpen ? " folded" : ""}" id="rules-strip">${rules}</p>`;
-    app.innerHTML = `<div class="section-bar game-bar"><button class="back" data-action="home" aria-label="${PREVIA ? "Volver a la previa" : "Volver a la campaña"}">← <span class="game-bar-long">${PREVIA ? "Volver a la previa" : "Volver a la campaña"}</span><span class="game-bar-short">${PREVIA ? "Previa" : "Campaña"}</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${PREVIA ? `${escape(match.previa?.titulo || "Previa")} · ${status.done} / ${status.total}` : `${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}`}</span></span></div><div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links">${PREVIA ? "" : '<button class="back" data-action="archive">Mi archivo ↗</button>'}${profileNav()}</div></div>
-      ${docked ? "" : board + rulesBlock}
+    app.innerHTML = `<div class="section-bar game-bar${PREVIA ? " previa-game-bar" : ""}">${PREVIA ? '<button class="previa-back" data-action="home"><span class="previa-back-arrow" aria-hidden="true">←</span>Volver a la previa</button>' : `<button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div>`}<div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links">${PREVIA ? "" : '<button class="back" data-action="archive">Mi archivo ↗</button>'}${profileNav()}</div></div>
+      ${docked ? "" : board + (PREVIA && round.completed ? "" : rulesBlock)}
       ${round.mode === "result" && !round.completed ? `<form id="result-form" class="result-form"><div class="result-inputs"><label><span>${escape(match.home)}</span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.home)}"></label><span class="result-separator" aria-hidden="true">—</span><label><span>${escape(match.away)}</span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.away)}"></label></div><button class="primary">Confirmar resultado</button></form>` : ""}
       ${completionPanel(status)}
-      ${docked ? "" : statusBlock}
+      ${docked || (PREVIA && round.completed) ? "" : statusBlock}
       ${docked ? showcaseLink() : numberToggle()}
       <div class="play-area${twoPitches ? " two" : ""}${docked ? " with-bar" : ""}">${docked ? `<div class="play-info">${board}${rulesBlock}</div>` : ""}<div class="play-main">${pitches()}</div>${docked ? guessBar(message, tone) : ""}</div>
       ${round.completed ? "" : `<div class="game-actions">${round.mode === "scorers" ? `<button class="secondary" data-action="scorer-hint" ${C.scorerHintPlan(match, round.eliminated, round.scorerHints).length ? "" : "disabled"}>💡 Ayuda (${round.scorerHints}/3)</button><span class="muted">Máximo: ${C.scoreScorers(C.actualScorers(match), match, round.scorerHints).cap} pts</span><button class="primary" data-action="confirm-scorers" ${round.selected.length !== match.scorers.length ? "disabled" : ""}>Confirmar goleadores</button>` : round.mode === "result" ? '<button class="back" data-action="skip-result">Saltear y ver el resultado →</button>' : ""}<button class="secondary" data-action="next">${round.mode === "formation" ? "Saltar partido" : "Siguiente partido"} →</button></div>`}`;
@@ -668,8 +679,8 @@
         if (C.matchGuess(answer, subs).status === "ok") text = "Ese entró desde el banco: no fue titular.";
       }
     }
-    flash(text, "bad");
     const popMsg = app.querySelector(".fig-pop .pop-msg");
+    flash(text, popMsg ? "bad quiet" : "bad");
     if (popMsg) popMsg.textContent = text;
     input?.setAttribute("aria-invalid", "true"); input?.select();
   }
@@ -677,11 +688,11 @@
   function flash(text, tone = "") {
     const el = document.getElementById("game-message");
     if (!el) return;
-    el.classList.remove("good", "bad", "flash");
+    el.classList.remove("good", "bad", "flash", "quiet");
     el.textContent = text;
     void el.offsetWidth;
     el.classList.add("flash");
-    if (tone) el.classList.add(tone);
+    if (tone) el.classList.add(...tone.split(" "));
   }
   function hint() {
     if (round.completed || round.mode !== "formation") return;
@@ -696,7 +707,9 @@
       if (!openKeys().length) complete(true);
       return renderRound(`Era ${player.name}. No suma.`);
     }
-    renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo. Si lo sacás, todavía vale 1 punto.` : "Segunda pista: ya no suma, pero lo completás.");
+    // El aviso queda para el lector de pantalla: la pista se ve en la caja del jugador.
+    // (En la compu el aviso se ve en el panel del costado, que no tapa nada; las letras van en el nombre accesible del jugador.)
+    renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo. Si lo sacás, todavía vale 1 punto.` : "Segunda pista: la mitad de las letras. Ya no suma.", "quiet");
     document.getElementById("guess-input")?.focus({ preventScroll: true });
   }
   function giveUp() {

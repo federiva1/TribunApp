@@ -53,6 +53,18 @@ async function escribir(page, nombre) {
       assert.match(await page.textContent('.pitch-head h2'), new RegExp(m[side]), `${m.id}: el once de ${m[side]}`);
       // Siempre con número: ni el botón Número ni Con número / Sin número.
       assert.equal(await page.locator('[data-numbers], .pitch-options').count(), 0);
+      // Arriba solo el botón de volver (sin el título de la colección).
+      assert.equal(await page.locator('.game-id').count(), 0);
+      assert.match(await page.textContent('.previa-back'), /Volver a la previa/);
+      if (i === 0) {
+        // La pista se ve en la caja del jugador (letras + si suma), sin aviso encima de la cancha.
+        await page.click('[data-select]');
+        await page.click('.fig-pop [data-action="hint"]');
+        assert.match(await page.textContent('.fig-pop .pop-hint'), /Todavía suma 1 punto/);
+        assert.match(await page.textContent('.fig-pop [data-action="hint"]'), /Otra pista/);
+        assert.ok(await page.$eval('#game-message', el => el.classList.contains('quiet')), 'el aviso de la pista no se ve en la barra');
+        await page.click('.fig-pop [data-action="deselect"]');
+      }
       await escribir(page, m[side + 'XI'][0].name);
       assert.ok(await page.locator('.fig-num').count() > 0, `${m.id}: sin números`);
       for (const p of m[side + 'XI'].slice(1)) await escribir(page, p.name);
@@ -60,22 +72,28 @@ async function escribir(page, nombre) {
       // Después de cada 11, la invitación a armar el equipo para la semi de ese partido.
       const semi = previa.previa.semis.find(s => s.id === m.previa.semi);
       assert.equal(await page.getAttribute('.previa-next .previa-cta', 'href'), `puntuar.html?p=${semi.armar}&modo=armar`);
-      assert.match(await page.textContent('.points-breakdown'), /El 11\s*11/);
+      // Una frase clara, sin el desglose de puntos.
+      const xi = i === 0 ? 'Sumaste 11 de 11 puntos' : '¡Once perfecto!';
+      assert.match(await page.textContent('.completion h2'), new RegExp(xi));
+      assert.equal(await page.locator('.points-breakdown, .perfect-badge').count(), 0);
+      assert.equal((await page.textContent('[data-bonus="result"]')).trim(), 'Resultado: sumá hasta 4 puntos más');
+      assert.equal(await page.textContent('[data-action="skip-bonuses"]'), i < previa.matches.length - 1 ? 'Siguiente partido →' : 'Ver tu previa →');
       // Resultado exacto.
       await page.click('[data-bonus="result"]');
       await page.fill('input[name="home"]', String(m.homeGoals));
       await page.fill('input[name="away"]', String(m.awayGoals));
       await page.click('#result-form .primary');
       await page.waitForSelector('.completion');
+      assert.match(await page.textContent('.completion'), /¡Resultado exacto!\s*Sumaste 4 puntos más\./);
       // Goleadores (con el gol en contra de 2021 y el doblete de Colidio).
       await page.click('[data-bonus="scorers"]');
       await page.waitForSelector('[data-goal]');
       for (const [k, name] of m.scorers.entries()) await page.click(`[data-goal="${m.scorerTeams[k]}|${name}"]`);
       await page.click('[data-action="confirm-scorers"]');
       await page.waitForSelector('.completion');
-      assert.match(await page.textContent('.completion h2'), /goles/);
+      assert.equal(await page.textContent('.completion h2'), `Acertaste ${m.scorers.length} de ${m.scorers.length} goles`);
       await page.click('[data-action="next"]');
-      if (i < previa.matches.length - 1) await page.waitForSelector(`.journey-strip`);
+      if (i < previa.matches.length - 1) await page.waitForSelector('.previa-back');
     }
     await page.waitForSelector('.previa-end');
     const total = previa.matches.reduce((n, m) => n + 11 + 4 + Math.min(4, m.scorers.length), 0);

@@ -1591,3 +1591,17 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-title .fit-line + .fit-line { color:var(--celeste); }
 .previa-match-actions { margin-top:auto; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
 .previa-match .previa-match-actions button { margin-top:0; }
+/* La pista en la caja del jugador: las letras grandes y si todavía suma, arriba de donde se escribe. */
+.pop-hint { display:flex; flex-direction:column; gap:1px; margin:0 2px 6px; }
+.pop-hint b { display:flex; flex-wrap:wrap; gap:0 12px; font-family:"Barlow Condensed", sans-serif; font-size:19px; font-weight:700; letter-spacing:.04em; line-height:1.15; color:var(--gold); }
+.pop-hint b span { white-space:nowrap; }
+.pop-hint small { font-size:11px; color:var(--muted); }
+/* Previa: cierre de cada etapa con una sola frase y el botón para volver a la previa. */
+.previa-sumaste { margin-top:6px; font-size:15px; color:#e3e5ee; }
+.previa-back {
+  flex:none; display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:4px 14px 4px 8px;
+  border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,.03); color:#e3e5ee;
+  font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; cursor:pointer;
+}
+.previa-back:hover { border-color:rgba(79,195,247,.5); background:rgba(79,195,247,.1); }
+.previa-back-arrow { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:rgba(79,195,247,.16); color:var(--celeste); font-size:17px; line-height:1; }
