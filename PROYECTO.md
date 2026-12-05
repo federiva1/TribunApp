@@ -100,7 +100,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
+| `index.html` | `/` | Home: arriba las **semis** (mientras falte jugar alguna, con "Armá tu formación" de cada una) y el banner de la **previa** (`previa.html`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
 | `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
