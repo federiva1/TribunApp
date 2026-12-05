@@ -189,8 +189,14 @@ Por cada partido, según el momento:
     juego completo de `login` cuando se junten las ramas.
   - Al terminar cada etapa, una sola frase: **"Sumaste 8 de 11 puntos"** (o "¡Once perfecto!"),
     "¡Resultado exacto! Sumaste 4 puntos más", "Acertaste 2 de 3 goles". Sin desglose ni total.
-  - Los bonus dicen **"Resultado: sumá hasta 4 puntos más"** y "Goleadores: sumá hasta N puntos más"; el
-    botón para seguir dice **"Siguiente partido"** (antes "Siguiente partido sin bonus").
+  - **Cierre de cada etapa**, pensado para el que entra por primera vez (segunda tanda del 5/12): arriba lo que
+    sumaste, con **Compartir** y **Jugar de nuevo** al lado; después el desafío que sigue como tarjeta de
+    juego ("Desafío 2 de 3 · Puntos extra", **"¿Te acordás del resultado?"**, "Sumá hasta 4 puntos más",
+    cómo se suma, botón **Jugar** y "No me acuerdo: mostrame cómo terminó"; después lo mismo con los
+    goleadores) y abajo, aparte, **"Siguiente partido"** (antes "Siguiente partido sin bonus"). "No me
+    acuerdo" muestra el resultado ("Así terminó") y deja el desafío de los goleadores.
+  - **"Saltar partido" pide confirmación** ("¿Saltear este partido?" → Seguir jugando / Sí, saltear): Fede
+    lo tocó sin querer y pasaba de una al siguiente. Vale también para el juego completo.
 - **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede
   después de ver el preview de Vercel, antes de las semis del domingo 6/12.
 - Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la

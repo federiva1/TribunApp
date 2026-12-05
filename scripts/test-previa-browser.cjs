@@ -1,6 +1,6 @@
 // Recorre la previa de las semis en el navegador: los 4 partidos (el 11, el resultado y los goleadores),
 // la pantalla final con las dos semis, el link de cada semi según la hora y volver a jugar
-// (un partido o la previa entera).
+// (un partido o la previa entera), la confirmación de "Saltar partido" y "No me acuerdo" en el resultado.
 // Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-previa-browser.cjs
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -76,8 +76,15 @@ async function escribir(page, nombre) {
       const xi = i === 0 ? 'Sumaste 11 de 11 puntos' : '¡Once perfecto!';
       assert.match(await page.textContent('.completion h2'), new RegExp(xi));
       assert.equal(await page.locator('.points-breakdown, .perfect-badge').count(), 0);
-      assert.equal((await page.textContent('[data-bonus="result"]')).trim(), 'Resultado: sumá hasta 4 puntos más');
-      assert.equal(await page.textContent('[data-action="skip-bonuses"]'), i < previa.matches.length - 1 ? 'Siguiente partido →' : 'Ver tu previa →');
+      // El desafío que sigue, como tarjeta de juego: la pregunta, cuánto suma, Jugar y "No me acuerdo".
+      assert.match(await page.textContent('.previa-reto .eyebrow'), /Desafío 2 de 3/);
+      assert.equal(await page.textContent('.previa-reto h3'), '¿Te acordás del resultado?');
+      assert.equal(await page.textContent('.previa-reto-sum'), 'Sumá hasta 4 puntos más.');
+      assert.equal((await page.textContent('.previa-reto [data-bonus="result"]')).trim(), 'Jugar →');
+      assert.match(await page.textContent('.previa-reto [data-action="skip-result"]'), /No me acuerdo/);
+      // Compartir y Jugar de nuevo arriba, junto a lo que sumaste; seguir, aparte y abajo.
+      assert.equal(await page.locator('.previa-tools [data-action="share"], .previa-tools [data-previa-replay]').count(), 2);
+      assert.equal(await page.textContent('.previa-onward-row [data-action="skip-bonuses"]'), i < previa.matches.length - 1 ? 'Siguiente partido →' : 'Ver tu previa →');
       // Resultado exacto.
       await page.click('[data-bonus="result"]');
       await page.fill('input[name="home"]', String(m.homeGoals));
@@ -86,13 +93,17 @@ async function escribir(page, nombre) {
       await page.waitForSelector('.completion');
       assert.match(await page.textContent('.completion'), /¡Resultado exacto!\s*Sumaste 4 puntos más\./);
       // Goleadores (con el gol en contra de 2021 y el doblete de Colidio).
+      assert.match(await page.textContent('.previa-reto .eyebrow'), /Desafío 3 de 3/);
+      assert.equal(await page.textContent('.previa-reto h3'), '¿Te acordás quién hizo los goles?');
+      assert.equal(await page.locator('.previa-reto [data-action="skip-result"]').count(), 0);
       await page.click('[data-bonus="scorers"]');
       await page.waitForSelector('[data-goal]');
       for (const [k, name] of m.scorers.entries()) await page.click(`[data-goal="${m.scorerTeams[k]}|${name}"]`);
       await page.click('[data-action="confirm-scorers"]');
       await page.waitForSelector('.completion');
       assert.equal(await page.textContent('.completion h2'), `Acertaste ${m.scorers.length} de ${m.scorers.length} goles`);
-      await page.click('[data-action="next"]');
+      assert.equal(await page.locator('.previa-reto').count(), 0);
+      await page.click('.previa-onward-row [data-action="next"]');
       if (i < previa.matches.length - 1) await page.waitForSelector('.previa-back');
     }
     await page.waitForSelector('.previa-end');
@@ -136,7 +147,39 @@ async function escribir(page, nombre) {
     assert.deepEqual(errors, []);
     await page.close();
 
-    // 2) Durante y después de cada semi, el link cambia (la landing decide qué mostrar).
+    // 2) "Saltar partido" pide confirmación; "No me acuerdo" muestra cómo terminó y deja el desafío de los goleadores.
+    {
+      const { page, errors } = await abrir(browser, { width: 390, height: 844 }, '2026-12-05T15:00:00Z');
+      const [a, b] = previa.matches, club = (m) => m[m.homeSlug === m.previa.club ? 'home' : 'away'];
+      await page.click(`[data-previa-play="${a.id}"]`);
+      await page.waitForSelector('.pitch');
+      await escribir(page, a[(a.homeSlug === a.previa.club ? 'home' : 'away') + 'XI'][0].name);
+      await page.click('.game-actions [data-action="next"]');
+      await page.waitForSelector('#skip-dialog[open]');
+      assert.match(await page.textContent('#skip-dialog h2'), /¿Saltear este partido\?/);
+      await page.click('#skip-dialog [value="stay"]');
+      await page.waitForSelector('#skip-dialog', { state: 'detached' });
+      assert.match(await page.textContent('.pitch-head h2'), new RegExp(club(a)));
+      assert.match(await page.textContent('.play-bar .counter'), /^1 \/ 11/);
+      await page.click('.game-actions [data-action="next"]');
+      await page.waitForSelector('#skip-dialog[open]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#skip-dialog', { state: 'detached' });
+      assert.match(await page.textContent('.pitch-head h2'), new RegExp(club(a)), 'Escape no saltea');
+      await page.click('.game-actions [data-action="next"]');
+      await page.click('#skip-dialog [value="skip"]');
+      await page.waitForFunction((name) => document.querySelector('.pitch-head h2')?.textContent.includes(name), club(b));
+      await jugarOnce(page, b);
+      await page.click('.previa-reto [data-action="skip-result"]');
+      await page.waitForSelector('.previa-reto [data-bonus="scorers"]');
+      assert.equal(await page.textContent('.completion h2'), 'Así terminó');
+      assert.match(await page.textContent('.completion .previa-sumaste'), new RegExp(`${b.home} ${b.score} ${b.away}`));
+      assert.match(await page.textContent('.score-value'), new RegExp(b.score));
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+
+    // 3) Durante y después de cada semi, el link cambia (la landing decide qué mostrar).
     const vivo = await abrir(browser, { width: 1280, height: 860 }, '2026-12-06T22:30:00Z');
     const textos = await vivo.page.$$eval('.previa-domingo .previa-cta', as => as.map(a => a.textContent.trim()));
     assert.deepEqual(textos, ['Seguilo en vivo →', 'Armá tu Central o tu Boca →']);
@@ -146,7 +189,7 @@ async function escribir(page, nombre) {
     assert.deepEqual(links, ['puntuar.html?p=river-independiente&modo=puntuar', 'puntuar.html?p=central-boca&modo=puntuar']);
     await despues.page.close();
 
-    // 3) Pantalla angosta: nada se sale de la página.
+    // 4) Pantalla angosta: nada se sale de la página.
     for (const width of [320, 360]) {
       const angosta = await abrir(browser, { width, height: 740 }, '2026-12-05T15:00:00Z');
       const ancho = await angosta.page.evaluate(() => document.documentElement.scrollWidth);
