@@ -43,6 +43,8 @@ Lo que puede hacer un hincha:
 - Web (mobile-first: la mayoría entra desde el celular).
 - X: **@tribunAppFutbol** — placas de previa, formaciones confirmadas y final del partido.
   Hoy se publican a mano (no hay credenciales de X cargadas en ningún lado).
+- Instagram y TikTok: sin cuenta confirmada en este documento. La promo de la previa (sección 4, "Promo de la
+  previa") tiene los textos para ambas, pero hay que confirmar las cuentas antes de publicar.
 
 ---
 
@@ -100,9 +102,10 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
+| `index.html` | `/` | Home: arriba las **semis** (mientras falte jugar alguna, con "Armá tu formación" de cada una) y el banner de la **previa** (`previa.html`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
+| `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
 | `fixture.html` | — | Fixture por fecha (liga) y por ronda (copas), con marcador en vivo y pestañas por partido |
 | `estadisticas.html?p={id}` | — | Ficha completa de un partido: **Estadísticas / Formaciones / Tabla** |
 | `estadisticas-torneo.html` | — | Landing de estadísticas: goleadores/asistidores del torneo + grilla de los 30 clubes |
@@ -168,6 +171,102 @@ Por cada partido, según el momento:
   **corregido** con los partidos terminados que la API todavía no contó (`js/standings-fix.js`).
 - Promedios usa totales históricos 2024-2025 fijos (`PROMEDIO_HIST`, **recalcular en 2027**).
 - **Tabla xG** ("tabla moral"): cada partido se define por la parte entera del xG de cada equipo. **Fuera de la web desde el 2026-10-11** (pedido de Fede); el archivo se sigue generando.
+
+### Previa (`/previa`)
+- Mientras se esperan las semis: **¿te acordás del 11?** de 4 partidos — River 2-0 Independiente (2025) y
+  River 1-3 Independiente (2009) en el Monumental; Central 1-0 Boca (2019) y Central 1-2 Boca (2021) en el
+  Gigante. En cada uno se adivina el once del que ganó; después, resultado y goleadores (bonus).
+- Al terminar cada partido aparece la semi de ese partido con el botón **"Armá tu River o tu Independiente"**
+  (o Central/Boca), que va a la landing `/armar/…`: antes del partido lleva a la formación, en vivo a la
+  ficha y después a los puntajes (el texto del botón cambia solo con la hora, que sale de `liga.json`).
+  Al terminar los cuatro, una pantalla final con el puntaje y las dos semis.
+- Sin nombre del juego por ahora (decisión de Fede: "más adelante se lo ponemos"), siempre con el número
+  de camiseta a la vista y con **"Jugar de nuevo"** en cada partido jugado (y "Jugar todo de nuevo" al final),
+  que borra lo jugado en ese partido y lo arranca de cero. El título "Mientras esperás, jugá con nosotros"
+  ocupa todo el ancho de la tarjeta.
+- Dentro del partido (correcciones de Fede del 5/12, "está todo un poco sobreinformado"):
+  - Arriba solo el botón **"← Volver a la previa"**, sin el título de la colección.
+  - **Pistas**: se ven en la misma cajita donde se escribe el apellido (las letras y si todavía suma), no en
+    un cartel encima de la cancha; el botón pasa a "Otra pista" y "Mostrar". Esto vale también para el
+    juego completo de `login` cuando se junten las ramas.
+  - Al terminar cada etapa, una sola frase: **"Sumaste 8 de 11 puntos"** (o "¡Once perfecto!"),
+    "¡Resultado exacto! Sumaste 4 puntos más", "Acertaste 2 de 3 goles". Sin desglose ni total.
+  - **Cierre de cada etapa**, pensado para el que entra por primera vez (correcciones del 5/12): arriba lo que
+    sumaste; después el desafío que sigue como tarjeta de juego ("Desafío 2 de 3 · Puntos extra",
+    **"¿Te acordás del resultado?"**, "Sumá hasta 4 puntos más", botón **Jugar** y "No me acuerdo:
+    mostrame cómo terminó"; después lo mismo con los goleadores) y abajo, aparte, **"Siguiente partido"**
+    (antes "Siguiente partido sin bonus"). "No me acuerdo" muestra el resultado ("Así terminó") y deja el
+    desafío de los goleadores. **Sin Compartir** (ni en el cierre ni en la pantalla final: sin login no
+    suma) y sin "Jugar de nuevo" en el cierre (queda en la tarjeta de cada partido de la previa); sin la
+    línea de cómo se suma.
+  - **Gol en contra**: el autor figura en **su** equipo (Torrent, entre los que ingresaron de Central en
+    el 1-2 de 2021), no del lado del que lo festejó, que era una ayuda obvia. Es la misma convención que
+    las campañas de la rama `login` (`ownGoal` en el evento); al revelar se ve "⚽ e/c" y "Torrent (e/c)".
+  - **"Saltar partido" pide confirmación** ("¿Saltear este partido?" → Seguir jugando / Sí, saltear): Fede
+    lo tocó sin querer y pasaba de una al siguiente. Vale también para el juego completo.
+- **Fecha a la vista** (pedido de Fede del 5/12: "no se ve mucho la fecha", y es clave): cada partido de la lista
+  muestra un bloque con el día de la semana, la fecha larga y el torneo con la fecha ("SÁBADO · 8 DE FEBRERO DE
+  2025 · Apertura 2025 · Fecha 4 · Más Monumental"); dentro del partido, el mismo bloque arriba del marcador. Cada
+  semi lleva su fecha y hora en la cabecera de su grupo y en la tarjeta de la semi ("DOMINGO 6/12 · 22:00").
+- **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede
+  después de ver el preview de Vercel, antes de las semis del domingo 6/12.
+- Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la
+  biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
+  `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.
+  Pruebas: `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs`.
+
+### Promo de la previa (redes) — preparada, sin publicar
+
+Estado (2026-12-05): **texto y guion del video listos, nada publicado.** Lo publica Fede a mano; ninguna
+sesión tiene acceso a esas cuentas.
+
+**Antes de publicar, tres condiciones:**
+1. **PR #400 mergeado a `master`**: `www.tribunapp.com.ar/previa` hoy solo existe en el preview. Un post con
+   ese link antes del merge lleva a un 404 en producción.
+2. **Video grabado** (ver abajo) y revisado.
+3. **OK de Fede** sobre el texto.
+Horario: sábado a la noche o domingo temprano, antes de las 19:00 (River–Independiente, domingo 6/12).
+
+**Gancho:** "¿Te acordás del 11 que ganó?"
+
+**Reglas del copy:** no decir "Futbolero" (el juego todavía no tiene nombre; hablar de "la previa" o "el
+juego de los 11"); no prometer compartir resultados (el juego ya no tiene "Compartir"); no spoilear el gol en
+contra; no inventar datos de los partidos más allá de los de la previa.
+
+**X (@tribunAppFutbol), un post con el link al final:**
+> ¿Te acordás del 11 que ganó la última vez en la cancha donde se juega la semi? 🔵🟡⚪
+> Armalo de memoria, sumá puntos y llegá al domingo con tu formación lista. River–Independiente y Central–Boca.
+> www.tribunapp.com.ar/previa
+> @tribunAppFutbol
+
+**Instagram (Reel; caption, el link va en la bio porque los links en captions no son clickeables):**
+> ¿Te acordás del 11 que ganó? 👀
+> River–Independiente y Central–Boca se juegan el domingo. Antes, calentá con 4 partidos: adivinás el once de
+> memoria, sumás puntos y armás tu formación para la semi.
+> Link en la bio 👆
+> #Semifinales #LigaProfesional #RiverIndependiente #CentralBoca #TribunApp
+
+En Stories: el mismo clip con el sticker de link a `/previa`.
+
+**TikTok (caption):**
+> ¿Te acordás del 11 que ganó? Calentá para las semis 🏟️
+> #semifinales #riverplate #independiente #rosariocentral #boca #futbolargentino #ligaprofesional
+
+**Video (idea, sin grabar):** un clip corto de **15–20 s, vertical 9:16**, grabado en tamaño celular (390×844)
+sobre el juego real. Sirve para TikTok, Reels, Stories y también para X. Se usa video porque la mecánica (adivinar
+el 11 y ver cómo suma) no se entiende en una imagen fija.
+- **0–3 s:** texto grande "¿Te acordás del 11 que ganó?" sobre la cancha.
+- **3–10 s:** se escribe un apellido en la caja del jugador; aparece "✔ suma 1 punto" y el contador sube.
+- **10–14 s:** la tarjeta "Sumaste 8 de 11" y el desafío de goleadores. El gol en contra no se muestra.
+- **14–18 s:** las dos semis con horario ("Domingo 6/12 · 19:00" y "22:00") y el botón "Armá tu formación".
+- **18–20 s:** cierre con el link. Subtítulos en pantalla (mucha gente lo mira sin sonido); música solo en TikTok.
+
+**Cómo grabarlo (propuesta, no hecha):** Playwright en tamaño celular sobre el server local, con `previa.html`
+(esa página no depende de los rewrites de Vercel, así que el server local sirve). Los subtítulos se agregan
+después al exportar. Antes de grabar, confirmar que no aparezca el nombre del juego ni el gol en contra.
+
+**Cuentas:** X está documentada arriba. Instagram y TikTok no tienen cuenta confirmada en este documento;
+confirmar antes de publicar.
 
 ### Ayuda e idioma
 - Íconos de ayuda por sección (`data-help`, `js/ui-help.js`).
@@ -362,6 +461,8 @@ Configuración del entorno (ícono de nube → engranaje):
 |---|---|---|
 | `master` | Producción | Fuente de verdad |
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
+| `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
+| `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | PR #400 abierto, se mergea con el OK de Fede antes del 6/12 |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |
@@ -397,6 +498,8 @@ Configuración del entorno (ícono de nube → engranaje):
 | Esa etapa | Landing `/armar` y `/puntuar`, pestañas del fixture, "+ Crear", equipos de la gente, agrupado por partido real en Est. TribunApp, colores de copa, reapertura manual de puntajes |
 | **18/9** | Cuenta recuperada. PR #137 vuelca producción al repo; **Actions queda apagado**, crons comentados. Desde ahí se publica con push a `master` |
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
+| **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego pensada para salir en producción (sale cuando se mergee), sin nombre todavía |
+| **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
@@ -441,6 +544,12 @@ Configuración del entorno (ícono de nube → engranaje):
   cuando esté el video.
 - **Pizarra táctica**: definir si pasa a producción.
 - **`FLUJO.md`**: reescribirlo o archivarlo (hoy es histórico).
+- **Previa de las semis**: mergear el PR #400 con el OK de Fede antes del domingo 6/12. El banner de la
+  previa y las semis arriba del home ya están en el PR (commit `8f5f1b7`); se ocultan solos cuando las dos
+  semis terminan. Falta definir qué se hace con la página `/previa` después de las semis.
+- **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
+  TikTok, y publicar después del merge del PR #400 y del OK de Fede.
+- **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
 

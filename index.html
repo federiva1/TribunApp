@@ -499,6 +499,61 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 #loading-state { text-align: center; padding: 60px 20px; }
 .loading-msg { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,0.25); }
+/* ===== SEMIS (arriba, mientras falte jugar alguna) + banner de la previa ===== */
+.semis-strip[hidden], .previa-banner[hidden] { display: none; }
+.semis-strip { margin: 0 auto 22px; max-width: 780px; }
+.semis-eye {
+  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 3px;
+  color: var(--gold); text-align: center; margin-bottom: 10px;
+}
+.semis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.semi-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 16px; border-radius: 12px; text-align: center;
+  background: rgba(245,197,24,0.06); border: 1px solid rgba(245,197,24,0.35);
+}
+.semi-meta {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(255,255,255,0.5);
+}
+.semi-when {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase; color: var(--gold);
+}
+.semi-teams { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.semi-escudo { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.semi-team { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; line-height: 1; color: #fff; }
+.semi-vs { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.4); }
+.semi-cta {
+  margin-top: 2px; padding: 9px 14px; border-radius: 8px; text-decoration: none;
+  background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.previa-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  max-width: 780px; margin: 0 auto 26px; padding: 12px 16px; border-radius: 12px;
+  text-decoration: none; color: #fff;
+  background: rgba(79,195,247,0.08); border: 1px solid rgba(79,195,247,0.4);
+  transition: background 0.2s, border-color 0.2s;
+}
+.previa-banner:hover { background: rgba(79,195,247,0.14); border-color: rgba(79,195,247,0.7); }
+.pb-txt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,0.72); }
+.pb-txt b {
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px;
+  letter-spacing: 1px; color: var(--arg-light);
+}
+.pb-cta {
+  flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--arg-light);
+}
+@media (max-width: 560px) {
+  .semis-grid { grid-template-columns: 1fr; }
+  .semi-teams { flex-wrap: nowrap; gap: 6px; }
+  .semi-escudo { width: 34px; height: 34px; }
+  .semi-team { font-size: 19px; }
+  .previa-banner { flex-direction: column; align-items: flex-start; }
+}
 </style>
 </head>
 <body>
@@ -539,6 +594,18 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="live-cards" id="live-cards"></div>
       <div class="live-ficha" id="live-ficha" hidden></div>
     </div>
+
+    <!-- Semis (mientras falte jugar alguna): arriba de todo, con el armar de cada una -->
+    <section class="semis-strip" id="semis-strip" hidden>
+      <div class="semis-eye">SEMIFINALES</div>
+      <div class="semis-grid" id="semis-grid"></div>
+    </section>
+
+    <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
+    <a class="previa-banner" id="previa-banner" href="previa.html" hidden>
+      <span class="pb-txt"><b>¿Te acordás del 11?</b>Jugá la previa de las semis: cuatro partidos para calentar.</span>
+      <span class="pb-cta">Jugar la previa →</span>
+    </a>
 
     <!-- toggle -->
     <div class="vista-toggle">
@@ -776,6 +843,68 @@ renderGrid(ZONA_B, 'zonaB-grid');
     document.getElementById('arg-sec').hidden = false;
     renderCopaGrid(copas.copaargentina, 'arg', 'arg-grid', 'arg-ronda');
   }
+})();
+
+// ── SEMIS: las dos semis arriba (con el armar de cada una) y el banner de la previa. Salen de
+// data/campanas/previa-semis-2026.json; el horario y el estado los toma de liga.json si ya trae el
+// partido (reprogramación o final). Cuando las dos se jugaron, se ocultan solas.
+(async () => {
+  const strip = document.getElementById('semis-strip');
+  const grid = document.getElementById('semis-grid');
+  const banner = document.getElementById('previa-banner');
+  if (!strip || !grid || !banner) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tz = 'America/Argentina/Buenos_Aires';
+  let semis = [], liga = [];
+  try {
+    const [prev, lg] = await Promise.all([
+      fetch(`data/campanas/previa-semis-2026.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+    ]);
+    semis = (prev && prev.previa && prev.previa.semis) || [];
+    liga = lg || [];
+  } catch (e) {}
+  if (!semis.length) return;
+
+  const par = (a, b) => [a, b].sort().join('|');
+  const ahora = Date.now();
+  const estado = semis.map(s => {
+    const lp = liga.find(p => p.fase && p.home && p.away && par(p.home.slug, p.away.slug) === par(s.home, s.away));
+    const utc = (lp && lp.status && lp.status.utcTime) || s.kickoff;
+    const kick = new Date(utc);
+    const finished = !!(lp && lp.status && lp.status.finished);
+    const st = finished ? 'post' : ahora < kick.getTime() ? 'pre' : ahora < kick.getTime() + 135 * 60000 ? 'vivo' : 'post';
+    return { s, st, kick };
+  });
+  if (estado.every(e => e.st === 'post')) return;   // las dos ya se jugaron: no ocupa lugar
+
+  // "Domingo 6/12 · 19:00 hs" (o "Hoy · 19:00 hs" si es el día de hoy)
+  const cuando = d => {
+    const hoy = d.toLocaleDateString('en-CA', { timeZone: tz }) === new Date().toLocaleDateString('en-CA', { timeZone: tz });
+    const hora = d.toLocaleTimeString('es-AR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+    const dia = d.toLocaleDateString('es-AR', { timeZone: tz, weekday: 'long' });
+    const fecha = `${d.toLocaleDateString('es-AR', { timeZone: tz, day: 'numeric' })}/${d.toLocaleDateString('es-AR', { timeZone: tz, month: 'numeric' })}`;
+    return `${hoy ? 'Hoy' : dia.charAt(0).toUpperCase() + dia.slice(1) + ' ' + fecha} · ${hora} hs`;
+  };
+
+  grid.innerHTML = estado.map(({ s, st, kick }) => {
+    // Mismo criterio que la tarjeta de la previa: antes, armar; en vivo, seguirlo; después, puntuar.
+    const label = st === 'pre' ? 'Armá tu formación' : st === 'vivo' ? 'Seguilo en vivo' : 'Puntuá a los jugadores';
+    const modo = st === 'post' ? 'puntuar' : 'armar';
+    const cuandoTxt = st === 'vivo' ? 'En juego' : st === 'post' ? 'Terminó' : cuando(kick);
+    return `<article class="semi-card">` +
+      `<span class="semi-meta">Semifinal · ${esc(s.stadium)}</span>` +
+      `<p class="semi-when">${esc(cuandoTxt)}</p>` +
+      `<div class="semi-teams">` +
+        `<img class="semi-escudo" src="escudos/${esc(s.home)}.png" alt="${esc(s.homeName)}" onerror="this.style.opacity=0.3">` +
+        `<span class="semi-team">${esc(s.homeName)}</span><span class="semi-vs">vs</span><span class="semi-team">${esc(s.awayName)}</span>` +
+        `<img class="semi-escudo" src="escudos/${esc(s.away)}.png" alt="${esc(s.awayName)}" onerror="this.style.opacity=0.3">` +
+      `</div>` +
+      `<a class="semi-cta" href="puntuar.html?p=${encodeURIComponent(s.armar)}&modo=${modo}">${label} →</a>` +
+      `</article>`;
+  }).join('');
+  strip.hidden = false;
+  banner.hidden = false;
 })();
 
 // ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──
