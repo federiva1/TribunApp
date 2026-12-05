@@ -208,8 +208,8 @@ Por cada partido, según el momento:
   muestra un bloque con el día de la semana, la fecha larga y el torneo con la fecha ("SÁBADO · 8 DE FEBRERO DE
   2025 · Apertura 2025 · Fecha 4 · Más Monumental"); dentro del partido, el mismo bloque arriba del marcador. Cada
   semi lleva su fecha y hora en la cabecera de su grupo y en la tarjeta de la semi ("DOMINGO 6/12 · 22:00").
-- **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede
-  después de ver el preview de Vercel, antes de las semis del domingo 6/12.
+- **Estado**: en producción desde el 2026-12-05 (PR #400, squash a `master`, con el OK de Fede después de
+  ver el preview de Vercel). La rama `claude/previa-semis` queda como histórico.
 - Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la
   biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
   `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.
@@ -221,8 +221,8 @@ Estado (2026-12-05): **texto y guion del video listos, nada publicado.** Lo publ
 sesión tiene acceso a esas cuentas.
 
 **Antes de publicar, tres condiciones:**
-1. **PR #400 mergeado a `master`**: `www.tribunapp.com.ar/previa` hoy solo existe en el preview. Un post con
-   ese link antes del merge lleva a un 404 en producción.
+1. ~~**PR #400 mergeado a `master`**~~ — hecho el 2026-12-05: `www.tribunapp.com.ar/previa` ya está en
+   producción.
 2. **Video grabado** (ver abajo) y revisado.
 3. **OK de Fede** sobre el texto.
 Horario: sábado a la noche o domingo temprano, antes de las 19:00 (River–Independiente, domingo 6/12).
@@ -462,7 +462,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | `master` | Producción | Fuente de verdad |
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
 | `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
-| `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | PR #400 abierto, se mergea con el OK de Fede antes del 6/12 |
+| `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | Mergeada a `master` el 2026-12-05 (PR #400, squash); queda como histórico |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |
@@ -498,7 +498,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | Esa etapa | Landing `/armar` y `/puntuar`, pestañas del fixture, "+ Crear", equipos de la gente, agrupado por partido real en Est. TribunApp, colores de copa, reapertura manual de puntajes |
 | **18/9** | Cuenta recuperada. PR #137 vuelca producción al repo; **Actions queda apagado**, crons comentados. Desde ahí se publica con push a `master` |
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
-| **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego pensada para salir en producción (sale cuando se mergee), sin nombre todavía |
+| **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego que sale en producción (merge del PR #400 el mismo 5/12), sin nombre todavía |
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
@@ -544,11 +544,11 @@ Configuración del entorno (ícono de nube → engranaje):
   cuando esté el video.
 - **Pizarra táctica**: definir si pasa a producción.
 - **`FLUJO.md`**: reescribirlo o archivarlo (hoy es histórico).
-- **Previa de las semis**: mergear el PR #400 con el OK de Fede antes del domingo 6/12. El banner de la
-  previa y las semis arriba del home ya están en el PR (commit `8f5f1b7`); se ocultan solos cuando las dos
-  semis terminan. Falta definir qué se hace con la página `/previa` después de las semis.
+- **Previa de las semis**: ya en producción (PR #400, 2026-12-05), con el banner y las semis arriba del home,
+  que se ocultan solos cuando las dos semis terminan. Falta definir qué se hace con la página `/previa`
+  después de las semis.
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
-  TikTok, y publicar después del merge del PR #400 y del OK de Fede.
+  TikTok, y publicar con el OK de Fede (el link `/previa` ya funciona en producción).
 - **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
