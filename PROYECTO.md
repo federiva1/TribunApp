@@ -103,7 +103,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 | `index.html` | `/` | Home: tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
-| `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego Futbolero acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
+| `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
 | `fixture.html` | — | Fixture por fecha (liga) y por ronda (copas), con marcador en vivo y pestañas por partido |
 | `estadisticas.html?p={id}` | — | Ficha completa de un partido: **Estadísticas / Formaciones / Tabla** |
 | `estadisticas-torneo.html` | — | Landing de estadísticas: goleadores/asistidores del torneo + grilla de los 30 clubes |
@@ -180,7 +180,19 @@ Por cada partido, según el momento:
   Al terminar los cuatro, una pantalla final con el puntaje y las dos semis.
 - Sin nombre del juego por ahora (decisión de Fede: "más adelante se lo ponemos"), siempre con el número
   de camiseta a la vista y con **"Jugar de nuevo"** en cada partido jugado (y "Jugar todo de nuevo" al final),
-  que borra lo jugado en ese partido y lo arranca de cero.
+  que borra lo jugado en ese partido y lo arranca de cero. El título "Mientras esperás, jugá con nosotros"
+  ocupa todo el ancho de la tarjeta.
+- Dentro del partido (correcciones de Fede del 5/12, "está todo un poco sobreinformado"):
+  - Arriba solo el botón **"← Volver a la previa"**, sin el título de la colección.
+  - **Pistas**: se ven en la misma cajita donde se escribe el apellido (las letras y si todavía suma), no en
+    un cartel encima de la cancha; el botón pasa a "Otra pista" y "Mostrar". Esto vale también para el
+    juego completo de `login` cuando se junten las ramas.
+  - Al terminar cada etapa, una sola frase: **"Sumaste 8 de 11 puntos"** (o "¡Once perfecto!"),
+    "¡Resultado exacto! Sumaste 4 puntos más", "Acertaste 2 de 3 goles". Sin desglose ni total.
+  - Los bonus dicen **"Resultado: sumá hasta 4 puntos más"** y "Goleadores: sumá hasta N puntos más"; el
+    botón para seguir dice **"Siguiente partido"** (antes "Siguiente partido sin bonus").
+- **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede
+  después de ver el preview de Vercel, antes de las semis del domingo 6/12.
 - Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la
   biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
   `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.
@@ -379,6 +391,8 @@ Configuración del entorno (ícono de nube → engranaje):
 |---|---|---|
 | `master` | Producción | Fuente de verdad |
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
+| `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
+| `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | PR #400 abierto, se mergea con el OK de Fede antes del 6/12 |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |
@@ -414,6 +428,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | Esa etapa | Landing `/armar` y `/puntuar`, pestañas del fixture, "+ Crear", equipos de la gente, agrupado por partido real en Est. TribunApp, colores de copa, reapertura manual de puntajes |
 | **18/9** | Cuenta recuperada. PR #137 vuelca producción al repo; **Actions queda apagado**, crons comentados. Desde ahí se publica con push a `master` |
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
+| **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego pensada para salir en producción (sale cuando se mergee), sin nombre todavía |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
@@ -458,6 +473,9 @@ Configuración del entorno (ícono de nube → engranaje):
   cuando esté el video.
 - **Pizarra táctica**: definir si pasa a producción.
 - **`FLUJO.md`**: reescribirlo o archivarlo (hoy es histórico).
+- **Previa de las semis**: mergear el PR #400 con el OK de Fede antes del domingo 6/12; definir si va un
+  banner en el home que lleve a `/previa` y qué se hace con la página después de las semis.
+- **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
 
