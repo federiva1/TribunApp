@@ -1,5 +1,6 @@
 // Recorre la previa de las semis en el navegador: los 4 partidos (el 11, el resultado y los goleadores),
-// la pantalla final con las dos semis y el link de cada semi según la hora.
+// la pantalla final con las dos semis, el link de cada semi según la hora y volver a jugar
+// (un partido o la previa entera).
 // Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-previa-browser.cjs
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -8,6 +9,8 @@ const BASE = process.env.BASE || 'http://127.0.0.1:3031';
 
 async function abrir(browser, viewport, now) {
   const page = await browser.newPage({ viewport });
+  // Aunque el perfil del juego tenga "sin número", en la previa los números se ven siempre.
+  await page.addInitScript(() => localStorage.setItem('tribunapp.futbolero.profile.v1', JSON.stringify({ numeros: false })));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route(/googletagmanager|fonts\.g/, r => r.abort());
@@ -15,6 +18,11 @@ async function abrir(browser, viewport, now) {
   await page.goto(`${BASE}/previa.html`);
   await page.waitForSelector('.previa-hero');
   return { page, errors };
+}
+async function jugarOnce(page, m) {
+  const side = m.homeSlug === m.previa.club ? 'home' : 'away';
+  for (const p of m[side + 'XI']) await escribir(page, p.name);
+  await page.waitForSelector('.completion');
 }
 async function escribir(page, nombre) {
   if (!(await page.isVisible('#guess-input'))) await page.click('.bar-search-btn');
@@ -31,12 +39,23 @@ async function escribir(page, nombre) {
     assert.deepEqual(ctas, [['Armá tu River o tu Independiente →', 'puntuar.html?p=river-independiente&modo=armar'],
       ['Armá tu Central o tu Boca →', 'puntuar.html?p=central-boca&modo=armar']]);
     assert.match(await page.textContent('.previa-block .eyebrow'), /Domingo 6\/12 · 19:00/);
+    // Sin el nombre del juego (todavía no tiene) y sin "(hasta 4)".
+    assert.doesNotMatch(await page.title(), /futbolero/i);
+    assert.doesNotMatch(await page.innerText('body'), /futbolero|hasta 4/i);
+    // El título llega de borde a borde: cada renglón mide lo mismo que la tarjeta.
+    const anchos = await page.$eval('.previa-title', t => [t.clientWidth, ...[...t.querySelectorAll('.fit-line')].map(l => l.getBoundingClientRect().width)]);
+    assert.equal(anchos.length, 3);
+    for (const w of anchos.slice(1)) assert.ok(Math.abs(w - anchos[0]) <= 2, `renglón de ${w}px en ${anchos[0]}px`);
     await page.click('.campaign-start [data-previa-play]');
     for (const [i, m] of previa.matches.entries()) {
       await page.waitForSelector('.pitch');
       const side = m.homeSlug === m.previa.club ? 'home' : 'away';
       assert.match(await page.textContent('.pitch-head h2'), new RegExp(m[side]), `${m.id}: el once de ${m[side]}`);
-      for (const p of m[side + 'XI']) await escribir(page, p.name);
+      // Siempre con número: ni el botón Número ni Con número / Sin número.
+      assert.equal(await page.locator('[data-numbers], .pitch-options').count(), 0);
+      await escribir(page, m[side + 'XI'][0].name);
+      assert.ok(await page.locator('.fig-num').count() > 0, `${m.id}: sin números`);
+      for (const p of m[side + 'XI'].slice(1)) await escribir(page, p.name);
       await page.waitForSelector('.completion');
       // Después de cada 11, la invitación a armar el equipo para la semi de ese partido.
       const semi = previa.previa.semis.find(s => s.id === m.previa.semi);
@@ -66,6 +85,36 @@ async function escribir(page, nombre) {
     await page.click('.section-bar [data-action="home"]');
     assert.equal(await page.locator('.previa-match.done').count(), 4);
     assert.match(await page.textContent('.campaign-start h2'), /Previa completa/);
+
+    // Jugar de nuevo un partido desde su tarjeta: arranca de cero (el 11 vacío y el resultado tapado).
+    const [m1] = previa.matches;
+    await page.click(`[data-previa-replay="${m1.id}"]`);
+    await page.waitForSelector('.play-bar');
+    assert.match(await page.textContent('.play-bar .counter'), /^0 \/ 11/);
+    assert.match(await page.textContent('.score-value'), /\? — \?/);
+    await page.click('.section-bar [data-action="home"]');
+    assert.equal(await page.locator('.previa-match.done').count(), 3);
+    assert.match(await page.textContent('.campaign-start h2'), /Seguí con la previa/);
+    // Lo vuelve a jugar y desde el cierre del partido lo rejuega otra vez.
+    await page.click(`[data-previa-play="${m1.id}"]`);
+    await jugarOnce(page, m1);
+    await page.click(`.completion [data-previa-replay="${m1.id}"]`);
+    await page.waitForSelector('.play-bar');
+    assert.match(await page.textContent('.play-bar .counter'), /^0 \/ 11/);
+    await jugarOnce(page, m1);
+    await page.click('.section-bar [data-action="home"]');
+    assert.equal(await page.locator('.previa-match.done').count(), 4);
+
+    // La previa entera de nuevo: pide confirmación y arranca por el primer partido.
+    await page.click('[data-action="previa-end"]');
+    await page.click('[data-action="previa-reset"]');
+    assert.match(await page.textContent('[data-action="previa-reset"]'), /¿Seguro\?/);
+    await page.click('[data-action="previa-reset"]');
+    await page.waitForSelector('.play-bar');
+    assert.match(await page.textContent('.pitch-head h2'), new RegExp(m1[m1.homeSlug === m1.previa.club ? 'home' : 'away']));
+    await page.click('.section-bar [data-action="home"]');
+    assert.equal(await page.locator('.previa-match.done').count(), 0);
+    assert.equal(await page.locator('[data-previa-replay]').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
 

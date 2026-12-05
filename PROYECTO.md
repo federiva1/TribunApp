@@ -178,6 +178,9 @@ Por cada partido, según el momento:
   (o Central/Boca), que va a la landing `/armar/…`: antes del partido lleva a la formación, en vivo a la
   ficha y después a los puntajes (el texto del botón cambia solo con la hora, que sale de `liga.json`).
   Al terminar los cuatro, una pantalla final con el puntaje y las dos semis.
+- Sin nombre del juego por ahora (decisión de Fede: "más adelante se lo ponemos"), siempre con el número
+  de camiseta a la vista y con **"Jugar de nuevo"** en cada partido jugado (y "Jugar todo de nuevo" al final),
+  que borra lo jugado en ese partido y lo arranca de cero.
 - Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la
   biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
   `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.

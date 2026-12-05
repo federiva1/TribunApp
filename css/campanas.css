@@ -1584,3 +1584,10 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .previa-semi-teams span { font-size:17px; letter-spacing:.5px; }
   .previa-semi-teams b { font-size:17px; }
 }
+/* El título de la previa a todo el ancho: cada renglón se escala por JS (fitPreviaTitle) hasta el borde. */
+.previa-hero-text { min-width:0; }
+.previa-title { margin:12px 0 16px; line-height:.95; }
+.previa-title .fit-line { color:inherit; display:block; width:max-content; white-space:nowrap; letter-spacing:.01em; }
+.previa-title .fit-line + .fit-line { color:var(--celeste); }
+.previa-match-actions { margin-top:auto; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.previa-match .previa-match-actions button { margin-top:0; }

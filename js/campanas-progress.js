@@ -80,6 +80,16 @@
         }
         return next;
       },
+      // Borra lo jugado en esos partidos (el 11, el resultado y los goleadores) para volver a jugarlos de cero.
+      reset(collectionId, matchIds) {
+        const ids = new Set(matchIds);
+        entries = entries.filter((entry) => entry.collectionId !== collectionId || !ids.has(entry.matchId));
+        try {
+          storage.setItem(KEY, JSON.stringify({ schemaVersion: 1, updatedAt: new Date().toISOString(), entries }));
+        } catch (error) {
+          onError(error);
+        }
+      },
     };
   }
   const ACTIVITY_KEY = "tribunapp.futbolero.activity.v1";
