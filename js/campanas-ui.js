@@ -252,19 +252,33 @@
   }
   // La tarjeta de una semi con el link a la landing del partido (/armar/…): antes, armar el equipo; en vivo,
   // la ficha; después, los puntajes (puntuar.html decide qué mostrar según el estado del partido).
+  // La fecha real del partido: día, fecha completa y torneo con el número de fecha. Es la pista que ubica el 11,
+  // así que va con peso tanto en la tarjeta como arriba del marcador.
+  function fechaPartido(match) {
+    const tz = "America/Argentina/Buenos_Aires", date = new Date(match.dateISO);
+    if (Number.isNaN(date.getTime())) return { dia: "", fecha: match.date, torneo: match.zone || "" };
+    const dia = date.toLocaleDateString("es-AR", { timeZone: tz, weekday: "long" });
+    return { dia: dia.charAt(0).toUpperCase() + dia.slice(1),
+      fecha: date.toLocaleDateString("es-AR", { timeZone: tz, day: "numeric", month: "long", year: "numeric" }),
+      torneo: match.zone || "" };
+  }
+  const fechaBloque = (match) => {
+    const f = fechaPartido(match);
+    return `<div class="fecha-partido">${f.dia ? `<span class="fecha-partido-dia">${escape(f.dia)}</span>` : ""}<b class="fecha-partido-dato">${escape(f.fecha)}</b><span class="fecha-partido-torneo">${escape(f.torneo)}${match.stadium ? ` · ${escape(match.stadium)}` : ""}</span></div>`;
+  };
   function semiCard(semi, lead = "SEMIFINAL") {
     const state = semiState(semi), live = semiLive(semi);
     const score = state !== "pre" && live && live.home_score != null ? `${live.home_score} — ${live.away_score}` : "vs";
     const label = state === "pre" ? `Armá tu ${semi.homeName} o tu ${semi.awayName} →` : state === "vivo" ? "Seguilo en vivo →" : "Puntuá a los jugadores →";
     const href = `puntuar.html?p=${encodeURIComponent(semi.armar)}&modo=${state === "post" ? "puntuar" : "armar"}`;
-    return `<article class="previa-semi"><span class="eyebrow">${escape(lead)} · ${escape(state === "vivo" ? "En juego" : state === "post" ? "Terminó" : semiWhen(semi))}</span><div class="previa-semi-teams">${crest(semi.home, semi.homeName)}<span>${escape(semi.homeName)}</span><b>${escape(score)}</b><span>${escape(semi.awayName)}</span>${crest(semi.away, semi.awayName)}</div><p class="muted">${escape(semi.stadium)}</p><a class="primary previa-cta" href="${escape(href)}">${escape(label)}</a></article>`;
+    return `<article class="previa-semi"><span class="eyebrow">${escape(lead)}</span><p class="previa-semi-when">${escape(state === "vivo" ? "En juego" : state === "post" ? "Terminó" : semiWhen(semi))}</p><div class="previa-semi-teams">${crest(semi.home, semi.homeName)}<span>${escape(semi.homeName)}</span><b>${escape(score)}</b><span>${escape(semi.awayName)}</span>${crest(semi.away, semi.awayName)}</div><p class="muted">${escape(semi.stadium)}</p><a class="primary previa-cta" href="${escape(href)}">${escape(label)}</a></article>`;
   }
   function previaMatchCard(match, index, entries) {
     const club = previaClub(match), side = match.homeSlug === club ? "home" : "away";
     const mine = entries.filter(e => e.matchId === match.id), formed = mine.some(e => e.mode === "formation");
     const points = C.progressForClub(mine, club).reduce((n, e) => n + Math.max(0, e.bestScore), 0);
     const next = formed ? C.pendingModes(match, mine, mine)[0] : "formation";
-    return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${String(index + 1).padStart(2, "0")} · ${escape(match.previa.titulo)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${C.resultRevealed(match, mine) ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3><p class="muted">${escape(match.date)} · ${escape(match.stadium)}</p><p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
+    return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${String(index + 1).padStart(2, "0")} · ${escape(match.previa.titulo)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${C.resultRevealed(match, mine) ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
   }
   function previaSemis() {
     const semis = data.previa?.semis || [], before = semis.every(semi => semiState(semi) === "pre");
@@ -276,7 +290,7 @@
     const next = stats.remaining[0];
     app.innerHTML = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">PREVIA DE LAS SEMIS</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1><p>${escape(data.description)}</p><div class="hero-tags"><span class="tag">${data.matches.length} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${semis.map(semi => `<div class="previa-vs">${crest(semi.home, semi.homeName)}<b>vs</b>${crest(semi.away, semi.awayName)}</div>`).join("")}</div></section>
       <section class="campaign-start"><div><span class="eyebrow">${stats.done ? `${stats.done} DE ${stats.total} PARTIDOS · ${stats.score} PTS` : "UN PARTIDO, PASO A PASO"}</span><h2>${stats.complete ? "Previa completa" : stats.done ? "Seguí con la previa" : "¿Te acordás del 11?"}</h2><p class="muted">Escribí los apellidos del once: 1 punto por jugador. Después, el resultado y los goleadores suman extra.</p></div><div class="campaign-start-actions">${stats.complete ? '<button class="primary" data-action="previa-end">Ver tu previa →</button>' : `<button class="primary" data-previa-play="${escape(next.id)}">${stats.done ? "Siguiente partido" : "Empezar"} →</button>`}</div></section>
-      ${semis.map(semi => `<section class="previa-block" aria-label="${escape(semi.homeName)} vs ${escape(semi.awayName)}"><div class="club-picker"><div><span class="eyebrow">SEMIFINAL · ${escape(semiWhen(semi))} · ${escape(semi.stadium)}</span><h2>${escape(semi.homeName)} vs ${escape(semi.awayName)}</h2></div></div><div class="previa-grid">${data.matches.map((match, index) => match.previa?.semi === semi.id ? previaMatchCard(match, index, entries) : "").join("")}</div></section>`).join("")}
+      ${semis.map(semi => `<section class="previa-block" aria-label="${escape(semi.homeName)} vs ${escape(semi.awayName)}"><div class="club-picker"><div><span class="eyebrow">SEMIFINAL · ${escape(semi.stadium)}</span><h2>${escape(semi.homeName)} vs ${escape(semi.awayName)}</h2><p class="previa-semi-when">${escape(semiWhen(semi))}</p></div></div><div class="previa-grid">${data.matches.map((match, index) => match.previa?.semi === semi.id ? previaMatchCard(match, index, entries) : "").join("")}</div></section>`).join("")}
       ${previaSemis()}${localNote}`;
     fitPreviaTitle();
   }
@@ -606,7 +620,7 @@
     // En el 11, el marcador va al costado de la cancha en pantallas anchas (.play-info). La descripción del juego
     // no se muestra: queda detrás del botón "?".
     const rulesFold = round.mode === "formation";
-    const board = `<section class="match-board" aria-label="Partido"><div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div><p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p></section>`;
+    const board = `<section class="match-board" aria-label="Partido">${PREVIA ? fechaBloque(match) : ""}<div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div>${PREVIA ? "" : `<p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p>`}</section>`;
     const rulesBlock = `<p class="rules-strip${rulesFold && !round.rulesOpen ? " folded" : ""}" id="rules-strip">${rules}</p>`;
     app.innerHTML = `<div class="section-bar game-bar${PREVIA ? " previa-game-bar" : ""}">${PREVIA ? '<button class="previa-back" data-action="home"><span class="previa-back-arrow" aria-hidden="true">←</span>Volver a la previa</button>' : `<button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div>`}<div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links">${PREVIA ? "" : '<button class="back" data-action="archive">Mi archivo ↗</button>'}${profileNav()}</div></div>
       ${docked ? "" : board + (PREVIA && round.completed ? "" : rulesBlock)}

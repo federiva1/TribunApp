@@ -202,6 +202,10 @@ Por cada partido, según el momento:
     las campañas de la rama `login` (`ownGoal` en el evento); al revelar se ve "⚽ e/c" y "Torrent (e/c)".
   - **"Saltar partido" pide confirmación** ("¿Saltear este partido?" → Seguir jugando / Sí, saltear): Fede
     lo tocó sin querer y pasaba de una al siguiente. Vale también para el juego completo.
+- **Fecha a la vista** (pedido de Fede del 5/12: "no se ve mucho la fecha", y es clave): cada partido de la lista
+  muestra un bloque con el día de la semana, la fecha larga y el torneo con la fecha ("SÁBADO · 8 DE FEBRERO DE
+  2025 · Apertura 2025 · Fecha 4 · Más Monumental"); dentro del partido, el mismo bloque arriba del marcador. Cada
+  semi lleva su fecha y hora en la cabecera de su grupo y en la tarjeta de la semi ("DOMINGO 6/12 · 22:00").
 - **Estado**: en la rama `claude/previa-semis`, PR #400 a `master`. Se mergea solo con el OK de Fede
   después de ver el preview de Vercel, antes de las semis del domingo 6/12.
 - Es el mismo juego de la rama `login` (`js/campanas-ui.js` en modo `window.FUTBOLERO_PREVIA`), sin la

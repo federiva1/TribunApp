@@ -1634,3 +1634,17 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .confirm-dialog p { color:#c2cbbc; font-size:15px; line-height:1.5; }
 .confirm-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:20px; }
 .confirm-actions button { flex:1 1 150px; }
+/* La fecha del partido, que se vea de un vistazo (pedido de Fede, 5/12): es la pista que ubica el 11.
+   En la tarjeta de cada partido y arriba del marcador dentro del partido (solo en la previa). */
+.fecha-partido { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:14px; padding:10px 14px; border-left:3px solid var(--gold); border-radius:0 8px 8px 0; background:rgba(245,197,24,.07); }
+.fecha-partido-dia { font-family:"Barlow Condensed", sans-serif; font-size:14px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+.fecha-partido-dato { font-family:"Bebas Neue", sans-serif; font-weight:400; font-size:30px; line-height:1; letter-spacing:.5px; color:#fff; }
+.fecha-partido-torneo { font-size:13px; color:#c9cfdd; }
+.match-board > .fecha-partido { align-items:center; text-align:center; margin:0 auto 12px; padding:10px 16px; border-left:0; border-top:3px solid var(--gold); border-radius:0 0 8px 8px; }
+.previa-semi-when { margin-top:6px; font-family:"Barlow Condensed", sans-serif; font-size:19px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); }
+.previa-block .previa-semi-when { margin-bottom:4px; }
+@media (max-width:420px) {
+  .fecha-partido-dato { font-size:26px; }
+  .fecha-partido-torneo { font-size:12px; }
+  .previa-semi-when { font-size:17px; }
+}

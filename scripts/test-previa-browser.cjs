@@ -38,7 +38,10 @@ async function escribir(page, nombre) {
     const ctas = await page.$$eval('.previa-domingo .previa-cta', as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
     assert.deepEqual(ctas, [['Armá tu River o tu Independiente →', 'puntuar.html?p=river-independiente&modo=armar'],
       ['Armá tu Central o tu Boca →', 'puntuar.html?p=central-boca&modo=armar']]);
-    assert.match(await page.textContent('.previa-block .eyebrow'), /Domingo 6\/12 · 19:00/);
+    assert.match(await page.textContent('.previa-block .previa-semi-when'), /Domingo 6\/12 · 19:00/);
+    // La fecha real del partido, con peso: en la tarjeta (el primero: River 2-0 Independiente, 8 de febrero de 2025).
+    assert.equal(await page.textContent('.previa-match .fecha-partido-dato'), '8 de febrero de 2025');
+    assert.equal(await page.textContent('.previa-match .fecha-partido-dia'), 'Sábado');
     // Sin el nombre del juego (todavía no tiene) y sin "(hasta 4)".
     assert.doesNotMatch(await page.title(), /futbolero/i);
     assert.doesNotMatch(await page.innerText('body'), /futbolero|hasta 4/i);
@@ -57,6 +60,9 @@ async function escribir(page, nombre) {
       assert.equal(await page.locator('.game-id').count(), 0);
       assert.match(await page.textContent('.previa-back'), /Volver a la previa/);
       if (i === 0) {
+        // Dentro del partido, la fecha arriba del marcador.
+        assert.equal(await page.textContent('.match-board .fecha-partido-dato'), '8 de febrero de 2025');
+        assert.match(await page.textContent('.match-board .fecha-partido-torneo'), /Apertura 2025 · Fecha 4/);
         // La pista se ve en la caja del jugador (letras + si suma), sin aviso encima de la cancha.
         await page.click('[data-select]');
         await page.click('.fig-pop [data-action="hint"]');
