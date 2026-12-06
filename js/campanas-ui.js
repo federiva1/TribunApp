@@ -241,16 +241,10 @@
     track("previa_jugar", { partido: id, club: scope });
     start(id);
   }
-  const semiOf = (match) => data.previa?.semis?.find(semi => semi.id === match.previa?.semi);
-  // Horario y estado de cada semi: de liga.json (si se reprograma, gana la API); sin él, lo del archivo.
+  // Horario de cada semi: de liga.json (si se reprograma, gana la API); sin él, lo del archivo.
+  // (Las tarjetas de las semis con "Armá tu…" se sacaron de la previa el 2026-12-06, pedido de Fede.)
   const semiLive = (semi) => ligaSemis[semi.id] || null;
   const semiKickoff = (semi) => new Date(semiLive(semi)?.status?.utcTime || semi.kickoff);
-  function semiState(semi) {
-    const live = semiLive(semi), kickoff = semiKickoff(semi).getTime(), now = Date.now();
-    if (live?.status?.finished) return "post";
-    if (!(now >= kickoff)) return "pre";
-    return now < kickoff + 135 * 60000 ? "vivo" : "post";
-  }
   function semiWhen(semi) {
     const tz = "America/Argentina/Buenos_Aires", date = semiKickoff(semi), day = (d) => d.toLocaleDateString("en-CA", { timeZone: tz });
     const hour = date.toLocaleTimeString("es-AR", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
@@ -258,8 +252,6 @@
     const weekday = part({ weekday: "long" });
     return `${day(new Date()) === day(date) ? "Hoy" : `${weekday.charAt(0).toUpperCase() + weekday.slice(1)} ${part({ day: "numeric" })}/${part({ month: "numeric" })}`} · ${hour}`;
   }
-  // La tarjeta de una semi con el link a la landing del partido (/armar/…): antes, armar el equipo; en vivo,
-  // la ficha; después, los puntajes (puntuar.html decide qué mostrar según el estado del partido).
   // La fecha real del partido: día, fecha completa y torneo con el número de fecha. Es la pista que ubica el 11,
   // así que va con peso tanto en la tarjeta como arriba del marcador.
   function fechaPartido(match) {
@@ -274,23 +266,12 @@
     const f = fechaPartido(match);
     return `<div class="fecha-partido">${f.dia ? `<span class="fecha-partido-dia">${escape(f.dia)}</span>` : ""}<b class="fecha-partido-dato">${escape(f.fecha)}</b><span class="fecha-partido-torneo">${escape(f.torneo)}${match.stadium ? ` · ${escape(match.stadium)}` : ""}</span></div>`;
   };
-  function semiCard(semi, lead = "SEMIFINAL") {
-    const state = semiState(semi), live = semiLive(semi);
-    const score = state !== "pre" && live && live.home_score != null ? `${live.home_score} — ${live.away_score}` : "vs";
-    const label = state === "pre" ? `Armá tu ${semi.homeName} o tu ${semi.awayName} →` : state === "vivo" ? "Seguilo en vivo →" : "Puntuá a los jugadores →";
-    const href = `puntuar.html?p=${encodeURIComponent(semi.armar)}&modo=${state === "post" ? "puntuar" : "armar"}`;
-    return `<article class="previa-semi"><span class="eyebrow">${escape(lead)}</span><p class="previa-semi-when">${escape(state === "vivo" ? "En juego" : state === "post" ? "Terminó" : semiWhen(semi))}</p><div class="previa-semi-teams">${crest(semi.home, semi.homeName)}<span>${escape(semi.homeName)}</span><b>${escape(score)}</b><span>${escape(semi.awayName)}</span>${crest(semi.away, semi.awayName)}</div><p class="muted">${escape(semi.stadium)}</p><a class="primary previa-cta" href="${escape(href)}" data-semi="${escape(semi.id)}" data-estado="${state}">${escape(label)}</a></article>`;
-  }
   function previaMatchCard(match, index, entries) {
     const club = previaClub(match), side = match.homeSlug === club ? "home" : "away";
     const mine = entries.filter(e => e.matchId === match.id), formed = mine.some(e => e.mode === "formation");
     const points = C.progressForClub(mine, club).reduce((n, e) => n + Math.max(0, e.bestScore), 0);
     const next = formed ? C.pendingModes(match, mine, mine)[0] : "formation";
     return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${String(index + 1).padStart(2, "0")} · ${escape(match.previa.titulo)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${C.resultRevealed(match, mine) ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
-  }
-  function previaSemis() {
-    const semis = data.previa?.semis || [], before = semis.every(semi => semiState(semi) === "pre");
-    return `<section class="previa-block previa-domingo" aria-label="Las semifinales"><div class="club-picker"><div><span class="eyebrow">${before ? "Y DESPUÉS, A LA CANCHA" : "LAS SEMIS"}</span><h2>${before ? "Armá tu equipo para las semis" : "Seguí las semis en TribunApp"}</h2></div></div><div class="previa-grid">${semis.map(semi => semiCard(semi)).join("")}</div></section>`;
   }
   function showPrevia() {
     round = null; view = "previa";
@@ -299,7 +280,7 @@
     app.innerHTML = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">PREVIA DE LAS SEMIS</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1><p>${escape(data.description)}</p><div class="hero-tags"><span class="tag">${data.matches.length} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${semis.map(semi => `<div class="previa-vs">${crest(semi.home, semi.homeName)}<b>vs</b>${crest(semi.away, semi.awayName)}</div>`).join("")}</div></section>
       <section class="campaign-start"><div><span class="eyebrow">${stats.done ? `${stats.done} DE ${stats.total} PARTIDOS · ${stats.score} PTS` : "UN PARTIDO, PASO A PASO"}</span><h2>${stats.complete ? "Previa completa" : stats.done ? "Seguí con la previa" : "¿Te acordás del 11?"}</h2><p class="muted">Escribí los apellidos del once: 1 punto por jugador. Después, el resultado y los goleadores suman extra.</p></div><div class="campaign-start-actions">${stats.complete ? '<button class="primary" data-action="previa-end">Ver tu previa →</button>' : `<button class="primary" data-previa-play="${escape(next.id)}">${stats.done ? "Siguiente partido" : "Empezar"} →</button>`}</div></section>
       ${semis.map(semi => `<section class="previa-block" aria-label="${escape(semi.homeName)} vs ${escape(semi.awayName)}"><div class="club-picker"><div><span class="eyebrow">SEMIFINAL · ${escape(semi.stadium)}</span><h2>${escape(semi.homeName)} vs ${escape(semi.awayName)}</h2><p class="previa-semi-when">${escape(semiWhen(semi))}</p></div></div><div class="previa-grid">${data.matches.map((match, index) => match.previa?.semi === semi.id ? previaMatchCard(match, index, entries) : "").join("")}</div></section>`).join("")}
-      ${previaSemis()}${localNote}`;
+      ${localNote}`;
     fitPreviaTitle();
   }
   // El título ocupa todo el ancho de la tarjeta: cada renglón con la letra que lo hace llegar justo al borde
@@ -319,7 +300,7 @@
     const stats = previaStatus();
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button></div>
       <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">PREVIA COMPLETA</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions"><button class="secondary" data-action="home">Ver los partidos</button><button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Se borran tus puntos" : "↺ Jugar todo de nuevo"}</button></div></section>
-      ${previaSemis()}${localNote}`;
+      ${localNote}`;
     if (!message) focusMain();
   }
   // Volver a jugar: se borra lo jugado en ese partido (o en todos) y arranca de cero.
@@ -511,8 +492,7 @@
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
       + `${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
       + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la previa.</p>` : ""}`
-      + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div>`
-      + `${semiOf(match) ? `<div class="previa-next">${semiCard(semiOf(match), "Y AHORA")}</div>` : ""}</section>`;
+      + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div></section>`;
   }
 
   // ---------- Cancha ----------
@@ -869,11 +849,6 @@
     updateUrl();
     showHome();
     document.getElementById("club-select").focus({ preventScroll: true });
-  });
-  // Toque en el link de una semi (armar / en vivo / puntuar), desde la lista de la previa o desde el cierre de un 11.
-  if (PREVIA) app.addEventListener("click", (event) => {
-    const link = event.target.closest("a.previa-cta");
-    if (link) track("previa_semi_click", { semi: link.dataset.semi, estado: link.dataset.estado, desde: link.closest(".previa-next") ? "cierre" : "lista" });
   });
   app.addEventListener("click", (event) => {
     const button = event.target.closest("button");

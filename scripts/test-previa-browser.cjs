@@ -38,9 +38,9 @@ async function escribir(page, nombre) {
   try {
     // 1) Los cuatro partidos, en el celular, antes de las semis.
     const { page, errors } = await abrir(browser, { width: 390, height: 844 }, '2026-12-05T15:00:00Z');
-    const ctas = await page.$$eval('.previa-domingo .previa-cta', as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
-    assert.deepEqual(ctas, [['Armá tu River o tu Independiente →', 'puntuar.html?p=river-independiente&modo=armar'],
-      ['Armá tu Central o tu Boca →', 'puntuar.html?p=central-boca&modo=armar']]);
+    // Sin las tarjetas de las semis con "Armá tu…" (se sacaron el 2026-12-06).
+    assert.equal(await page.locator('.previa-domingo, .previa-cta, .previa-next').count(), 0);
+    assert.doesNotMatch(await page.innerText('body'), /Armá tu/);
     assert.match(await page.textContent('.previa-block .previa-semi-when'), /Domingo 6\/12 · 19:00/);
     // La fecha real del partido, con peso: en la tarjeta (el primero: River 2-0 Independiente, 8 de febrero de 2025).
     assert.equal(await page.textContent('.previa-match .fecha-partido-dato'), '8 de febrero de 2025');
@@ -78,9 +78,8 @@ async function escribir(page, nombre) {
       assert.ok(await page.locator('.fig-num').count() > 0, `${m.id}: sin números`);
       for (const p of m[side + 'XI'].slice(1)) await escribir(page, p.name);
       await page.waitForSelector('.completion');
-      // Después de cada 11, la invitación a armar el equipo para la semi de ese partido.
-      const semi = previa.previa.semis.find(s => s.id === m.previa.semi);
-      assert.equal(await page.getAttribute('.previa-next .previa-cta', 'href'), `puntuar.html?p=${semi.armar}&modo=armar`);
+      // Después de cada 11, sin la invitación a armar el equipo para la semi (sacada el 2026-12-06).
+      assert.equal(await page.locator('.previa-next, .previa-cta').count(), 0);
       // Una frase clara, sin el desglose de puntos.
       const xi = i === 0 ? 'Sumaste 11 de 11 puntos' : '¡Once perfecto!';
       assert.match(await page.textContent('.completion h2'), new RegExp(xi));
@@ -130,11 +129,7 @@ async function escribir(page, nombre) {
     assert.deepEqual(etapas.slice(0, 3).map(e => e.etapa), ['once', 'resultado', 'goleadores']);
     const ultimo = previa.matches[previa.matches.length - 1];
     assert.deepEqual(await eventos(page, 'previa_completa'), [{ puntos: total - 4 - Math.min(4, ultimo.scorers.length) }]);
-    // El toque en el link de una semi también se cuenta (se frena la navegación para leerlo).
-    await page.$eval('.previa-domingo .previa-cta', a => a.addEventListener('click', e => e.preventDefault()));
-    await page.click('.previa-domingo .previa-cta');
-    assert.deepEqual(await eventos(page, 'previa_semi_click'), [{ semi: previa.previa.semis[0].id, estado: 'pre', desde: 'lista' }]);
-    assert.equal(await page.locator('.previa-domingo .previa-cta').count(), 2);
+    assert.equal(await page.locator('.previa-domingo, .previa-cta').count(), 0);
     assert.equal(await page.locator('[data-action="share-previa"]').count(), 0);
     // De vuelta en la previa: los 4 jugados, con su resultado.
     await page.click('.section-bar [data-action="home"]');
@@ -200,16 +195,6 @@ async function escribir(page, nombre) {
       assert.deepEqual(errors, []);
       await page.close();
     }
-
-    // 3) Durante y después de cada semi, el link cambia (la landing decide qué mostrar).
-    const vivo = await abrir(browser, { width: 1280, height: 860 }, '2026-12-06T22:30:00Z');
-    const textos = await vivo.page.$$eval('.previa-domingo .previa-cta', as => as.map(a => a.textContent.trim()));
-    assert.deepEqual(textos, ['Seguilo en vivo →', 'Armá tu Central o tu Boca →']);
-    await vivo.page.close();
-    const despues = await abrir(browser, { width: 1280, height: 860 }, '2026-12-07T05:00:00Z');
-    const links = await despues.page.$$eval('.previa-domingo .previa-cta', as => as.map(a => a.getAttribute('href')));
-    assert.deepEqual(links, ['puntuar.html?p=river-independiente&modo=puntuar', 'puntuar.html?p=central-boca&modo=puntuar']);
-    await despues.page.close();
 
     // 4) Pantalla angosta: nada se sale de la página.
     for (const width of [320, 360]) {
