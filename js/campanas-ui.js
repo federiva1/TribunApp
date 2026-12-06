@@ -6,6 +6,13 @@
   // biblioteca ni las medallas. Cada partido se juega con el once de `match.previa.club` y, al terminarlo,
   // invita a armar el equipo para el partido que viene (`previa.semis`, link a /armar/…).
   const PREVIA = window.FUTBOLERO_PREVIA || null;
+  // Eventos de Google Analytics, solo en la previa (el tag gtag de la página; si no cargó, no pasa nada).
+  // En GA: Informes → Interacción → Eventos (o Tiempo real). Nombres y parámetros en CLAUDE.md.
+  const track = (name, params = {}) => {
+    if (!PREVIA || typeof window.gtag !== "function") return;
+    try { window.gtag("event", name, params); } catch (e) { /* sin analytics no se corta el juego */ }
+  };
+  const ETAPA_GA = { formation: "once", result: "resultado", scorers: "goleadores" };
   let ligaSemis = {};
   const escape = (value) =>
     String(value ?? "").replace(
@@ -231,6 +238,7 @@
     const match = data.matches.find(m => m.id === id);
     if (!match) return;
     scope = previaClub(match);
+    track("previa_jugar", { partido: id, club: scope });
     start(id);
   }
   const semiOf = (match) => data.previa?.semis?.find(semi => semi.id === match.previa?.semi);
@@ -271,7 +279,7 @@
     const score = state !== "pre" && live && live.home_score != null ? `${live.home_score} — ${live.away_score}` : "vs";
     const label = state === "pre" ? `Armá tu ${semi.homeName} o tu ${semi.awayName} →` : state === "vivo" ? "Seguilo en vivo →" : "Puntuá a los jugadores →";
     const href = `puntuar.html?p=${encodeURIComponent(semi.armar)}&modo=${state === "post" ? "puntuar" : "armar"}`;
-    return `<article class="previa-semi"><span class="eyebrow">${escape(lead)}</span><p class="previa-semi-when">${escape(state === "vivo" ? "En juego" : state === "post" ? "Terminó" : semiWhen(semi))}</p><div class="previa-semi-teams">${crest(semi.home, semi.homeName)}<span>${escape(semi.homeName)}</span><b>${escape(score)}</b><span>${escape(semi.awayName)}</span>${crest(semi.away, semi.awayName)}</div><p class="muted">${escape(semi.stadium)}</p><a class="primary previa-cta" href="${escape(href)}">${escape(label)}</a></article>`;
+    return `<article class="previa-semi"><span class="eyebrow">${escape(lead)}</span><p class="previa-semi-when">${escape(state === "vivo" ? "En juego" : state === "post" ? "Terminó" : semiWhen(semi))}</p><div class="previa-semi-teams">${crest(semi.home, semi.homeName)}<span>${escape(semi.homeName)}</span><b>${escape(score)}</b><span>${escape(semi.awayName)}</span>${crest(semi.away, semi.awayName)}</div><p class="muted">${escape(semi.stadium)}</p><a class="primary previa-cta" href="${escape(href)}" data-semi="${escape(semi.id)}" data-estado="${state}">${escape(label)}</a></article>`;
   }
   function previaMatchCard(match, index, entries) {
     const club = previaClub(match), side = match.homeSlug === club ? "home" : "away";
@@ -694,7 +702,13 @@
     if (skipped) round.details[round.mode] = "salteado";
     if (round.mode !== "formation") round.resultRevealed = true;
     const formationClub = round.formationSides.length === 1 ? round.match[round.formationSides[0] + "Slug"] : "all";
+    const wasComplete = PREVIA && previaStatus().complete;
     round.saved = progress.save(data.id, round.match.id, round.mode, round.points, data.version, scope, formationClub, { skipped, detail: round.details[round.mode] });
+    if (PREVIA) {
+      track("previa_etapa", { partido: round.match.id, etapa: ETAPA_GA[round.mode] || round.mode, puntos: round.points, salteado: skipped ? 1 : 0 });
+      const stats = previaStatus();
+      if (stats.complete && !wasComplete) track("previa_completa", { puntos: stats.score });
+    }
   }
   function guess(answer) {
     if (round.completed || round.mode !== "formation") return;
@@ -855,6 +869,11 @@
     updateUrl();
     showHome();
     document.getElementById("club-select").focus({ preventScroll: true });
+  });
+  // Toque en el link de una semi (armar / en vivo / puntuar), desde la lista de la previa o desde el cierre de un 11.
+  if (PREVIA) app.addEventListener("click", (event) => {
+    const link = event.target.closest("a.previa-cta");
+    if (link) track("previa_semi_click", { semi: link.dataset.semi, estado: link.dataset.estado, desde: link.closest(".previa-next") ? "cierre" : "lista" });
   });
   app.addEventListener("click", (event) => {
     const button = event.target.closest("button");
