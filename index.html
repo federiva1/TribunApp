@@ -900,11 +900,18 @@ renderGrid(ZONA_B, 'zonaB-grid');
         `<span class="semi-team">${esc(s.homeName)}</span><span class="semi-vs">vs</span><span class="semi-team">${esc(s.awayName)}</span>` +
         `<img class="semi-escudo" src="escudos/${esc(s.away)}.png" alt="${esc(s.awayName)}" onerror="this.style.opacity=0.3">` +
       `</div>` +
-      `<a class="semi-cta" href="puntuar.html?p=${encodeURIComponent(s.armar)}&modo=${modo}">${label} →</a>` +
+      `<a class="semi-cta" href="puntuar.html?p=${encodeURIComponent(s.armar)}&modo=${modo}" data-semi="${esc(s.id)}" data-estado="${st}">${label} →</a>` +
       `</article>`;
   }).join('');
   strip.hidden = false;
   banner.hidden = false;
+  // Google Analytics: cuántos entran a la previa o a las semis desde el inicio (Informes → Interacción → Eventos).
+  const ga = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {} };
+  banner.addEventListener('click', () => ga('previa_banner_click', { desde: 'inicio' }));
+  grid.addEventListener('click', ev => {
+    const a = ev.target.closest('a.semi-cta');
+    if (a) ga('semis_inicio_click', { semi: a.dataset.semi, estado: a.dataset.estado });
+  });
 })();
 
 // ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──

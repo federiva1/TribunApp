@@ -24,6 +24,9 @@ async function jugarOnce(page, m) {
   for (const p of m[side + 'XI']) await escribir(page, p.name);
   await page.waitForSelector('.completion');
 }
+// Los eventos de Google Analytics que mandó la página (el gtag inline los deja en dataLayer aunque el tag no cargue).
+const eventos = (page, nombre) => page.evaluate(n => (window.dataLayer || []).map(a => Array.from(a))
+  .filter(a => a[0] === 'event' && a[1] === n).map(a => a[2]), nombre);
 async function escribir(page, nombre) {
   if (!(await page.isVisible('#guess-input'))) await page.click('.bar-search-btn');
   await page.fill('#guess-input', nombre);
@@ -117,6 +120,20 @@ async function escribir(page, nombre) {
     await page.waitForSelector('.previa-end');
     const total = previa.matches.reduce((n, m) => n + 11 + 4 + Math.min(4, m.scorers.length), 0);
     assert.equal(await page.textContent('.previa-end h2'), `${total} puntos`);
+    // Google Analytics: un previa_jugar por partido, un previa_etapa por etapa (11, resultado, goleadores)
+    // y un solo previa_completa, al terminar el 11 del cuarto partido (con los puntos de ese momento: sin los bonus del último).
+    assert.deepEqual((await eventos(page, 'previa_jugar')).map(e => e.partido), previa.matches.map(m => m.id));
+    assert.deepEqual((await eventos(page, 'previa_jugar')).map(e => e.club), previa.matches.map(m => m.previa.club));
+    const etapas = await eventos(page, 'previa_etapa');
+    assert.equal(etapas.length, previa.matches.length * 3);
+    assert.deepEqual(etapas[0], { partido: previa.matches[0].id, etapa: 'once', puntos: 11, salteado: 0 });
+    assert.deepEqual(etapas.slice(0, 3).map(e => e.etapa), ['once', 'resultado', 'goleadores']);
+    const ultimo = previa.matches[previa.matches.length - 1];
+    assert.deepEqual(await eventos(page, 'previa_completa'), [{ puntos: total - 4 - Math.min(4, ultimo.scorers.length) }]);
+    // El toque en el link de una semi también se cuenta (se frena la navegación para leerlo).
+    await page.$eval('.previa-domingo .previa-cta', a => a.addEventListener('click', e => e.preventDefault()));
+    await page.click('.previa-domingo .previa-cta');
+    assert.deepEqual(await eventos(page, 'previa_semi_click'), [{ semi: previa.previa.semis[0].id, estado: 'pre', desde: 'lista' }]);
     assert.equal(await page.locator('.previa-domingo .previa-cta').count(), 2);
     assert.equal(await page.locator('[data-action="share-previa"]').count(), 0);
     // De vuelta en la previa: los 4 jugados, con su resultado.

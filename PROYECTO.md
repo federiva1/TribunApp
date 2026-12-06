@@ -214,6 +214,25 @@ Por cada partido, según el momento:
   biblioteca de campañas ni las medallas. Datos: `data/campanas/previa-semis-2026.json` (lo arma
   `scripts/previa-semis.py` desde ESPN) y las camisetas en `data/campanas/kits.json`.
   Pruebas: `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs`.
+- **Cuánta gente la juega (Google Analytics, desde el 2026-12-06)**: los partidos se juegan solo en el
+  navegador (localStorage), así que no hay base que contar. Desde el 6/12 la página manda eventos a GA4
+  (`G-0DN9D9L127`, el mismo tag de todo el sitio):
+
+  | Evento | Cuándo | Parámetros |
+  |---|---|---|
+  | `previa_jugar` | se abre un partido (empezar, siguiente, volver a jugar) | `partido`, `club` |
+  | `previa_etapa` | se cierra una etapa | `partido`, `etapa` (`once`/`resultado`/`goleadores`), `puntos`, `salteado` (0/1) |
+  | `previa_completa` | se completa el 11 del cuarto partido (pasa a "Jugaste los 4 partidos") | `puntos` (los de ese momento, sin los bonus del último) |
+  | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) |
+  | `previa_banner_click` | toque en el banner de la previa del inicio | `desde` |
+  | `semis_inicio_click` | toque en una semi de arriba del inicio | `semi`, `estado` |
+
+  Dónde verlos: GA → **Informes → Tiempo real** (al instante) o **Informes → Interacción → Eventos**
+  (con unas horas de demora). "Usuarios" de `previa_etapa` con `etapa = once` es la gente que completó al
+  menos un 11. Para ver los parámetros en los informes (por ejemplo, qué partido o qué semi) hay que
+  registrarlos una vez como **dimensiones personalizadas** (Administrar → Definiciones personalizadas); en
+  Tiempo real se ven igual. Las visitas a `/previa` ya se contaban (páginas vistas). Lo anterior al 6/12 no
+  quedó medido, salvo esas visitas.
 
 ### Promo de la previa (redes) — preparada, sin publicar
 
@@ -546,7 +565,9 @@ Configuración del entorno (ícono de nube → engranaje):
 - **`FLUJO.md`**: reescribirlo o archivarlo (hoy es histórico).
 - **Previa de las semis**: ya en producción (PR #400, 2026-12-05), con el banner y las semis arriba del home,
   que se ocultan solos cuando las dos semis terminan. Falta definir qué se hace con la página `/previa`
-  después de las semis.
+  después de las semis. Mide jugadas con eventos de Google Analytics desde el 2026-12-06 (sección 4,
+  "Previa"); si se quieren ver por partido en los informes, registrar los parámetros como dimensiones
+  personalizadas en GA (lo hace Fede: ninguna sesión tiene acceso a GA).
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
   TikTok, y publicar con el OK de Fede (el link `/previa` ya funciona en producción).
 - **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
