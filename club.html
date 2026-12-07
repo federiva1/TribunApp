@@ -2107,6 +2107,48 @@ async function _shCanvas(o) {
 // En desktop ese mismo menú es la hoja del SO (Zoom, Outlook, Paint...), que no
 // sirve, así que ahí se descarga el PNG y se abre el compositor de X con el texto
 // y el link; la imagen se adjunta a mano porque el intent de X no la acepta.
+// Nombre de un club para el texto del tuit: el corto, salvo que venga abreviado
+// ("Rosario C", "Def. Justicia", "Gimnasia M"): ahí va el nombre completo.
+function _nomTexto(slug, fallback) {
+  const c = (typeof CLUBES_CONFIG !== 'undefined' && slug) ? CLUBES_CONFIG[slug] : null;
+  if (!c) return fallback || slug || '';
+  const corto = c.nombreCorto || c.nombre;
+  return (/\./.test(corto) || /\s[A-Z]{1,2}$/.test(corto)) ? (c.nombre || corto) : corto;
+}
+
+// Navegador interno de una app (X, Instagram, Facebook, TikTok...): no tiene el menú de
+// compartir con archivos y muchas veces tampoco descarga. Ahí se muestra la imagen para
+// guardarla (mantener apretada) y cómo abrir la página en el navegador.
+function _esInApp() {
+  return /Twitter|TwitterAndroid|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Line\//i.test(navigator.userAgent || '');
+}
+function _shPanelInApp(blob, texto) {
+  const viejo = document.getElementById('sh-inapp'); if (viejo) viejo.remove();
+  const url = URL.createObjectURL(blob);
+  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const box = document.createElement('div');
+  box.id = 'sh-inapp';
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,8,16,0.92);display:flex;align-items:flex-start;'
+    + 'justify-content:center;overflow-y:auto;padding:18px 14px;';
+  box.innerHTML = `<div style="max-width:420px;width:100%;color:#fff;font-family:'Barlow Condensed',sans-serif;text-align:center;">`
+    + `<div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:#f5c518;margin-bottom:6px;">Tu imagen está lista</div>`
+    + `<div style="font-size:15px;line-height:1.35;color:rgba(255,255,255,0.8);margin-bottom:12px;">`
+    + `Mantené apretada la imagen y elegí <b>${ios ? 'Guardar en Fotos' : 'Descargar imagen'}</b>. `
+    + `Después adjuntala en tu tuit.<br><br>Para compartirla con la foto de una, abrí TribunApp en el navegador: `
+    + `tocá <b>···</b> arriba a la derecha y <b>${ios ? 'Abrir en Safari' : 'Abrir en el navegador'}</b>.</div>`
+    + `<img src="${url}" alt="Imagen para compartir" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.15);-webkit-touch-callout:default;">`
+    + `<div style="display:flex;gap:8px;margin-top:12px;">`
+    + `<a id="sh-inapp-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}" `
+    + `style="flex:1;padding:11px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;">𝕏 Tuitear (sin foto)</a>`
+    + `<button id="sh-inapp-cerrar" style="flex:1;padding:11px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.22);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;">Cerrar</button>`
+    + `</div></div>`;
+  document.body.appendChild(box);
+  const cerrar = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  box.querySelector('#sh-inapp-cerrar').addEventListener('click', cerrar);
+  box.addEventListener('click', e => { if (e.target === box) cerrar(); });
+  return 'inapp';
+}
+
 function _esCelular() {
   const ua = navigator.userAgent;
   // iPadOS 13+ se hace pasar por Macintosh: se lo detecta por el touch.
@@ -2133,6 +2175,7 @@ async function _shPregenerar(key, opts) {
 // antes, para no perder el gesto.
 function _shCompartirBlob(blob, filename, texto, soloDescargar) {
   const txt = texto;   // solo el mensaje: sin link ni llamados a votar (se sintió invasivo)
+  if (_esInApp() && !(navigator.canShare && navigator.share)) return Promise.resolve(_shPanelInApp(blob, txt));
   if (!soloDescargar && _esCelular() && navigator.share) {
     try {
       const file = new File([blob], filename, { type: 'image/png' });
@@ -2151,6 +2194,7 @@ function _shCompartirBlob(blob, filename, texto, soloDescargar) {
 }
 
 function _shBajar(blob, filename, txt, soloDescargar, sinAdjunto) {
+  if (_esInApp()) return _shPanelInApp(blob, txt);   // ahí la descarga no anda: imagen en pantalla para guardarla
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.download = filename; a.href = url; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -3122,7 +3166,7 @@ async function downloadMyScores(btn) {
   await _shFlujo(btn, btn.dataset.solo === '1' ? '⬇ Descargar imagen' : '𝕏 Compartir en X',
     _shOptsPuntajes(mapa, v => String(v), 'MIS PUNTAJES', ''),
     `mis-puntajes-${CLUB_SLUG}.png`,
-    `Mis puntajes de ${CLUB.nombreCorto} vs ${SCORES_RIVAL}`,
+    `Estos son mis puntajes para ${_nomTexto(CLUB_SLUG)} vs ${_nomTexto(SCORES_RIVAL_SLUG, SCORES_RIVAL)}`,
     'mis');
 }
 
@@ -3133,7 +3177,8 @@ async function _shPuntajesGlobales(btn) {
     _shOptsPuntajes(_scoresGlobalAvg, v => v.toFixed(1), 'PUNTAJES DE LA GENTE',
                     `${votos} hincha${votos !== 1 ? 's' : ''} ${votos !== 1 ? 'votaron' : 'votó'}`),
     `puntajes-${CLUB_SLUG}.png`,
-    `Así puntuó la gente a ${CLUB.nombreCorto} vs ${SCORES_RIVAL}`,   // sin "(N votos)": pedido de Fede (7/12)
+    // Pedido de Fede (7/12): sin "(N votos)" y con el mismo texto que "mis puntajes".
+    `Estos son mis puntajes para ${_nomTexto(CLUB_SLUG)} vs ${_nomTexto(SCORES_RIVAL_SLUG, SCORES_RIVAL)}`,
     'globales');
 }
 document.getElementById('download-scores-results-btn').addEventListener('click', function () { _shPuntajesGlobales(this); });
