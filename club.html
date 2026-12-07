@@ -2179,10 +2179,31 @@ async function _shFlujo(btn, label, opts, filename, texto, key) {
   const listo = key && _shCache[key];
   if (listo) {
     const r = await _shCompartirBlob(listo, filename, texto, btn.dataset.solo === '1');
+    if (btn.textContent.startsWith('📤')) btn.textContent = label || orig;
     _shAvisar(r);
     return;
   }
   btn.textContent = 'Generando...'; btn.disabled = true;
+  // En el celular el menú nativo (el único que adjunta la foto en X) exige que share se llame
+  // dentro del gesto del toque; si la imagen todavía no estaba pregenerada, generarla lo consume
+  // y se caía a abrir X sin la foto (lo vio Fede el 7/12). En ese caso se genera, se guarda en el
+  // caché y se pide un segundo toque, que ya comparte en el acto con la imagen adjunta.
+  const conMenu = key && btn.dataset.solo !== '1' && _esCelular() && navigator.share;
+  if (conMenu) {
+    try {
+      const canvas = await _shCanvas(opts);
+      _shCache[key] = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      if (!_shCache[key]) throw new Error('sin blob');
+      btn.disabled = false;
+      btn.textContent = '📤 Listo: tocá para compartir';
+      showToast('Imagen lista: tocá de nuevo para compartirla con la foto.');
+    } catch (e) {
+      console.error('share', e);
+      showToast('No se pudo generar la imagen.');
+      btn.textContent = label || orig; btn.disabled = false;
+    }
+    return;
+  }
   try {
     const canvas = await _shCanvas(opts);
     const r = await _shCompartir(canvas, filename, texto, btn.dataset.solo === '1');
@@ -3112,7 +3133,7 @@ async function _shPuntajesGlobales(btn) {
     _shOptsPuntajes(_scoresGlobalAvg, v => v.toFixed(1), 'PUNTAJES DE LA GENTE',
                     `${votos} hincha${votos !== 1 ? 's' : ''} ${votos !== 1 ? 'votaron' : 'votó'}`),
     `puntajes-${CLUB_SLUG}.png`,
-    `Así puntuó la gente a ${CLUB.nombreCorto} vs ${SCORES_RIVAL} (${votos} votos)`,
+    `Así puntuó la gente a ${CLUB.nombreCorto} vs ${SCORES_RIVAL}`,   // sin "(N votos)": pedido de Fede (7/12)
     'globales');
 }
 document.getElementById('download-scores-results-btn').addEventListener('click', function () { _shPuntajesGlobales(this); });

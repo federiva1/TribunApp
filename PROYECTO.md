@@ -225,6 +225,7 @@ Por cada partido, según el momento:
   | `previa_completa` | se completa el 11 del cuarto partido (pasa a "Jugaste los 4 partidos") | `puntos` (los de ese momento, sin los bonus del último) |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
   | `previa_banner_click` | toque en el banner de la previa del inicio | `desde` |
+  | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
   | `semis_inicio_click` | toque en una semi de arriba del inicio (sacadas del inicio el 2026-12-06; ya no se envía) | `semi`, `estado` |
 
   Dónde verlos: GA → **Informes → Tiempo real** (al instante) o **Informes → Interacción → Eventos**

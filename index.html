@@ -521,6 +521,28 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 @media (max-width: 560px) {
   .previa-banner { flex-direction: column; align-items: flex-start; }
 }
+/* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
+.puntuar-banner[hidden] { display: none; }
+.puntuar-banner {
+  max-width: 780px; margin: 0 auto 26px; padding: 14px 16px 16px; border-radius: 12px;
+  background: rgba(245,197,24,0.07); border: 1px solid rgba(245,197,24,0.4);
+}
+.ptb-tit { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1.5px; color: var(--gold); line-height: 1; }
+.ptb-sub { font-size: 13px; color: rgba(255,255,255,0.65); margin: 4px 0 12px; }
+.ptb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ptb-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; text-decoration: none; color: #fff;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.2s, border-color 0.2s;
+}
+.ptb-card:hover { background: rgba(245,197,24,0.12); border-color: rgba(245,197,24,0.55); }
+.ptb-match { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ptb-match img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+.ptb-match .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptb-match .res { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 1px; color: var(--gold); flex-shrink: 0; }
+.ptb-cta { flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
 </style>
 </head>
 <body>
@@ -561,6 +583,14 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="live-cards" id="live-cards"></div>
       <div class="live-ficha" id="live-ficha" hidden></div>
     </div>
+
+    <!-- Banner "Puntuá las semifinales": mientras estén abiertos los puntajes de la instancia de
+         playoffs que se acaba de jugar (semis, final...). Lo arma el script "PUNTUAR" de abajo. -->
+    <section class="puntuar-banner" id="puntuar-banner" hidden>
+      <div class="ptb-tit" id="ptb-tit"></div>
+      <div class="ptb-sub" id="ptb-sub"></div>
+      <div class="ptb-grid" id="ptb-grid"></div>
+    </section>
 
     <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
     <a class="previa-banner" id="previa-banner" href="previa.html" hidden>
@@ -804,6 +834,56 @@ renderGrid(ZONA_B, 'zonaB-grid');
     document.getElementById('arg-sec').hidden = false;
     renderCopaGrid(copas.copaargentina, 'arg', 'arg-grid', 'arg-ronda');
   }
+})();
+
+// ── PUNTUAR: banner "Puntuá las semifinales" (pedido de Fede, 7/12). Toma de liga.json los partidos
+// de playoffs (`fase`) terminados con los puntajes todavía abiertos (PUNTAJES_VENTANA_H desde el
+// kickoff, o la extensión de data/puntajes_abiertos.json) y con ficha en data/partidos/index.json.
+// Muestra la instancia más avanzada que cumpla: sirve igual para la final. Sin ninguno, no ocupa lugar.
+(async () => {
+  const box = document.getElementById('puntuar-banner');
+  if (!box) return;
+  let liga = [], idx = [], ext = {};
+  try {
+    [liga, idx, ext] = await Promise.all([
+      fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/puntajes_abiertos.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
+  } catch (e) {}
+  const ahora = Date.now(), H = (typeof PUNTAJES_VENTANA_H !== 'undefined' ? PUNTAJES_VENTANA_H : 48) * 3600e3;
+  const conFicha = p => (idx || []).some(e => e.local === p.home.slug && e.visitante === p.away.slug && e.fecha &&
+    Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(p.status.utcTime)) <= 36 * 3600e3);
+  const abiertos = (liga || []).filter(p => {
+    if (!p.fase || !p.status || !p.status.finished || !p.status.utcTime || !p.home.slug || !p.away.slug) return false;
+    const ko = Date.parse(p.status.utcTime);
+    const hasta = Math.max(ko + H, Date.parse((ext || {})[`${p.home.slug}-${p.away.slug}`] || '') || 0);
+    return ahora < hasta && conFicha(p);
+  });
+  if (!abiertos.length) return;
+  const fecha = Math.max(...abiertos.map(p => p.fecha || 0));
+  const partidos = abiertos.filter(p => (p.fecha || 0) === fecha).sort((a, b) => a.status.utcTime.localeCompare(b.status.utcTime));
+  const fase = partidos[0].fase || '';
+  const TITULOS = { 'Final': 'Puntuá la final', 'Semifinal': 'Puntuá las semifinales',
+                    'Cuartos de final': 'Puntuá los cuartos de final', 'Octavos de final': 'Puntuá los octavos de final' };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('ptb-tit').textContent = TITULOS[fase] || `Puntuá ${fase}`;
+  document.getElementById('ptb-sub').textContent = 'Poné tu nota a los jugadores y mirá cómo los puntuó el resto de la gente.';
+  const nom = s => (typeof nombreCorto === 'function' ? nombreCorto(s) : s);
+  document.getElementById('ptb-grid').innerHTML = partidos.map(p => {
+    const pen = p.home_pen != null && p.away_pen != null ? ` <small>(${p.home_pen}-${p.away_pen})</small>` : '';
+    return `<a class="ptb-card" href="puntuar.html?p=${esc(p.home.slug)}-${esc(p.away.slug)}&modo=puntuar" data-partido="${esc(p.home.slug)}-${esc(p.away.slug)}">` +
+      `<span class="ptb-match"><img src="escudos/${esc(p.home.slug)}.png" alt="" onerror="this.style.opacity=0.3">` +
+      `<span class="nom">${esc(nom(p.home.slug))}</span><span class="res">${p.home_score}-${p.away_score}${pen}</span>` +
+      `<span class="nom">${esc(nom(p.away.slug))}</span><img src="escudos/${esc(p.away.slug)}.png" alt="" onerror="this.style.opacity=0.3"></span>` +
+      `<span class="ptb-cta">Puntuar →</span></a>`;
+  }).join('');
+  box.hidden = false;
+  // Google Analytics: cuántos entran a puntuar desde el banner.
+  box.addEventListener('click', ev => {
+    const a = ev.target.closest('a.ptb-card');
+    try { if (a && typeof window.gtag === 'function') window.gtag('event', 'puntuar_banner_click', { partido: a.dataset.partido, fase }); } catch (e) {}
+  });
 })();
 
 // ── Banner de la previa (mientras falte jugar alguna semi). Las tarjetas de las semis con
