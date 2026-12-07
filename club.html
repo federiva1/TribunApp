@@ -2118,7 +2118,8 @@ function _nomTexto(slug, fallback) {
 
 // Navegador interno de una app (X, Instagram, Facebook, TikTok...): no tiene el menú de
 // compartir con archivos y muchas veces tampoco descarga. Ahí se muestra la imagen para
-// guardarla (mantener apretada) y cómo abrir la página en el navegador.
+// guardarla (mantener apretada) y cómo abrir la página en el navegador. Sin botón de
+// "tuitear sin foto": Fede lo pidió sacar (7/12), un tuit sin la imagen no sirve.
 function _esInApp() {
   return /Twitter|TwitterAndroid|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Line\//i.test(navigator.userAgent || '');
 }
@@ -2137,11 +2138,8 @@ function _shPanelInApp(blob, texto) {
     + `Después adjuntala en tu tuit.<br><br>Para compartirla con la foto de una, abrí TribunApp en el navegador: `
     + `tocá <b>···</b> arriba a la derecha y <b>${ios ? 'Abrir en Safari' : 'Abrir en el navegador'}</b>.</div>`
     + `<img src="${url}" alt="Imagen para compartir" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.15);-webkit-touch-callout:default;">`
-    + `<div style="display:flex;gap:8px;margin-top:12px;">`
-    + `<a id="sh-inapp-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}" `
-    + `style="flex:1;padding:11px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;">𝕏 Tuitear (sin foto)</a>`
-    + `<button id="sh-inapp-cerrar" style="flex:1;padding:11px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.22);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;">Cerrar</button>`
-    + `</div></div>`;
+    + `<button id="sh-inapp-cerrar" style="width:100%;margin-top:12px;padding:11px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.22);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;">Cerrar</button>`
+    + `</div>`;
   document.body.appendChild(box);
   const cerrar = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   box.querySelector('#sh-inapp-cerrar').addEventListener('click', cerrar);
