@@ -178,9 +178,13 @@ Por cada partido, según el momento:
   empate agónico de Falcao), el **1-2 de 2009** en el Gigante (gol de Fabbiani), el **4-3 de la final de la
   Copa Argentina 2016** (Kempes; triplete de Alario), el **1-2 de 2022** (despedida de Gallardo del
   Monumental) y el **0-0 de la semi de la Copa de la Liga 2023** (Central 2-0 por penales, con Broun figura).
-- **Cada hincha elige su equipo** ("¿De qué equipo sos?", con los dos escudos) y juega los cinco con el 11 de
-  su club; después puede probar con el otro ("Probá con el 11 de Central") o "Cambiar de equipo". El equipo
-  queda recordado en el navegador. Links por club para redes: `/previa?equipo=river` y `/previa?equipo=central`.
+- **Formato** (pedido de Fede del 8/12, el mismo de la previa de las semis): arriba "Mientras esperás, jugá
+  con nosotros" con los escudos de River y Central, "5 PARTIDOS" y "EL 11 · RESULTADO · GOLEADORES" (sin la
+  leyenda de "¿Te acordás del once?"). Debajo, para elegir la **campaña de River** o la **de Central**: al
+  tocar el escudo se despliegan sus 5 partidos, con **"Jugar todo"** o "Jugar" en cada uno, **"Volver al
+  inicio"** y "Jugar la campaña de…" (la del otro equipo). Cada campaña se juega con el 11 de ese club.
+  Al entrar de nuevo arranca en los dos escudos (lo jugado queda guardado en el navegador). Links por club
+  para redes: `/previa?equipo=river` y `/previa?equipo=central` (entran con esa campaña abierta).
 - La frase de cada partido (la de la tabla de Fede) aparece en la tarjeta **después** de jugarlo: antes
   contaría el resultado y los goleadores.
 - Camisetas: la final de 2016, confirmada (Wikipedia); las demás, aproximadas con la titular de cada club. En
@@ -241,7 +245,8 @@ Por cada partido, según el momento:
   | `previa_jugar` | se abre un partido (empezar, siguiente, volver a jugar) | `partido`, `club` |
   | `previa_etapa` | se cierra una etapa | `partido`, `etapa` (`once`/`resultado`/`goleadores`), `puntos`, `salteado` (0/1) |
   | `previa_completa` | se completa el 11 del último partido (pasa a "Jugaste los N partidos") | `puntos` (los de ese momento, sin los bonus del último), `club` (desde la final) |
-  | `previa_hincha` | el hincha elige equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`cierre`/`link`) |
+  | `previa_hincha` | se abre la campaña de un equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`lista`/`cierre`/`link`) |
+  | `previa_jugar_todo` | toque en "Jugar todo" (o "Seguir jugando") de una campaña | `club` |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
   | `previa_banner_click` | toque en el banner de la previa del inicio | `desde` |
   | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
@@ -502,7 +507,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
 | `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
 | `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | Mergeada a `master` el 2026-12-05 (PR #400, squash); queda como histórico |
-| `claude/previa-final` | **Previa de la final** (`/previa`): cinco River–Central, cada hincha con el 11 de su club | PR a `master` (2026-12-08) |
+| `claude/previa-final` | **Previa de la final** (`/previa`): cinco River–Central, campaña de River o de Central | En prueba: PR a `master` abierto, sin mergear hasta el OK de Fede (2026-12-08) |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |
@@ -540,7 +545,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
 | **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego que sale en producción (merge del PR #400 el mismo 5/12), sin nombre todavía |
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
-| **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; el hincha elige River o Central y juega con el 11 de su club. El banner del inicio pasa a anunciar la final |
+| **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay

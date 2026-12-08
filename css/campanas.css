@@ -1565,18 +1565,29 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-cta { display:inline-block; align-self:flex-start; text-decoration:none; background:var(--gold); color:#1b1500; }
 .previa-cta:hover { background:#ffd84d; }
 .previa-next { border-top:1px solid var(--border); margin-top:20px; padding-top:18px; max-width:560px; }
-/* La final: elegir de qué equipo sos (cada hincha juega con el 11 de su club). */
+/* La final: elegir la campaña de River o la de Central; la elegida despliega sus partidos debajo. */
+.previa-hero .previa-hero-when { font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); text-align:center; }
 .previa-pick { margin-top:24px; background:var(--dark2); border:1px solid var(--border); border-radius:12px; padding:24px; }
 .previa-pick h2 { margin-top:6px; }
 .previa-pick .muted { margin-top:8px; }
 .previa-pick-clubes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:20px; }
-.previa-pick-club { display:flex; flex-direction:column; align-items:center; gap:12px; padding:22px 12px; background:#1b1b2b; border:1px solid var(--border); border-radius:12px; color:#fff; cursor:pointer; transition:border-color .15s, transform .15s; }
+.previa-pick-club { display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 12px 18px; background:#1b1b2b; border:1px solid var(--border); border-radius:12px; color:#fff; cursor:pointer; transition:border-color .15s, transform .15s, background .15s; }
 .previa-pick-club:hover, .previa-pick-club:focus-visible { border-color:var(--gold); transform:translateY(-2px); }
-.previa-pick-club img { width:84px; height:96px; object-fit:contain; filter:drop-shadow(0 4px 8px #0009); }
-.previa-pick-club span { font-family:"Bebas Neue",sans-serif; font-size:32px; letter-spacing:1px; line-height:1; }
-.previa-hincha { margin-top:8px; font-size:14px; color:var(--muted); }
-.previa-hincha b { color:#fff; }
-.previa-hincha .text-button { font-size:14px; }
+.previa-pick-club.active { border-color:var(--gold); background:radial-gradient(ellipse at 50% 0%, rgba(245,197,24,.16), transparent 70%), #1b1b2b; box-shadow:0 0 0 1px var(--gold) inset; }
+.previa-pick-club img { width:84px; height:96px; object-fit:contain; filter:drop-shadow(0 4px 8px #0009); margin-bottom:6px; }
+.previa-pick-club small { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.previa-pick-club span { font-family:"Bebas Neue",sans-serif; font-size:34px; letter-spacing:1px; line-height:1; }
+.previa-pick-club em { font-style:normal; font-size:12px; color:var(--muted); }
+.previa-pick-club.complete em { color:var(--verde); }
+.previa-campana { margin-top:18px; scroll-margin-top:12px; animation:previa-despliega .25s ease-out; }
+@keyframes previa-despliega { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .previa-campana { animation:none; } }
+.previa-campana-head { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin:6px 0 16px; }
+.previa-campana-head h2 { margin-top:6px; }
+.previa-campana-head .muted { margin-top:6px; font-size:13px; max-width:560px; }
+.previa-campana-actions, .previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.previa-campana-actions { justify-content:flex-end; flex-shrink:0; }
+.previa-campana-foot { justify-content:space-between; margin-top:18px; }
 .previa-match .previa-historia { font-size:14px; font-weight:600; color:var(--gold); margin:2px 0 4px; line-height:1.35; }
 .previa-historia span { display:block; font-weight:500; color:#e3e5ee; font-size:12px; margin-top:2px; }
 .previa-end h2 { font-size:44px; }
@@ -1591,9 +1602,16 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .previa-semi-teams span { font-size:20px; }
   .previa-cta { align-self:stretch; text-align:center; }
   .previa-pick { padding:18px; }
-  .previa-pick-club { padding:16px 8px; }
+  .previa-pick-club { padding:16px 8px 14px; }
   .previa-pick-club img { width:60px; height:68px; }
-  .previa-pick-club span { font-size:26px; }
+  .previa-pick-club span { font-size:28px; }
+  .previa-pick-club small { font-size:10px; }
+  .previa-campana-head { flex-direction:column; align-items:stretch; }
+  .previa-campana-actions { justify-content:flex-start; }
+  .previa-campana-foot { flex-direction:column-reverse; align-items:stretch; }
+  .previa-campana-foot button, .previa-campana-actions .primary { width:100%; }
+  .previa-hero-side { align-items:center; }
+  .previa-hero .previa-hero-when { text-align:left; }
 }
 @media (max-width:420px) {
   .previa-semi { padding:16px; }

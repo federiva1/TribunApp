@@ -1,9 +1,9 @@
-// Recorre la previa de la final en el navegador (previa.html → data/campanas/previa-final-2026.json): elegir
-// equipo (River o Central, se recuerda), los 5 partidos con el 11 de tu club (el 11, el resultado y los
-// goleadores; la semi de 2023 terminó 0-0 y no tiene goleadores), la frase de cada partido recién con el
-// resultado a la vista, la pantalla final con "Probá con el 11 de…", cambiar de equipo, volver a jugar (un
-// partido o la previa entera), los links ?equipo= y ?partido=, la confirmación de "Saltar partido" y
-// "No me acuerdo" en el resultado, y los eventos de Google Analytics.
+// Recorre la previa de la final en el navegador (previa.html → data/campanas/previa-final-2026.json): elegir la
+// campaña de River o la de Central (un escudo cada una; la elegida despliega sus 5 partidos), "Jugar todo" con el
+// 11 de ese club (el 11, el resultado y los goleadores; la semi de 2023 terminó 0-0 y no tiene goleadores), la frase
+// de cada partido recién con el resultado a la vista, la pantalla final con "Jugar la campaña de…", "Volver al
+// inicio", volver a jugar (un partido o la campaña entera), los links ?equipo= y ?partido=, la confirmación de
+// "Saltar partido" y "No me acuerdo" en el resultado, y los eventos de Google Analytics.
 // Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-previa-browser.cjs
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -41,26 +41,34 @@ async function escribir(page, nombre) {
 (async () => {
   const browser = await chromium.launch();
   try {
-    // 1) En el celular, antes de la final: elegir equipo y jugar los cinco con el 11 de River.
+    // 1) En el celular, antes de la final: elegir la campaña de River y jugar los cinco con "Jugar todo".
     const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES);
     assert.match(await page.textContent('.previa-hero .eyebrow'), /PREVIA DE LA FINAL/);
     assert.match(await page.title(), /Previa de la final/);
-    assert.doesNotMatch(await page.innerText('body'), /futbolero|hasta 4|Armá tu/i);
-    // Primero, de qué equipo sos: los dos escudos y ningún partido todavía.
-    assert.equal(await page.textContent('.previa-pick h2'), '¿De qué equipo sos?');
-    assert.deepEqual(await page.$$eval('.previa-pick-club', b => b.map(x => x.textContent.trim())), ['River', 'Central']);
-    assert.equal(await page.locator('.previa-match, .campaign-start').count(), 0);
-    assert.match(await page.textContent('.hero-tags'), /5 PARTIDOS/);
+    // Arriba: el título, las etiquetas y los dos escudos, sin la leyenda de "¿Te acordás del once?" (pedido de Fede).
+    assert.equal(await page.locator('.previa-hero-text p').count(), 0);
+    assert.deepEqual(await page.$$eval('.hero-tags .tag', t => t.map(x => x.textContent)), ['5 PARTIDOS', 'EL 11 · RESULTADO · GOLEADORES']);
+    assert.equal(await page.locator('.previa-vs img').count(), 2);
+    assert.match(await page.textContent('.previa-hero-when'), /Final · Sábado 12\/12 · 19:00/);
+    assert.doesNotMatch(await page.innerText('body'), /futbolero|hasta 4|Armá tu|te acordás del (11|once)/i);
+    // Debajo, una campaña por equipo; ningún partido hasta elegir.
+    assert.equal(await page.textContent('.previa-pick h2'), '¿Con qué equipo jugás?');
+    assert.deepEqual(await page.$$eval('.previa-pick-club', b => b.map(x => x.querySelector('small').textContent + ' ' + x.querySelector('span').textContent)), ['Campaña de River', 'Campaña de Central']);
+    assert.equal(await page.locator('.previa-match, .previa-campana, .campaign-start').count(), 0);
     // El título llega de borde a borde: cada renglón mide lo mismo que la tarjeta.
     const anchos = await page.$eval('.previa-title', t => [t.clientWidth, ...[...t.querySelectorAll('.fit-line')].map(l => l.getBoundingClientRect().width)]);
     for (const w of anchos.slice(1)) assert.ok(Math.abs(w - anchos[0]) <= 2, `renglón de ${w}px en ${anchos[0]}px`);
-    await page.click('[data-previa-hincha="riverplate"]');
+    // Tocar el escudo de River despliega sus cinco partidos.
+    await page.click('.previa-pick [data-previa-hincha="riverplate"]');
+    await page.waitForSelector('.previa-campana');
     assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club: 'riverplate', desde: 'inicio' }]);
-    assert.match(await page.textContent('.previa-hincha'), /Jugás con el 11 de River/);
-    assert.equal(await page.textContent('.campaign-start h2'), '¿Te acordás del 11 de River?');
-    assert.match(await page.textContent('.previa-block .eyebrow'), /FINAL · Estadio Único de La Plata/);
-    assert.match(await page.textContent('.previa-block .previa-semi-when'), /Sábado 12\/12 · 19:00/);
-    assert.equal(await page.locator('.previa-match').count(), 5);
+    assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'riverplate');
+    assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de River');
+    assert.equal(await page.locator('.previa-campana .previa-match').count(), 5);
+    assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Jugar todo →');
+    assert.equal(await page.locator('.previa-campana [data-previa-play]').count(), 5, 'un Jugar por partido');
+    assert.equal(await page.locator('.previa-campana [data-action="previa-inicio"]').count(), 2);
+    assert.match(await page.textContent('.previa-campana-foot'), /Jugar la campaña de Central/);
     // La primera tarjeta: el 3-3 de 2007, con la fecha real y sin la frase (contaría el resultado).
     assert.equal(await page.textContent('.previa-match .eyebrow'), 'Partido 1 de 5');
     assert.equal(await page.textContent('.previa-match .fecha-partido-dato'), '30 de septiembre de 2007');
@@ -69,7 +77,8 @@ async function escribir(page, nombre) {
     assert.doesNotMatch(await page.innerText('body'), /Falcao|Alario|Fabbiani/);
 
     const river = deClub('riverplate');
-    await page.click('.campaign-start [data-previa-play]');
+    await page.click('[data-previa-todo]');
+    assert.deepEqual(await eventos(page, 'previa_jugar_todo'), [{ club: 'riverplate' }]);
     for (const [i, m] of river.entries()) {
       await page.waitForSelector('.pitch');
       assert.match(await page.textContent('.pitch-head h2'), /River Plate/, `${m.id}: el once de River`);
@@ -107,6 +116,7 @@ async function escribir(page, nombre) {
     }
     await page.waitForSelector('.previa-end');
     const total = river.reduce((n, m) => n + 11 + 4 + Math.min(4, m.scorers.length), 0);
+    assert.equal(await page.textContent('.previa-end .eyebrow'), 'CAMPAÑA DE RIVER COMPLETA');
     assert.equal(await page.textContent('.previa-end h2'), `${total} puntos`);
     assert.match(await page.textContent('.previa-end'), /Jugaste los 5 partidos con el 11 de River/);
     // Google Analytics: un previa_jugar por partido (con el club), un previa_etapa por etapa (sin goleadores en el
@@ -119,27 +129,34 @@ async function escribir(page, nombre) {
     assert.deepEqual(await eventos(page, 'previa_completa'), [{ puntos: total - 4, club: 'riverplate' }]);
     assert.equal(await page.locator('[data-action="share-previa"]').count(), 0);
 
-    // "Probá con el 11 de Central": los mismos cinco, de cero, con el otro once.
+    // "Jugar la campaña de Central": se despliegan los mismos cinco, de cero, con el otro once.
     await page.click('.previa-end [data-previa-hincha="rosariocentral"]');
+    await page.waitForSelector('.previa-campana');
     assert.deepEqual((await eventos(page, 'previa_hincha')).at(-1), { club: 'rosariocentral', desde: 'cierre' });
-    assert.equal(await page.textContent('.campaign-start h2'), '¿Te acordás del 11 de Central?');
-    assert.equal(await page.locator('.previa-match').count(), 5);
-    assert.equal(await page.locator('.previa-match.done').count(), 0);
+    assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de Central');
+    assert.equal(await page.locator('.previa-campana .previa-match.done').count(), 0);
     assert.match(await page.textContent('.previa-match .previa-xi'), /El 11 de Rosario Central/);
-    // Cambiar de equipo: vuelve a los dos escudos; con River, los cinco jugados y la frase de cada partido.
-    await page.click('[data-action="previa-cambiar"]');
-    await page.waitForSelector('.previa-pick');
-    await page.click('[data-previa-hincha="riverplate"]');
+    // "Volver al inicio": los dos escudos, sin ninguna campaña desplegada, cada uno con lo que lleva jugado.
+    await page.click('.previa-campana-head [data-action="previa-inicio"]');
+    assert.equal(await page.locator('.previa-campana, .previa-pick-club.active').count(), 0);
+    assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), new RegExp(`Completa · ${total} pts`));
+    assert.equal(await page.textContent('[data-previa-hincha="rosariocentral"] em'), '5 partidos');
+    // Con River, los cinco jugados y la frase de cada partido; tocar de nuevo el escudo la cierra.
+    await page.click('.previa-pick [data-previa-hincha="riverplate"]');
     assert.equal(await page.locator('.previa-match.done').count(), 5);
-    assert.match(await page.textContent('.campaign-start h2'), /Previa completa/);
+    assert.equal((await page.textContent('.previa-campana-actions .primary')).trim(), 'Ver tu campaña →');
     const historias = await page.$$eval('.previa-historia', h => h.map(x => x.textContent));
     assert.equal(historias.length, 5);
     assert.match(historias[0], /Empate agónico de Falcao/);
     assert.match(historias[4], /Broun figura.*Rosario Central ganó 2 a 0 por penales/);
-    // El equipo se recuerda al volver a entrar.
+    await page.click('.previa-pick [data-previa-hincha="riverplate"]');
+    assert.equal(await page.locator('.previa-campana').count(), 0);
+    // Al volver a entrar arranca en los dos escudos (lo jugado queda).
     await page.reload();
-    await page.waitForSelector('.previa-match');
-    assert.match(await page.textContent('.previa-hincha'), /River/);
+    await page.waitForSelector('.previa-pick');
+    assert.equal(await page.locator('.previa-campana').count(), 0);
+    assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), /Completa/);
+    await page.click('.previa-pick [data-previa-hincha="riverplate"]');
 
     // Jugar de nuevo un partido desde su tarjeta: arranca de cero (el 11 vacío y el resultado tapado).
     const [m1] = river;
@@ -148,13 +165,15 @@ async function escribir(page, nombre) {
     assert.match(await page.textContent('.play-bar .counter'), /^0 \/ 11/);
     assert.match(await page.textContent('.score-value'), /\? — \?/);
     await page.click('.section-bar [data-action="home"]');
+    // De vuelta en la campaña abierta, con "Seguir jugando".
     assert.equal(await page.locator('.previa-match.done').count(), 4);
     assert.equal(await page.locator('.previa-historia').count(), 4, 'sin la frase del que se vuelve a jugar');
-    await page.click(`[data-previa-play="${m1.id}"]`);
+    assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Seguir jugando →');
+    await page.click('[data-previa-todo]');
     await jugarOnce(page, m1);
     await page.click('.section-bar [data-action="home"]');
     assert.equal(await page.locator('.previa-match.done').count(), 5);
-    // La previa entera de nuevo (la de River): pide confirmación y arranca por el primer partido.
+    // La campaña entera de nuevo: pide confirmación y arranca por el primer partido.
     await page.click('[data-action="previa-end"]');
     await page.click('[data-action="previa-reset"]');
     assert.match(await page.textContent('[data-action="previa-reset"]'), /¿Seguro\?/);
@@ -169,9 +188,9 @@ async function escribir(page, nombre) {
     // 2) Link de cada club (?equipo=central): entra directo a su lista. "Saltar partido" pide confirmación y
     //    "No me acuerdo" muestra cómo terminó y deja el desafío de los goleadores.
     {
-      const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES, '?equipo=central', '.previa-match');
+      const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES, '?equipo=central', '.previa-campana');
       assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club: 'rosariocentral', desde: 'link' }]);
-      assert.match(await page.textContent('.previa-hincha'), /Central/);
+      assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de Central');
       const [a, b] = deClub('rosariocentral');
       await page.click(`[data-previa-play="${a.id}"]`);
       await page.waitForSelector('.pitch');
@@ -200,8 +219,8 @@ async function escribir(page, nombre) {
       assert.match(await page.textContent('.pitch-head h2'), /Rosario Central/);
       assert.match(await page.textContent('.match-board .fecha-partido-torneo'), /Copa Argentina 2016 · Final/);
       await page.click('.previa-back');
-      await page.waitForSelector('.previa-match');
-      assert.match(await page.textContent('.previa-hincha'), /Central/);
+      await page.waitForSelector('.previa-campana');
+      assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'rosariocentral');
       assert.deepEqual(errors, []);
       await page.close();
     }
