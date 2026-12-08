@@ -47,7 +47,7 @@ async function escribir(page, nombre) {
     assert.match(await page.title(), /Previa de la final/);
     // Arriba: el título, cómo se juega, las etiquetas y los dos escudos, sin la leyenda de "¿Te acordás del once?"
     // (pedidos de Fede del 8/12).
-    const LEYENDA = /^Jugalos todos seguidos o elegí uno\. Escribí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra\.$/;
+    const LEYENDA = /^Descubrí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra\.$/;
     assert.deepEqual(await page.$$eval('.previa-hero-text p', p => p.map(x => x.className)), ['previa-hero-legend']);
     assert.match(await page.textContent('.previa-hero-legend'), LEYENDA);
     assert.deepEqual(await page.$$eval('.hero-tags .tag', t => t.map(x => x.textContent)), ['5 PARTIDOS', 'EL 11 · RESULTADO · GOLEADORES']);

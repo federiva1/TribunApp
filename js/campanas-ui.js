@@ -305,7 +305,7 @@
     const historia = revealed && match.previa.historia ? `<p class="previa-historia">${escape(match.previa.historia)}${match.penalties ? `<span>${escape(penalesTexto(match))}</span>` : ""}</p>` : "";
     return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${escape(eyebrow)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${revealed ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${historia}${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next || previaClubes().length ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? (previaClubes().length ? "Jugar este partido →" : "Jugar →") : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
   }
-  const LEYENDA_FINAL = "Jugalos todos seguidos o elegí uno. Escribí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra.";
+  const LEYENDA_FINAL = "Descubrí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra.";
   function showPrevia() {
     round = null; view = "previa";
     const cruces = previaCruces(), clubes = previaClubes(), nombre = data.previa?.nombre || "Previa de las semis";

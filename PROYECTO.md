@@ -180,8 +180,8 @@ Por cada partido, según el momento:
   Monumental) y el **0-0 de la semi de la Copa de la Liga 2023** (Central 2-0 por penales, con Broun figura).
 - **Formato** (pedido de Fede del 8/12, el mismo de la previa de las semis): arriba "Mientras esperás, jugá
   con nosotros" con los escudos de River y Central, "5 PARTIDOS" y "EL 11 · RESULTADO · GOLEADORES" (sin la
-  leyenda de "¿Te acordás del once?"); debajo del título, cómo se juega ("Jugalos todos seguidos o elegí uno.
-  Escribí los apellidos del once…"), que al abrir una campaña pasa a la cabecera de esa campaña. Debajo, para
+  leyenda de "¿Te acordás del once?"); debajo del título, cómo se juega ("Descubrí los apellidos del once: 1
+  punto por jugador; después, el resultado y los goleadores suman extra."), que al abrir una campaña pasa a la cabecera de esa campaña. Debajo, para
   elegir la **campaña de River** o la **de Central**: al tocar el escudo se despliega la campaña, con
   **"Jugar todo"** como opción principal (un bloque destacado) y, debajo, "O jugá de a uno": los 5 partidos en
   un **carrusel** centrado que se pasa con las flechas, deslizando o tocando el año (al volver de un partido
