@@ -1601,9 +1601,13 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 @media (prefers-reduced-motion:reduce) { .previa-campana { animation:none; } }
 /* La campaña abierta: arriba, "Jugar todo" como opción principal (pedido de Fede, 8/12); debajo, "O jugá de a uno"
    con los cinco partidos en un carrusel centrado (flechas, deslizar o tocar el año). */
-.previa-campana-top { margin:0 0 8px; }
+/* Todo en una columna del ancho de la tarjeta del partido (pedido de Fede, 8/12: "más junto"); las flechas quedan
+   afuera, a los costados. */
+.previa-campana-top, .previa-campana-head, .previa-uno, .previa-campana-foot { width:min(100%, 640px); margin-inline:auto; }
+.previa-campana-top { margin-bottom:8px; }
+.previa-campana + .local-note { width:min(100%, 640px); margin-inline:auto; justify-content:center; text-align:center; }
 .previa-campana-head {
-  display:flex; flex-direction:column; align-items:center; text-align:center; padding:26px 22px 24px;
+  display:flex; flex-direction:column; align-items:center; text-align:center; padding:22px 22px 20px;
   border:1px solid rgba(79,195,247,.35); border-radius:14px;
   background:radial-gradient(ellipse at 50% 0%, rgba(79,195,247,.16), transparent 70%), var(--dark2);
 }
@@ -1612,7 +1616,7 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-campana-actions { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:20px; }
 .previa-todo-btn { min-width:min(320px, 100%); padding:16px 34px; font-size:20px; }
 .previa-todo-sub { margin:0; font-size:13px; color:var(--muted); }
-.previa-uno { display:flex; align-items:center; gap:14px; margin:28px 0 14px; font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.previa-uno { display:flex; align-items:center; gap:14px; margin-top:16px; margin-bottom:10px; font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .previa-uno::before, .previa-uno::after { content:""; flex:1; height:1px; background:var(--border); }
 .previa-carrusel {
   display:grid; grid-template-columns:48px minmax(0, 640px) 48px; grid-template-areas:"prev track next" ". dots .";
@@ -1653,7 +1657,7 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-dot.done .y-l::after, .previa-dot.done .y-s::after { content:" ✓"; }
 .previa-dot[aria-current="true"] { background:var(--gold); border-color:var(--gold); color:#0d0d1a; }
 .previa-dot:not([aria-current]):hover { border-color:var(--gold); color:#fff; }
-.previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:22px; }
+.previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:18px; }
 .previa-match .previa-historia { font-size:14px; font-weight:600; color:var(--gold); margin:2px 0 4px; line-height:1.35; }
 .previa-historia span { display:block; font-weight:500; color:#e3e5ee; font-size:12px; margin-top:2px; }
 .previa-end h2 { font-size:44px; }

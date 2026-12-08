@@ -186,6 +186,7 @@ Por cada partido, según el momento:
   **"Jugar todo"** como opción principal (un bloque destacado) y, debajo, "O jugá de a uno": los 5 partidos en
   un **carrusel** centrado que se pasa con las flechas, deslizando o tocando el año (al volver de un partido
   queda ese partido a la vista). Más **"Volver al inicio"** y "Jugar la campaña de…" (la del otro equipo).
+  Todo va en una sola columna del ancho de la tarjeta del partido, con las flechas a los costados.
   Cada campaña se juega con el 11 de ese club.
   Al entrar de nuevo arranca en los dos escudos (lo jugado queda guardado en el navegador). Links por club
   para redes: `/previa?equipo=river` y `/previa?equipo=central` (entran con esa campaña abierta).
