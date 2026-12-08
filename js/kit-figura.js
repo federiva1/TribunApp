@@ -9,6 +9,8 @@
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
 //   costados: ["#hex", ...],       líneas finas a los costados del torso, de la axila al ruedo (Adidas)
 //   mangas:   "#hex",              default = camiseta
+//   mangasLisas: true,             mangas lisas (del color de `mangas`) aunque sean del color de la camiseta: el dibujo
+//                                  queda solo en el torso (Central 2007, bastones adelante y mangas azules)
 //   tiras:    { color, n?: 3, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
 //            de la manga, del puño al hombro; con "hombro" siguen por el hombro hasta el cuello (Argentina
 //            2022) y con "cuello" además bajan por el cuello en V (Argentina suplente 1990). Con tiras la
@@ -136,7 +138,7 @@
   function mangas(kit, base, id) {
     var out = '', corte = kit.corte === 'raglan' ? 'raglan' : 'normal';
     var m = color(kit.mangas, base);
-    if (m !== base || kit.tiras) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
+    if (m !== base || kit.tiras || kit.mangasLisas) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
     if (kit.parche) {
       var t1 = kit.parche.desde != null ? kit.parche.desde : 0.55, t2 = kit.parche.hasta != null ? kit.parche.hasta : 0.86, prof = kit.parche.profundo || 0.55;
       var a = lerp(S, C, t1), b = lerp(S, C, t2), b2 = lerp(b, lerp(A, D, t2), prof), a2 = lerp(a, lerp(A, D, t1), prof);

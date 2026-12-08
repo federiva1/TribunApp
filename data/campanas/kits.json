@@ -942,16 +942,95 @@
     },
     "rosariocentral-1516-titular": {
       "equipo": "Rosario Central",
-      "temporada": "2015-16",
-      "nombre": "Titular 2015-16 (pantalón y medias azul marino)",
-      "camiseta": "#063f7c",
-      "dibujo": {"tipo": "bastones", "colores": ["#063f7c", "#f9e800"], "n": 7},
-      "cuello": {"tipo": "redondo", "color": "#063f7c"},
-      "short": "#0b1d4a",
-      "medias": "#0b1d4a",
-      "mediasDetalle": "#f9e800",
-      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
-      "fuente": "Dibujo del kit en en.wikipedia, 2016 Copa Argentina final (bastones azules y amarillos sobre azul marino, pantalón y medias azul marino); bastones aproximados"
+      "temporada": "2016-17",
+      "nombre": "Titular Nike 2016-17 (azul marino con rayas amarillas finas)",
+      "camiseta": "#14214a",
+      "dibujo": {"tipo": "bastones", "franjas": [["#14214a", 3.4], ["#f2c81e", 0.6]], "repetir": 7},
+      "cuello": {"tipo": "redondo", "color": "#14214a"},
+      "short": "#14214a",
+      "medias": "#14214a",
+      "arquero": {"camiseta": "#e6cf1d", "cuello": "#14214a", "short": "#e6cf1d", "medias": "#e6cf1d"},
+      "fuente": "en.wikipedia, 2016 Copa Argentina final (pantalón y medias azul marino) y los videos de la final (https://www.youtube.com/watch?v=f2ut9gQnhEQ · https://www.youtube.com/watch?v=2esFOa9pWAM): azul marino con rayas amarillas finas, no bastones anchos; el arquero de amarillo (https://www.youtube.com/watch?v=qV4qk-4EqgM)"
+    },
+    "river-0708-titular": {
+      "equipo": "River Plate",
+      "temporada": "2007-08",
+      "nombre": "Titular Adidas 2007-08, con pantalón blanco",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bandaR", "color": "#e3101f", "ancho": 8, "pendiente": 0.92, "centro": 33},
+      "cuello": {"tipo": "redondo", "color": "#f2f2f2", "ribetes": ["#d9d9d9"]},
+      "short": "#ffffff",
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#e3101f", "n": 3, "alto": 0.8},
+      "arquero": {"camiseta": "#2b2b2b", "cuello": "#111111", "short": "#111111", "medias": "#2b2b2b"},
+      "fuente": "Video del 3-3 con Central (30/9/2007): River de blanco con banda roja, pantalón y medias blancas (https://www.youtube.com/watch?v=Ajn8Ai5I-9Y · https://www.youtube.com/watch?v=DBQLtYmpes0); medias con rayas rojas según el dibujo del kit 2007-08 en es.wikipedia; arquero sin dato"
+    },
+    "river-0809-titular": {
+      "equipo": "River Plate",
+      "temporada": "2008-09",
+      "nombre": "Titular Adidas 2008-09 (pantalón blanco, tiras negras)",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bandaR", "color": "#e3101f", "ancho": 8, "pendiente": 0.92, "centro": 33},
+      "cuello": {"tipo": "redondo", "color": "#f2f2f2", "ribetes": ["#d9d9d9"]},
+      "tiras": {"color": "#141414", "hasta": "hombro"},
+      "short": "#ffffff",
+      "shortRibete": "#141414",
+      "shortTiras": 3,
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#141414", "n": 3, "alto": 0.8},
+      "arquero": {"camiseta": "#2b2b2b", "cuello": "#111111", "short": "#111111", "medias": "#2b2b2b"},
+      "fuente": "Video del 1-2 en Arroyito (15/2/2009): River de blanco con banda roja y tiras negras en los hombros, todo de blanco (https://www.youtube.com/watch?v=HZdXYHxdNeE · https://www.youtube.com/watch?v=EMIOhwSL-8I); pantalón blanco con tiras negras y medias blancas con rayas negras según el dibujo del kit 2008-09 en es.wikipedia; arquero sin dato"
+    },
+    "rosariocentral-0708-kappa": {
+      "equipo": "Rosario Central",
+      "temporada": "2007-08",
+      "nombre": "Kappa 2007-08: azul con bastones amarillos adelante",
+      "camiseta": "#1e40b0",
+      "dibujo": {"tipo": "bastones", "colores": ["#1e40b0", "#f2d400"], "n": 7},
+      "mangas": "#1e40b0",
+      "mangasLisas": true,
+      "cuello": {"tipo": "redondo", "color": "#1e40b0"},
+      "short": "#1e40b0",
+      "medias": "#1e40b0",
+      "arquero": {"camiseta": "#4a9a2c", "cuello": "#2f6a1c", "short": "#2f6a1c", "medias": "#4a9a2c"},
+      "fuente": "Video del 3-3 en el Monumental (30/9/2007): Central con camiseta azul Kappa, bastones amarillos adelante y mangas azules, pantalón y medias azules; el arquero de verde (https://www.youtube.com/watch?v=vKYdVYjkElg · https://www.youtube.com/watch?v=WJkCzorPLDQ · https://www.youtube.com/watch?v=DBQLtYmpes0)"
+    },
+    "rosariocentral-0809-kappa": {
+      "equipo": "Rosario Central",
+      "temporada": "2008-09",
+      "nombre": "Titular Kappa 2008-09 (bastones amarillos y azul oscuro)",
+      "camiseta": "#16204a",
+      "dibujo": {"tipo": "bastones", "colores": ["#e3a41c", "#16204a"], "n": 7},
+      "cuello": {"tipo": "redondo", "color": "#16204a"},
+      "short": "#16204a",
+      "medias": "#16204a",
+      "arquero": {"camiseta": "#2b2b2b", "cuello": "#111111", "short": "#111111", "medias": "#2b2b2b"},
+      "fuente": "Video del 1-2 en Arroyito (15/2/2009): Central con bastones amarillos y azul oscuro del mismo ancho, pantalón oscuro; el arquero de negro (https://www.youtube.com/watch?v=EMIOhwSL-8I · https://www.youtube.com/watch?v=54XK-ooqsAc); medias azules según el dibujo del kit 2008-09 en es.wikipedia"
+    },
+    "rosariocentral-2022-titular": {
+      "equipo": "Rosario Central",
+      "temporada": "2022",
+      "nombre": "Titular Umbro 2022 (amarilla con bastones azules finos)",
+      "camiseta": "#f2c81e",
+      "dibujo": {"tipo": "bastones", "franjas": [["#f2c81e", 1.5], ["#16224d", 1]], "repetir": 4},
+      "cuello": {"tipo": "redondo", "color": "#16224d"},
+      "puños": "#16224d",
+      "short": "#16224d",
+      "medias": "#16224d",
+      "arquero": {"camiseta": "#2e9e4f", "cuello": "#1f6b36", "short": "#1f6b36", "medias": "#2e9e4f"},
+      "fuente": "Resumen de la Liga (https://www.youtube.com/watch?v=QQg4hdEb4Yg) y video del segundo gol (https://www.youtube.com/watch?v=sgPuq1yn2T8): Central con la titular a bastones (no de blanco, como decía api-sports), pantalón azul; el arquero (Broun) de verde. Medias azules según el dibujo del kit 2022 en es.wikipedia"
+    },
+    "rosariocentral-2023-pantalon-amarillo": {
+      "equipo": "Rosario Central",
+      "temporada": "2023",
+      "nombre": "Titular Umbro 2023 con pantalón y medias amarillas",
+      "camiseta": "#f0c419",
+      "dibujo": {"tipo": "bastones", "franjas": [["#f0c419", 1.15], ["#16224d", 1]], "repetir": 5},
+      "cuello": {"tipo": "redondo", "color": "#16224d"},
+      "short": "#f0c419",
+      "medias": "#f0c419",
+      "arquero": {"camiseta": "#ec5aa0", "cuello": "#b83c78", "short": "#ec5aa0", "medias": "#ec5aa0"},
+      "fuente": "La Capital (lacapital.com.ar, 'Copa de la Liga: Central definió con qué indumentaria enfrentará a River'): la camiseta tradicional con pantalón y medias amarillas, la misma de los cuartos ante Racing; se ve en el video de TyC (https://www.youtube.com/watch?v=p2w5D9eQp2A) y en el resumen de la Liga (https://www.youtube.com/watch?v=GBYI5YWJk2Q); el arquero (Broun) de rosa (https://www.youtube.com/watch?v=Ay4upr2DNjg)"
     }
   },
   "campanas": {
@@ -1036,11 +1115,11 @@
     "previa-final-2026": {
       "porDefecto": {"riverplate": "river-2425-titular", "rosariocentral": "rosariocentral"},
       "partidos": {
-        "espn-223346": {"riverplate": {"kit": "river-0910-titular", "estado": "aproximado", "fuente": "Titular de River de esos años (blanca con banda roja y pantalón negro); diseño aproximado"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Titular de Central (bastones azules y amarillos); diseño aproximado"}},
-        "espn-261137": {"riverplate": {"kit": "river-0910-titular", "estado": "aproximado", "fuente": "Titular de River de esos años (blanca con banda roja y pantalón negro); diseño aproximado"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Titular de Central en el Gigante (bastones azules y amarillos); diseño aproximado"}},
-        "espn-468782": {"riverplate": {"kit": "river-1617-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final: River de blanco con banda roja, pantalón negro y medias blancas"}, "rosariocentral": {"kit": "rosariocentral-1516-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final: Central con la titular a bastones, pantalón y medias azul marino"}},
-        "espn-635615": {"riverplate": {"kit": "river-2425-titular", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 863521): River de blanco; diseño de otra temporada"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Sin fuente del partido: api-sports da a Central de blanco, pero en el Monumental chocaba con la de River; va la titular"}},
-        "espn-690686": {"riverplate": {"kit": "river-2425-titular", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 1145605): River de blanco; diseño de otra temporada"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 1145605): Central de azul (la titular); diseño aproximado"}}
+        "espn-223346": {"riverplate": {"kit": "river-0708-titular", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja, pantalón y medias blancas"}, "rosariocentral": {"kit": "rosariocentral-0708-kappa", "estado": "confirmado", "fuente": "Video del partido: Central de azul con bastones amarillos adelante, pantalón y medias azules; el arquero de verde"}},
+        "espn-261137": {"riverplate": {"kit": "river-0809-titular", "estado": "confirmado", "fuente": "Video del partido: River todo de blanco, con banda roja y tiras negras en los hombros"}, "rosariocentral": {"kit": "rosariocentral-0809-kappa", "estado": "confirmado", "fuente": "Video del partido: Central con bastones amarillos y azul oscuro, pantalón oscuro; el arquero de negro"}},
+        "espn-468782": {"riverplate": {"kit": "river-1617-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final, y los videos: River de blanco con banda roja, pantalón negro y medias blancas"}, "rosariocentral": {"kit": "rosariocentral-1516-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final, y los videos: Central azul marino con rayas amarillas finas, pantalón y medias azul marino; el arquero de amarillo"}},
+        "espn-635615": {"riverplate": {"kit": "river-2425-titular", "estado": "confirmado", "arquero": {"camiseta": "#f26a1b", "cuello": "#c4520f", "short": "#f26a1b", "medias": "#f26a1b"}, "fuente": "Videos del partido: River de blanco con banda roja y pantalón negro; Armani de naranja. Diseño de otra temporada"}, "rosariocentral": {"kit": "rosariocentral-2022-titular", "estado": "confirmado", "fuente": "Videos del partido: Central con la titular a bastones y pantalón azul (api-sports lo daba de blanco); Broun de verde"}},
+        "espn-690686": {"riverplate": {"kit": "river-2425-titular", "estado": "confirmado", "fuente": "Videos del partido: River de blanco con banda roja y pantalón negro. Diseño de otra temporada (la 2023-24 tenía la banda más ancha arriba)"}, "rosariocentral": {"kit": "rosariocentral-2023-pantalon-amarillo", "estado": "confirmado", "fuente": "La Capital y los videos del partido: la titular a bastones con pantalón y medias amarillas; Broun de rosa"}}
       }
     }
   }

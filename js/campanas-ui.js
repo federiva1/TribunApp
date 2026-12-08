@@ -613,7 +613,7 @@
 
   // ---------- Cancha ----------
   const labelRow = (player, name) => `<span class="fig-label">${showNumbers && player.n != null && player.n !== "" ? `<b class="fig-num">${escape(player.n)}</b>` : ""}${name}</span>`;
-  const guessFormHTML = (placeholder, extraClass = "", after = "") => `<form id="guess-form" class="guess-form${extraClass}" autocomplete="off"><label class="sr-only" for="guess-input">Apellido de un jugador del once</label><input id="guess-input" name="answer" placeholder="${placeholder}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button>${after}</form>`;
+  const guessFormHTML = (placeholder, extraClass = "", after = "", label = "Apellido de un jugador del once") => `<form id="guess-form" class="guess-form${extraClass}" autocomplete="off"><label class="sr-only" for="guess-input">${escape(label)}</label><input id="guess-input" name="answer" placeholder="${placeholder}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button>${after}</form>`;
   // Caja para escribir pegada al jugador elegido: abajo de la figura, o arriba si está cerca del arco propio.
   // La pista se ve en la misma caja donde se escribe (las letras y si todavía suma), no en un aviso aparte.
   function guessPop(spot, key) {
@@ -622,7 +622,8 @@
     // Cada palabra del apellido entera en un renglón (los compuestos pasan al de abajo, no se cortan).
     const mask = level ? C.hintMask(playerName(getPlayer(key)), level).split("   ").map(word => `<span>${escape(word)}</span>`).join(" ") : "";
     const clue = level ? `<p class="pop-hint"><b>${mask}</b><small>${level === 1 ? "Todavía suma 1 punto" : "Ya no suma"}</small></p>` : "";
-    return `<div class="fig-pop${place}">${clue}${guessFormHTML("¿Quién es?")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
+    const num = key && getPlayer(key)?.n;
+    return `<div class="fig-pop${place}">${clue}${guessFormHTML("¿Quién es?", "", "", num != null ? `Apellido del #${num}` : "Apellido del jugador elegido")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
   }
   // El nombre en la cancha nunca se corta (pedido de Fede, 8/12: "Kily González", "Buonanotte"): si no entra, un
   // nombre compuesto pasa una palabra al renglón de abajo y uno largo ensancha su caja (ver .fig-name en el CSS).
@@ -1046,7 +1047,9 @@
     if (button.dataset.select && round.mode === "formation" && !round.completed) {
       const key = button.dataset.select;
       round.selectedKey = round.selectedKey === key ? null : key;
-      renderRound(round.selectedKey ? `Elegiste al ${getPlayer(key).n != null ? "#" + getPlayer(key).n : "jugador"}. Escribí su apellido o pedí una pista.` : "", "quiet");
+      // Sin aviso en el panel (pedido de Fede, 8/12: era redundante con la caja junto al jugador); el número va en la
+      // etiqueta de esa caja para el lector de pantalla.
+      renderRound("", "quiet");
       if (round.selectedKey) {
         document.getElementById("guess-input")?.focus({ preventScroll: true });
         // Que la caja quede a la vista: arriba del teclado si ya está abierto; si no, sin que la tape la barra de abajo.

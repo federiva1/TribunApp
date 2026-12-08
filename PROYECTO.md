@@ -197,9 +197,14 @@ Por cada partido, según el momento:
   pasan a una barra debajo de ellas, pegada abajo de la pantalla; con una sola cancha siguen al costado. Los
   **nombres en la cancha no se cortan**: un compuesto pasa al renglón de abajo ("Kily / González") y uno
   largo ensancha su caja ("Buonanotte").
-- Camisetas: la final de 2016, confirmada (Wikipedia); las demás, aproximadas con la titular de cada club. En
-  la de 2022, api-sports daba a Central de blanco, pero en el Monumental chocaba con la de River: va la
-  titular (no se pudo confirmar con fotos).
+- Camisetas (repasadas el 8/12, a pedido de Fede, con cuadros de los resúmenes en YouTube: las páginas de
+  los diarios no se abren desde la nube): las cinco con la ropa de ESE partido. 2007: River todo de blanco,
+  Central de azul (Kappa) con bastones amarillos adelante y el arquero de verde. 2009: River todo de blanco
+  con tiras negras en los hombros, Central con bastones amarillos y azul oscuro. 2016: Central azul marino con
+  rayas amarillas finas (no bastones anchos) y el arquero de amarillo. 2022: Central con la titular (api-sports
+  lo daba de blanco y estaba mal), Broun de verde y Armani de naranja. 2023: Central con pantalón y medias
+  amarillas (La Capital lo anunció así) y Broun de rosa. El diseño de River en 2022 y 2023 es el de otra
+  temporada. Las fuentes de cada una quedan en `data/campanas/kits.json`.
 - Datos: `data/campanas/previa-final-2026.json`, generado por `scripts/previa-final.py` (fichas de ESPN con
   las correcciones anotadas en el script). Todo lo demás (pistas, etapas, saltar, volver a jugar, GA) es igual
   que en la de las semis, que se describe abajo.
