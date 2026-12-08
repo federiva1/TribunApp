@@ -11,10 +11,11 @@
 //   mangas:   "#hex",              default = camiseta
 //   mangasLisas: true,             mangas lisas (del color de `mangas`) aunque sean del color de la camiseta: el dibujo
 //                                  queda solo en el torso (Central 2007, bastones adelante y mangas azules)
-//   tiras:    { color, n?: 3, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
+//   tiras:    { color, n?: 3, grosor?: 0.8, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
 //            de la manga, del puño al hombro; con "hombro" siguen por el hombro hasta el cuello (Argentina
 //            2022) y con "cuello" además bajan por el cuello en V (Argentina suplente 1990). Con tiras la
-//            manga va lisa, del color de `mangas`.
+//            manga va lisa, del color de `mangas`. Con n: 1 y más `grosor`, una franja a lo largo de la manga, del
+//            hombro al puño (Central 2023: mangas amarillas con una franja azul).
 //   parche:   { color, desde?, hasta? }  bloque arriba de la manga, cerca del puño (0..1 desde el hombro)
 //   puños:    "#hex" | { color, ribetes:["#hex", ...], paso?, grosor? }  ribetes paralelos al borde de la
 //            manga (paso y grosor en fracción del largo de la manga; default 0.05 y 0.025)
@@ -182,7 +183,7 @@
   // hasta "cuello" siguen por el hombro hasta el cuello y bajan por la V hasta juntarse en el medio.
   function tiras(t, m, id, corte) {
     if (!t) return '';
-    var n = t.n || 3, sw = 0.8, gap = 0.6, alV = t.hasta === 'cuello', alHombro = alV || t.hasta === 'hombro';
+    var n = t.n || 3, sw = t.grosor || 0.8, gap = 0.6, alV = t.hasta === 'cuello', alHombro = alV || t.hasta === 'hombro';
     var pts = alV ? [C, S, [25, 5], [32, 12.8]] : [C, S, [25, 5]], c = color(t.color, '#ffffff'), lines = '';
     for (var i = 0; i < n; i++) {
       var o = 0.5 + sw / 2 + i * (sw + gap);

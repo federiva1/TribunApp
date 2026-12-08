@@ -204,9 +204,10 @@ Por cada partido, según el momento:
   bastones amarillos y azul oscuro. 2016: River con medias blancas con dos rayitas rojas y el pie rojo;
   Central azul marino con seis rayas amarillas finas (tres de cada lado) y el arquero de amarillo. 2022: River
   con la 2022-23 (cuello blanco con solapa, tiras negras), Central con la titular a bastones (azul en el
-  medio, cuello azul en V con triangulito amarillo, mangas amarillas; api-sports lo daba de blanco y estaba
-  mal), Broun de verde y Armani de naranja. 2023: River con la 2023-24 (cuello, tiras y puños rojos), Central
-  con el bastón del medio amarillo, triangulito blanco en el cuello, pantalón y medias amarillas (La Capital lo
+  medio, una franjita amarilla en cada costado, cuello azul en V con triangulito amarillo, mangas todas
+  amarillas; api-sports lo daba de blanco y estaba mal), Broun de verde y Armani de naranja. 2023: River con la 2023-24 (cuello, tiras y puños rojos), Central
+  con el bastón del medio amarillo, triangulito blanco en el cuello, mangas amarillas con una franja azul del
+  hombro al puño, pantalón y medias amarillas (La Capital lo
   anunció así) y Broun de rosa. Las fuentes de cada una quedan en `data/campanas/kits.json`.
 - Datos: `data/campanas/previa-final-2026.json`, generado por `scripts/previa-final.py` (fichas de ESPN con
   las correcciones anotadas en el script). Todo lo demás (pistas, etapas, saltar, volver a jugar, GA) es igual
