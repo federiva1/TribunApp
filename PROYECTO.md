@@ -181,9 +181,12 @@ Por cada partido, según el momento:
 - **Formato** (pedido de Fede del 8/12, el mismo de la previa de las semis): arriba "Mientras esperás, jugá
   con nosotros" con los escudos de River y Central, "5 PARTIDOS" y "EL 11 · RESULTADO · GOLEADORES" (sin la
   leyenda de "¿Te acordás del once?"); debajo del título, cómo se juega ("Jugalos todos seguidos o elegí uno.
-  Escribí los apellidos del once…"), que al abrir una campaña pasa a la cabecera de esa campaña. Debajo, para elegir la **campaña de River** o la **de Central**: al
-  tocar el escudo se despliegan sus 5 partidos, con **"Jugar todo"** o "Jugar" en cada uno, **"Volver al
-  inicio"** y "Jugar la campaña de…" (la del otro equipo). Cada campaña se juega con el 11 de ese club.
+  Escribí los apellidos del once…"), que al abrir una campaña pasa a la cabecera de esa campaña. Debajo, para
+  elegir la **campaña de River** o la **de Central**: al tocar el escudo se despliega la campaña, con
+  **"Jugar todo"** como opción principal (un bloque destacado) y, debajo, "O jugá de a uno": los 5 partidos en
+  un **carrusel** centrado que se pasa con las flechas, deslizando o tocando el año (al volver de un partido
+  queda ese partido a la vista). Más **"Volver al inicio"** y "Jugar la campaña de…" (la del otro equipo).
+  Cada campaña se juega con el 11 de ese club.
   Al entrar de nuevo arranca en los dos escudos (lo jugado queda guardado en el navegador). Links por club
   para redes: `/previa?equipo=river` y `/previa?equipo=central` (entran con esa campaña abierta).
 - La frase de cada partido (la de la tabla de Fede) aparece en la tarjeta **después** de jugarlo: antes
@@ -551,7 +554,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
 | **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego que sale en producción (merge del PR #400 el mismo 5/12), sin nombre todavía |
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
-| **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan |
+| **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan. En la campaña abierta, "Jugar todo" como opción principal y los partidos de a uno en un carrusel |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay

@@ -72,7 +72,26 @@ async function escribir(page, nombre) {
     assert.match(await page.textContent('.previa-campana-head p'), LEYENDA);
     assert.equal(await page.locator('.previa-campana .previa-match').count(), 5);
     assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Jugar todo →');
+    assert.match(await page.textContent('.previa-todo-sub'), /Los 5 partidos seguidos, de 2007 a 2023/);
     assert.equal(await page.locator('.previa-campana [data-previa-play]').count(), 5, 'un Jugar por partido');
+    // "Jugar todo" es la opción principal; los partidos de a uno van debajo, en un carrusel (un partido a la vista,
+    // se pasa con las flechas o tocando el año).
+    assert.equal(await page.locator('.previa-campana .primary').count(), 1);
+    assert.match(await page.textContent('.previa-uno'), /O jugá de a uno/i);
+    const anioActual = () => page.$eval('.previa-dot[aria-current="true"] .y-l', d => d.textContent);
+    const esperarAnio = anio => page.waitForFunction(a => document.querySelector('.previa-dot[aria-current="true"] .y-l')?.textContent === a, anio);
+    assert.deepEqual(await page.$$eval('.previa-dot .y-l', d => d.map(x => x.textContent)), ['2007', '2009', '2016', '2022', '2023']);
+    assert.equal(await anioActual(), '2007');
+    assert.ok(await page.isDisabled('[data-slide-step="-1"]'));
+    await page.click('[data-slide-step="1"]');
+    await esperarAnio('2009');
+    await page.click('[data-slide-to="4"]');
+    await esperarAnio('2023');
+    // El año cambia apenas pasa la mitad del recorrido; el partido queda a la vista cuando termina de deslizar.
+    await page.waitForFunction(() => { const t = document.querySelector('.previa-track'), r = t.getBoundingClientRect(); return Math.abs(t.children[4].getBoundingClientRect().left - r.left) < 2; });
+    assert.ok(await page.isDisabled('[data-slide-step="1"]'));
+    await page.click('[data-slide-to="0"]');
+    await esperarAnio('2007');
     assert.equal(await page.locator('.previa-campana [data-action="previa-inicio"]').count(), 2);
     assert.match(await page.textContent('.previa-campana-foot'), /Jugar la campaña de Central/);
     // La primera tarjeta: el 3-3 de 2007, con la fecha real y sin la frase (contaría el resultado).
@@ -143,7 +162,7 @@ async function escribir(page, nombre) {
     assert.equal(await page.locator('.previa-campana .previa-match.done').count(), 0);
     assert.match(await page.textContent('.previa-match .previa-xi'), /El 11 de Rosario Central/);
     // "Volver al inicio": los dos escudos, sin ninguna campaña desplegada, cada uno con lo que lleva jugado.
-    await page.click('.previa-campana-head [data-action="previa-inicio"]');
+    await page.click('.previa-campana-top [data-action="previa-inicio"]');
     assert.equal(await page.locator('.previa-campana, .previa-pick-club.active').count(), 0);
     assert.equal(await page.locator('.previa-hero-legend').count(), 1);
     assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), new RegExp(`Completa · ${total} pts`));
@@ -151,6 +170,7 @@ async function escribir(page, nombre) {
     // Con River, los cinco jugados y la frase de cada partido; tocar de nuevo el escudo la cierra.
     await page.click('.previa-pick [data-previa-hincha="riverplate"]');
     assert.equal(await page.locator('.previa-match.done').count(), 5);
+    assert.equal(await page.locator('.previa-dot.done').count(), 5);
     assert.equal((await page.textContent('.previa-campana-actions .primary')).trim(), 'Ver tu campaña →');
     const historias = await page.$$eval('.previa-historia', h => h.map(x => x.textContent));
     assert.equal(historias.length, 5);
@@ -247,6 +267,9 @@ async function escribir(page, nombre) {
       await page.click('.previa-back');
       await page.waitForSelector('.previa-campana');
       assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'rosariocentral');
+      // De vuelta en la campaña, el carrusel con ese partido (la final de 2016) a la vista.
+      assert.equal(await page.$eval('.previa-dot[aria-current="true"] .y-l', d => d.textContent), '2016');
+      assert.equal(await page.$eval('.previa-track', t => { const r = t.getBoundingClientRect(); return [...t.children].findIndex(c => Math.abs(c.getBoundingClientRect().left - r.left) < 2); }), 2);
       assert.deepEqual(errors, []);
       await page.close();
     }

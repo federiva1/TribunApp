@@ -1599,12 +1599,61 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-campana { margin-top:18px; scroll-margin-top:12px; animation:previa-despliega .25s ease-out; }
 @keyframes previa-despliega { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { .previa-campana { animation:none; } }
-.previa-campana-head { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin:6px 0 16px; }
-.previa-campana-head h2 { margin-top:6px; }
-.previa-campana-head .muted { margin-top:6px; font-size:13px; max-width:560px; }
-.previa-campana-actions, .previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-.previa-campana-actions { justify-content:flex-end; flex-shrink:0; }
-.previa-campana-foot { justify-content:space-between; margin-top:18px; }
+/* La campaña abierta: arriba, "Jugar todo" como opción principal (pedido de Fede, 8/12); debajo, "O jugá de a uno"
+   con los cinco partidos en un carrusel centrado (flechas, deslizar o tocar el año). */
+.previa-campana-top { margin:0 0 8px; }
+.previa-campana-head {
+  display:flex; flex-direction:column; align-items:center; text-align:center; padding:26px 22px 24px;
+  border:1px solid rgba(79,195,247,.35); border-radius:14px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(79,195,247,.16), transparent 70%), var(--dark2);
+}
+.previa-campana-head h2 { margin-top:6px; font-size:30px; }
+.previa-campana-head .muted { max-width:560px; margin:8px auto 0; font-size:14px; }
+.previa-campana-actions { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:20px; }
+.previa-todo-btn { min-width:min(320px, 100%); padding:16px 34px; font-size:20px; }
+.previa-todo-sub { margin:0; font-size:13px; color:var(--muted); }
+.previa-uno { display:flex; align-items:center; gap:14px; margin:28px 0 14px; font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.previa-uno::before, .previa-uno::after { content:""; flex:1; height:1px; background:var(--border); }
+.previa-carrusel {
+  display:grid; grid-template-columns:48px minmax(0, 640px) 48px; grid-template-areas:"prev track next" ". dots .";
+  justify-content:center; align-items:center; gap:14px;
+}
+.previa-track {
+  grid-area:track; display:grid; grid-auto-flow:column; grid-auto-columns:100%; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:12px;
+}
+.previa-track::-webkit-scrollbar { display:none; }
+.previa-slide { display:flex; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
+.previa-slide .previa-match {
+  flex:1; align-items:center; text-align:center; padding:26px 24px 24px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(245,197,24,.08), transparent 65%), var(--dark2);
+}
+.previa-slide .previa-match .archive-score { align-self:stretch; justify-content:center; gap:clamp(18px, 7vw, 48px); margin:16px 0 10px; }
+.previa-slide .previa-match .archive-score img { width:64px; height:74px; }
+.previa-slide .previa-match .archive-score b { font-size:44px; }
+.previa-slide .previa-match h3 { font-size:24px; }
+.previa-slide .fecha-partido { align-self:stretch; align-items:center; text-align:center; border-left:0; border-top:3px solid var(--gold); border-radius:0 0 8px 8px; }
+.previa-slide .previa-match-actions { justify-content:center; }
+.previa-slide .previa-match button { align-self:center; }
+.previa-flecha {
+  width:48px; height:48px; padding:0; border-radius:50%; border:1px solid var(--border); background:var(--dark2); color:#fff;
+  font-size:30px; line-height:1; cursor:pointer; transition:border-color .15s, color .15s, opacity .15s;
+}
+.previa-flecha.prev { grid-area:prev; }
+.previa-flecha.next { grid-area:next; }
+.previa-flecha:not(:disabled):hover, .previa-flecha:focus-visible { border-color:var(--gold); color:var(--gold); }
+.previa-flecha:disabled { opacity:.3; cursor:default; }
+.previa-dots { grid-area:dots; display:flex; justify-content:center; gap:6px; }
+.previa-dot {
+  min-height:34px; padding:4px 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted);
+  font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:700; letter-spacing:.06em; cursor:pointer;
+}
+.previa-dot .y-s { display:none; }
+.previa-dot.done { color:var(--verde); border-color:#2ad57255; }
+.previa-dot.done .y-l::after, .previa-dot.done .y-s::after { content:" ✓"; }
+.previa-dot[aria-current="true"] { background:var(--gold); border-color:var(--gold); color:#0d0d1a; }
+.previa-dot:not([aria-current]):hover { border-color:var(--gold); color:#fff; }
+.previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:22px; }
 .previa-match .previa-historia { font-size:14px; font-weight:600; color:var(--gold); margin:2px 0 4px; line-height:1.35; }
 .previa-historia span { display:block; font-weight:500; color:#e3e5ee; font-size:12px; margin-top:2px; }
 .previa-end h2 { font-size:44px; }
@@ -1623,14 +1672,27 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .previa-pick-club img { width:60px; height:68px; }
   .previa-pick-club span { font-size:28px; }
   .previa-pick-club small { font-size:10px; }
-  .previa-campana-head { flex-direction:column; align-items:stretch; }
-  .previa-campana-actions { justify-content:flex-start; }
+  .previa-campana-head { padding:22px 16px 20px; }
+  .previa-campana-head h2 { font-size:25px; }
+  .previa-campana-actions { align-self:stretch; }
+  .previa-todo-btn { width:100%; }
   .previa-campana-foot { flex-direction:column-reverse; align-items:stretch; }
-  .previa-campana-foot button, .previa-campana-actions .primary { width:100%; }
+  .previa-campana-foot button { width:100%; }
+  /* En el celular la tarjeta usa todo el ancho y las flechas van abajo, a los costados de los años. */
+  .previa-carrusel { grid-template-columns:40px minmax(0, 1fr) 40px; grid-template-areas:"track track track" "prev dots next"; gap:12px 6px; }
+  .previa-flecha { width:40px; height:40px; font-size:26px; }
+  .previa-dot { min-height:32px; padding:4px 9px; font-size:14px; }
+  .previa-slide .previa-match { padding:20px 16px; }
+  .previa-slide .previa-match .archive-score img { width:52px; height:60px; }
+  .previa-slide .previa-match .archive-score b { font-size:36px; }
+  .previa-slide .previa-match h3 { font-size:20px; }
   .previa-hero-side { align-items:center; }
   .previa-hero .previa-hero-when { text-align:left; }
 }
 @media (max-width:420px) {
+  .previa-dot { padding:4px 8px; }
+  .previa-dot .y-l { display:none; }
+  .previa-dot .y-s { display:inline; }
   .previa-semi { padding:16px; }
   .previa-semi-teams { gap:6px; }
   .previa-semi-teams img { width:30px; height:34px; }
