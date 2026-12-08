@@ -1565,6 +1565,20 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-cta { display:inline-block; align-self:flex-start; text-decoration:none; background:var(--gold); color:#1b1500; }
 .previa-cta:hover { background:#ffd84d; }
 .previa-next { border-top:1px solid var(--border); margin-top:20px; padding-top:18px; max-width:560px; }
+/* La final: elegir de qué equipo sos (cada hincha juega con el 11 de su club). */
+.previa-pick { margin-top:24px; background:var(--dark2); border:1px solid var(--border); border-radius:12px; padding:24px; }
+.previa-pick h2 { margin-top:6px; }
+.previa-pick .muted { margin-top:8px; }
+.previa-pick-clubes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:20px; }
+.previa-pick-club { display:flex; flex-direction:column; align-items:center; gap:12px; padding:22px 12px; background:#1b1b2b; border:1px solid var(--border); border-radius:12px; color:#fff; cursor:pointer; transition:border-color .15s, transform .15s; }
+.previa-pick-club:hover, .previa-pick-club:focus-visible { border-color:var(--gold); transform:translateY(-2px); }
+.previa-pick-club img { width:84px; height:96px; object-fit:contain; filter:drop-shadow(0 4px 8px #0009); }
+.previa-pick-club span { font-family:"Bebas Neue",sans-serif; font-size:32px; letter-spacing:1px; line-height:1; }
+.previa-hincha { margin-top:8px; font-size:14px; color:var(--muted); }
+.previa-hincha b { color:#fff; }
+.previa-hincha .text-button { font-size:14px; }
+.previa-match .previa-historia { font-size:14px; font-weight:600; color:var(--gold); margin:2px 0 4px; line-height:1.35; }
+.previa-historia span { display:block; font-weight:500; color:#e3e5ee; font-size:12px; margin-top:2px; }
 .previa-end h2 { font-size:44px; }
 .previa-end .notice:empty { display:none; }
 .previa-domingo { margin-top:30px; padding-top:8px; border-top:1px solid var(--border); }
@@ -1576,6 +1590,10 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .previa-vs b { font-size:20px; }
   .previa-semi-teams span { font-size:20px; }
   .previa-cta { align-self:stretch; text-align:center; }
+  .previa-pick { padding:18px; }
+  .previa-pick-club { padding:16px 8px; }
+  .previa-pick-club img { width:60px; height:68px; }
+  .previa-pick-club span { font-size:26px; }
 }
 @media (max-width:420px) {
   .previa-semi { padding:16px; }

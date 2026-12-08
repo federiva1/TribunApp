@@ -925,6 +925,33 @@
       "mediasDetalle": "#f9e800",
       "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
       "fuente": "Colores tradicionales del club (bastones azules y amarillos, pantalón y medias azules); diseño aproximado"
+    },
+    "river-1617-titular": {
+      "equipo": "River Plate",
+      "temporada": "2016-17",
+      "nombre": "Titular Adidas 2016-17",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bandaR", "color": "#e3101f", "ancho": 7.2, "pendiente": 0.92, "centro": 33},
+      "cuello": {"tipo": "redondo", "color": "#f2f2f2", "ribetes": ["#d9d9d9"]},
+      "puños": {"color": "#ffffff", "ribetes": ["#e3101f", "#e3101f", "#e3101f", "#e3101f", "#e3101f"], "paso": 0.085, "grosor": 0.045},
+      "short": "#111111",
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#e3101f", "n": 3, "desde": 8, "alto": 2.2},
+      "arquero": {"camiseta": "#1b1b1b", "cuello": "#1b1b1b", "short": "#1b1b1b", "medias": "#1b1b1b"},
+      "fuente": "Dibujo del kit en en.wikipedia, 2016 Copa Argentina final (blanca con banda roja, pantalón negro, medias blancas con tres rayas rojas)"
+    },
+    "rosariocentral-1516-titular": {
+      "equipo": "Rosario Central",
+      "temporada": "2015-16",
+      "nombre": "Titular 2015-16 (pantalón y medias azul marino)",
+      "camiseta": "#063f7c",
+      "dibujo": {"tipo": "bastones", "colores": ["#063f7c", "#f9e800"], "n": 7},
+      "cuello": {"tipo": "redondo", "color": "#063f7c"},
+      "short": "#0b1d4a",
+      "medias": "#0b1d4a",
+      "mediasDetalle": "#f9e800",
+      "arquero": {"camiseta": "#2b2b2b", "short": "#2b2b2b", "medias": "#2b2b2b"},
+      "fuente": "Dibujo del kit en en.wikipedia, 2016 Copa Argentina final (bastones azules y amarillos sobre azul marino, pantalón y medias azul marino); bastones aproximados"
     }
   },
   "campanas": {
@@ -1004,6 +1031,16 @@
         "espn-728007": {"independiente": {"kit": "independiente", "arquero": {"camiseta": "#1a1a1a", "cuello": "#000000", "short": "#000000", "medias": "#1a1a1a"}, "fuente": "api-sports (fixtures/lineups de este partido): Independiente de rojo, el arquero (Rey) de negro"}},
         "espn-276727": {"riverplate": {"kit": "river-0910-titular"}, "independiente": {"kit": "independiente", "fuente": "Colores de la titular roja; diseño aproximado"}},
         "espn-610130": {"rosariocentral": {"kit": "rosariocentral", "arquero": {"camiseta": "#336600", "cuello": "#1f3d00", "short": "#1f3d00", "medias": "#336600"}, "fuente": "api-sports (fixtures/lineups de este partido): Central de azul, el arquero (Broun) de verde"}, "bocajuniors": {"kit": "boca-2122-suplente", "fuente": "api-sports (fixtures/lineups de este partido) da a Boca de blanco (no de azul) y desde el 30/7/2021 la alternativa era la gris"}}
+      }
+    },
+    "previa-final-2026": {
+      "porDefecto": {"riverplate": "river-2425-titular", "rosariocentral": "rosariocentral"},
+      "partidos": {
+        "espn-223346": {"riverplate": {"kit": "river-0910-titular", "estado": "aproximado", "fuente": "Titular de River de esos años (blanca con banda roja y pantalón negro); diseño aproximado"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Titular de Central (bastones azules y amarillos); diseño aproximado"}},
+        "espn-261137": {"riverplate": {"kit": "river-0910-titular", "estado": "aproximado", "fuente": "Titular de River de esos años (blanca con banda roja y pantalón negro); diseño aproximado"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Titular de Central en el Gigante (bastones azules y amarillos); diseño aproximado"}},
+        "espn-468782": {"riverplate": {"kit": "river-1617-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final: River de blanco con banda roja, pantalón negro y medias blancas"}, "rosariocentral": {"kit": "rosariocentral-1516-titular", "estado": "confirmado", "fuente": "en.wikipedia, 2016 Copa Argentina final: Central con la titular a bastones, pantalón y medias azul marino"}},
+        "espn-635615": {"riverplate": {"kit": "river-2425-titular", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 863521): River de blanco; diseño de otra temporada"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "Sin fuente del partido: api-sports da a Central de blanco, pero en el Monumental chocaba con la de River; va la titular"}},
+        "espn-690686": {"riverplate": {"kit": "river-2425-titular", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 1145605): River de blanco; diseño de otra temporada"}, "rosariocentral": {"kit": "rosariocentral", "estado": "aproximado", "fuente": "api-sports (fixtures/lineups 1145605): Central de azul (la titular); diseño aproximado"}}
       }
     }
   }

@@ -2,9 +2,9 @@
   "use strict";
   const app = document.getElementById("campanas");
   const C = window.CampanasCore;
-  // Previa (previa.html): el juego acotado a una sola colección con `previa` (p. ej. las semis), sin la
-  // biblioteca ni las medallas. Cada partido se juega con el once de `match.previa.club` y, al terminarlo,
-  // invita a armar el equipo para el partido que viene (`previa.semis`, link a /armar/…).
+  // Previa (previa.html): el juego acotado a una sola colección con `previa` (las semis, la final), sin la
+  // biblioteca ni las medallas. Cada partido se juega con el once de `match.previa.club`. Con `previa.clubes`
+  // (la final) el hincha elige su equipo y juega solo los partidos con el 11 de su club (`hincha`, se recuerda).
   const PREVIA = window.FUTBOLERO_PREVIA || null;
   // Eventos de Google Analytics, solo en la previa (el tag gtag de la página; si no cargó, no pasa nada).
   // En GA: Informes → Interacción → Eventos (o Tiempo real). Nombres y parámetros en CLAUDE.md.
@@ -13,7 +13,7 @@
     try { window.gtag("event", name, params); } catch (e) { /* sin analytics no se corta el juego */ }
   };
   const ETAPA_GA = { formation: "once", result: "resultado", scorers: "goleadores" };
-  let ligaSemis = {};
+  let ligaCruces = {};
   const escape = (value) =>
     String(value ?? "").replace(
       /[&<>"']/g,
@@ -228,12 +228,36 @@
   }
   // ---------- Previa ----------
   const previaClub = (match) => match.previa?.club || "all";
-  // El progreso de la previa: cada partido con el once de su club (no hay un club elegido para toda la colección).
+  // Los partidos que anuncia la previa: la final o las dos semis (el archivo de las semis los llama `semis`).
+  const previaCruces = () => data.previa?.cruces || data.previa?.semis || [];
+  const previaClubes = () => data.previa?.clubes || [];
+  const nombreClub = (slug) => previaClubes().find(c => c.slug === slug)?.nombre || slug;
+  // El equipo del hincha (solo con `previa.clubes`): cada partido está una vez por club (`espn-…-river`,
+  // `espn-…-central`) y el hincha juega los de su 11. Se recuerda en este navegador, por colección.
+  let hincha = null;
+  const hinchaKey = () => `tribunapp-previa-hincha:${data.id}`;
+  const clubDe = (valor) => previaClubes().find(c => c.slug === valor || c.nombre.toLowerCase() === String(valor || "").toLowerCase())?.slug || null;
+  function leerHincha() {
+    try { hincha = clubDe(storage.getItem(hinchaKey())); } catch (_) { hincha = null; }
+  }
+  function elegirHincha(slug, desde) {
+    if (!clubDe(slug)) return;
+    hincha = clubDe(slug);
+    try { storage.setItem(hinchaKey(), hincha); } catch (_) { /* queda elegido mientras la página esté abierta */ }
+    if (desde) track("previa_hincha", { club: hincha, desde });
+  }
+  function cambiarHincha() {
+    hincha = null;
+    try { storage.removeItem?.(hinchaKey()); } catch (_) { /* nada que borrar */ }
+  }
+  // Lo que juega este hincha: con clubes, los partidos del 11 de su equipo (sin equipo elegido, ninguno).
+  const previaMatches = () => previaClubes().length ? data.matches.filter(m => previaClub(m) === hincha) : data.matches;
+  // El progreso de la previa: cada partido con el once de su club.
   const previaEntries = () => progress.list().filter(entry => {
-    const match = entry.collectionId === data.id && data.matches.find(m => m.id === entry.matchId);
+    const match = entry.collectionId === data.id && previaMatches().find(m => m.id === entry.matchId);
     return !!match && (entry.mode !== "formation" || !entry.formationClub || entry.formationClub === "all" || entry.formationClub === previaClub(match));
   });
-  const previaStatus = () => C.routeStatus(data.matches, previaEntries(), data.id);
+  const previaStatus = () => C.routeStatus(previaMatches(), previaEntries(), data.id);
   function playPrevia(id) {
     const match = data.matches.find(m => m.id === id);
     if (!match) return;
@@ -241,12 +265,12 @@
     track("previa_jugar", { partido: id, club: scope });
     start(id);
   }
-  // Horario de cada semi: de liga.json (si se reprograma, gana la API); sin él, lo del archivo.
+  // Horario de cada cruce: de liga.json (si se reprograma, gana la API); sin él, lo del archivo.
   // (Las tarjetas de las semis con "Armá tu…" se sacaron de la previa el 2026-12-06, pedido de Fede.)
-  const semiLive = (semi) => ligaSemis[semi.id] || null;
-  const semiKickoff = (semi) => new Date(semiLive(semi)?.status?.utcTime || semi.kickoff);
-  function semiWhen(semi) {
-    const tz = "America/Argentina/Buenos_Aires", date = semiKickoff(semi), day = (d) => d.toLocaleDateString("en-CA", { timeZone: tz });
+  const cruceLive = (cruce) => ligaCruces[cruce.id] || null;
+  const cruceKickoff = (cruce) => new Date(cruceLive(cruce)?.status?.utcTime || cruce.kickoff);
+  function cruceWhen(cruce) {
+    const tz = "America/Argentina/Buenos_Aires", date = cruceKickoff(cruce), day = (d) => d.toLocaleDateString("en-CA", { timeZone: tz });
     const hour = date.toLocaleTimeString("es-AR", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
     const part = (options) => date.toLocaleDateString("es-AR", { timeZone: tz, ...options });
     const weekday = part({ weekday: "long" });
@@ -266,20 +290,39 @@
     const f = fechaPartido(match);
     return `<div class="fecha-partido">${f.dia ? `<span class="fecha-partido-dia">${escape(f.dia)}</span>` : ""}<b class="fecha-partido-dato">${escape(f.fecha)}</b><span class="fecha-partido-torneo">${escape(f.torneo)}${match.stadium ? ` · ${escape(match.stadium)}` : ""}</span></div>`;
   };
-  function previaMatchCard(match, index, entries) {
+  // "Rosario Central ganó 2 a 0 por penales" (la semi de 2023, que terminó 0-0).
+  function penalesTexto(match) {
+    const p = match.penalties, gana = p.home > p.away ? "home" : "away", otro = gana === "home" ? "away" : "home";
+    return `${match[gana]} ganó ${p[gana]} a ${p[otro]} por penales`;
+  }
+  function previaMatchCard(match, index, entries, total) {
     const club = previaClub(match), side = match.homeSlug === club ? "home" : "away";
     const mine = entries.filter(e => e.matchId === match.id), formed = mine.some(e => e.mode === "formation");
     const points = C.progressForClub(mine, club).reduce((n, e) => n + Math.max(0, e.bestScore), 0);
-    const next = formed ? C.pendingModes(match, mine, mine)[0] : "formation";
-    return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${String(index + 1).padStart(2, "0")} · ${escape(match.previa.titulo)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${C.resultRevealed(match, mine) ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
+    const next = formed ? C.pendingModes(match, mine, mine)[0] : "formation", revealed = C.resultRevealed(match, mine);
+    // La frase de cada partido de la final (`historia`) cuenta cómo terminó: aparece recién con el resultado a la vista.
+    const eyebrow = match.previa.historia ? `Partido ${index + 1} de ${total}` : `${String(index + 1).padStart(2, "0")} · ${match.previa.titulo}`;
+    const historia = revealed && match.previa.historia ? `<p class="previa-historia">${escape(match.previa.historia)}${match.penalties ? `<span>${escape(penalesTexto(match))}</span>` : ""}</p>` : "";
+    return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${escape(eyebrow)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${revealed ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${historia}${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
   }
   function showPrevia() {
     round = null; view = "previa";
-    const entries = previaEntries(), stats = previaStatus(), semis = data.previa?.semis || [];
-    const next = stats.remaining[0];
-    app.innerHTML = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">PREVIA DE LAS SEMIS</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1><p>${escape(data.description)}</p><div class="hero-tags"><span class="tag">${data.matches.length} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${semis.map(semi => `<div class="previa-vs">${crest(semi.home, semi.homeName)}<b>vs</b>${crest(semi.away, semi.awayName)}</div>`).join("")}</div></section>
-      <section class="campaign-start"><div><span class="eyebrow">${stats.done ? `${stats.done} DE ${stats.total} PARTIDOS · ${stats.score} PTS` : "UN PARTIDO, PASO A PASO"}</span><h2>${stats.complete ? "Previa completa" : stats.done ? "Seguí con la previa" : "¿Te acordás del 11?"}</h2><p class="muted">Escribí los apellidos del once: 1 punto por jugador. Después, el resultado y los goleadores suman extra.</p></div><div class="campaign-start-actions">${stats.complete ? '<button class="primary" data-action="previa-end">Ver tu previa →</button>' : `<button class="primary" data-previa-play="${escape(next.id)}">${stats.done ? "Siguiente partido" : "Empezar"} →</button>`}</div></section>
-      ${semis.map(semi => `<section class="previa-block" aria-label="${escape(semi.homeName)} vs ${escape(semi.awayName)}"><div class="club-picker"><div><span class="eyebrow">SEMIFINAL · ${escape(semi.stadium)}</span><h2>${escape(semi.homeName)} vs ${escape(semi.awayName)}</h2><p class="previa-semi-when">${escape(semiWhen(semi))}</p></div></div><div class="previa-grid">${data.matches.map((match, index) => match.previa?.semi === semi.id ? previaMatchCard(match, index, entries) : "").join("")}</div></section>`).join("")}
+    const cruces = previaCruces(), clubes = previaClubes(), nombre = data.previa?.nombre || "Previa de las semis";
+    const cuantos = clubes.length ? data.matches.filter(m => previaClub(m) === (hincha || clubes[0].slug)).length : data.matches.length;
+    const hero = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">${escape(nombre.toUpperCase())}</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1><p>${escape(data.description)}</p><div class="hero-tags"><span class="tag">${cuantos} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${cruces.map(cruce => `<div class="previa-vs">${crest(cruce.home, cruce.homeName)}<b>vs</b>${crest(cruce.away, cruce.awayName)}</div>`).join("")}</div></section>`;
+    if (clubes.length && !hincha) {
+      // La final: primero, de qué equipo sos (cada uno juega con el 11 de su club).
+      app.innerHTML = `${hero}
+      <section class="previa-pick" aria-labelledby="previa-pick-title"><span class="eyebrow">ELEGÍ TU EQUIPO</span><h2 id="previa-pick-title">¿De qué equipo sos?</h2><p class="muted">Jugás los ${cuantos} partidos con el 11 de tu club. Después, si querés, probás con el otro.</p><div class="previa-pick-clubes">${clubes.map(c => `<button class="previa-pick-club" data-previa-hincha="${escape(c.slug)}">${crest(c.slug, "")}<span>${escape(c.nombre)}</span></button>`).join("")}</div></section>
+      ${localNote}`;
+      return fitPreviaTitle();
+    }
+    const matches = previaMatches(), entries = previaEntries(), stats = previaStatus(), next = stats.remaining[0];
+    const delCruce = (m, cruce) => (m.previa?.cruce || m.previa?.semi) === cruce.id;
+    const elegido = hincha ? `<p class="previa-hincha">Jugás con el 11 de <b>${escape(nombreClub(hincha))}</b> · <button class="text-button" data-action="previa-cambiar">Cambiar de equipo</button></p>` : "";
+    app.innerHTML = `${hero}
+      <section class="campaign-start"><div><span class="eyebrow">${stats.done ? `${stats.done} DE ${stats.total} PARTIDOS · ${stats.score} PTS` : "UN PARTIDO, PASO A PASO"}</span><h2>${stats.complete ? "Previa completa" : stats.done ? "Seguí con la previa" : hincha ? `¿Te acordás del 11 de ${escape(nombreClub(hincha))}?` : "¿Te acordás del 11?"}</h2><p class="muted">Escribí los apellidos del once: 1 punto por jugador. Después, el resultado y los goleadores suman extra.</p></div><div class="campaign-start-actions">${stats.complete ? '<button class="primary" data-action="previa-end">Ver tu previa →</button>' : `<button class="primary" data-previa-play="${escape(next.id)}">${stats.done ? "Siguiente partido" : "Empezar"} →</button>`}</div></section>
+      ${cruces.map(cruce => `<section class="previa-block" aria-label="${escape(cruce.homeName)} vs ${escape(cruce.awayName)}"><div class="club-picker"><div><span class="eyebrow">${escape((cruce.fase || "Semifinal").toUpperCase())} · ${escape(cruce.stadium)}</span><h2>${escape(cruce.homeName)} vs ${escape(cruce.awayName)}</h2><p class="previa-semi-when">${escape(cruceWhen(cruce))}</p>${elegido}</div></div><div class="previa-grid">${matches.map((match, index) => delCruce(match, cruce) ? previaMatchCard(match, index, entries, matches.length) : "").join("")}</div></section>`).join("")}
       ${localNote}`;
     fitPreviaTitle();
   }
@@ -297,9 +340,12 @@
   }
   function showPreviaEnd(message = "") {
     round = null; view = "previa";
-    const stats = previaStatus();
+    const stats = previaStatus(), otro = previaClubes().find(c => c.slug !== hincha);
+    const con = hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
+    // En la final, la invitación a jugar los mismos partidos con el 11 del otro equipo.
+    const probar = hincha && otro ? `<button class="primary" data-previa-hincha="${escape(otro.slug)}">Probá con el 11 de ${escape(otro.nombre)} →</button>` : "";
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button></div>
-      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">PREVIA COMPLETA</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions"><button class="secondary" data-action="home">Ver los partidos</button><button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Se borran tus puntos" : "↺ Jugar todo de nuevo"}</button></div></section>
+      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">PREVIA COMPLETA</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos${con}. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}<button class="secondary" data-action="home">Ver los partidos</button><button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Se borran tus puntos" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     if (!message) focusMain();
   }
@@ -318,8 +364,8 @@
       return;
     }
     previaResetArmed = false; clearTimeout(previaResetTimer);
-    progress.reset(data.id, data.matches.map(m => m.id));
-    playPrevia(data.matches[0].id);
+    progress.reset(data.id, previaMatches().map(m => m.id));
+    playPrevia(previaMatches()[0].id);
   }
   async function sharePrevia() {
     const stats = previaStatus();
@@ -345,7 +391,8 @@
   }
   function kitFor(match, side) {
     const slug = match[side + "Slug"], camp = kits.campanas?.[data.id] || {};
-    const over = camp.partidos?.[match.id]?.[slug];
+    // En la previa de la final cada partido está una vez por club: la ropa va por el id común (`previa.partido`).
+    const over = camp.partidos?.[match.id]?.[slug] || camp.partidos?.[match.previa?.partido]?.[slug];
     const id = over?.kit || camp.porDefecto?.[slug], base = id && kits.kits?.[id];
     if (base) return { kit: base, gk: over?.arquero || base.arquero || GK_DEFAULT, nombre: base.nombre,
       estado: over?.estado === "confirmado" ? "confirmado" : "aproximado", fuente: over?.fuente || base.fuente };
@@ -687,7 +734,7 @@
     if (PREVIA) {
       track("previa_etapa", { partido: round.match.id, etapa: ETAPA_GA[round.mode] || round.mode, puntos: round.points, salteado: skipped ? 1 : 0 });
       const stats = previaStatus();
-      if (stats.complete && !wasComplete) track("previa_completa", { puntos: stats.score });
+      if (stats.complete && !wasComplete) track("previa_completa", { puntos: stats.score, club: hincha || "todos" });
     }
   }
   function guess(answer) {
@@ -820,10 +867,10 @@
   }
   function nextRound() {
     if (PREVIA) {
-      const stats = previaStatus(), at = data.matches.findIndex(m => m.id === round.match.id);
+      const stats = previaStatus(), list = previaMatches(), at = list.findIndex(m => m.id === round.match.id);
       if (stats.complete) return showPreviaEnd();
       // El que sigue en el orden de la previa (el de las 19 antes que el de las 22), salteando los ya jugados.
-      const next = [...data.matches.slice(at + 1), ...data.matches.slice(0, at + 1)].find(m => stats.remaining.some(r => r.id === m.id));
+      const next = [...list.slice(at + 1), ...list.slice(0, at + 1)].find(m => stats.remaining.some(r => r.id === m.id));
       return playPrevia(next.id);
     }
     const stats=routeStats(),previous=round.match.id;
@@ -861,6 +908,13 @@
       selectedRoute=medalRoute;profile.save({route:selectedRoute});
       return loadCollection(button.dataset.medalOpen,"setup",button.dataset.scope);
     }
+    // Elegir o cambiar de equipo: la pantalla se rearma y baja a lo que sigue (Empezar, o los dos escudos).
+    const irA = (selector) => { app.focus({ preventScroll: true }); app.querySelector(selector)?.scrollIntoView({ block: "start" }); };
+    if (PREVIA && button.dataset.previaHincha) {
+      elegirHincha(button.dataset.previaHincha, app.querySelector(".previa-end") ? "cierre" : "inicio");
+      showPrevia(); return irA(".campaign-start");
+    }
+    if (PREVIA && button.dataset.action === "previa-cambiar") { cambiarHincha(); showPrevia(); return irA(".previa-pick"); }
     if (PREVIA && button.dataset.previaPlay) return playPrevia(button.dataset.previaPlay);
     if (PREVIA && button.dataset.action === "previa-end") return showPreviaEnd();
     if (PREVIA && button.dataset.action === "share-previa") return sharePrevia();
@@ -1003,16 +1057,21 @@
       data = await response.json(); kits = kitsFile;
       if (!data.matches?.length || !data.previa) throw new Error("Previa sin partidos");
       teams = [...new Map(data.matches.flatMap(m => [[m.homeSlug, m.home], [m.awaySlug, m.away]]))].map(([slug, name]) => ({ slug, name }));
-      // Horario y resultado de las semis desde liga.json; si tarda más de 2,5 s, se sigue con lo del archivo.
+      leerHincha();
+      // Horario y resultado de cada cruce desde liga.json; si tarda más de 2,5 s, se sigue con lo del archivo.
       const liga = await Promise.race([fetch("data/fixtures/liga.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
         new Promise(resolve => setTimeout(() => resolve([]), 2500))]);
-      (data.previa.semis || []).forEach(semi => {
-        const found = (Array.isArray(liga) ? liga : []).filter(m => m.home?.slug === semi.home && m.away?.slug === semi.away && m.fase)
+      previaCruces().forEach(cruce => {
+        const found = (Array.isArray(liga) ? liga : []).filter(m => m.home?.slug === cruce.home && m.away?.slug === cruce.away && m.fase)
           .sort((a, b) => String(b.status?.utcTime).localeCompare(String(a.status?.utcTime)))[0];
-        if (found) ligaSemis[semi.id] = found;
+        if (found) ligaCruces[cruce.id] = found;
       });
-      const requested = new URLSearchParams(location.search).get("partido");
-      if (requested && data.matches.some(m => m.id === requested)) playPrevia(requested);
+      // ?equipo=river (o el slug) elige el equipo, para los links de cada club; ?partido= abre un partido directo.
+      const params = new URLSearchParams(location.search), requested = params.get("partido"), equipo = clubDe(params.get("equipo"));
+      if (equipo && equipo !== hincha) elegirHincha(equipo, "link");
+      const pedido = data.matches.find(m => m.id === requested);
+      if (pedido && previaClubes().length) elegirHincha(previaClub(pedido), hincha === previaClub(pedido) ? "" : "link");
+      if (pedido) playPrevia(requested);
       else showPrevia();
     } catch (error) {
       app.innerHTML = '<div class="empty-state"><h1>No pudimos abrir la previa</h1><p class="muted">Revisá tu conexión e intentá de nuevo.</p><button class="primary" id="retry-load">Volver a intentar</button></div>';

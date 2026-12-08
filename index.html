@@ -594,7 +594,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
     <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
     <a class="previa-banner" id="previa-banner" href="previa.html" hidden>
-      <span class="pb-txt"><b>¿Te acordás del 11?</b>Jugá la previa de las semis: cuatro partidos para calentar.</span>
+      <span class="pb-txt"><b>¿Te acordás del 11?</b>Jugá la previa de la final: cinco River–Central para calentar, con el 11 de tu equipo.</span>
       <span class="pb-cta">Jugar la previa →</span>
     </a>
 
@@ -886,19 +886,20 @@ renderGrid(ZONA_B, 'zonaB-grid');
   });
 })();
 
-// ── Banner de la previa (mientras falte jugar alguna semi). Las tarjetas de las semis con
-// "Armá tu formación" se sacaron del inicio (pedido de Fede, 6/12); queda solo el banner.
-// Salen de data/campanas/previa-semis-2026.json; horario y estado, de liga.json si ya trae el partido.
+// ── Banner de la previa (mientras falte jugar el partido que anuncia: hoy, la final). Las tarjetas de las
+// semis con "Armá tu formación" se sacaron del inicio (pedido de Fede, 6/12); queda solo el banner.
+// Los cruces salen de data/campanas/previa-final-2026.json (`previa.cruces`; el de las semis los llamaba
+// `semis`); horario y estado, de liga.json si ya trae el partido.
 (async () => {
   const banner = document.getElementById('previa-banner');
   if (!banner) return;
   let semis = [], liga = [];
   try {
     const [prev, lg] = await Promise.all([
-      fetch(`data/campanas/previa-semis-2026.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`data/campanas/previa-final-2026.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
     ]);
-    semis = (prev && prev.previa && prev.previa.semis) || [];
+    semis = (prev && prev.previa && (prev.previa.cruces || prev.previa.semis)) || [];
     liga = lg || [];
   } catch (e) {}
   if (!semis.length) return;
@@ -913,7 +914,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
     const st = finished ? 'post' : ahora < kick.getTime() ? 'pre' : ahora < kick.getTime() + 135 * 60000 ? 'vivo' : 'post';
     return { s, st, kick };
   });
-  if (estado.every(e => e.st === 'post')) return;   // las dos ya se jugaron: no ocupa lugar
+  if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
   banner.hidden = false;
   // Google Analytics: cuántos entran a la previa desde el inicio (Informes → Interacción → Eventos).
