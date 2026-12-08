@@ -45,8 +45,11 @@ async function escribir(page, nombre) {
     const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES);
     assert.match(await page.textContent('.previa-hero .eyebrow'), /PREVIA DE LA FINAL/);
     assert.match(await page.title(), /Previa de la final/);
-    // Arriba: el título, las etiquetas y los dos escudos, sin la leyenda de "¿Te acordás del once?" (pedido de Fede).
-    assert.equal(await page.locator('.previa-hero-text p').count(), 0);
+    // Arriba: el título, cómo se juega, las etiquetas y los dos escudos, sin la leyenda de "¿Te acordás del once?"
+    // (pedidos de Fede del 8/12).
+    const LEYENDA = /^Jugalos todos seguidos o elegí uno\. Escribí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra\.$/;
+    assert.deepEqual(await page.$$eval('.previa-hero-text p', p => p.map(x => x.className)), ['previa-hero-legend']);
+    assert.match(await page.textContent('.previa-hero-legend'), LEYENDA);
     assert.deepEqual(await page.$$eval('.hero-tags .tag', t => t.map(x => x.textContent)), ['5 PARTIDOS', 'EL 11 · RESULTADO · GOLEADORES']);
     assert.equal(await page.locator('.previa-vs img').count(), 2);
     assert.match(await page.textContent('.previa-hero-when'), /Final · Sábado 12\/12 · 19:00/);
@@ -64,6 +67,9 @@ async function escribir(page, nombre) {
     assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club: 'riverplate', desde: 'inicio' }]);
     assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'riverplate');
     assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de River');
+    // Con la campaña abierta, la explicación pasa de arriba a la cabecera de la campaña.
+    assert.equal(await page.locator('.previa-hero-legend').count(), 0);
+    assert.match(await page.textContent('.previa-campana-head p'), LEYENDA);
     assert.equal(await page.locator('.previa-campana .previa-match').count(), 5);
     assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Jugar todo →');
     assert.equal(await page.locator('.previa-campana [data-previa-play]').count(), 5, 'un Jugar por partido');
@@ -139,6 +145,7 @@ async function escribir(page, nombre) {
     // "Volver al inicio": los dos escudos, sin ninguna campaña desplegada, cada uno con lo que lleva jugado.
     await page.click('.previa-campana-head [data-action="previa-inicio"]');
     assert.equal(await page.locator('.previa-campana, .previa-pick-club.active').count(), 0);
+    assert.equal(await page.locator('.previa-hero-legend').count(), 1);
     assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), new RegExp(`Completa · ${total} pts`));
     assert.equal(await page.textContent('[data-previa-hincha="rosariocentral"] em'), '5 partidos');
     // Con River, los cinco jugados y la frase de cada partido; tocar de nuevo el escudo la cierra.
@@ -218,6 +225,25 @@ async function escribir(page, nombre) {
       const { page, errors } = await abrir(browser, { width: 1366, height: 900 }, ANTES, '?partido=espn-468782-central', '.pitch');
       assert.match(await page.textContent('.pitch-head h2'), /Rosario Central/);
       assert.match(await page.textContent('.match-board .fecha-partido-torneo'), /Copa Argentina 2016 · Final/);
+      // En la compu, con una cancha: las herramientas en un panel al costado.
+      const caja = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+      let cancha = await caja('.play-main .team-pitch'), barra = await caja('.play-bar');
+      assert.ok(barra.x >= cancha.x + cancha.w, 'panel a la derecha de la cancha');
+      // Con el rival a la vista: las dos canchas ocupan juntas el ancho del marcador y la barra va debajo de ellas.
+      await page.click('[data-action="toggle-rival"]');
+      const tablero = await caja('.play-info .match-board'), canchas = await page.$$eval('.play-main .team-pitch', t => t.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, w: r.width, bottom: r.bottom }; }));
+      barra = await caja('.play-bar');
+      assert.equal(canchas.length, 2);
+      assert.ok(Math.abs(canchas[0].x - tablero.x) <= 1 && Math.abs(canchas[1].x + canchas[1].w - tablero.x - tablero.w) <= 1, 'las dos canchas, de borde a borde del marcador');
+      assert.ok(Math.abs(barra.x - tablero.x) <= 1 && Math.abs(barra.w - tablero.w) <= 1, 'la barra, del ancho del marcador');
+      assert.ok(barra.y + barra.h <= 900 + 1, 'la barra se ve sin scrollear (pegada abajo)');
+      assert.match(await page.textContent('[data-action="toggle-rival"]'), /Ocultar/);
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      barra = await caja('.play-bar');
+      assert.ok(barra.y >= Math.max(...canchas.map(c => c.bottom)) - await page.evaluate(() => scrollY) - 1, 'al final, debajo de las canchas');
+      await page.click('[data-action="toggle-rival"]');
+      cancha = await caja('.play-main .team-pitch'); barra = await caja('.play-bar');
+      assert.ok(barra.x >= cancha.x + cancha.w, 'Ocultar vuelve al panel');
       await page.click('.previa-back');
       await page.waitForSelector('.previa-campana');
       assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'rosariocentral');
@@ -225,7 +251,27 @@ async function escribir(page, nombre) {
       await page.close();
     }
 
-    // 4) Pantalla angosta: nada se sale de la página (los dos escudos y la lista).
+    // 4) Los nombres largos no se cortan (pedido de Fede, 8/12): un compuesto pasa al renglón de abajo
+    //    ("Kily / González") y uno largo ensancha su caja. Con el 11 entero a la vista (Me rindo) y el rival.
+    for (const width of [320, 390, 1366]) {
+      for (const id of ['espn-223346-central', 'espn-261137-river', 'espn-690686-central']) {
+        const { page, errors } = await abrir(browser, { width, height: 800 }, ANTES, `?partido=${id}`, '.pitch');
+        await page.click('[data-action="toggle-rival"]');
+        await page.click('[data-action="give-up"]');
+        await page.click('[data-action="give-up"]');
+        await page.waitForSelector('.completion');
+        const cortados = await page.$$eval('.pitch .fig-name', ns => ns.filter(n => n.scrollWidth > n.clientWidth + 1 || [...n.querySelectorAll('.fw')].some(w => w.getBoundingClientRect().right > n.getBoundingClientRect().right + 0.5)).map(n => n.textContent));
+        assert.deepEqual(cortados, [], `${width}px ${id}`);
+        if (width === 320 && id === 'espn-223346-central') {
+          const kily = await page.$$eval('.pitch .fig-name', ns => { const n = ns.find(x => x.textContent === 'Kily González'); return n && new Set([...n.querySelectorAll('.fw')].map(w => Math.round(w.getBoundingClientRect().top))).size; });
+          assert.equal(kily, 2, 'Kily González en dos renglones');
+        }
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    }
+
+    // 5) Pantalla angosta: nada se sale de la página (los dos escudos y la lista).
     for (const width of [320, 360]) {
       for (const query of ['', '?equipo=river']) {
         const angosta = await abrir(browser, { width, height: 740 }, ANTES, query);

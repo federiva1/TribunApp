@@ -1267,6 +1267,11 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
   font-family:"Barlow Condensed", sans-serif; font-size:12px; font-weight:700; line-height:1.15; letter-spacing:.01em;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; color:#fff;
 }
+/* El nombre no se corta nunca: la caja crece hasta su palabra más larga (min-content) y, si el nombre entero no
+   entra en el ancho disponible, sigue en el renglón de abajo (solo entre palabras: cada palabra es un .fw). */
+.fig-label { min-width:min-content; }
+.fig-name { min-width:auto; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:normal; }
+.fig-name .fw { white-space:nowrap; }
 .fig-name.empty { color:var(--muted); min-width:26px; }
 .fig-name.hint { color:var(--gold); letter-spacing:.04em; font-size:11px; }
 .fig-name.ok { color:#0d0d1a; background:var(--verde); }
@@ -1359,29 +1364,43 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
 @media (min-width:1000px) {
   .play-area.with-bar { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr); column-gap:24px; align-items:start; }
   .play-area.with-bar > .play-main { grid-column:2; }
-  .play-area.with-bar.two { grid-template-columns:auto 220px; justify-content:center; }
-  .play-area.with-bar.two > .play-main { grid-column:1; }
-  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, 480px)); }
-  .play-bar {
+  /* Con una sola cancha, las herramientas van en un panel al costado (con el rival a la vista, en una barra
+     debajo de las dos canchas: ver más abajo). */
+  .play-area:not(.two) .play-bar {
     grid-column:3; justify-self:start; width:min(220px, 100%); position:sticky; top:16px; bottom:auto; margin:6px 0 0; padding:14px 12px 12px;
     display:flex; flex-direction:column; gap:6px; background:var(--dark2); box-shadow:none;
   }
   /* En el panel, los botones de la barra pasan a ser hijos directos: contador arriba y botones en columna. */
-  .bar-tools { display:contents; }
-  .play-bar .counter { order:-3; }
-  .bar-msg { order:-2; }
-  .play-bar .bar-search { order:-1; }
-  .play-area.with-bar.two .play-bar { grid-column:2; }
-  .play-bar .counter { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:8px; margin:0 2px 4px; padding:0; font-size:26px; }
-  .play-bar .counter small { font-size:13px; }
-  .bar-search-btn, .bar-close { display:none; }
-  .play-bar .bar-search { display:flex; margin:0 0 4px; }
+  .play-area:not(.two) .bar-tools { display:contents; }
+  .play-area:not(.two) .play-bar .counter { order:-3; }
+  .play-area:not(.two) .bar-msg { order:-2; }
+  .play-area:not(.two) .play-bar .bar-search { order:-1; }
+  .play-area:not(.two) .play-bar .counter { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:8px; margin:0 2px 4px; padding:0; font-size:26px; }
+  .play-area:not(.two) .play-bar .counter small { font-size:13px; }
+  .play-area:not(.two) .bar-search-btn, .play-area:not(.two) .bar-close { display:none; }
+  .play-area:not(.two) .play-bar .bar-search { display:flex; margin:0 0 4px; }
   .bar-search input { min-width:0; }
-  .bar-btn { flex-direction:row; justify-content:flex-start; gap:7px; min-height:40px; padding:6px 10px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
-  .bar-lbl { font-size:14px; letter-spacing:.04em; }
-  .bar-msg { position:static; transform:none; width:auto; max-width:none; margin:0 0 4px; padding:8px 10px; box-shadow:none; text-align:left; }
-  .bar-msg.flash { animation:none; }
-  .bar-msg.quiet { width:auto; height:auto; padding:8px 10px; border:1px solid var(--border); overflow:visible; clip:auto; white-space:normal; }
+  .play-area:not(.two) .bar-btn { flex-direction:row; justify-content:flex-start; gap:7px; min-height:40px; padding:6px 10px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
+  .play-area:not(.two) .bar-lbl { font-size:14px; letter-spacing:.04em; }
+  .play-area:not(.two) .bar-msg { position:static; transform:none; width:auto; max-width:none; margin:0 0 4px; padding:8px 10px; box-shadow:none; text-align:left; }
+  .play-area:not(.two) .bar-msg.flash { animation:none; }
+  .play-area:not(.two) .bar-msg.quiet { width:auto; height:auto; padding:8px 10px; border:1px solid var(--border); overflow:visible; clip:auto; white-space:normal; }
+}
+/* Con el rival a la vista (pedido de Fede, 8/12): las dos canchas ocupan juntas el ancho del marcador y las
+   herramientas pasan a una barra debajo de ellas, pegada abajo de la pantalla mientras se scrollea:
+   contador · buscador · Pista · Ocultar · Me rindo. En el celular las canchas ya van una debajo de la otra. */
+@media (min-width:901px) {
+  .play-area.with-bar.two { display:block; max-width:1100px; margin:0 auto; }
+  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  .play-area.with-bar.two .play-bar { display:flex; align-items:center; gap:8px; max-width:none; margin:0 0 12px; padding:6px 8px; }
+  .play-area.with-bar.two .bar-tools { display:contents; }
+  .play-area.with-bar.two .play-bar .counter { order:-2; flex-direction:row; align-items:baseline; gap:6px; padding:0 10px 0 6px; font-size:24px; }
+  .play-area.with-bar.two .play-bar .counter small { font-size:13px; }
+  .play-area.with-bar.two .play-bar .bar-search { order:-1; display:flex; flex:1 1 240px; margin:0; }
+  .play-area.with-bar.two .bar-search-btn, .play-area.with-bar.two .bar-close { display:none; }
+  .play-area.with-bar.two .bar-btn { flex:0 0 auto; flex-direction:row; gap:7px; min-height:44px; padding:6px 16px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
+  .play-area.with-bar.two .play-bar:not(:has(.bar-search)) .bar-btn { flex:1 1 0; justify-content:center; }
+  .play-area.with-bar.two .bar-lbl { font-size:14px; letter-spacing:.04em; }
 }
 .pitch-options { display:flex; justify-content:center; gap:0; margin:2px auto 8px; }
 .pitch-options button {
@@ -1528,14 +1547,12 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .play-info .score-team img { width:44px; height:52px; }
   .play-info .score-value { font-size:34px; }
   .play-info .match-meta { flex-direction:column; align-items:center; margin-top:8px; }
-  .play-area.with-bar.two > .play-info { grid-column:1 / -1; position:static; width:auto; justify-self:stretch; }
-  .play-area.with-bar.two > .play-main, .play-area.with-bar.two > .play-bar { grid-row:2; }
+  .play-area.with-bar.two > .play-info { position:static; width:auto; justify-self:stretch; margin-top:0; }
   .play-area.with-bar.two .play-info .scoreboard { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:16px; }
   .play-area.with-bar.two .play-info .score-team { flex-direction:row; }
   .play-area.with-bar.two .play-info .score-team.away { flex-direction:row-reverse; }
   .play-area.with-bar.two .play-info .score-team img { width:34px; height:40px; }
   .play-area.with-bar.two .play-info .match-meta { flex-direction:row; justify-content:center; }
-  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, min(480px, var(--pitch-w, 480px)))); }
 }
 /* ---------- Previa (previa.html): el juego acotado a los partidos de la previa de un partido grande ---------- */
 .previa-hero-side { display:grid; gap:18px; justify-items:center; }

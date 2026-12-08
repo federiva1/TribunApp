@@ -300,14 +300,16 @@
     const historia = revealed && match.previa.historia ? `<p class="previa-historia">${escape(match.previa.historia)}${match.penalties ? `<span>${escape(penalesTexto(match))}</span>` : ""}</p>` : "";
     return `<article class="previa-match ${formed ? "done" : ""}"><span class="eyebrow">${escape(eyebrow)}</span><div class="archive-score">${crest(match.homeSlug, match.home)}<b>${revealed ? escape(match.score) : "? — ?"}</b>${crest(match.awaySlug, match.away)}</div><h3>${escape(match.home)} — ${escape(match.away)}</h3>${historia}${fechaBloque(match)}<p class="previa-xi">El 11 de ${escape(match[side])}${formed ? ` · <b>${points} pts</b>` : ""}</p><div class="previa-match-actions"><button class="${formed && !next ? "secondary" : "primary"}" data-previa-play="${escape(match.id)}">${!formed ? "Jugar →" : next ? "Seguir con los bonus →" : "Ver el partido →"}</button>${formed ? `<button class="back" data-previa-replay="${escape(match.id)}">↺ Jugar de nuevo</button>` : ""}</div></article>`;
   }
+  const LEYENDA_FINAL = "Jugalos todos seguidos o elegí uno. Escribí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra.";
   function showPrevia() {
     round = null; view = "previa";
     const cruces = previaCruces(), clubes = previaClubes(), nombre = data.previa?.nombre || "Previa de las semis";
     const cuantos = previaMatches(clubes.length ? clubes[0].slug : undefined).length;
     // Con clubes (la final): sin la leyenda de "¿Te acordás del once?" (pedido de Fede, 8/12); debajo de los
-    // escudos, cuándo se juega.
+    // escudos, cuándo se juega. La explicación del juego va debajo del título mientras no hay campaña elegida;
+    // con una campaña abierta pasa a la cabecera de esa campaña (no se repite en las dos).
     const cuando = clubes.length ? cruces.map(cruce => `<p class="previa-hero-when">${escape(cruce.fase || "")} · ${escape(cruceWhen(cruce))}</p>`).join("") : "";
-    const hero = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">${escape(nombre.toUpperCase())}</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1>${clubes.length ? "" : `<p>${escape(data.description)}</p>`}<div class="hero-tags"><span class="tag">${cuantos} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${cruces.map(cruce => `<div class="previa-vs">${crest(cruce.home, cruce.homeName)}<b>vs</b>${crest(cruce.away, cruce.awayName)}</div>`).join("")}${cuando}</div></section>`;
+    const hero = `<section class="hero previa-hero"><div class="previa-hero-text"><span class="eyebrow">${escape(nombre.toUpperCase())}</span><h1 class="previa-title"><span class="fit-line">Mientras esperás,</span><span class="fit-line">jugá con nosotros</span></h1>${!clubes.length ? `<p>${escape(data.description)}</p>` : hincha ? "" : `<p class="previa-hero-legend">${LEYENDA_FINAL}</p>`}<div class="hero-tags"><span class="tag">${cuantos} PARTIDOS</span><span class="tag">EL 11 · RESULTADO · GOLEADORES</span></div></div><div class="previa-hero-side">${cruces.map(cruce => `<div class="previa-vs">${crest(cruce.home, cruce.homeName)}<b>vs</b>${crest(cruce.away, cruce.awayName)}</div>`).join("")}${cuando}</div></section>`;
     if (clubes.length) {
       app.innerHTML = `${hero}${previaCampanas()}${localNote}`;
       return fitPreviaTitle();
@@ -337,7 +339,7 @@
       const jugar = st.complete ? '<button class="primary" data-action="previa-end">Ver tu campaña →</button>'
         : `<button class="primary" data-previa-todo="${escape(next.id)}">${st.done ? "Seguir jugando" : "Jugar todo"} →</button>`;
       lista = `<section class="previa-campana" id="previa-campana" aria-label="Campaña de ${nom}">
-        <div class="previa-campana-head"><div><span class="eyebrow">CAMPAÑA DE ${nom.toUpperCase()}${st.done ? ` · ${st.done} DE ${st.total} · ${st.score} PTS` : ""}</span><h2>Los ${st.total} partidos con el 11 de ${nom}</h2><p class="muted">Jugalos todos seguidos o elegí uno. Escribí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra.</p></div>
+        <div class="previa-campana-head"><div><span class="eyebrow">CAMPAÑA DE ${nom.toUpperCase()}${st.done ? ` · ${st.done} DE ${st.total} · ${st.score} PTS` : ""}</span><h2>Los ${st.total} partidos con el 11 de ${nom}</h2><p class="muted">${LEYENDA_FINAL}</p></div>
         <div class="previa-campana-actions">${jugar}<button class="back" data-action="previa-inicio">← Volver al inicio</button></div></div>
         <div class="previa-grid">${matches.map((match, index) => previaMatchCard(match, index, entries, matches.length)).join("")}</div>
         <div class="previa-campana-foot"><button class="back" data-action="previa-inicio">← Volver al inicio</button>${otro ? `<button class="secondary" data-previa-hincha="${escape(otro.slug)}">Jugar la campaña de ${escape(otro.nombre)} →</button>` : ""}</div>
@@ -575,13 +577,20 @@
     const clue = level ? `<p class="pop-hint"><b>${mask}</b><small>${level === 1 ? "Todavía suma 1 punto" : "Ya no suma"}</small></p>` : "";
     return `<div class="fig-pop${place}">${clue}${guessFormHTML("¿Quién es?")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
   }
+  // El nombre en la cancha nunca se corta (pedido de Fede, 8/12: "Kily González", "Buonanotte"): si no entra, un
+  // nombre compuesto pasa una palabra al renglón de abajo y uno largo ensancha su caja (ver .fig-name en el CSS).
+  // Solo se parte entre palabras; las partículas ("Moreno y Fabianesi") quedan pegadas a la palabra siguiente.
+  const PARTICULA = /^(de|del|la|las|los|da|das|do|dos|di|van|von|y|e)$/i;
+  const figWords = (words) => words.map((word, i) => `<span class="fw">${escape(word)}</span>${i === words.length - 1 ? "" : PARTICULA.test(word.replace(/ /g, "")) ? "&nbsp;" : " "}`).join("");
+  const figName = (name) => figWords(String(name || "").trim().split(/\s+/));
   function figureLabel(player, key, view) {
     const name = playerName(player);
-    if (view !== "play") return `<span class="fig-name">${escape(player.name)}</span>`;
-    if (round.solved.has(key)) return `<span class="fig-name ok">${escape(player.name)}</span>`;
-    if (round.revealed.has(key)) return `<span class="fig-name given">${escape(player.name)}</span>`;
+    if (view !== "play") return `<span class="fig-name">${figName(player.name)}</span>`;
+    if (round.solved.has(key)) return `<span class="fig-name ok">${figName(player.name)}</span>`;
+    if (round.revealed.has(key)) return `<span class="fig-name given">${figName(player.name)}</span>`;
     const level = round.hints[key] || 0;
-    return level ? `<span class="fig-name hint">${escape(C.hintMask(name, level))}</span>` : '<span class="fig-name empty">?</span>';
+    // La pista separa las letras con un espacio y las palabras con tres: se parte solo entre palabras.
+    return level ? `<span class="fig-name hint">${figWords(C.hintMask(name, level).split("   "))}</span>` : '<span class="fig-name empty">?</span>';
   }
   function figure(player, side, index, view, spot) {
     const key = playerKey(side, index), info = kitFor(round.match, side), keeper = isKeeper(player);
@@ -602,7 +611,7 @@
       out = round.eliminated.has(candidate.id) && !round.completed;
     const badge = round.completed ? (actual ? `<b class="goal-badge ok">⚽${actual > 1 ? "×" + actual : ""}${own ? " e/c" : ""}</b>` : count ? '<b class="goal-badge bad">✕</b>' : "")
       : count ? `<b class="goal-badge">⚽${count > 1 ? "×" + count : ""}</b>` : "";
-    return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit)}${badge}</button>${labelRow(candidate, `<span class="fig-name">${escape(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
+    return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit)}${badge}</button>${labelRow(candidate, `<span class="fig-name">${figName(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
   }
   function pitch(side, view = "play") {
     const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi);
