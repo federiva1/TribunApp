@@ -205,7 +205,7 @@ Por cada partido, según el momento:
   Central azul marino con seis rayas amarillas finas (tres de cada lado) y el arquero de amarillo. 2022: River
   con la 2022-23 (cuello blanco con solapa, tiras negras), Central con la titular a bastones (azul en el
   medio, una franjita amarilla en cada costado, cuello azul en V con triangulito amarillo, mangas todas
-  amarillas; api-sports lo daba de blanco y estaba mal), Broun de verde y Armani de naranja. 2023: River con la 2023-24 (cuello, tiras y puños rojos), Central
+  amarillas con sisa americana y los bastones hasta la costura; api-sports lo daba de blanco y estaba mal), Broun de verde y Armani de naranja. 2023: River con la 2023-24 (cuello, tiras y puños rojos), Central
   con el bastón del medio amarillo, triangulito blanco en el cuello, mangas amarillas con una franja azul del
   hombro al puño, pantalón y medias amarillas (La Capital lo
   anunció así) y Broun de rosa. Las fuentes de cada una quedan en `data/campanas/kits.json`.
