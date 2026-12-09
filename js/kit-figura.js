@@ -9,18 +9,25 @@
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
 //   costados: ["#hex", ...],       líneas finas a los costados del torso, de la axila al ruedo (Adidas)
 //   mangas:   "#hex",              default = camiseta
-//   tiras:    { color, n?: 3, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
+//   mangasLisas: true,             mangas lisas (del color de `mangas`) aunque sean del color de la camiseta: el dibujo
+//                                  queda solo en el torso (Central 2007, bastones adelante y mangas azules)
+//   tiras:    { color, n?: 3, grosor?: 0.8, hasta?: "manga"|"hombro"|"cuello" }  tiras de Adidas por el borde de arriba
 //            de la manga, del puño al hombro; con "hombro" siguen por el hombro hasta el cuello (Argentina
 //            2022) y con "cuello" además bajan por el cuello en V (Argentina suplente 1990). Con tiras la
-//            manga va lisa, del color de `mangas`.
+//            manga va lisa, del color de `mangas`. Con n: 1 y más `grosor`, una franja a lo largo de la manga, del
+//            hombro al puño (Central 2023: mangas amarillas con una franja azul).
 //   parche:   { color, desde?, hasta? }  bloque arriba de la manga, cerca del puño (0..1 desde el hombro)
 //   puños:    "#hex" | { color, ribetes:["#hex", ...], paso?, grosor? }  ribetes paralelos al borde de la
 //            manga (paso y grosor en fracción del largo de la manga; default 0.05 y 0.025)
-//   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"boton"|"mao", color, ribetes:["#hex", ...], ancho? }
+//   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"solapa"|"boton"|"mao", color, ribetes:["#hex", ...], ancho?,
+//            triangulo?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` = triangulito
+//            en el fondo de la V (Central 2022 amarillo, 2023 blanco)
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
-//   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color, n?, desde?, alto? }
+//   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color, n?, desde?, alto? },
+//            mediasAbajo: "#hex" | { color, desde? }  la parte de abajo de la media de otro color (River 2016: blancas
+//            con el pie rojo); `desde` en unidades desde el borde de arriba de la media (alto total 18.4, default 10.5)
 // }
 // dibujo.tipo (las alturas, en % del torso: 0 = cuello, 100 = ruedo):
 //   franja   { color, desde?, hasta?, ribete?, cruzaMangas? }  franja horizontal en el pecho (Boca)
@@ -136,7 +143,7 @@
   function mangas(kit, base, id) {
     var out = '', corte = kit.corte === 'raglan' ? 'raglan' : 'normal';
     var m = color(kit.mangas, base);
-    if (m !== base || kit.tiras) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
+    if (m !== base || kit.tiras || kit.mangasLisas) out += '<path d="' + SLEEVE[corte] + '" fill="' + m + '"/><path d="' + SLEEVE[corte] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="' + m + '"/>';
     if (kit.parche) {
       var t1 = kit.parche.desde != null ? kit.parche.desde : 0.55, t2 = kit.parche.hasta != null ? kit.parche.hasta : 0.86, prof = kit.parche.profundo || 0.55;
       var a = lerp(S, C, t1), b = lerp(S, C, t2), b2 = lerp(b, lerp(A, D, t2), prof), a2 = lerp(a, lerp(A, D, t1), prof);
@@ -176,7 +183,7 @@
   // hasta "cuello" siguen por el hombro hasta el cuello y bajan por la V hasta juntarse en el medio.
   function tiras(t, m, id, corte) {
     if (!t) return '';
-    var n = t.n || 3, sw = 0.8, gap = 0.6, alV = t.hasta === 'cuello', alHombro = alV || t.hasta === 'hombro';
+    var n = t.n || 3, sw = t.grosor || 0.8, gap = 0.6, alV = t.hasta === 'cuello', alHombro = alV || t.hasta === 'hombro';
     var pts = alV ? [C, S, [25, 5], [32, 12.8]] : [C, S, [25, 5]], c = color(t.color, '#ffffff'), lines = '';
     for (var i = 0; i < n; i++) {
       var o = 0.5 + sw / 2 + i * (sw + gap);
@@ -194,14 +201,19 @@
     var cu = kit.cuello, tipo = (cu && cu.tipo) || 'redondo', c = color(typeof cu === 'string' ? cu : cu && cu.color, m);
     var rib = (cu && cu.ribetes) || [];
     var interior = '<path d="M25,5 Q32,11.5 39,5 Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
-    var linea = tipo === 'v' ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : 'M25,5 Q32,11.5 39,5';
-    if (tipo === 'v' || tipo === 'cruzado') interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    var enV = tipo === 'v' || tipo === 'solapa';
+    var linea = enV ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : 'M25,5 Q32,11.5 39,5';
+    if (enV || tipo === 'cruzado') interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    // Triangulito en el fondo de la V: los costados quedan debajo del trazo del cuello.
+    if (cu && cu.triangulo) interior += '<polygon points="29.4,8.4 34.6,8.4 32,12.2" fill="' + color(cu.triangulo, c) + '"/>';
     var out = interior + '<path d="' + linea + '" fill="none" stroke="' + c + '" stroke-width="' + ((cu && cu.ancho) || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
     rib.forEach(function (rc, i) {
       out += '<path d="' + linea + '" fill="none" stroke="' + color(rc, c) + '" stroke-width="' + (0.55) + '" stroke-linejoin="round" transform="translate(0,' + (-0.75 + i * 0.95).toFixed(2) + ')"/>';
     });
     if (tipo === 'cruzado') out += '<path d="M30.6,11.2 L32,13.2 L33.4,11.2" fill="none" stroke="' + c + '" stroke-width="1.3" stroke-linejoin="round"/>';
     if (tipo === 'polo') out += '<path d="M25,5 L22.5,10.5 L29,9.5 Z M39,5 L41.5,10.5 L35,9.5 Z" fill="' + c + '"/><rect x="31.2" y="10" width="1.6" height="6" fill="' + sombra(c, -0.15) + '"/><circle cx="32" cy="12" r="0.45" fill="' + sombra(base, -0.5) + '"/><circle cx="32" cy="14.3" r="0.45" fill="' + sombra(base, -0.5) + '"/>';
+    // Solapas sobre la V, con un borde apenas más oscuro para que se vean aunque sean del color de la camiseta.
+    if (tipo === 'solapa') out += '<path d="M25,4.6 L22.2,10.7 L30.4,11.3 Z M39,4.6 L41.8,10.7 L33.6,11.3 Z" fill="' + c + '" stroke="' + sombra(c, -0.3) + '" stroke-width="0.45" stroke-linejoin="round"/>';
     if (tipo === 'boton') out += '<path d="M32,11.1 L32,16.4" stroke="' + sombra(c, -0.18) + '" stroke-width="1.5"/><circle cx="32" cy="13.6" r="0.42" fill="' + sombra(c, -0.45) + '"/>';
     if (tipo === 'mao') out += '<path d="M25,5 Q32,9.5 39,5 L39,3.4 Q32,7.8 25,3.4 Z" fill="' + c + '"/>';
     return out;
@@ -234,6 +246,11 @@
     var socks = '';
     [[17.5, 62], [36.5, 62]].forEach(function (s) {
       socks += '<path d="M' + s[0] + ',' + s[1] + ' h10 v16 q0,2.4 -2.4,2.4 h-5.2 q-2.4,0 -2.4,-2.4 Z" fill="' + medias + '" stroke="' + borde + '" stroke-width="0.9"/>';
+      var ma = kit.mediasAbajo;
+      if (ma) {
+        var my = s[1] + (typeof ma === 'object' && ma.desde != null ? ma.desde : 10.5);
+        socks += '<path d="M' + (s[0] + 0.45) + ',' + my.toFixed(2) + ' h9.1 V' + (s[1] + 16) + ' q0,1.95 -1.95,1.95 h-5.2 q-1.95,0 -1.95,-1.95 Z" fill="' + color(typeof ma === 'string' ? ma : ma.color, medias) + '"/>';
+      }
       if (kit.mediasDetalle) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + 0.9) + '" width="9.1" height="3" fill="' + color(kit.mediasDetalle, medias) + '"/>';
       var mf = kit.mediasFranjas, alto = mf && mf.alto || 1.15;
       if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + 0.95)).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.color, medias) + '"/>';

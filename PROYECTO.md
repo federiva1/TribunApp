@@ -102,10 +102,10 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: arriba las **semis** (mientras falte jugar alguna, con "Armá tu formación" de cada una) y el banner de la **previa** (`previa.html`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
+| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos) y el de la **previa** (`previa.html`, hoy la de la final); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
-| `previa.html` | `/previa` | **Previa de las semis del Clausura 2026** (6/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) acotado a 4 partidos (la última victoria de cada semifinalista en la cancha de su semi). Al terminar cada partido invita a armar el equipo para la semi (`/armar/…`). Sin cuenta: el progreso queda en el navegador |
+| `previa.html` | `/previa` | **Previa de la final del Clausura 2026** (River vs Central, 12/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) con cinco River–Central; cada hincha elige su equipo y juega con el 11 de su club. Antes fue la previa de las semis (5–6/12). Sin cuenta: el progreso queda en el navegador |
 | `fixture.html` | — | Fixture por fecha (liga) y por ronda (copas), con marcador en vivo y pestañas por partido |
 | `estadisticas.html?p={id}` | — | Ficha completa de un partido: **Estadísticas / Formaciones / Tabla** |
 | `estadisticas-torneo.html` | — | Landing de estadísticas: goleadores/asistidores del torneo + grilla de los 30 clubes |
@@ -173,6 +173,47 @@ Por cada partido, según el momento:
 - **Tabla xG** ("tabla moral"): cada partido se define por la parte entera del xG de cada equipo. **Fuera de la web desde el 2026-10-11** (pedido de Fede); el archivo se sigue generando.
 
 ### Previa (`/previa`)
+**Hoy: previa de la final River vs Rosario Central** (sáb 12/12; publicada el 2026-12-08).
+- Cinco River–Central que eligió Fede, con la ropa de cada partido: el **3-3 de 2007** (Apertura, Monumental;
+  empate agónico de Falcao), el **1-2 de 2009** en el Gigante (gol de Fabbiani), el **4-3 de la final de la
+  Copa Argentina 2016** (Kempes; triplete de Alario), el **1-2 de 2022** (despedida de Gallardo del
+  Monumental) y el **0-0 de la semi de la Copa de la Liga 2023** (Central 2-0 por penales, con Broun figura).
+- **Formato** (pedido de Fede del 8/12, el mismo de la previa de las semis): arriba "Mientras esperás, jugá
+  con nosotros" con los escudos de River y Central, "5 PARTIDOS" y "EL 11 · RESULTADO · GOLEADORES" (sin la
+  leyenda de "¿Te acordás del once?"); debajo del título, cómo se juega ("Descubrí los apellidos del once: 1
+  punto por jugador; después, el resultado y los goleadores suman extra."), que al abrir una campaña pasa a la cabecera de esa campaña. Debajo, para
+  elegir la **campaña de River** o la **de Central**: al tocar el escudo se despliega la campaña, con
+  **"Jugar todo"** como opción principal (un bloque destacado) y, debajo, "O jugá de a uno": los 5 partidos en
+  un **carrusel** centrado que se pasa con las flechas, deslizando o tocando el año (al volver de un partido
+  queda ese partido a la vista). Más **"Volver al inicio"** y "Jugar la campaña de…" (la del otro equipo).
+  Todo va en una sola columna del ancho de la tarjeta del partido, con las flechas a los costados.
+  Cada campaña se juega con el 11 de ese club.
+  Al entrar de nuevo arranca en los dos escudos (lo jugado queda guardado en el navegador). Links por club
+  para redes: `/previa?equipo=river` y `/previa?equipo=central` (entran con esa campaña abierta).
+- La frase de cada partido (la de la tabla de Fede) aparece en la tarjeta **después** de jugarlo: antes
+  contaría el resultado y los goleadores.
+- En el partido (pedidos de Fede del 8/12, valen para todo el juego): en la compu, con **"Rival"** activado
+  las dos canchas ocupan juntas el ancho del marcador y las herramientas (buscar, Pista, Ocultar, Me rindo)
+  pasan a una barra debajo de ellas, pegada abajo de la pantalla; con una sola cancha siguen al costado. Los
+  **nombres en la cancha no se cortan**: un compuesto pasa al renglón de abajo ("Kily / González") y uno
+  largo ensancha su caja ("Buonanotte").
+- Camisetas (repasadas el 8/12, a pedido de Fede, con cuadros de los resúmenes en YouTube: las páginas de
+  los diarios no se abren desde la nube; después Fede mandó fotos y correcciones, que mandan): las cinco con
+  la ropa de ESE partido. 2007: River todo de blanco, Central de azul (Kappa) con bastones amarillos adelante
+  y el arquero de verde. 2009: River de blanco con tiras negras en los hombros y pantalón negro, Central con
+  bastones amarillos y azul oscuro. 2016: River con medias blancas con dos rayitas rojas y el pie rojo;
+  Central azul marino con seis rayas amarillas finas (tres de cada lado) y el arquero de amarillo. 2022: River
+  con la 2022-23 (cuello blanco con solapa, tiras negras), Central con la titular a bastones (azul en el
+  medio, una franjita amarilla en cada costado, cuello azul en V con triangulito amarillo, mangas todas
+  amarillas con sisa americana y los bastones hasta la costura; api-sports lo daba de blanco y estaba mal), Broun de verde y Armani de naranja. 2023: River con la 2023-24 (cuello, tiras y puños rojos), Central
+  con el bastón del medio amarillo, triangulito blanco en el cuello, mangas amarillas con una franja azul del
+  hombro al puño, pantalón y medias amarillas (La Capital lo
+  anunció así) y Broun de rosa. Las fuentes de cada una quedan en `data/campanas/kits.json`.
+- Datos: `data/campanas/previa-final-2026.json`, generado por `scripts/previa-final.py` (fichas de ESPN con
+  las correcciones anotadas en el script). Todo lo demás (pistas, etapas, saltar, volver a jugar, GA) es igual
+  que en la de las semis, que se describe abajo.
+
+**Previa de las semis (5–6/12, histórico)**
 - Mientras se esperan las semis: **¿te acordás del 11?** de 4 partidos — River 2-0 Independiente (2025) y
   River 1-3 Independiente (2009) en el Monumental; Central 1-0 Boca (2019) y Central 1-2 Boca (2021) en el
   Gigante. En cada uno se adivina el once del que ganó; después, resultado y goleadores (bonus).
@@ -222,7 +263,9 @@ Por cada partido, según el momento:
   |---|---|---|
   | `previa_jugar` | se abre un partido (empezar, siguiente, volver a jugar) | `partido`, `club` |
   | `previa_etapa` | se cierra una etapa | `partido`, `etapa` (`once`/`resultado`/`goleadores`), `puntos`, `salteado` (0/1) |
-  | `previa_completa` | se completa el 11 del cuarto partido (pasa a "Jugaste los 4 partidos") | `puntos` (los de ese momento, sin los bonus del último) |
+  | `previa_completa` | se completa el 11 del último partido (pasa a "Jugaste los N partidos") | `puntos` (los de ese momento, sin los bonus del último), `club` (desde la final) |
+  | `previa_hincha` | se abre la campaña de un equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`lista`/`cierre`/`link`) |
+  | `previa_jugar_todo` | toque en "Jugar todo" (o "Seguir jugando") de una campaña | `club` |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
   | `previa_banner_click` | toque en el banner de la previa del inicio | `desde` |
   | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
@@ -483,6 +526,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
 | `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
 | `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | Mergeada a `master` el 2026-12-05 (PR #400, squash); queda como histórico |
+| `claude/previa-final` | **Previa de la final** (`/previa`): cinco River–Central, campaña de River o de Central | En prueba: PR a `master` abierto, sin mergear hasta el OK de Fede (2026-12-08) |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
 | `respaldo/local-2026-09-18` | Solo local: lo que la compu tenía sin commitear antes de alinearse con GitHub | No se pushea |
 | Otras viejas (`claude/…`, `feature/…`, `stats`, `test`) | Ya contenidas en `master` salvo 2 con un commit suelto | Pendiente de limpieza |
@@ -520,6 +564,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | 18/9 | PR #138 (`check_datos` en Windows, key de api-sports para la nube, `.vercelignore` de `scripts/` y `.github/`); PR #139 (ficha de un partido dentro de las estadísticas del club); rama `video` |
 | **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego que sale en producción (merge del PR #400 el mismo 5/12), sin nombre todavía |
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
+| **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan. En la campaña abierta, "Jugar todo" como opción principal y los partidos de a uno en un carrusel |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
@@ -564,9 +609,8 @@ Configuración del entorno (ícono de nube → engranaje):
   cuando esté el video.
 - **Pizarra táctica**: definir si pasa a producción.
 - **`FLUJO.md`**: reescribirlo o archivarlo (hoy es histórico).
-- **Previa de las semis**: ya en producción (PR #400, 2026-12-05), con el banner y las semis arriba del home,
-  que se ocultan solos cuando las dos semis terminan. Falta definir qué se hace con la página `/previa`
-  después de las semis. Mide jugadas con eventos de Google Analytics desde el 2026-12-06 (sección 4,
+- **Previa de la final**: `/previa` pasó a ser la de River–Central (2026-12-08); el banner del inicio se
+  oculta solo cuando termina la final. Falta definir qué se hace con la página `/previa` después. Mide jugadas con eventos de Google Analytics desde el 2026-12-06 (sección 4,
   "Previa"); si se quieren ver por partido en los informes, registrar los parámetros como dimensiones
   personalizadas en GA (lo hace Fede: ninguna sesión tiene acceso a GA).
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y

@@ -1267,6 +1267,11 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
   font-family:"Barlow Condensed", sans-serif; font-size:12px; font-weight:700; line-height:1.15; letter-spacing:.01em;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; color:#fff;
 }
+/* El nombre no se corta nunca: la caja crece hasta su palabra más larga (min-content) y, si el nombre entero no
+   entra en el ancho disponible, sigue en el renglón de abajo (solo entre palabras: cada palabra es un .fw). */
+.fig-label { min-width:min-content; }
+.fig-name { min-width:auto; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:normal; }
+.fig-name .fw { white-space:nowrap; }
 .fig-name.empty { color:var(--muted); min-width:26px; }
 .fig-name.hint { color:var(--gold); letter-spacing:.04em; font-size:11px; }
 .fig-name.ok { color:#0d0d1a; background:var(--verde); }
@@ -1359,29 +1364,43 @@ button.fig-main:focus-visible { outline:2px solid var(--gold); outline-offset:3p
 @media (min-width:1000px) {
   .play-area.with-bar { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr); column-gap:24px; align-items:start; }
   .play-area.with-bar > .play-main { grid-column:2; }
-  .play-area.with-bar.two { grid-template-columns:auto 220px; justify-content:center; }
-  .play-area.with-bar.two > .play-main { grid-column:1; }
-  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, 480px)); }
-  .play-bar {
+  /* Con una sola cancha, las herramientas van en un panel al costado (con el rival a la vista, en una barra
+     debajo de las dos canchas: ver más abajo). */
+  .play-area:not(.two) .play-bar {
     grid-column:3; justify-self:start; width:min(220px, 100%); position:sticky; top:16px; bottom:auto; margin:6px 0 0; padding:14px 12px 12px;
     display:flex; flex-direction:column; gap:6px; background:var(--dark2); box-shadow:none;
   }
   /* En el panel, los botones de la barra pasan a ser hijos directos: contador arriba y botones en columna. */
-  .bar-tools { display:contents; }
-  .play-bar .counter { order:-3; }
-  .bar-msg { order:-2; }
-  .play-bar .bar-search { order:-1; }
-  .play-area.with-bar.two .play-bar { grid-column:2; }
-  .play-bar .counter { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:8px; margin:0 2px 4px; padding:0; font-size:26px; }
-  .play-bar .counter small { font-size:13px; }
-  .bar-search-btn, .bar-close { display:none; }
-  .play-bar .bar-search { display:flex; margin:0 0 4px; }
+  .play-area:not(.two) .bar-tools { display:contents; }
+  .play-area:not(.two) .play-bar .counter { order:-3; }
+  .play-area:not(.two) .bar-msg { order:-2; }
+  .play-area:not(.two) .play-bar .bar-search { order:-1; }
+  .play-area:not(.two) .play-bar .counter { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:8px; margin:0 2px 4px; padding:0; font-size:26px; }
+  .play-area:not(.two) .play-bar .counter small { font-size:13px; }
+  .play-area:not(.two) .bar-search-btn, .play-area:not(.two) .bar-close { display:none; }
+  .play-area:not(.two) .play-bar .bar-search { display:flex; margin:0 0 4px; }
   .bar-search input { min-width:0; }
-  .bar-btn { flex-direction:row; justify-content:flex-start; gap:7px; min-height:40px; padding:6px 10px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
-  .bar-lbl { font-size:14px; letter-spacing:.04em; }
-  .bar-msg { position:static; transform:none; width:auto; max-width:none; margin:0 0 4px; padding:8px 10px; box-shadow:none; text-align:left; }
-  .bar-msg.flash { animation:none; }
-  .bar-msg.quiet { width:auto; height:auto; padding:8px 10px; border:1px solid var(--border); overflow:visible; clip:auto; white-space:normal; }
+  .play-area:not(.two) .bar-btn { flex-direction:row; justify-content:flex-start; gap:7px; min-height:40px; padding:6px 10px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
+  .play-area:not(.two) .bar-lbl { font-size:14px; letter-spacing:.04em; }
+  .play-area:not(.two) .bar-msg { position:static; transform:none; width:auto; max-width:none; margin:0 0 4px; padding:8px 10px; box-shadow:none; text-align:left; }
+  .play-area:not(.two) .bar-msg.flash { animation:none; }
+  .play-area:not(.two) .bar-msg.quiet { width:auto; height:auto; padding:8px 10px; border:1px solid var(--border); overflow:visible; clip:auto; white-space:normal; }
+}
+/* Con el rival a la vista (pedido de Fede, 8/12): las dos canchas ocupan juntas el ancho del marcador y las
+   herramientas pasan a una barra debajo de ellas, pegada abajo de la pantalla mientras se scrollea:
+   contador · buscador · Pista · Ocultar · Me rindo. En el celular las canchas ya van una debajo de la otra. */
+@media (min-width:901px) {
+  .play-area.with-bar.two { display:block; max-width:1100px; margin:0 auto; }
+  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  .play-area.with-bar.two .play-bar { display:flex; align-items:center; gap:8px; max-width:none; margin:0 0 12px; padding:6px 8px; }
+  .play-area.with-bar.two .bar-tools { display:contents; }
+  .play-area.with-bar.two .play-bar .counter { order:-2; flex-direction:row; align-items:baseline; gap:6px; padding:0 10px 0 6px; font-size:24px; }
+  .play-area.with-bar.two .play-bar .counter small { font-size:13px; }
+  .play-area.with-bar.two .play-bar .bar-search { order:-1; display:flex; flex:1 1 240px; margin:0; }
+  .play-area.with-bar.two .bar-search-btn, .play-area.with-bar.two .bar-close { display:none; }
+  .play-area.with-bar.two .bar-btn { flex:0 0 auto; flex-direction:row; gap:7px; min-height:44px; padding:6px 16px; border:1px solid var(--border); background:rgba(255,255,255,.02); }
+  .play-area.with-bar.two .play-bar:not(:has(.bar-search)) .bar-btn { flex:1 1 0; justify-content:center; }
+  .play-area.with-bar.two .bar-lbl { font-size:14px; letter-spacing:.04em; }
 }
 .pitch-options { display:flex; justify-content:center; gap:0; margin:2px auto 8px; }
 .pitch-options button {
@@ -1528,14 +1547,12 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .play-info .score-team img { width:44px; height:52px; }
   .play-info .score-value { font-size:34px; }
   .play-info .match-meta { flex-direction:column; align-items:center; margin-top:8px; }
-  .play-area.with-bar.two > .play-info { grid-column:1 / -1; position:static; width:auto; justify-self:stretch; }
-  .play-area.with-bar.two > .play-main, .play-area.with-bar.two > .play-bar { grid-row:2; }
+  .play-area.with-bar.two > .play-info { position:static; width:auto; justify-self:stretch; margin-top:0; }
   .play-area.with-bar.two .play-info .scoreboard { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:16px; }
   .play-area.with-bar.two .play-info .score-team { flex-direction:row; }
   .play-area.with-bar.two .play-info .score-team.away { flex-direction:row-reverse; }
   .play-area.with-bar.two .play-info .score-team img { width:34px; height:40px; }
   .play-area.with-bar.two .play-info .match-meta { flex-direction:row; justify-content:center; }
-  .play-area.with-bar.two .pitches.two { grid-template-columns:repeat(2, minmax(0, min(480px, var(--pitch-w, 480px)))); }
 }
 /* ---------- Previa (previa.html): el juego acotado a los partidos de la previa de un partido grande ---------- */
 .previa-hero-side { display:grid; gap:18px; justify-items:center; }
@@ -1565,6 +1582,84 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
 .previa-cta { display:inline-block; align-self:flex-start; text-decoration:none; background:var(--gold); color:#1b1500; }
 .previa-cta:hover { background:#ffd84d; }
 .previa-next { border-top:1px solid var(--border); margin-top:20px; padding-top:18px; max-width:560px; }
+/* La final: elegir la campaña de River o la de Central; la elegida despliega sus partidos debajo. */
+.previa-hero .previa-hero-when { font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); text-align:center; }
+.previa-pick { margin-top:24px; background:var(--dark2); border:1px solid var(--border); border-radius:12px; padding:24px; }
+.previa-pick h2 { margin-top:6px; }
+.previa-pick .muted { margin-top:8px; }
+.previa-pick-clubes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:20px; }
+.previa-pick-club { display:flex; flex-direction:column; align-items:center; gap:6px; padding:22px 12px 18px; background:#1b1b2b; border:1px solid var(--border); border-radius:12px; color:#fff; cursor:pointer; transition:border-color .15s, transform .15s, background .15s; }
+.previa-pick-club:hover, .previa-pick-club:focus-visible { border-color:var(--gold); transform:translateY(-2px); }
+.previa-pick-club.active { border-color:var(--gold); background:radial-gradient(ellipse at 50% 0%, rgba(245,197,24,.16), transparent 70%), #1b1b2b; box-shadow:0 0 0 1px var(--gold) inset; }
+.previa-pick-club img { width:84px; height:96px; object-fit:contain; filter:drop-shadow(0 4px 8px #0009); margin-bottom:6px; }
+.previa-pick-club small { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+.previa-pick-club span { font-family:"Bebas Neue",sans-serif; font-size:34px; letter-spacing:1px; line-height:1; }
+.previa-pick-club em { font-style:normal; font-size:12px; color:var(--muted); }
+.previa-pick-club.complete em { color:var(--verde); }
+.previa-campana { margin-top:18px; scroll-margin-top:12px; animation:previa-despliega .25s ease-out; }
+@keyframes previa-despliega { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .previa-campana { animation:none; } }
+/* La campaña abierta: arriba, "Jugar todo" como opción principal (pedido de Fede, 8/12); debajo, "O jugá de a uno"
+   con los cinco partidos en un carrusel centrado (flechas, deslizar o tocar el año). */
+/* Todo en una columna del ancho de la tarjeta del partido (pedido de Fede, 8/12: "más junto"); las flechas quedan
+   afuera, a los costados. */
+.previa-campana-top, .previa-campana-head, .previa-uno, .previa-campana-foot { width:min(100%, 640px); margin-inline:auto; }
+.previa-campana-top { margin-bottom:8px; }
+.previa-campana + .local-note { width:min(100%, 640px); margin-inline:auto; justify-content:center; text-align:center; }
+.previa-campana-head {
+  display:flex; flex-direction:column; align-items:center; text-align:center; padding:22px 22px 20px;
+  border:1px solid rgba(79,195,247,.35); border-radius:14px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(79,195,247,.16), transparent 70%), var(--dark2);
+}
+.previa-campana-head h2 { margin-top:6px; font-size:30px; }
+.previa-campana-head .muted { max-width:560px; margin:8px auto 0; font-size:14px; }
+.previa-campana-actions { display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:20px; }
+.previa-todo-btn { min-width:min(320px, 100%); padding:16px 34px; font-size:20px; }
+.previa-todo-sub { margin:0; font-size:13px; color:var(--muted); }
+.previa-uno { display:flex; align-items:center; gap:14px; margin-top:16px; margin-bottom:10px; font-family:"Barlow Condensed", sans-serif; font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.previa-uno::before, .previa-uno::after { content:""; flex:1; height:1px; background:var(--border); }
+.previa-carrusel {
+  display:grid; grid-template-columns:48px minmax(0, 640px) 48px; grid-template-areas:"prev track next" ". dots .";
+  justify-content:center; align-items:center; gap:14px;
+}
+.previa-track {
+  grid-area:track; display:grid; grid-auto-flow:column; grid-auto-columns:100%; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none; border-radius:12px;
+}
+.previa-track::-webkit-scrollbar { display:none; }
+.previa-slide { display:flex; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
+.previa-slide .previa-match {
+  flex:1; align-items:center; text-align:center; padding:26px 24px 24px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(245,197,24,.08), transparent 65%), var(--dark2);
+}
+.previa-slide .previa-match .archive-score { align-self:stretch; justify-content:center; gap:clamp(18px, 7vw, 48px); margin:16px 0 10px; }
+.previa-slide .previa-match .archive-score img { width:64px; height:74px; }
+.previa-slide .previa-match .archive-score b { font-size:44px; }
+.previa-slide .previa-match h3 { font-size:24px; }
+.previa-slide .fecha-partido { align-self:stretch; align-items:center; text-align:center; border-left:0; border-top:3px solid var(--gold); border-radius:0 0 8px 8px; }
+.previa-slide .previa-match-actions { justify-content:center; }
+.previa-slide .previa-match button { align-self:center; }
+.previa-flecha {
+  width:48px; height:48px; padding:0; border-radius:50%; border:1px solid var(--border); background:var(--dark2); color:#fff;
+  font-size:30px; line-height:1; cursor:pointer; transition:border-color .15s, color .15s, opacity .15s;
+}
+.previa-flecha.prev { grid-area:prev; }
+.previa-flecha.next { grid-area:next; }
+.previa-flecha:not(:disabled):hover, .previa-flecha:focus-visible { border-color:var(--gold); color:var(--gold); }
+.previa-flecha:disabled { opacity:.3; cursor:default; }
+.previa-dots { grid-area:dots; display:flex; justify-content:center; gap:6px; }
+.previa-dot {
+  min-height:34px; padding:4px 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--muted);
+  font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:700; letter-spacing:.06em; cursor:pointer;
+}
+.previa-dot .y-s { display:none; }
+.previa-dot.done { color:var(--verde); border-color:#2ad57255; }
+.previa-dot.done .y-l::after, .previa-dot.done .y-s::after { content:" ✓"; }
+.previa-dot[aria-current="true"] { background:var(--gold); border-color:var(--gold); color:#0d0d1a; }
+.previa-dot:not([aria-current]):hover { border-color:var(--gold); color:#fff; }
+.previa-campana-foot { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:18px; }
+.previa-match .previa-historia { font-size:14px; font-weight:600; color:var(--gold); margin:2px 0 4px; line-height:1.35; }
+.previa-historia span { display:block; font-weight:500; color:#e3e5ee; font-size:12px; margin-top:2px; }
 .previa-end h2 { font-size:44px; }
 .previa-end .notice:empty { display:none; }
 .previa-domingo { margin-top:30px; padding-top:8px; border-top:1px solid var(--border); }
@@ -1576,8 +1671,32 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .previa-vs b { font-size:20px; }
   .previa-semi-teams span { font-size:20px; }
   .previa-cta { align-self:stretch; text-align:center; }
+  .previa-pick { padding:18px; }
+  .previa-pick-club { padding:16px 8px 14px; }
+  .previa-pick-club img { width:60px; height:68px; }
+  .previa-pick-club span { font-size:28px; }
+  .previa-pick-club small { font-size:10px; }
+  .previa-campana-head { padding:22px 16px 20px; }
+  .previa-campana-head h2 { font-size:25px; }
+  .previa-campana-actions { align-self:stretch; }
+  .previa-todo-btn { width:100%; }
+  .previa-campana-foot { flex-direction:column-reverse; align-items:stretch; }
+  .previa-campana-foot button { width:100%; }
+  /* En el celular la tarjeta usa todo el ancho y las flechas van abajo, a los costados de los años. */
+  .previa-carrusel { grid-template-columns:40px minmax(0, 1fr) 40px; grid-template-areas:"track track track" "prev dots next"; gap:12px 6px; }
+  .previa-flecha { width:40px; height:40px; font-size:26px; }
+  .previa-dot { min-height:32px; padding:4px 9px; font-size:14px; }
+  .previa-slide .previa-match { padding:20px 16px; }
+  .previa-slide .previa-match .archive-score img { width:52px; height:60px; }
+  .previa-slide .previa-match .archive-score b { font-size:36px; }
+  .previa-slide .previa-match h3 { font-size:20px; }
+  .previa-hero-side { align-items:center; }
+  .previa-hero .previa-hero-when { text-align:left; }
 }
 @media (max-width:420px) {
+  .previa-dot { padding:4px 8px; }
+  .previa-dot .y-l { display:none; }
+  .previa-dot .y-s { display:inline; }
   .previa-semi { padding:16px; }
   .previa-semi-teams { gap:6px; }
   .previa-semi-teams img { width:30px; height:34px; }
