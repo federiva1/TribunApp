@@ -102,7 +102,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos) la tarjeta de **la final** (River–Central, día y hora, con "Armá tu formación" a `/armar/river-central`) y el banner de la **previa** (`previa.html`, hoy la de la final, con los escudos de River y Central); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
+| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos) el banner de la **previa** (`previa.html`, hoy la de la final, con los escudos de River y Central) y debajo, del mismo tamaño, la tarjeta de **la final** (River–Central, día y hora, con "Armá tu formación" a `/armar/river-central`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
 | `previa.html` | `/previa` | **Previa de la final del Clausura 2026** (River vs Central, 12/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) con cinco River–Central; cada hincha elige su equipo y juega con el 11 de su club. Antes fue la previa de las semis (5–6/12). Sin cuenta: el progreso queda en el navegador |
