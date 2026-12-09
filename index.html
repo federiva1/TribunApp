@@ -499,37 +499,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 #loading-state { text-align: center; padding: 60px 20px; }
 .loading-msg { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,0.25); }
-/* ===== La final (mientras no se jugó), con el armar; antes, las semis (6/12) ===== */
-.cruces-strip[hidden] { display: none; }
-.cruces-strip { margin: 0 auto 22px; max-width: 780px; }
-.cruces-eye {
-  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 3px;
-  color: var(--gold); text-align: center; margin-bottom: 10px;
-}
-.cruces-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 420px)); justify-content: center; gap: 12px; }
-.cruce-card {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 16px 18px; border-radius: 12px; text-align: center;
-  background: rgba(245,197,24,0.06); border: 1px solid rgba(245,197,24,0.35);
-}
-.cruce-meta {
-  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px;
-  text-transform: uppercase; color: rgba(255,255,255,0.5);
-}
-.cruce-when {
-  font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700;
-  letter-spacing: 0.5px; text-transform: uppercase; color: var(--gold);
-}
-.cruce-teams { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.cruce-escudo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
-.cruce-team { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; line-height: 1; color: #fff; }
-.cruce-vs { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.4); }
-.cruce-cta {
-  margin-top: 2px; padding: 9px 16px; border-radius: 8px; text-decoration: none;
-  background: var(--gold); color: #0d0d1a;
-  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
-  letter-spacing: 1px; text-transform: uppercase;
-}
 /* ===== Banner de la previa ===== */
 .previa-banner[hidden] { display: none; }
 .previa-banner {
@@ -554,13 +523,30 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
   letter-spacing: 1px; text-transform: uppercase; color: var(--arg-light);
 }
+/* ===== La final (mientras no se jugó), con el armar: debajo del banner de la previa y con su
+   misma forma y tamaño (pedido de Fede, 9/12); antes, las tarjetas de las semis (sacadas el 6/12) ===== */
+.cruces-strip[hidden] { display: none; }
+.cruces-strip { display: flex; flex-direction: column; gap: 12px; max-width: 780px; margin: 0 auto 26px; }
+.previa-banner:has(+ .cruces-strip:not([hidden])) { margin-bottom: 12px; }
+.cruce-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 12px 16px; border-radius: 12px; text-decoration: none; color: #fff;
+  background: rgba(245,197,24,0.07); border: 1px solid rgba(245,197,24,0.4);
+  transition: background 0.2s, border-color 0.2s;
+}
+.cruce-card:hover { background: rgba(245,197,24,0.13); border-color: rgba(245,197,24,0.7); }
+.cruce-sub { color: rgba(255,255,255,0.72); }
+.cruce-sub strong { font-weight: 600; color: #fff; }
+.cruce-card .pb-txt b { color: var(--gold); }
+.cruce-cta {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 8px;
+  background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
 @media (max-width: 560px) {
-  .previa-banner { flex-direction: column; align-items: flex-start; }
+  .previa-banner, .cruce-card { flex-direction: column; align-items: flex-start; }
   .pb-escudos img { width: 36px; height: 36px; }
-  .cruces-grid { grid-template-columns: 1fr; }
-  .cruce-teams { gap: 6px; }
-  .cruce-escudo { width: 38px; height: 38px; }
-  .cruce-team { font-size: 21px; }
 }
 /* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
 .puntuar-banner[hidden] { display: none; }
@@ -633,12 +619,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="ptb-grid" id="ptb-grid"></div>
     </section>
 
-    <!-- La final (mientras no se jugó): con el armar, arriba del banner de la previa -->
-    <section class="cruces-strip" id="cruces-strip" hidden>
-      <div class="cruces-eye" id="cruces-eye">LA FINAL</div>
-      <div class="cruces-grid" id="cruces-grid"></div>
-    </section>
-
     <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
     <a class="previa-banner" id="previa-banner" href="previa.html" hidden>
       <span class="pb-main">
@@ -647,6 +627,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       </span>
       <span class="pb-cta">Jugar la previa →</span>
     </a>
+
+    <!-- La final (mientras no se jugó): armá tu formación, debajo del banner de la previa -->
+    <section class="cruces-strip" id="cruces-grid" aria-label="La final" hidden></section>
 
     <!-- toggle -->
     <div class="vista-toggle">
@@ -936,9 +919,9 @@ renderGrid(ZONA_B, 'zonaB-grid');
   });
 })();
 
-// ── La final y el banner de la previa (mientras falte jugar el partido que anuncian). Arriba, la tarjeta
-// de la final con "Armá tu formación" (pedido de Fede, 9/12; como las de las semis, que se sacaron el 6/12)
-// y debajo el banner de la previa.
+// ── El banner de la previa y, debajo, la final con "Armá tu formación" (mientras falte jugar el partido que
+// anuncian). La tarjeta de la final (pedido de Fede, 9/12; como las de las semis, que se sacaron el 6/12) tiene
+// la misma forma y tamaño que el banner.
 // Los cruces salen de data/campanas/previa-final-2026.json (`previa.cruces`; el de las semis los llamaba
 // `semis`); horario y estado, de liga.json si ya trae el partido.
 (async () => {
@@ -968,7 +951,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
   if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
   // Tarjeta de cada cruce que falta jugar: hoy, la final. Antes, armar; en vivo, seguirlo.
-  const strip = document.getElementById('cruces-strip'), grid = document.getElementById('cruces-grid');
+  const grid = document.getElementById('cruces-grid');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tz = 'America/Argentina/Buenos_Aires';
   // "Sábado 12/12 · 19:00 hs" (o "Hoy · 19:00 hs")
@@ -980,26 +963,22 @@ renderGrid(ZONA_B, 'zonaB-grid');
     return `${dia(d) === dia(new Date()) ? 'Hoy' : sem.charAt(0).toUpperCase() + sem.slice(1) + ' ' + fecha} · ${hora} hs`;
   };
   const pendientes = estado.filter(e => e.st !== 'post');
-  if (strip && grid && pendientes.length) {
-    const fases = [...new Set(pendientes.map(e => e.s.fase))];
-    const eyeTxt = fases.length === 1 && fases[0] === 'Final' ? 'LA FINAL' : fases.length === 1 && fases[0] === 'Semifinal' ? 'SEMIFINALES' : '';
-    const eye = document.getElementById('cruces-eye');
-    if (eye) eye.textContent = eyeTxt || 'PLAYOFFS';
+  if (grid && pendientes.length) {
+    const img = slug => `<img src="escudos/${esc(slug)}.png" alt="" onerror="this.style.opacity=0.3">`;
     grid.innerHTML = pendientes.map(({ s, st, kick }) => {
       const label = st === 'pre' ? 'Armá tu formación' : 'Seguilo en vivo';
-      const cuandoTxt = st === 'vivo' ? 'En juego' : cuando(kick);
-      return `<article class="cruce-card">` +
-        `<span class="cruce-meta">${esc([eyeTxt ? '' : s.fase, s.stadium].filter(Boolean).join(' · '))}</span>` +
-        `<p class="cruce-when">${esc(cuandoTxt)}</p>` +
-        `<div class="cruce-teams">` +
-          `<img class="cruce-escudo" src="escudos/${esc(s.home)}.png" alt="" onerror="this.style.opacity=0.3">` +
-          `<span class="cruce-team">${esc(s.homeName)}</span><span class="cruce-vs">vs</span><span class="cruce-team">${esc(s.awayName)}</span>` +
-          `<img class="cruce-escudo" src="escudos/${esc(s.away)}.png" alt="" onerror="this.style.opacity=0.3">` +
-        `</div>` +
-        `<a class="cruce-cta" href="puntuar.html?p=${encodeURIComponent(s.armar || (s.home + '-' + s.away))}&modo=armar" data-partido="${esc(s.id)}" data-estado="${st}">${label} →</a>` +
-        `</article>`;
+      const fase = s.fase === 'Final' ? 'La final' : (s.fase || '');
+      const cuandoTxt = [fase, st === 'vivo' ? 'En juego' : cuando(kick)].filter(Boolean).join(' · ');
+      return `<a class="cruce-card" href="puntuar.html?p=${encodeURIComponent(s.armar || (s.home + '-' + s.away))}&modo=armar" data-partido="${esc(s.id)}" data-estado="${st}">` +
+        `<span class="pb-main">` +
+          `<span class="pb-escudos" aria-hidden="true">${img(s.home)}<span class="pb-vs">VS</span>${img(s.away)}</span>` +
+          `<span class="pb-txt"><b>${esc(s.homeName)} vs ${esc(s.awayName)}</b>` +
+            `<span class="cruce-sub"><strong>${esc(cuandoTxt)}</strong>${s.stadium ? ' · ' + esc(s.stadium) : ''}</span></span>` +
+        `</span>` +
+        `<span class="cruce-cta">${label} →</span>` +
+        `</a>`;
     }).join('');
-    strip.hidden = false;
+    grid.hidden = false;
   }
 
   // Escudos del partido que anuncia (pedido de Fede, 9/12): el primero que falta jugar.
@@ -1014,7 +993,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
   const ga = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {} };
   banner.addEventListener('click', () => ga('previa_banner_click', { desde: 'inicio' }));
   if (grid) grid.addEventListener('click', ev => {
-    const a = ev.target.closest('a.cruce-cta');
+    const a = ev.target.closest('a.cruce-card');
     if (a) ga('final_inicio_click', { partido: a.dataset.partido, estado: a.dataset.estado });
   });
 })();
