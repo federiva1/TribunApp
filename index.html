@@ -499,6 +499,37 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 #loading-state { text-align: center; padding: 60px 20px; }
 .loading-msg { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,0.25); }
+/* ===== La final (mientras no se jugó), con el armar; antes, las semis (6/12) ===== */
+.cruces-strip[hidden] { display: none; }
+.cruces-strip { margin: 0 auto 22px; max-width: 780px; }
+.cruces-eye {
+  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 3px;
+  color: var(--gold); text-align: center; margin-bottom: 10px;
+}
+.cruces-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 420px)); justify-content: center; gap: 12px; }
+.cruce-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 18px; border-radius: 12px; text-align: center;
+  background: rgba(245,197,24,0.06); border: 1px solid rgba(245,197,24,0.35);
+}
+.cruce-meta {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(255,255,255,0.5);
+}
+.cruce-when {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase; color: var(--gold);
+}
+.cruce-teams { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cruce-escudo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
+.cruce-team { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; line-height: 1; color: #fff; }
+.cruce-vs { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.4); }
+.cruce-cta {
+  margin-top: 2px; padding: 9px 16px; border-radius: 8px; text-decoration: none;
+  background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
 /* ===== Banner de la previa ===== */
 .previa-banner[hidden] { display: none; }
 .previa-banner {
@@ -526,6 +557,10 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 @media (max-width: 560px) {
   .previa-banner { flex-direction: column; align-items: flex-start; }
   .pb-escudos img { width: 36px; height: 36px; }
+  .cruces-grid { grid-template-columns: 1fr; }
+  .cruce-teams { gap: 6px; }
+  .cruce-escudo { width: 38px; height: 38px; }
+  .cruce-team { font-size: 21px; }
 }
 /* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
 .puntuar-banner[hidden] { display: none; }
@@ -596,6 +631,12 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="ptb-tit" id="ptb-tit"></div>
       <div class="ptb-sub" id="ptb-sub"></div>
       <div class="ptb-grid" id="ptb-grid"></div>
+    </section>
+
+    <!-- La final (mientras no se jugó): con el armar, arriba del banner de la previa -->
+    <section class="cruces-strip" id="cruces-strip" hidden>
+      <div class="cruces-eye" id="cruces-eye">LA FINAL</div>
+      <div class="cruces-grid" id="cruces-grid"></div>
     </section>
 
     <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
@@ -895,8 +936,9 @@ renderGrid(ZONA_B, 'zonaB-grid');
   });
 })();
 
-// ── Banner de la previa (mientras falte jugar el partido que anuncia: hoy, la final). Las tarjetas de las
-// semis con "Armá tu formación" se sacaron del inicio (pedido de Fede, 6/12); queda solo el banner.
+// ── La final y el banner de la previa (mientras falte jugar el partido que anuncian). Arriba, la tarjeta
+// de la final con "Armá tu formación" (pedido de Fede, 9/12; como las de las semis, que se sacaron el 6/12)
+// y debajo el banner de la previa.
 // Los cruces salen de data/campanas/previa-final-2026.json (`previa.cruces`; el de las semis los llamaba
 // `semis`); horario y estado, de liga.json si ya trae el partido.
 (async () => {
@@ -925,6 +967,41 @@ renderGrid(ZONA_B, 'zonaB-grid');
   });
   if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
+  // Tarjeta de cada cruce que falta jugar: hoy, la final. Antes, armar; en vivo, seguirlo.
+  const strip = document.getElementById('cruces-strip'), grid = document.getElementById('cruces-grid');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tz = 'America/Argentina/Buenos_Aires';
+  // "Sábado 12/12 · 19:00 hs" (o "Hoy · 19:00 hs")
+  const cuando = d => {
+    const dia = x => x.toLocaleDateString('en-CA', { timeZone: tz });
+    const hora = d.toLocaleTimeString('es-AR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+    const sem = d.toLocaleDateString('es-AR', { timeZone: tz, weekday: 'long' });
+    const fecha = `${d.toLocaleDateString('es-AR', { timeZone: tz, day: 'numeric' })}/${d.toLocaleDateString('es-AR', { timeZone: tz, month: 'numeric' })}`;
+    return `${dia(d) === dia(new Date()) ? 'Hoy' : sem.charAt(0).toUpperCase() + sem.slice(1) + ' ' + fecha} · ${hora} hs`;
+  };
+  const pendientes = estado.filter(e => e.st !== 'post');
+  if (strip && grid && pendientes.length) {
+    const fases = [...new Set(pendientes.map(e => e.s.fase))];
+    const eyeTxt = fases.length === 1 && fases[0] === 'Final' ? 'LA FINAL' : fases.length === 1 && fases[0] === 'Semifinal' ? 'SEMIFINALES' : '';
+    const eye = document.getElementById('cruces-eye');
+    if (eye) eye.textContent = eyeTxt || 'PLAYOFFS';
+    grid.innerHTML = pendientes.map(({ s, st, kick }) => {
+      const label = st === 'pre' ? 'Armá tu formación' : 'Seguilo en vivo';
+      const cuandoTxt = st === 'vivo' ? 'En juego' : cuando(kick);
+      return `<article class="cruce-card">` +
+        `<span class="cruce-meta">${esc([eyeTxt ? '' : s.fase, s.stadium].filter(Boolean).join(' · '))}</span>` +
+        `<p class="cruce-when">${esc(cuandoTxt)}</p>` +
+        `<div class="cruce-teams">` +
+          `<img class="cruce-escudo" src="escudos/${esc(s.home)}.png" alt="" onerror="this.style.opacity=0.3">` +
+          `<span class="cruce-team">${esc(s.homeName)}</span><span class="cruce-vs">vs</span><span class="cruce-team">${esc(s.awayName)}</span>` +
+          `<img class="cruce-escudo" src="escudos/${esc(s.away)}.png" alt="" onerror="this.style.opacity=0.3">` +
+        `</div>` +
+        `<a class="cruce-cta" href="puntuar.html?p=${encodeURIComponent(s.armar || (s.home + '-' + s.away))}&modo=armar" data-partido="${esc(s.id)}" data-estado="${st}">${label} →</a>` +
+        `</article>`;
+    }).join('');
+    strip.hidden = false;
+  }
+
   // Escudos del partido que anuncia (pedido de Fede, 9/12): el primero que falta jugar.
   const prox = estado.find(e => e.st !== 'post').s, okSlug = v => /^[a-z0-9]+$/.test(v || '');
   const escEl = document.getElementById('pb-escudos');
@@ -936,6 +1013,10 @@ renderGrid(ZONA_B, 'zonaB-grid');
   // Google Analytics: cuántos entran a la previa desde el inicio (Informes → Interacción → Eventos).
   const ga = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {} };
   banner.addEventListener('click', () => ga('previa_banner_click', { desde: 'inicio' }));
+  if (grid) grid.addEventListener('click', ev => {
+    const a = ev.target.closest('a.cruce-cta');
+    if (a) ga('final_inicio_click', { partido: a.dataset.partido, estado: a.dataset.estado });
+  });
 })();
 
 // ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──
