@@ -951,6 +951,8 @@ renderGrid(ZONA_B, 'zonaB-grid');
   if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
   // Tarjeta de cada cruce que falta jugar: hoy, la final. Antes, armar; en vivo, seguirlo.
+  // Apagada el 9/12 (pedido de Fede: "más adelante lo volvemos a poner"): para mostrarla, true.
+  const MOSTRAR_ARMAR = false;
   const grid = document.getElementById('cruces-grid');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tz = 'America/Argentina/Buenos_Aires';
@@ -963,7 +965,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
     return `${dia(d) === dia(new Date()) ? 'Hoy' : sem.charAt(0).toUpperCase() + sem.slice(1) + ' ' + fecha} · ${hora} hs`;
   };
   const pendientes = estado.filter(e => e.st !== 'post');
-  if (grid && pendientes.length) {
+  if (MOSTRAR_ARMAR && grid && pendientes.length) {
     const img = slug => `<img src="escudos/${esc(slug)}.png" alt="" onerror="this.style.opacity=0.3">`;
     grid.innerHTML = pendientes.map(({ s, st, kick }) => {
       const label = st === 'pre' ? 'Armá tu formación' : 'Seguilo en vivo';
