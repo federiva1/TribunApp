@@ -509,6 +509,11 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   transition: background 0.2s, border-color 0.2s;
 }
 .previa-banner:hover { background: rgba(79,195,247,0.14); border-color: rgba(79,195,247,0.7); }
+.pb-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pb-escudos { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pb-escudos:empty { display: none; }
+.pb-escudos img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45)); }
+.pb-vs { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.45); }
 .pb-txt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,0.72); }
 .pb-txt b {
   font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px;
@@ -520,6 +525,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 }
 @media (max-width: 560px) {
   .previa-banner { flex-direction: column; align-items: flex-start; }
+  .pb-escudos img { width: 36px; height: 36px; }
 }
 /* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
 .puntuar-banner[hidden] { display: none; }
@@ -594,7 +600,10 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
     <!-- Banner de la previa: lleva a la campaña "¿Te acordás del 11?" -->
     <a class="previa-banner" id="previa-banner" href="previa.html" hidden>
-      <span class="pb-txt"><b>¿Te acordás del 11?</b>Jugá la previa de la final: cinco River–Central para calentar, con el 11 de tu equipo.</span>
+      <span class="pb-main">
+        <span class="pb-escudos" id="pb-escudos" aria-hidden="true"></span>
+        <span class="pb-txt"><b>¿Te acordás del 11?</b>Jugá la previa de la final: cinco River–Central para calentar, con el 11 de tu equipo.</span>
+      </span>
       <span class="pb-cta">Jugar la previa →</span>
     </a>
 
@@ -916,6 +925,13 @@ renderGrid(ZONA_B, 'zonaB-grid');
   });
   if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
+  // Escudos del partido que anuncia (pedido de Fede, 9/12): el primero que falta jugar.
+  const prox = estado.find(e => e.st !== 'post').s, okSlug = v => /^[a-z0-9]+$/.test(v || '');
+  const escEl = document.getElementById('pb-escudos');
+  if (escEl && okSlug(prox.home) && okSlug(prox.away)) {
+    const img = slug => `<img src="escudos/${slug}.png" alt="" onerror="this.style.opacity=0.3">`;
+    escEl.innerHTML = img(prox.home) + '<span class="pb-vs">VS</span>' + img(prox.away);
+  }
   banner.hidden = false;
   // Google Analytics: cuántos entran a la previa desde el inicio (Informes → Interacción → Eventos).
   const ga = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {} };
