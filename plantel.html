@@ -150,6 +150,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .chip .kit canvas { width: 100%; height: 100%; display: block; }
 .chip .kit span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: var(--nf, 19px); color: #fff; line-height: 1; }
 .chip .ap { font-family: 'Barlow Condensed', sans-serif; font-size: var(--fs, 12.5px); font-weight: 600; line-height: 1.05; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.7); max-width: var(--cw, 60px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .ap.completo { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }   /* nombre y apellido de un creado: hasta 2 renglones */
 .chip .xbtn {
   position: absolute; top: -5px; left: calc(50% - var(--kw, 40px) / 2 - 8px);   /* arriba a la izquierda: a la derecha va el escudito de origen */
   width: 17px; height: 17px; border-radius: 50%; background: #c62828; border: 1.5px solid #fff; color: #fff;
@@ -409,6 +410,12 @@ function apellido(n) {
   if (p.length >= 3 && parts.includes(p[p.length - 2].toLowerCase())) return p.slice(-2).join(' ');
   return p[p.length - 1];
 }
+// Refuerzos genéricos y creados: el nombre lo escribe el hincha (se le puede poner o cambiar). Los del
+// plantel y los refuerzos de otro club tienen nombre real, solo se les cambia el número.
+const conNombre = j => j.origen === 'generico' || j.origen === 'creado';
+// Nombre en la ficha: del plantel o de otro club, el apellido; si lo escribió el hincha, tal cual
+// (pedido de Fede: "Rodrigo Fernández" quedaba "Fernández").
+const nombreFicha = j => conNombre(j) ? (j.name || '') : apellido(j.name);
 
 // ---------- Estado ----------
 function desdePlantel(arr) {
@@ -461,7 +468,7 @@ function chipEl(j, imagen) {
     x.addEventListener('click', e => { e.stopPropagation(); quitar(j.key); });
     d.appendChild(x);
   }
-  const a = document.createElement('div'); a.className = 'ap'; a.textContent = apellido(j.name); d.appendChild(a);
+  const a = document.createElement('div'); a.className = 'ap' + (conNombre(j) ? ' completo' : ''); a.textContent = nombreFicha(j); d.appendChild(a);
   d.title = j.name;
   return d;
 }
@@ -646,7 +653,7 @@ function descartar(j) {
 function quitar(key) {
   const j = ST.jugadores.find(x => x.key === key); if (!j) return;
   descartar(j); render();
-  toast(j.origen === 'plantel' ? `${apellido(j.name)} pasa a descartados` : `${apellido(j.name)} sale del plantel`);
+  toast(j.origen === 'plantel' ? `${apellido(j.name)} pasa a descartados` : `${nombreFicha(j)} sale del plantel`);
 }
 function cerrarHoja() { document.querySelectorAll('.velo').forEach(v => v.classList.remove('on')); }
 document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) cerrarHoja(); }));
@@ -685,7 +692,7 @@ async function buscar() {
   res.sort((a, b) => (b.porNombre - a.porNombre) || (a.s === SLUG ? -1 : 0) || a.p.name.localeCompare(b.p.name));
   const lista = res.slice(0, 40);
   box.innerHTML = '';
-  lista.forEach(({ p, s }) => {
+  lista.forEach(({ p, s, porNombre }) => {
     const propio = s === SLUG;
     const jPropio = propio ? ST.jugadores.find(j => j.fid === p.fid) : null;
     const row = document.createElement('div'); row.className = 'res';
@@ -701,7 +708,7 @@ async function buscar() {
     if (propio && jPropio) {
       b.textContent = jPropio.estado === 'descartado' ? 'VOLVER' : 'YA ESTÁ';
       b.disabled = jPropio.estado !== 'descartado';
-      b.onclick = () => { jPropio.estado = 'cancha'; render(); buscar(); toast(`${apellido(p.name)} vuelve al plantel`); };
+      b.onclick = () => { jPropio.estado = 'cancha'; render(); trasSumar(porNombre); toast(`${apellido(p.name)} vuelve al plantel`); };
     } else if (yaEsta.has(p.fid)) {
       b.textContent = 'YA ESTÁ'; b.disabled = true;
     } else {
@@ -709,7 +716,7 @@ async function buscar() {
       b.onclick = () => {
         ST.jugadores.push({ key: 'r' + p.fid, fid: p.fid, num: String(p.num || ''), name: p.name,
           pos: zonaDe(p, s), club: s, origen: 'refuerzo', estado: 'cancha' });
-        render(); buscar(); toast(`${apellido(p.name)} se suma desde ${CLUBES_CONFIG[s].nombreCorto}`);
+        render(); trasSumar(porNombre); toast(`${apellido(p.name)} se suma desde ${CLUBES_CONFIG[s].nombreCorto}`);
       };
     }
     row.appendChild(b);
@@ -728,6 +735,14 @@ async function buscar() {
 }
 let tBuscar;
 document.getElementById('q').addEventListener('input', () => { clearTimeout(tBuscar); tBuscar = setTimeout(buscar, 180); });
+function limpiarBusqueda() {
+  clearTimeout(tBuscar);
+  const q = document.getElementById('q'); q.value = ''; q.blur();          // blur: en el celular baja el teclado
+  const box = document.getElementById('resultados'); box.style.display = 'none'; box.innerHTML = '';
+}
+// Sumaste al que buscabas por nombre: la búsqueda ya cumplió y se borra (pedido de Fede). Si salió de
+// buscar un club ("river"), la lista queda (con "YA ESTÁ") para seguir sumando de ese club.
+function trasSumar(porNombre) { if (porNombre) limpiarBusqueda(); else buscar(); }
 
 // ---------- Crear jugador ----------
 let crPos = 'DC';
@@ -753,17 +768,13 @@ document.getElementById('cr-ok').onclick = () => {
   const num = document.getElementById('cr-num').value.replace(/\D/g, '').slice(0, 2);
   if (!name) { document.getElementById('cr-nombre').focus(); return; }
   ST.jugadores.push({ key: 'c' + Date.now(), fid: null, num, name, pos: crPos, club: null, origen: 'creado', estado: 'cancha' });
-  cerrarHoja(); render();
-  document.getElementById('q').value = ''; buscar();
-  toast(`${apellido(name)} se suma al plantel`);
+  cerrarHoja(); render(); limpiarBusqueda();
+  toast(`${name} se suma al plantel`);
 };
 
 // ---------- Números: de a uno (tocar una ficha) o todos juntos ----------
 const limpiarNum = v => String(v || '').replace(/\D/g, '').slice(0, 2);
 let nuJ = null;
-// Refuerzos genéricos y creados: también se les pone (o cambia) el nombre. Los del plantel y los
-// refuerzos de otro club tienen nombre real, solo se les cambia el número.
-const conNombre = j => j.origen === 'generico' || j.origen === 'creado';
 function abrirNumero(j, nuevo) {
   nuJ = j;
   const editaNombre = conNombre(j);
@@ -778,10 +789,15 @@ function abrirNumero(j, nuevo) {
   document.getElementById('velo-num').classList.add('on');
   setTimeout(() => { const f = editaNombre && !nom.value ? nom : inp; f.focus(); f.select(); }, 50);
 }
+// Número ocupado: al guardar, los dos intercambian (pedido de Fede: antes quedaban repetidos). El otro
+// se queda con el número que tenía este, o sin número si este no tenía.
+const duenoNum = (v, j) => (v && enCancha().find(x => x !== j && x.num === v)) || null;
 function avisoNum() {
-  const v = limpiarNum(document.getElementById('nu-num').value);
-  const otro = v && enCancha().find(x => x !== nuJ && x.num === v);
-  document.getElementById('nu-aviso').textContent = otro ? `Ojo: el ${v} ya lo tiene ${otro.name}` : '';
+  const v = limpiarNum(document.getElementById('nu-num').value), viejo = nuJ.num || '';
+  const otro = duenoNum(v, nuJ);
+  document.getElementById('nu-aviso').textContent = !otro ? ''
+    : v === viejo ? `Ojo: el ${v} también lo tiene ${otro.name}`      // ya venían repetidos
+    : `El ${v} lo tiene ${otro.name}: al guardar, ${nombreFicha(otro)} ${viejo ? 'pasa al ' + viejo : 'queda sin número'}`;
 }
 document.getElementById('nu-num').addEventListener('input', avisoNum);
 document.getElementById('nu-num').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-ok').click(); });
@@ -794,9 +810,13 @@ document.getElementById('nu-ok').onclick = () => {
       .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
     nuJ.name = nom || 'Refuerzo';
   }
-  nuJ.num = limpiarNum(document.getElementById('nu-num').value);
+  const viejo = nuJ.num || '', nuevo = limpiarNum(document.getElementById('nu-num').value);
+  const otro = nuevo !== viejo ? duenoNum(nuevo, nuJ) : null;
+  nuJ.num = nuevo;
+  if (otro) otro.num = viejo;
   cerrarHoja(); render();
-  toast(nuJ.num ? `${apellido(nuJ.name)} · ${nuJ.num}` : `${apellido(nuJ.name)} queda sin número`);
+  toast(otro ? `${nombreFicha(nuJ)} · ${nuevo}  ⇄  ${nombreFicha(otro)} · ${viejo || 'sin número'}`
+    : nuJ.num ? `${nombreFicha(nuJ)} · ${nuJ.num}` : `${nombreFicha(nuJ)} queda sin número`);
 };
 const ORDEN_LINEAS = ['ARQ', 'DEF', 'MED', 'DEL'];
 const ORDEN_ZONAS = ['ARQ', 'LD', 'CEN', 'LI', 'VC', 'INT', 'VED', 'VEI', 'ENG', 'EXD', 'DC', 'EXI'];
@@ -878,6 +898,25 @@ function containImg(g, im, cx, cy, s) {
   const k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
   g.drawImage(im, cx - w / 2, cy - h / 2, w, h);
 }
+// Renglones del nombre debajo de la ficha: uno si entra; un nombre escrito por el hincha que no entra
+// ("Rodrigo Fernández") va en dos, cortado entre palabras donde quedan más parejos.
+const FS_NOMBRE = 0.33, INTERLINEA = 0.36;            // × K (tamaño de la ficha)
+function lineasFicha(g, j, K, cw) {
+  g.save(); g.font = `600 ${Math.round(K * FS_NOMBRE)}px "Barlow Condensed"`;
+  const t = nombreFicha(j), max = cw - 6, w = t.split(' ');
+  let out = [textoCorto(g, t, max)];
+  if (conNombre(j) && w.length > 1 && g.measureText(t).width > max) {
+    let mejor = null;
+    for (let i = 1; i < w.length; i++) {
+      const a = w.slice(0, i).join(' '), b = w.slice(i).join(' ');
+      const m = Math.max(g.measureText(a).width, g.measureText(b).width);
+      if (!mejor || m < mejor.m) mejor = { a, b, m };
+    }
+    out = [textoCorto(g, mejor.a, max), textoCorto(g, mejor.b, max)];
+  }
+  g.restore();
+  return out;
+}
 // Ficha: camiseta del club con el número, borde dorado si es refuerzo/creado, escudito de origen
 // arriba a la derecha y el apellido abajo. (cx, top) = centro horizontal y borde de arriba.
 function dibujarFicha(g, j, cx, top, K, cw, rec, sub) {
@@ -899,13 +938,14 @@ function dibujarFicha(g, j, cx, top, K, cw, rec, sub) {
     containImg(g, im, ex, ey, er * 1.55);
   }
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.font = `600 ${Math.round(K * 0.33)}px "Barlow Condensed"`; g.fillStyle = '#fff';
+  const lineas = lineasFicha(g, j, K, cw), extra = (lineas.length - 1) * K * INTERLINEA;
+  g.font = `600 ${Math.round(K * FS_NOMBRE)}px "Barlow Condensed"`; g.fillStyle = '#fff';
   g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 4; g.shadowOffsetY = 1;
-  g.fillText(textoCorto(g, apellido(j.name), cw - 6), cx, top + K + K * 0.38);
+  lineas.forEach((t, i) => g.fillText(t, cx, top + K + K * 0.38 + i * K * INTERLINEA));
   g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
   if (sub) {
     g.font = `400 ${Math.round(K * 0.24)}px "Barlow Condensed"`; g.fillStyle = 'rgba(255,255,255,0.5)';
-    g.fillText(textoCorto(g, sub, cw - 6), cx, top + K + K * 0.68);
+    g.fillText(textoCorto(g, sub, cw - 6), cx, top + K + K * 0.68 + extra);
   }
 }
 function dibujarCabecera(g, W, rec, sub) {
@@ -949,20 +989,22 @@ function imagenCancha(rec) {
   g.font = '600 15px "Barlow Condensed"';
   const etq = (gr, n) => `${gr.et} · ${n}`;
   const ubicar = (s, pH) => {
-    const CW = s, K = Math.round(s * 0.6), CH = Math.round(K * 1.6) + 2;
+    const CW = s, K = Math.round(s * 0.6);
     const puestos = [];
     let fondo = 0;
     GRUPOS_CANCHA.map(gr => ({ ...gr, js: de(gr) })).filter(gr => gr.js.length)
       .sort((a, b) => a.y - b.y).forEach(gr => {
+        const renglones = Math.max(...gr.js.map(j => lineasFicha(g, j, K, CW).length));
+        const CH = Math.round(K * (1.6 + (renglones - 1) * INTERLINEA)) + 2;
         const c = Math.min(gr.js.length, gr.max), filas = Math.ceil(gr.js.length / c);
         const w = Math.max(c * CW, g.measureText(etq(gr, gr.js.length)).width + 20), h = LBL + filas * CH;
         const cx = Math.max(x0 + 12 + w / 2, Math.min(x0 + pw - 12 - w / 2, x0 + gr.x * pw));
         let top = Math.max(pitchTop + 14, pitchTop + gr.y * pH - (LBL + CH) / 2);   // alineado por la primera fila: si tiene más, crece hacia abajo
         puestos.forEach(p => { if (cx - w / 2 < p.cx + p.w / 2 + GH && cx + w / 2 > p.cx - p.w / 2 - GH) top = Math.max(top, p.top + p.h + GV); });
-        puestos.push({ ...gr, c, filas, w, h, cx, top });
+        puestos.push({ ...gr, c, filas, w, h, cx, top, CH });
         fondo = Math.max(fondo, top + h);
       });
-    return { CW, K, CH, puestos, fondo };
+    return { CW, K, puestos, fondo };
   };
   const pH0 = H0 - pitchTop - 30;
   let lay = null;
@@ -973,7 +1015,7 @@ function imagenCancha(rec) {
     pH = lay.fondo - pitchTop + 12;
     cv.height = pitchTop + pH + 30;
   }
-  const { CW, K, CH, puestos } = lay;
+  const { CW, K, puestos } = lay;
   dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
   // césped y líneas reglamentarias
   g.save(); rrect(g, x0, pitchTop, pw, pH, 14); g.clip();
@@ -1000,7 +1042,7 @@ function imagenCancha(rec) {
     g.fillStyle = 'rgba(255,255,255,0.9)'; g.textAlign = 'center'; g.fillText(t, p.cx, p.top + 15);
     p.js.forEach((j, n) => {
       const fila = Math.floor(n / p.c), enFila = Math.min(p.c, p.js.length - fila * p.c), col = n % p.c;
-      dibujarFicha(g, j, p.cx + (col - (enFila - 1) / 2) * CW, p.top + LBL + fila * CH + 2, K, CW, rec);
+      dibujarFicha(g, j, p.cx + (col - (enFila - 1) / 2) * CW, p.top + LBL + fila * p.CH + 2, K, CW, rec);
     });
   });
   return cv;
@@ -1009,13 +1051,15 @@ function imagenCancha(rec) {
 function imagenLista(rec) {
   const W = 1080, M = 36, PAD = 20, K = 72, CW = 120, CH = 136;
   const jug = enCancha();
-  const grupos = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']]
-    .map(([k, nom]) => ({ nom, js: jug.filter(j => lineaDe(j.pos) === k).sort(ordenZona) })).filter(gr => gr.js.length);
-  const boxW = W - 2 * M, porFila = Math.floor((boxW - 2 * PAD) / CW);
-  const altoBox = gr => 64 + Math.ceil(gr.js.length / porFila) * CH + 12;
-  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 18;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas'); cv.width = W;
   const g = cv.getContext('2d');
+  const grupos = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']]
+    .map(([k, nom]) => ({ nom, js: jug.filter(j => lineaDe(j.pos) === k).sort(ordenZona) })).filter(gr => gr.js.length)
+    .map(gr => ({ ...gr, ch: CH + Math.round((Math.max(...gr.js.map(j => lineasFicha(g, j, K, CW).length)) - 1) * K * INTERLINEA) }));
+  const boxW = W - 2 * M, porFila = Math.floor((boxW - 2 * PAD) / CW);
+  const altoBox = gr => 64 + Math.ceil(gr.js.length / porFila) * gr.ch + 12;
+  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 18;
+  cv.height = H;
   dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
   let y = HEAD;
   grupos.forEach(gr => {
@@ -1029,7 +1073,7 @@ function imagenLista(rec) {
     const ancho = porFila * CW, xi = M + (boxW - ancho) / 2;
     gr.js.forEach((j, n) => {
       const col = n % porFila, fila = Math.floor(n / porFila);
-      dibujarFicha(g, j, xi + col * CW + CW / 2, y + 64 + fila * CH, K, CW, rec, ZONAS[j.pos].nombre);
+      dibujarFicha(g, j, xi + col * CW + CW / 2, y + 64 + fila * gr.ch, K, CW, rec, ZONAS[j.pos].nombre);
     });
     y += h + 18;
   });
