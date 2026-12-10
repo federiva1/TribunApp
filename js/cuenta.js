@@ -112,7 +112,7 @@
       btn.title = 'Completá tu perfil';
     } else {
       btn.innerHTML = `${ICO}<span class="cb-txt">Ingresar</span>`;
-      btn.title = 'Ingresar o crear cuenta';
+      btn.title = 'Ingresar con Google';
     }
     window.dispatchEvent(new Event('resize'));   // header-menu.js vuelve a medir
   }
