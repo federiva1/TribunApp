@@ -18,8 +18,9 @@
   Cada jugador cae en su línea según `position` del plantel (keepers/defenders/
   midfielders/attackers → ARQ/DEF/MED/DEL); arrastrarlo a otra línea le cambia el puesto.
   Pestaña "Tu 11": con ese plantel arma su equipo (11 en la cancha, el resto en el banco) y
-  baja la imagen. El estado vive en localStorage (plantel_v2_{slug}: jugadores + xi); no se
-  envía a Supabase.
+  baja la imagen. El estado vive en localStorage (plantel_v2_{slug}: jugadores + xi + t, la hora
+  del último cambio). Con sesión iniciada (js/cuenta.js) se guarda también en la cuenta
+  (Supabase, tabla planteles_usuario, uno por club): al entrar gana el más nuevo de los dos.
 -->
 <style>
 /* Fuentes locales: la imagen descargada (canvas) no puede depender de Google Fonts */
@@ -41,6 +42,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .logo-wrap img { height: 72px; object-fit: contain; display: block; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 430px) { .logo-wrap img { height: 60px; } }
 
 .club-bar {
@@ -239,6 +241,15 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .btn.cta { width: 100%; padding: 13px 10px; font-size: 18px; letter-spacing: 1.4px; border-color: #f5c518; background: #f5c518; color: #151100; }
 .acciones .btn.ancho { flex: 1; }
 
+/* ===== DÓNDE SE GUARDA (cuenta o este dispositivo) ===== */
+.nube { margin: 10px 16px 0; padding: 8px 12px; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; line-height: 1.3;
+  color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; }
+.nube:empty { display: none; }
+.nube .ico { flex: 0 0 auto; font-size: 15px; }
+.nube a, .nube button { color: #f5c518; font: inherit; font-weight: 600; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; }
+.nube.ok { color: #a5d6a7; border-color: rgba(129,199,132,0.25); background: rgba(129,199,132,0.07); }
+.nube.mal { color: #ef9a9a; border-color: rgba(239,83,80,0.3); background: rgba(239,83,80,0.08); }
+
 /* ===== MI 11 ===== */
 .xi-bar { display: flex; align-items: center; gap: 8px; padding: 6px 16px 10px; }
 .xi-cnt { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; color: rgba(255,255,255,0.75); line-height: 1; margin-right: auto; }
@@ -270,6 +281,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 <div id="app">
   <header id="site-header">
     <a class="logo-wrap" href="index.html"><img src="logo-header.png" alt="TribunApp"></a>
+    <div class="header-actions"></div>
   </header>
 
   <div class="club-bar">
@@ -282,6 +294,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
     <button type="button" data-v="plantel" class="on">1 · TU PLANTEL</button>
     <button type="button" data-v="equipo">2 · TU 11 <small id="vista-n"></small></button>
   </div>
+  <div class="nube" id="nube"></div>
 
   <div id="vista-plantel">
   <p class="intro">Arrancás con los jugadores que tiene hoy el club, cada uno en su puesto. Arrastralos a otra zona si los ves en otro lugar, sacalos con la ✕ y sumá refuerzos de cualquier equipo de la liga con el buscador. Si no está, crealo. Tocá un jugador para cambiarle el número, o usá <b># Números</b> para cambiarlos todos.</p>
@@ -378,6 +391,8 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 <script src="js/clubes.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/kits.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const SLUG = (params.get('c') || 'argentinosjuniors').replace(/[^a-z0-9]/gi, '').toLowerCase();
@@ -510,10 +525,22 @@ function desdePlantel(arr) {
     pos: zonaDe(p, SLUG), club: SLUG, origen: 'plantel', estado: 'cancha',
   }));
 }
-function guardar() { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+// Firma del contenido: render() guarda en cada repintado, pero la hora del cambio (ST.t) y la subida a la
+// cuenta solo se mueven si cambió algo de verdad.
+const firma = s => JSON.stringify({ j: s.jugadores, x: s.xi || [] });
+let FIRMA = null;
+function guardar() {
+  if (!ST) return;
+  const f = firma(ST);
+  if (f !== FIRMA) { FIRMA = f; ST.t = Date.now(); nubeAgendar(); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
 function cargarGuardado() {
+  try { return normalizar(JSON.parse(localStorage.getItem(LS_KEY) || 'null')); } catch (e) { return null; }
+}
+// Un estado guardado (de este navegador o de la cuenta) pasado a la versión actual.
+function normalizar(s) {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if (s && Array.isArray(s.jugadores)) {
       s.jugadores.forEach(j => {                       // "Extremos" (una sola zona) se separó en izq./der.
         if (j.pos === 'EXT') j.pos = ZONA_FM[(PUESTOS[j.club] || {})[String(j.fid)]] === 'EXD' ? 'EXD' : 'EXI';
@@ -540,6 +567,7 @@ function cargarGuardado() {
       s.v3 = s.v4 = true;
       s.xi = (Array.isArray(s.xi) ? s.xi : []).filter(e => e && e.key && ZONAS[e.zona]
         && (e.auto || (Number.isFinite(e.x) && Number.isFinite(e.y))));
+      if (!Number.isFinite(s.t)) delete s.t;
       return s;
     }
   } catch (e) {}
@@ -963,7 +991,7 @@ document.getElementById('btn-numeros').onclick = abrirNumeros;
 
 // ---------- Reiniciar ----------
 document.getElementById('btn-reiniciar').onclick = () => {
-  if (!confirm('¿Volver al plantel actual? Se pierden los cambios (también tu 11).')) return;
+  if (!confirm('¿Volver al plantel actual? Se pierden los cambios (también tu 11' + (NUBE.user ? ', y en tu cuenta' : '') + ').')) return;
   ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] }; render(); toast('Plantel reiniciado');
 };
 
@@ -1300,6 +1328,7 @@ function verVista(v) {
   document.getElementById('club-tit').textContent = VISTA === 'equipo' ? 'ARMÁ TU 11' : 'ARMÁ TU PLANTEL';
   history.replaceState(null, '', location.pathname + location.search + (VISTA === 'equipo' ? '#mi11' : ''));
   if (ST) render();                       // las fichas del plantel se miden recién cuando se ven
+  nubePintar();
   if (VISTA === 'equipo') limpiarBusqueda();
 }
 document.querySelectorAll('#vistas button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v !== VISTA) { verVista(b.dataset.v); window.scrollTo(0, 0); } }));
@@ -1401,6 +1430,89 @@ function imagenEquipo(rec) {
   return cv;
 }
 
+// ---------- Guardado en la cuenta (login opcional, js/cuenta.js) ----------
+// Sin sesión, el plantel vive solo en este navegador. Con sesión, cada cambio se sube a la cuenta
+// (planteles_usuario, uno por club) al ratito, sin botón de guardar. Al entrar (o al iniciar sesión con
+// la página abierta) se trae el de la cuenta y gana el más nuevo de los dos (ST.t).
+const NUBE = { user: null, listo: false, timer: null, subiendo: false, pendiente: false, estado: '', fallo: '' };
+const cuenta = () => window.TA_CUENTA;
+const plantelDefault = () => ({ jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] });
+function nubePintar() {
+  const el = document.getElementById('nube');
+  const volver = encodeURIComponent(`plantel.html?c=${SLUG}` + (VISTA === 'equipo' ? '#mi11' : ''));
+  const e = NUBE.estado;
+  el.className = 'nube' + (e === 'ok' ? ' ok' : e === 'error' ? ' mal' : '');
+  el.innerHTML = !e ? ''
+    : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para tenerlo en tu cuenta y verlo desde cualquier lado.</span>`
+    : e === 'cargando' ? '<span class="ico">☁️</span><span>Buscando tu plantel en la cuenta…</span>'
+    : e === 'guardando' ? '<span class="ico">☁️</span><span>Guardando en tu cuenta…</span>'
+    : e === 'ok' ? '<span class="ico">☁️</span><span>Guardado en tu cuenta. Lo ves igual desde cualquier dispositivo.</span>'
+    : '<span class="ico">⚠️</span><span>No se pudo ' + (NUBE.fallo === 'traer' ? 'leer tu cuenta' : 'guardar en tu cuenta')
+      + ': queda en este dispositivo. <button type="button" id="nube-reintentar">Reintentar</button></span>';
+  const r = document.getElementById('nube-reintentar');
+  if (r) r.onclick = () => (NUBE.fallo === 'traer' ? nubeTraer() : nubeSubir());
+}
+function nubeAgendar() {
+  if (!NUBE.user || !NUBE.listo) return;        // sin sesión, o todavía no se leyó la cuenta (no pisarla)
+  clearTimeout(NUBE.timer);
+  NUBE.estado = 'guardando'; nubePintar();
+  NUBE.timer = setTimeout(nubeSubir, 1200);
+}
+async function nubeSubir() {
+  clearTimeout(NUBE.timer); NUBE.timer = null;
+  if (!NUBE.user || !NUBE.listo) return;
+  if (NUBE.subiendo) { NUBE.pendiente = true; return; }
+  NUBE.subiendo = true; NUBE.estado = 'guardando'; nubePintar();
+  let error = null;
+  try {
+    ({ error } = await cuenta().client.from('planteles_usuario').upsert(
+      { user_id: NUBE.user.id, club: SLUG, datos: ST, actualizado_at: new Date().toISOString() }, { onConflict: 'user_id,club' }));
+  } catch (e) { error = e; }
+  NUBE.subiendo = false;
+  if (NUBE.pendiente) { NUBE.pendiente = false; return nubeSubir(); }
+  if (error) console.warn('plantel en la cuenta:', error.message || error);
+  NUBE.estado = error ? 'error' : 'ok'; NUBE.fallo = error ? 'subir' : ''; nubePintar();
+}
+async function nubeTraer() {
+  if (!NUBE.user) return;
+  NUBE.listo = false; NUBE.estado = 'cargando'; nubePintar();
+  let data = null, error = null;
+  try {
+    ({ data, error } = await cuenta().client.from('planteles_usuario').select('datos')
+      .eq('user_id', NUBE.user.id).eq('club', SLUG).maybeSingle());
+  } catch (e) { error = e; }
+  if (error) { console.warn('plantel en la cuenta:', error.message || error); NUBE.estado = 'error'; NUBE.fallo = 'traer'; nubePintar(); return; }
+  NUBE.listo = true;
+  const remoto = data && normalizar(data.datos);
+  if (remoto && (remoto.t || 0) >= (ST.t || 0)) {             // el de la cuenta es el más nuevo
+    if (firma(remoto) !== firma(ST)) {
+      ST = remoto; FIRMA = firma(ST); render();
+      toast('Trajimos el plantel que tenías guardado en tu cuenta');
+    }
+    NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar();
+  } else if (remoto || firma(ST) !== firma(plantelDefault())) {
+    nubeSubir();                                               // el de este dispositivo es más nuevo (o la cuenta no tiene)
+  } else { NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar(); }   // nada que guardar todavía
+}
+async function nubeIniciar() {
+  const C = cuenta();
+  if (!C) { NUBE.estado = 'local'; nubePintar(); return; }
+  NUBE.estado = 'local'; nubePintar();
+  await Promise.race([C.listo, new Promise(r => setTimeout(r, 8000))]);
+  if (!C.client) return;
+  const cambio = async () => {
+    const u = C.user || null;
+    if ((u && u.id) === (NUBE.user && NUBE.user.id)) return;
+    NUBE.user = u; NUBE.listo = false; clearTimeout(NUBE.timer);
+    if (!u) { NUBE.estado = 'local'; nubePintar(); return; }
+    await nubeTraer();
+  };
+  C.onCambio(cambio);
+  await cambio();
+}
+// Si cierra la pestaña o pasa a otra app con un cambio sin subir, se sube ya.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && NUBE.timer) nubeSubir(); });
+
 function toast(t) {
   const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
@@ -1422,10 +1534,12 @@ window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTi
   try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
   try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
   ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] };
+  FIRMA = firma(ST);
   document.body.classList.add('mostrar-vacias');          // el Enganche vacío se ve 5 s y se pliega
   pintarPaleta();
   if (location.hash === '#mi11') verVista('equipo'); else render();
   setTimeout(() => document.body.classList.remove('mostrar-vacias'), 5000);
+  nubeIniciar();
 })();
 </script>
 </body>
