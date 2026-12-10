@@ -29,9 +29,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <script>
-  // Antes de que supabase-js consuma el hash: ¿venimos del link de "olvidé mi contraseña"?
-  window.__TA_RECOVERY = /type=recovery/.test(location.hash);
-  window.__TA_ERROR = (location.hash.match(/error_description=([^&]+)/) || [])[1] || '';
+  // Antes de que supabase-js consuma el hash: ¿Google o Supabase devolvieron un error?
+  window.__TA_ERROR = ((location.hash + '&' + location.search).match(/error_description=([^&#]+)/) || [])[1] || '';
 </script>
 <style>
 :root{--dark:#0d0d1a;--dark2:#13131f;--dark3:#1a1a2e;--acento:#1565c0;--acento-light:#42a5f5;--gold:#f5c518;--rojo:#e53935;--verde:#43a047;}
@@ -85,9 +84,6 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 .titulo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;line-height:1;}
 .sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1.5px;color:rgba(255,255,255,.45);text-transform:uppercase;margin:4px 0 18px;}
 .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;margin-bottom:14px;}
-.tabs{display:flex;gap:6px;margin-bottom:16px;background:rgba(255,255,255,.04);padding:4px;border-radius:10px;}
-.tabs button{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.6);font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
-.tabs button.on{background:var(--acento);color:#fff;}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:10px;border:1px solid transparent;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;letter-spacing:1px;cursor:pointer;text-decoration:none;}
 .btn:disabled{opacity:.5;cursor:default;}
 .btn-google{background:#fff;color:#1f1f1f;}
@@ -96,8 +92,11 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 .btn-pri:hover:not(:disabled){background:#1976d2;}
 .btn-sec{background:transparent;color:rgba(255,255,255,.75);border-color:rgba(255,255,255,.18);}
 .btn-peligro{background:transparent;color:#ff8a80;border-color:rgba(229,57,53,.45);}
-.sep{display:flex;align-items:center;gap:10px;margin:16px 0;color:rgba(255,255,255,.35);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;}
-.sep::before,.sep::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1);}
+.nota{font-size:13px;line-height:1.45;color:rgba(255,255,255,.55);margin-top:14px;}
+.app-interna{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.45);color:#fff3c4;border-radius:10px;padding:12px 13px;font-size:14px;line-height:1.45;margin-bottom:14px;}
+.app-interna b{color:var(--gold);}
+.app-interna .acc{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.app-interna .acc a,.app-interna .acc button{flex:1;min-width:130px;padding:9px;border-radius:8px;border:1px solid rgba(245,197,24,.55);background:transparent;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;text-align:center;text-decoration:none;cursor:pointer;}
 label.campo{display:block;margin-bottom:12px;}
 label.campo>span{display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:5px;}
 input[type=email],input[type=password],input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;}
@@ -174,35 +173,17 @@ input:focus,select:focus{border-color:var(--acento-light);}
 <main id="main">
   <div id="v-cargando" class="vacio">Cargando…</div>
 
-  <!-- ===== Ingresar / crear cuenta ===== -->
+  <!-- ===== Ingresar (solo con Google) ===== -->
   <section id="v-ingreso" hidden>
     <div class="titulo">Tu cuenta</div>
     <div class="sub">Opcional · votá con tu usuario y tu club</div>
     <div class="card">
-      <div class="tabs">
-        <button type="button" data-tab="ingresar" class="on">Ingresar</button>
-        <button type="button" data-tab="crear">Crear cuenta</button>
-      </div>
+      <div id="app-interna" class="app-interna" hidden></div>
       <button type="button" class="btn btn-google" id="b-google">
         <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-        Seguir con Google
+        Ingresar con Google
       </button>
-      <div class="sep">o con tu mail</div>
-
-      <form id="f-ingresar" novalidate>
-        <label class="campo"><span>Mail</span><input type="email" name="email" autocomplete="email" required></label>
-        <label class="campo"><span>Contraseña</span><input type="password" name="password" autocomplete="current-password" required></label>
-        <button class="btn btn-pri" type="submit">Ingresar</button>
-        <button type="button" class="link" id="b-olvide">Me olvidé la contraseña</button>
-      </form>
-
-      <form id="f-crear" novalidate hidden>
-        <label class="campo"><span>Mail</span><input type="email" name="email" autocomplete="email" required></label>
-        <label class="campo"><span>Contraseña</span><input type="password" name="password" autocomplete="new-password" minlength="8" required>
-          <div class="ayuda">Mínimo 8 caracteres.</div></label>
-        <div class="bloque-perfil"></div>
-        <button class="btn btn-pri" type="submit">Crear cuenta</button>
-      </form>
+      <div class="nota">Entrás con tu cuenta de Google, sin crear una contraseña. La primera vez elegís tu nombre de usuario y tu club: en TribunApp te ven por ese usuario, nunca por tu mail.</div>
       <div id="m-ingreso"></div>
     </div>
   </section>
@@ -252,18 +233,6 @@ input:focus,select:focus{border-color:var(--acento-light);}
     </div>
   </section>
 
-  <!-- ===== Nueva contraseña (link del mail) ===== -->
-  <section id="v-reset" hidden>
-    <div class="titulo">Nueva contraseña</div>
-    <div class="sub">Elegí una contraseña nueva</div>
-    <form class="card" id="f-reset" novalidate>
-      <label class="campo"><span>Contraseña nueva</span><input type="password" name="password" autocomplete="new-password" minlength="8" required>
-        <div class="ayuda">Mínimo 8 caracteres.</div></label>
-      <button class="btn btn-pri" type="submit">Guardar</button>
-      <div id="m-reset"></div>
-    </form>
-  </section>
-
   <!-- ===== Perfil de otro hincha (?u=usuario) ===== -->
   <section id="v-publico" hidden>
     <div class="card" id="pub-card"></div>
@@ -290,7 +259,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const U_RE = /^[A-Za-z0-9_.]{3,20}$/;
-  const VISTAS = ['v-cargando', 'v-ingreso', 'v-completar', 'v-perfil', 'v-reset', 'v-publico'];
+  const VISTAS = ['v-cargando', 'v-ingreso', 'v-completar', 'v-perfil', 'v-publico'];
   const ver = id => VISTAS.forEach(v => { $('#' + v).hidden = v !== id; });
   const params = new URLSearchParams(location.search);
   const AQUI = location.origin + location.pathname;
@@ -314,17 +283,12 @@ input:focus,select:focus{border-color:var(--acento-light);}
   function msg(el, tipo, html) { $(el).innerHTML = html ? `<div class="msg ${tipo}">${html}</div>` : ''; }
   function traducir(e) {
     const m = (e && (e.message || e.error_description || e)) + '';
-    if (/Invalid login credentials/i.test(m)) return 'Mail o contraseña incorrectos.';
-    if (/Email not confirmed/i.test(m)) return 'Todavía no confirmaste el mail. Revisá tu bandeja (y el spam).';
-    if (/already registered|already exists/i.test(m)) return 'Ya hay una cuenta con ese mail. Probá ingresar.';
-    if (/Password should be at least|weak/i.test(m)) return 'La contraseña es muy débil: usá al menos 8 caracteres.';
     if (/rate limit|too many|security purposes/i.test(m)) return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.';
-    if (/valid email|invalid format|Unable to validate email/i.test(m)) return 'El mail no es válido.';
     if (/perfiles_username_unico|duplicate key/i.test(m)) return 'Ese nombre de usuario ya está tomado.';
     return 'No se pudo: ' + esc(m);
   }
 
-  // ---------- bloque de perfil (usuario + club + público), repetido en 3 formularios ----------
+  // ---------- bloque de perfil (usuario + club + público), repetido en 2 formularios ----------
   function armarBloques() {
     document.querySelectorAll('.bloque-perfil').forEach(b => {
       b.appendChild($('#tpl-perfil').content.cloneNode(true));
@@ -381,65 +345,44 @@ input:focus,select:focus{border-color:var(--acento-light);}
   const C = () => window.TA_CUENTA;
   const ocupado = (form, si) => form.querySelectorAll('button[type=submit]').forEach(b => { b.disabled = si; });
 
-  // ---------- ingresar / crear ----------
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    $('#f-ingresar').hidden = b.dataset.tab !== 'ingresar';
-    $('#f-crear').hidden = b.dataset.tab !== 'crear';
-    msg('#m-ingreso');
-  }));
-
+  // ---------- ingresar con Google ----------
   $('#b-google').addEventListener('click', async () => {
     const { error } = await C().client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: AQUI } });
     if (error) msg('#m-ingreso', 'mal', traducir(error));
   });
 
-  $('#f-ingresar').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const f = ev.target, email = f.email.value.trim(), password = f.password.value;
-    if (!email || !password) return msg('#m-ingreso', 'mal', 'Completá el mail y la contraseña.');
-    ocupado(f, true);
-    const { error } = await C().client.auth.signInWithPassword({ email, password });
-    ocupado(f, false);
-    if (error) {
-      const noConf = /Email not confirmed/i.test(error.message);
-      msg('#m-ingreso', 'mal', traducir(error) + (noConf ? ' <button type="button" id="b-reenviar">Reenviar el mail</button>' : ''));
-      if (noConf) $('#b-reenviar').onclick = () => reenviar(email);
-    }
-    // con éxito, onCambio pinta el perfil
-  });
-
-  async function reenviar(email) {
-    const { error } = await C().client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: AQUI } });
-    msg('#m-ingreso', error ? 'mal' : 'ok', error ? traducir(error) : `Te reenviamos el mail de confirmación a <b>${esc(email)}</b>.`);
+  // Google no deja ingresar desde el navegador que traen adentro Instagram, Facebook, TikTok, etc.
+  // (error 403 disallowed_useragent): avisamos y ofrecemos abrir la página en el navegador.
+  function appInterna() {
+    const ua = navigator.userAgent || '';
+    if (/Instagram/.test(ua)) return 'Instagram';
+    if (/FBAN|FBAV|FB_IAB|FB4A|FBIOS/.test(ua)) return 'Facebook';
+    if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'TikTok';
+    if (/Snapchat/.test(ua)) return 'Snapchat';
+    if (/\bLine\//.test(ua)) return 'LINE';
+    if (/Android.*; wv\)/.test(ua)) return 'esta app';
+    return '';
   }
-
-  $('#b-olvide').addEventListener('click', async () => {
-    const email = $('#f-ingresar').email.value.trim();
-    if (!email) return msg('#m-ingreso', 'mal', 'Escribí tu mail arriba y tocá de nuevo "Me olvidé la contraseña".');
-    const { error } = await C().client.auth.resetPasswordForEmail(email, { redirectTo: AQUI });
-    msg('#m-ingreso', error ? 'mal' : 'ok', error ? traducir(error) : `Si hay una cuenta con <b>${esc(email)}</b>, te llega un mail para elegir una contraseña nueva.`);
-  });
-
-  $('#f-crear').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const f = ev.target, email = f.email.value.trim(), password = f.password.value;
-    const p = leerBloque(f);
-    if (!email) return msg('#m-ingreso', 'mal', 'Completá el mail.');
-    if (password.length < 8) return msg('#m-ingreso', 'mal', 'La contraseña tiene que tener al menos 8 caracteres.');
-    ocupado(f, true);
-    const err = await validarPerfil(p);
-    if (err) { ocupado(f, false); return msg('#m-ingreso', 'mal', err); }
-    const { data, error } = await C().client.auth.signUp({ email, password, options: { data: p, emailRedirectTo: AQUI } });
-    ocupado(f, false);
-    if (error) return msg('#m-ingreso', 'mal', traducir(error));
-    if (data.session) return;   // sin confirmación de mail: ya entró
-    // Supabase no avisa si el mail ya existía (identities vacío) para no filtrar cuentas
-    if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length)
-      return msg('#m-ingreso', 'mal', 'Ya hay una cuenta con ese mail. Probá ingresar (o "Me olvidé la contraseña").');
-    f.reset();
-    msg('#m-ingreso', 'ok', `¡Listo! Te mandamos un mail a <b>${esc(email)}</b>. Tocá el link para confirmar la cuenta y ya quedás adentro.`);
-  });
+  function avisoAppInterna() {
+    const app = appInterna(), box = $('#app-interna');
+    if (!app) return;
+    const android = /Android/i.test(navigator.userAgent);
+    const url = location.href.split('#')[0];
+    const chrome = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    box.innerHTML = `Estás adentro de <b>${esc(app)}</b> y Google no deja ingresar desde ahí. `
+      + (android ? 'Abrí esta página en Chrome' : 'Tocá los tres puntitos (⋯) y elegí <b>Abrir en el navegador</b>')
+      + ', o copiá el link y pegalo en tu navegador.'
+      + `<div class="acc">${android ? `<a href="${esc(chrome)}">Abrir en Chrome</a>` : ''}<button type="button" id="b-copiar">Copiar el link</button></div>`;
+    box.hidden = false;
+    $('#b-copiar').onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+        const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+        try { ok = document.execCommand('copy'); } catch (e2) {} t.remove();
+      }
+      $('#b-copiar').textContent = ok ? '¡Copiado!' : url;
+    };
+  }
 
   // ---------- completar perfil ----------
   $('#f-completar').addEventListener('submit', async ev => {
@@ -473,20 +416,6 @@ input:focus,select:focus{border-color:var(--acento-light);}
     await C().recargar();   // vuelve a leer el perfil y repinta el header y la vista (onCambio)
   }
 
-  // ---------- nueva contraseña ----------
-  $('#f-reset').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const f = ev.target, password = f.password.value;
-    if (password.length < 8) return msg('#m-reset', 'mal', 'Mínimo 8 caracteres.');
-    ocupado(f, true);
-    const { error } = await C().client.auth.updateUser({ password });
-    ocupado(f, false);
-    if (error) return msg('#m-reset', 'mal', traducir(error));
-    window.__TA_RECOVERY = false;
-    msg('#m-reset', 'ok', 'Contraseña actualizada.');
-    setTimeout(pintar, 1200);
-  });
-
   document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => {
     await C().client.auth.signOut();
   }));
@@ -518,10 +447,10 @@ input:focus,select:focus{border-color:var(--acento-light);}
   async function pintar() {
     const c = C();
     if (params.get('u')) return pintarPublico(params.get('u'));
-    if (window.__TA_RECOVERY && c.user) return ver('v-reset');
     if (!c.user) {
       ver('v-ingreso');
-      if (window.__TA_ERROR) { msg('#m-ingreso', 'mal', 'El link no es válido o ya venció: ' + esc(decodeURIComponent(window.__TA_ERROR.replace(/\+/g, ' ')))); window.__TA_ERROR = ''; }
+      avisoAppInterna();
+      if (window.__TA_ERROR) { msg('#m-ingreso', 'mal', 'No se pudo ingresar con Google. Probá de nuevo.<br><small>' + esc(decodeURIComponent(window.__TA_ERROR.replace(/\+/g, ' '))) + '</small>'); window.__TA_ERROR = ''; }
       return;
     }
     if (!c.perfil) {
