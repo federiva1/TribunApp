@@ -17,7 +17,9 @@
   jugadores que no están en la liga (Icardi a River), y descarga la imagen.
   Cada jugador cae en su línea según `position` del plantel (keepers/defenders/
   midfielders/attackers → ARQ/DEF/MED/DEL); arrastrarlo a otra línea le cambia el puesto.
-  El estado vive en localStorage (plantel_v1_{slug}); no se envía a Supabase.
+  Pestaña "Tu 11": con ese plantel arma su equipo (11 en la cancha, el resto en el banco) y
+  baja la imagen. El estado vive en localStorage (plantel_v2_{slug}: jugadores + xi); no se
+  envía a Supabase.
 -->
 <style>
 /* Fuentes locales: la imagen descargada (canvas) no puede depender de Google Fonts */
@@ -227,6 +229,40 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 .nums-lista .fn input { width: 58px; flex: 0 0 auto; text-align: center; padding: 7px 4px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
 .nums-lista .fn input.rep { border-color: #ef5350; background: rgba(239,83,80,0.14); }
 .acciones .btn#btn-numeros { font-size: 15px; }
+/* ===== PESTAÑAS: plantel / Mi 11 ===== */
+.vistas { display: flex; gap: 6px; padding: 12px 16px 0; }
+.vistas button { flex: 1; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1.3px; padding: 9px 6px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); }
+.vistas button.on { border-color: rgba(245,197,24,0.8); background: rgba(245,197,24,0.14); color: #fff; }
+.vistas button small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.3px; color: rgba(255,255,255,0.6); margin-left: 3px; }
+.ir-equipo { padding: 10px 16px 0; }
+.btn.cta { width: 100%; padding: 13px 10px; font-size: 18px; letter-spacing: 1.4px; border-color: #f5c518; background: #f5c518; color: #151100; }
+.acciones .btn.ancho { flex: 1; }
+
+/* ===== MI 11 ===== */
+.xi-bar { display: flex; align-items: center; gap: 8px; padding: 6px 16px 10px; }
+.xi-cnt { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; color: rgba(255,255,255,0.75); line-height: 1; margin-right: auto; }
+.xi-cnt b { font-weight: 400; color: #f5c518; }
+.xi-cnt small { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.5); margin-left: 8px; }
+.xi-bar .btn { padding: 9px 12px; font-size: 15px; }
+.xi-bar .btn.sec { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); }
+#xi-cancha { position: relative; margin: 0 16px; aspect-ratio: 0.82; border-radius: 10px; overflow: hidden; container-type: inline-size;
+  background: repeating-linear-gradient(180deg, #2e7c3b 0 8.34%, #2a7236 8.34% 16.67%); border: 2px solid rgba(255,255,255,0.18); transition: box-shadow 0.15s; }
+#xi-cancha.drop { box-shadow: 0 0 0 3px rgba(245,197,24,0.75) inset; }
+#xi-cancha .lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#xi-jug { position: absolute; inset: 0; }
+#xi-jug .chip { position: absolute; transform: translate(-50%, -50%); z-index: 2; touch-action: none;
+  --kw: 11.5cqw; --cw: 17cqw; --nf: max(14px, 5.4cqw); --fs: max(10.5px, 2.7cqw); }
+#xi-jug .chip.moviendo { z-index: 10; cursor: grabbing; }
+#xi-jug .chip .xbtn { display: flex; }
+#xi-banco { margin: 12px 16px 0; border: 1.5px dashed rgba(255,255,255,0.18); border-radius: 10px; padding: 10px; transition: border-color 0.2s, background 0.2s; }
+#xi-banco.drop { border-color: #f5c518; background: rgba(245,197,24,0.08); }
+#xi-banco h4 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 1.5px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 8px; }
+#xi-banco h4 small { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.45); }
+.xi-linea { margin-top: 10px; }
+.xi-linea h5 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 13.5px; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+.xi-linea .chips { display: flex; flex-wrap: wrap; gap: 8px 4px; }
+.xi-vacio { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: rgba(255,255,255,0.5); padding: 8px 0 2px; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2233; border: 1px solid rgba(255,255,255,0.15); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; padding: 9px 16px; border-radius: 10px; z-index: 1100; display: none; }
 </style>
 </head>
@@ -238,10 +274,16 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 
   <div class="club-bar">
     <a id="volver" href="index.html">←</a>
-    <div class="tt"><div>ARMÁ TU PLANTEL</div><span id="club-sub">Cargando…</span></div>
+    <div class="tt"><div id="club-tit">ARMÁ TU PLANTEL</div><span id="club-sub">Cargando…</span></div>
     <img id="club-escudo" src="" alt="" onerror="this.style.display='none'">
   </div>
 
+  <div class="vistas" id="vistas">
+    <button type="button" data-v="plantel" class="on">1 · TU PLANTEL</button>
+    <button type="button" data-v="equipo">2 · TU 11 <small id="vista-n"></small></button>
+  </div>
+
+  <div id="vista-plantel">
   <p class="intro">Arrancás con los jugadores que tiene hoy el club, cada uno en su puesto. Arrastralos a otra zona si los ves en otro lugar, sacalos con la ✕ y sumá refuerzos de cualquier equipo de la liga con el buscador. Si no está, crealo. Tocá un jugador para cambiarle el número, o usá <b># Números</b> para cambiarlos todos.</p>
 
   <div class="buscar">
@@ -265,6 +307,32 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
     <button class="btn" id="btn-descargar">⬇ DESCARGAR IMAGEN</button>
     <button class="btn sec" id="btn-numeros" title="Cambiar los números del plantel">#&nbsp;NÚMEROS</button>
     <button class="btn sec" id="btn-reiniciar" title="Volver al plantel actual">↺</button>
+  </div>
+  <div class="ir-equipo"><button class="btn cta" id="btn-ir-equipo">ARMÁ TU 11 CON ESTE PLANTEL →</button></div>
+  </div>
+
+  <!-- Mi 11: los once del plantel que armó el hincha; el resto queda en el banco -->
+  <div id="vista-equipo" hidden>
+    <p class="intro">Elegí tus 11 entre los jugadores de tu plantel. Tocá uno del banco y va solo a su puesto; arrastralo para moverlo y con la ✕ (o soltándolo en el banco) vuelve al banco.</p>
+    <div class="xi-bar">
+      <div class="xi-cnt"><b id="xi-n">0</b>/11<small id="xi-falta"></small></div>
+      <button class="btn sec" id="xi-limpiar" title="Sacar a todos de la cancha">LIMPIAR</button>
+    </div>
+    <div id="xi-cancha">
+      <svg class="lineas" viewBox="0 0 68 83" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.35">
+        <rect x="2" y="1.5" width="64" height="80"/><line x1="2" y1="41.5" x2="66" y2="41.5"/><circle cx="34" cy="41.5" r="7"/>
+        <circle cx="34" cy="41.5" r="0.6" fill="rgba(255,255,255,0.42)" stroke="none"/>
+        <rect x="14" y="1.5" width="40" height="13"/><rect x="25" y="1.5" width="18" height="4.3"/><path d="M28.4 14.5 A7 7 0 0 0 39.6 14.5"/>
+        <rect x="14" y="68.5" width="40" height="13"/><rect x="25" y="77.2" width="18" height="4.3"/><path d="M28.4 68.5 A7 7 0 0 1 39.6 68.5"/>
+      </svg>
+      <div id="xi-jug"></div>
+    </div>
+    <div class="acciones"><button class="btn" id="xi-descargar" disabled>⬇ DESCARGAR IMAGEN</button></div>
+    <div id="xi-banco">
+      <h4>BANCO <small id="xi-banco-txt">Tocá un jugador para ponerlo en la cancha</small></h4>
+      <div id="xi-banco-lineas"></div>
+    </div>
+    <div class="acciones"><button class="btn sec ancho" id="xi-volver">← VOLVER AL PLANTEL</button></div>
   </div>
 </div>
 
@@ -470,6 +538,8 @@ function cargarGuardado() {
         });
       }
       s.v3 = s.v4 = true;
+      s.xi = (Array.isArray(s.xi) ? s.xi : []).filter(e => e && e.key && ZONAS[e.zona]
+        && (e.auto || (Number.isFinite(e.x) && Number.isFinite(e.y))));
       return s;
     }
   } catch (e) {}
@@ -592,6 +662,7 @@ function render() {
   document.getElementById('resumen').innerHTML =
     `<div class="tot">${jug.length} JUGADORES<small>${nuevos ? nuevos + (nuevos === 1 ? ' refuerzo' : ' refuerzos') : 'plantel ' + TEMPORADA}</small></div>`
     + ['ARQ', 'DEF', 'MED', 'DEL'].map(k => `<span class="lin">${k} <b>${cnt(k)}</b></span>`).join('');
+  pintarEquipo();
   guardar();
 }
 
@@ -629,6 +700,7 @@ function empezarDrag(st) {
 function moverGhost(x, y) { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; marcar(zonaEn(x, y)); }
 document.addEventListener('pointerdown', e => {
   const el = e.target.closest('.chip'); if (!el || !el.dataset.key || e.button > 0) return;
+  if (el.closest('#vista-equipo')) return;                                // esas las maneja el 11
   const st = { el, key: el.dataset.key, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, activo: false, touch: e.pointerType !== 'mouse' };
   drag = st;
   if (st.touch) st.timer = setTimeout(() => { if (drag === st) empezarDrag(st); }, 260);
@@ -891,8 +963,8 @@ document.getElementById('btn-numeros').onclick = abrirNumeros;
 
 // ---------- Reiniciar ----------
 document.getElementById('btn-reiniciar').onclick = () => {
-  if (!confirm('¿Volver al plantel actual? Se pierden los cambios.')) return;
-  ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL) }; render(); toast('Plantel reiniciado');
+  if (!confirm('¿Volver al plantel actual? Se pierden los cambios (también tu 11).')) return;
+  ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] }; render(); toast('Plantel reiniciado');
 };
 
 // ---------- Descargar imagen: Cancha o Lista, dibujadas a mano en un <canvas> ----------
@@ -978,11 +1050,11 @@ function dibujarFicha(g, j, cx, top, K, cw, rec, sub) {
     g.fillText(textoCorto(g, sub, cw - 6), cx, top + K + K * 0.68 + extra);
   }
 }
-function dibujarCabecera(g, W, rec, sub) {
+function dibujarCabecera(g, W, rec, sub, titulo) {
   g.fillStyle = '#0b0f1c'; g.fillRect(0, 0, W, 9999);
   containImg(g, rec.escudo, 36 + 44, 40 + 44, 88);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
-  g.font = '400 64px "Bebas Neue"'; g.fillText(`MI PLANTEL ${TEMPORADA}`, 142, 92);
+  g.font = '400 64px "Bebas Neue"'; g.fillText(titulo || `MI PLANTEL ${TEMPORADA}`, 142, 92);
   g.font = '400 27px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.62)'; g.fillText(sub, 144, 126);
   if (rec.logo) { const h = 54, w = rec.logo.width * h / rec.logo.height; g.drawImage(rec.logo, W - 36 - w, 56, w, h); }
 }
@@ -1008,6 +1080,26 @@ const GRUPOS_CANCHA = [
   { zonas: ['LD'],  et: 'LAT. DER.',          x: 0.85, y: 0.66, max: 2 },
   { zonas: ['ARQ'], et: 'ARQUEROS',           x: 0.50, y: 0.89, max: 4 },
 ];
+
+// Césped con las líneas reglamentarias (lo usan la imagen del plantel y la del 11).
+function dibujarCesped(g, x0, pitchTop, pw, pH) {
+  g.save(); rrect(g, x0, pitchTop, pw, pH, 14); g.clip();
+  for (let y = pitchTop, i = 0; y < pitchTop + pH; y += 64, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2e7c3b'; g.fillRect(x0, y, pw, 64); }
+  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 3;
+  const mx = x0 + pw / 2, my = pitchTop + pH / 2;
+  g.beginPath(); g.moveTo(x0, my); g.lineTo(x0 + pw, my); g.stroke();
+  g.beginPath(); g.arc(mx, my, pw * 0.135, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(mx, my, 5, 0, Math.PI * 2); g.fill();
+  const area = (y, abajo) => {
+    const aw = pw * 0.59, ad = pH * 0.157, gw = pw * 0.27, gd = pH * 0.052, s = abajo ? -1 : 1;
+    g.strokeRect(mx - aw / 2, abajo ? y - ad : y, aw, ad);
+    g.strokeRect(mx - gw / 2, abajo ? y - gd : y, gw, gd);
+    g.beginPath(); g.arc(mx, y + s * pH * 0.105, pw * 0.135, abajo ? Math.PI * 1.2 : Math.PI * 0.2, abajo ? Math.PI * 1.8 : Math.PI * 0.8); g.stroke();
+  };
+  area(pitchTop, false); area(pitchTop + pH, true);
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; rrect(g, x0, pitchTop, pw, pH, 14); g.stroke();
+}
 
 function imagenCancha(rec) {
   const W = 1080, H0 = 1350, M = 30, HEAD = 160, LBL = 24, GV = 14, GH = 14;
@@ -1047,23 +1139,7 @@ function imagenCancha(rec) {
   }
   const { CW, K, puestos } = lay;
   dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
-  // césped y líneas reglamentarias
-  g.save(); rrect(g, x0, pitchTop, pw, pH, 14); g.clip();
-  for (let y = pitchTop, i = 0; y < pitchTop + pH; y += 64, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2e7c3b'; g.fillRect(x0, y, pw, 64); }
-  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 3;
-  const mx = x0 + pw / 2, my = pitchTop + pH / 2;
-  g.beginPath(); g.moveTo(x0, my); g.lineTo(x0 + pw, my); g.stroke();
-  g.beginPath(); g.arc(mx, my, pw * 0.135, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(mx, my, 5, 0, Math.PI * 2); g.fill();
-  const area = (y, abajo) => {
-    const aw = pw * 0.59, ad = pH * 0.157, gw = pw * 0.27, gd = pH * 0.052, s = abajo ? -1 : 1;
-    g.strokeRect(mx - aw / 2, abajo ? y - ad : y, aw, ad);
-    g.strokeRect(mx - gw / 2, abajo ? y - gd : y, gw, gd);
-    g.beginPath(); g.arc(mx, y + s * pH * 0.105, pw * 0.135, abajo ? Math.PI * 1.2 : Math.PI * 0.2, abajo ? Math.PI * 1.8 : Math.PI * 0.8); g.stroke();
-  };
-  area(pitchTop, false); area(pitchTop + pH, true);
-  g.restore();
-  g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; rrect(g, x0, pitchTop, pw, pH, 14); g.stroke();
+  dibujarCesped(g, x0, pitchTop, pw, pH);
   // grupos
   puestos.forEach(p => {
     const t = etq(p, p.js.length);
@@ -1112,21 +1188,218 @@ function imagenLista(rec) {
 
 async function descargar(tipo) {
   cerrarHoja();
-  const btn = document.getElementById('btn-descargar');
+  const btn = document.getElementById(tipo === 'equipo' ? 'xi-descargar' : 'btn-descargar');
   btn.disabled = true; const txt = btn.textContent; btn.textContent = 'GENERANDO…';
   try {
     const rec = await prepararImagen();
-    const cv = tipo === 'lista' ? imagenLista(rec) : imagenCancha(rec);
+    const cv = tipo === 'lista' ? imagenLista(rec) : tipo === 'equipo' ? imagenEquipo(rec) : imagenCancha(rec);
     const a = document.createElement('a');
     a.download = `mi-plantel-${SLUG}-${TEMPORADA}-${tipo}.png`;
     a.href = cv.toDataURL('image/png'); a.click();
   } catch (e) { console.error(e); toast('No se pudo generar la imagen'); }
-  btn.disabled = false; btn.textContent = txt;
+  btn.textContent = txt;
+  if (tipo === 'equipo') pintarEquipo(); else btn.disabled = false;     // el del 11 se habilita solo con 11
 }
 document.getElementById('btn-descargar').onclick = () => document.getElementById('velo-desc').classList.add('on');
 document.getElementById('dl-cancha').onclick = () => descargar('cancha');
 document.getElementById('dl-lista').onclick = () => descargar('lista');
 document.getElementById('dl-cancel').onclick = cerrarHoja;
+
+// ---------- Tu 11: el equipo con el plantel que armó el hincha ----------
+// ST.xi = [{ key, zona, auto, x, y }] (x, y en % de la cancha, se ataca hacia arriba). Tocar a uno del
+// banco lo pone en el lugar de su puesto (auto: los de un mismo puesto se reparten parejos); arrastrarlo
+// fija su lugar. Si sale del plantel (✕ o reiniciar), sale también del 11.
+const XI_MAX = 11;
+const XI_LUGAR = {
+  DC: [50, 16], EXI: [19, 22], EXD: [81, 22],
+  ENG: [50, 33], VEI: [16, 45], INT: [50, 46], VED: [84, 45], VC: [50, 61],
+  LI: [16, 70], CEN: [50, 74], LD: [84, 70], ARQ: [50, 90],
+};
+const XI_LINEAS = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']];
+let VISTA = 'plantel';
+
+function xiLista() {
+  const vivos = new Map(enCancha().map(j => [j.key, j]));
+  ST.xi = (ST.xi || []).filter(e => vivos.has(e.key)).slice(0, XI_MAX);
+  return ST.xi.map(e => ({ e, j: vivos.get(e.key) }));
+}
+const xiChoca = (a, b) => Math.abs(a.x - b.x) < 11 && Math.abs(a.y - b.y) < 9;
+// Reparte parejo a los que están en su lugar automático de un puesto; si alguno cae encima de uno que
+// el hincha ya acomodó a mano, se corre por la misma línea.
+function xiAcomodar(zona) {
+  const [bx, by] = XI_LUGAR[zona] || [50, 50];
+  const todos = xiLista().map(x => x.e);
+  const grupo = todos.filter(e => e.auto && e.zona === zona);
+  const fijos = todos.filter(e => !e.auto);
+  const n = grupo.length, lado = (ZONAS[zona] || {}).cls === 'lado', paso = n >= 3 ? 20 : 22;
+  grupo.forEach((e, i) => {
+    const d = i - (n - 1) / 2;
+    e.x = lado ? bx : bx + d * paso;
+    e.y = lado ? by + d * 11 : by;
+    for (const dx of [0, 12, -12, 24, -24, 36, -36]) {
+      const c = { x: Math.max(8, Math.min(92, e.x + dx)), y: e.y };
+      if (!fijos.some(f => xiChoca(f, c))) { e.x = c.x; break; }
+    }
+  });
+}
+function xiPoner(j, x, y) {
+  if (ST.xi.some(e => e.key === j.key)) return;
+  if (xiLista().length >= XI_MAX) { toast('Ya tenés 11 en la cancha'); return; }
+  const auto = x == null;
+  ST.xi.push(auto ? { key: j.key, zona: j.pos, auto } : { key: j.key, zona: j.pos, auto, x, y });
+  if (auto) xiAcomodar(j.pos);
+  render();
+}
+function xiSacar(key) {
+  const e = ST.xi.find(x => x.key === key); if (!e) return;
+  ST.xi = ST.xi.filter(x => x !== e);
+  if (e.auto) xiAcomodar(e.zona);
+  render();
+}
+
+function pintarEquipo() {
+  if (!ST) return;
+  const lista = xiLista(), n = lista.length;
+  const capa = document.getElementById('xi-jug'); capa.innerHTML = '';
+  lista.forEach(({ e, j }) => {
+    const d = chipEl(j, true);
+    d.style.left = e.x + '%'; d.style.top = e.y + '%';
+    const x = document.createElement('button'); x.className = 'xbtn'; x.textContent = '✕'; x.title = 'Al banco';
+    x.addEventListener('pointerdown', ev => ev.stopPropagation());
+    x.addEventListener('click', ev => { ev.stopPropagation(); xiSacar(j.key); });
+    d.appendChild(x);
+    capa.appendChild(d);
+  });
+  const enXI = new Set(lista.map(x => x.e.key));
+  const banco = enCancha().filter(j => !enXI.has(j.key));
+  const cont = document.getElementById('xi-banco-lineas'); cont.innerHTML = '';
+  XI_LINEAS.forEach(([k, nom]) => {
+    const js = banco.filter(j => lineaDe(j.pos) === k).sort(ordenZona);
+    if (!js.length) return;
+    const box = document.createElement('div'); box.className = 'xi-linea';
+    box.innerHTML = `<h5>${nom} · ${js.length}</h5>`;
+    const ch = document.createElement('div'); ch.className = 'chips';
+    js.forEach(j => { const c = chipEl(j, true); c.title = `${j.name} · ${ZONAS[j.pos].corto}`; ch.appendChild(c); });
+    box.appendChild(ch); cont.appendChild(box);
+  });
+  if (!banco.length) cont.innerHTML = '<div class="xi-vacio">No queda nadie en el banco: sumá jugadores en tu plantel.</div>';
+  document.getElementById('xi-banco-txt').textContent = banco.length
+    ? `${banco.length} · tocá uno para ponerlo en la cancha` : '';
+  document.getElementById('xi-n').textContent = n;
+  document.getElementById('xi-falta').textContent = n === XI_MAX ? '¡Equipo completo!' : `Te ${XI_MAX - n === 1 ? 'falta 1' : 'faltan ' + (XI_MAX - n)}`;
+  document.getElementById('vista-n').textContent = n ? `${n}/11` : '';
+  const dl = document.getElementById('xi-descargar');
+  if (dl.textContent !== 'GENERANDO…') dl.disabled = n !== XI_MAX;
+}
+
+function verVista(v) {
+  VISTA = v === 'equipo' ? 'equipo' : 'plantel';
+  document.getElementById('vista-plantel').hidden = VISTA !== 'plantel';
+  document.getElementById('vista-equipo').hidden = VISTA !== 'equipo';
+  document.querySelectorAll('#vistas button').forEach(b => b.classList.toggle('on', b.dataset.v === VISTA));
+  document.getElementById('club-tit').textContent = VISTA === 'equipo' ? 'ARMÁ TU 11' : 'ARMÁ TU PLANTEL';
+  history.replaceState(null, '', location.pathname + location.search + (VISTA === 'equipo' ? '#mi11' : ''));
+  if (ST) render();                       // las fichas del plantel se miden recién cuando se ven
+  if (VISTA === 'equipo') limpiarBusqueda();
+}
+document.querySelectorAll('#vistas button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v !== VISTA) { verVista(b.dataset.v); window.scrollTo(0, 0); } }));
+document.getElementById('btn-ir-equipo').onclick = () => { verVista('equipo'); window.scrollTo(0, 0); };
+document.getElementById('xi-volver').onclick = () => { verVista('plantel'); window.scrollTo(0, 0); };
+document.getElementById('xi-limpiar').onclick = () => {
+  if (!ST.xi.length) return;
+  ST.xi = []; render(); toast('Todos al banco');
+};
+document.getElementById('xi-descargar').onclick = () => descargar('equipo');
+
+// Arrastrar en el 11: las fichas de la cancha se mueven al toque (no scrollean); las del banco, como en
+// el plantel (mouse: al mover; touch: mantener apretado, así el dedo sigue scrolleando el banco).
+let dXI = null;
+const xiCancha = document.getElementById('xi-cancha'), xiBanco = document.getElementById('xi-banco');
+const sobre = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+function xiMarcar(x, y) {
+  xiCancha.classList.toggle('drop', !!dXI && !dXI.enCancha && sobre(xiCancha, x, y));
+  xiBanco.classList.toggle('drop', !!dXI && dXI.enCancha && sobre(xiBanco, x, y));
+}
+function xiEmpezar(st) {
+  st.activo = true;
+  if (st.enCancha) st.el.classList.add('moviendo');
+  else {
+    st.el.classList.add('dragging');
+    ghost.innerHTML = ''; ghost.appendChild(st.el.cloneNode(true)); ghost.style.display = 'block';
+    ghost.style.left = st.x + 'px'; ghost.style.top = st.y + 'px';
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+  }
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('#vista-equipo .chip'); if (!el || !el.dataset.key || e.button > 0) return;
+  const st = { el, key: el.dataset.key, enCancha: !!el.closest('#xi-jug'), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
+    activo: false, touch: e.pointerType !== 'mouse' };
+  dXI = st;
+  if (st.touch && !st.enCancha) st.timer = setTimeout(() => { if (dXI === st) xiEmpezar(st); }, 260);
+});
+document.addEventListener('pointermove', e => {
+  const st = dXI; if (!st) return;
+  st.x = e.clientX; st.y = e.clientY;
+  const lejos = Math.hypot(st.x - st.x0, st.y - st.y0) > 6;
+  if (!st.activo) {
+    if (!lejos) return;
+    if (st.touch && !st.enCancha) { clearTimeout(st.timer); dXI = null; return; }   // el dedo scrollea el banco
+    xiEmpezar(st);
+  }
+  if (st.enCancha) {
+    const r = xiCancha.getBoundingClientRect();
+    st.el.style.left = Math.max(4, Math.min(96, (st.x - r.left) / r.width * 100)) + '%';
+    st.el.style.top = Math.max(4, Math.min(96, (st.y - r.top) / r.height * 100)) + '%';
+  } else { ghost.style.left = st.x + 'px'; ghost.style.top = st.y + 'px'; }
+  xiMarcar(st.x, st.y);
+});
+document.addEventListener('touchmove', e => { if (dXI && dXI.activo) e.preventDefault(); }, { passive: false });
+function xiTerminar(cancelado) {
+  const st = dXI; if (!st) return;
+  dXI = null; clearTimeout(st.timer);
+  xiCancha.classList.remove('drop'); xiBanco.classList.remove('drop');
+  ghost.style.display = 'none'; st.el.classList.remove('dragging', 'moviendo');
+  const j = ST.jugadores.find(x => x.key === st.key);
+  if (!j) return;
+  if (!st.activo) {                                                       // fue un toque
+    if (!cancelado && !st.enCancha) xiPoner(j);
+    return;
+  }
+  if (cancelado) { render(); return; }
+  if (st.enCancha) {
+    if (sobre(xiBanco, st.x, st.y)) { xiSacar(j.key); return; }
+    const e = ST.xi.find(x => x.key === j.key); if (!e) return;
+    // El hincha acomodó a mano: los de ese puesto quedan donde están (si no, al mover a uno de dos
+    // centrales el otro saltaría al medio).
+    ST.xi.forEach(x => { if (x.auto && x.zona === e.zona) x.auto = false; });
+    e.x = parseFloat(st.el.style.left); e.y = parseFloat(st.el.style.top); e.auto = false;
+    render();
+  } else if (sobre(xiCancha, st.x, st.y)) {
+    const r = xiCancha.getBoundingClientRect();
+    xiPoner(j, Math.max(4, Math.min(96, (st.x - r.left) / r.width * 100)), Math.max(4, Math.min(96, (st.y - r.top) / r.height * 100)));
+  }
+}
+document.addEventListener('pointerup', () => xiTerminar(false));
+document.addEventListener('pointercancel', () => xiTerminar(true));
+
+// Imagen del 11: cancha entera con cada uno donde lo dejó el hincha.
+function imagenEquipo(rec) {
+  const W = 1080, M = 30, HEAD = 160, K = 96, CW = 170;
+  const lista = xiLista();
+  const pw = W - 2 * M, pH = Math.round(pw / 0.82), top = HEAD;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = top + pH + 30;
+  const g = cv.getContext('2d');
+  const nuevos = lista.filter(({ j }) => j.origen !== 'plantel').length;
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${nuevos ? nuevos + (nuevos === 1 ? ' refuerzo' : ' refuerzos') + ' en el 11' : 'con mi plantel'}`,
+    `MI EQUIPO ${TEMPORADA}`);
+  dibujarCesped(g, M, top, pw, pH);
+  lista.slice().sort((a, b) => a.e.y - b.e.y).forEach(({ e, j }) => {
+    const cx = Math.max(M + CW / 2, Math.min(M + pw - CW / 2, M + e.x / 100 * pw));
+    const cy = top + e.y / 100 * pH;
+    dibujarFicha(g, j, cx, Math.max(top + 8, Math.min(top + pH - K * 1.6, cy - K * 0.7)), K, CW, rec);
+  });
+  return cv;
+}
 
 function toast(t) {
   const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
@@ -1148,10 +1421,10 @@ window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTi
   try { PUESTOS = await (await fetch('data/planteles_puestos.json')).json(); } catch (e) { PUESTOS = {}; }
   try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
   try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
-  ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL) };
+  ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] };
   document.body.classList.add('mostrar-vacias');          // el Enganche vacío se ve 5 s y se pliega
   pintarPaleta();
-  render();
+  if (location.hash === '#mi11') verVista('equipo'); else render();
   setTimeout(() => document.body.classList.remove('mostrar-vacias'), 5000);
 })();
 </script>
