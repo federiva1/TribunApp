@@ -362,7 +362,7 @@ número de fecha (las postergaciones rompen el orden).
 | `fixtures/{slug}.json`, `{slug}_{copa}.json` | Fixture por club | `fetch_fixtures.py` (Argentinos es manual) |
 | `partidos/index.json` + `partidos/{id}.json` | Ficha de cada partido jugado: goles, formaciones, stats de equipo y por jugador (154 al 18/9) | `cierre_rapido.py`, `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` |
 | `planteles/{slug}.json` | Plantel de cada club (dorsal, nombre, posición) | `fetch_planteles_liga.py` |
-| `planteles_overrides.json` | Altas, bajas y dorsales a mano que sobreviven al refresco | a mano |
+| `planteles_overrides.json` | Altas, bajas, dorsales y puestos a mano que sobreviven al refresco | a mano |
 | `dt_overrides.json` | DT correcto cuando api-sports está atrasado | a mano |
 | `puntajes_abiertos.json` | Extensión manual de la ventana de puntajes | a mano |
 | `tabla_xg.json` | Tabla xG (hoy no la muestra ninguna página) | `build_tabla_xg.py` |
@@ -472,7 +472,7 @@ aprobación más contundente.
 |---|---|
 | Nombre mal escrito por FotMob ("Silveor") | Corregir a mano en las fichas afectadas (un reproceso con `--force` lo reintroduce) |
 | DT viejo en api-sports | `data/dt_overrides.json` |
-| Alta/baja/dorsal de un jugador | `data/planteles/{slug}.json` **y** `data/planteles_overrides.json` |
+| Alta/baja/dorsal/puesto de un jugador | `data/planteles/{slug}.json` **y** `data/planteles_overrides.json` (`posiciones`: un volante que FotMob pone de delantero, como Andrada en River) |
 | Lesionado / suspendido | `injured: ['dorsal']` en `js/clubes.js` |
 | Reabrir puntajes fuera de la ventana | `data/puntajes_abiertos.json` (borrar la entrada cuando vence) |
 | `liga.json` sin el FT (lag de api-sports) | Lo repara solo `reparar_estados()` con la ficha del partido |
