@@ -133,6 +133,9 @@ input:focus,select:focus{border-color:var(--acento-light);}
 .act-row img{width:26px;height:26px;object-fit:contain;}
 .act-row .n{flex:1;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;}
 .act-row .c{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;}
+.act-row a.abrir{color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.act-row button.borrar{background:none;border:1px solid rgba(229,57,53,.45);color:#ff8a80;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:12.5px;padding:3px 8px;cursor:pointer;}
+.act-row .n small{display:block;font-size:12.5px;color:rgba(255,255,255,.5);}
 .act-row .propio{font-size:10px;letter-spacing:1px;color:var(--gold);margin-left:6px;text-transform:uppercase;}
 .vacio{font-size:14px;color:rgba(255,255,255,.45);}
 .acciones{display:flex;flex-direction:column;gap:8px;}
@@ -233,6 +236,10 @@ input:focus,select:focus{border-color:var(--acento-light);}
       <div class="sec-t">Mis votos</div>
       <div id="p-act" class="vacio">Cargando…</div>
     </div>
+    <div class="card">
+      <div class="sec-t">Mis planteles</div>
+      <div id="p-planteles" class="vacio">Cargando…</div>
+    </div>
     <form class="card" id="f-editar" novalidate>
       <div class="sec-t">Editar perfil</div>
       <div class="bloque-perfil"></div>
@@ -287,6 +294,20 @@ input:focus,select:focus{border-color:var(--acento-light);}
   const ver = id => VISTAS.forEach(v => { $('#' + v).hidden = v !== id; });
   const params = new URLSearchParams(location.search);
   const AQUI = location.origin + location.pathname;
+  // ?volver=: adónde ir después de ingresar. Solo páginas del sitio (nada de otros dominios).
+  const VOLVER_RE = /^[a-z0-9-]+\.html(\?[^#\s]*)?(#[\w-]*)?$/i;
+  try {
+    const v = params.get('volver');
+    if (v && VOLVER_RE.test(v)) localStorage.setItem('ta_volver', JSON.stringify({ url: v, t: Date.now() }));
+  } catch (e) {}
+  function irAVolver() {
+    try {
+      const v = JSON.parse(localStorage.getItem('ta_volver') || 'null');
+      localStorage.removeItem('ta_volver');
+      if (v && VOLVER_RE.test(v.url) && Date.now() - v.t < 3600e3) { location.replace(v.url); return true; }
+    } catch (e) {}
+    return false;
+  }
   let EQUIPOS = [];
   const nombreClub = slug => (EQUIPOS.find(e => e.slug === slug) || {}).nombre || slug;
 
@@ -511,6 +532,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
       if (!f.dataset.lleno) { llenarBloque(f, { username: sug, equipo_hincha: m.equipo_hincha || '', publico: m.publico !== false }); f.querySelector('[name=username]').dataset.propio = ''; f.querySelector('[name=username]').dispatchEvent(new Event('input')); f.dataset.lleno = '1'; }
       return;
     }
+    if (irAVolver()) return;      // entró desde otra página (ej. Armá tu plantel): vuelve ahí
     const p = c.perfil;
     ver('v-perfil');
     $('#p-escudo').src = `escudos/${p.equipo_hincha}.png`;
@@ -522,6 +544,36 @@ input:focus,select:focus{border-color:var(--acento-light);}
     const lp = $('#p-link-pub'); lp.hidden = !p.publico; lp.href = `cuenta.html?u=${encodeURIComponent(p.username || '')}`;
     llenarBloque($('#f-editar'), p);
     $('#p-act').innerHTML = await actividad(c.user.id, p.equipo_hincha);
+    pintarPlanteles();
+  }
+
+  // ---------- planteles guardados (Armá tu plantel) ----------
+  async function pintarPlanteles() {
+    const box = $('#p-planteles');
+    const { data, error } = await C().client.from('planteles_usuario').select('club,datos,actualizado_at')
+      .eq('user_id', C().user.id).order('actualizado_at', { ascending: false });
+    if (error) { box.className = 'vacio'; box.textContent = 'No se pudieron leer tus planteles.'; return; }
+    if (!data || !data.length) {
+      box.className = 'vacio';
+      box.innerHTML = 'Todavía no guardaste ningún plantel. Entrá a <b>Armá tu plantel</b> desde la página de tu club: con la sesión iniciada se guarda solo.';
+      return;
+    }
+    box.className = '';
+    box.innerHTML = data.map(r => {
+      const d = r.datos || {}, js = (d.jugadores || []).filter(j => j.estado === 'cancha').length, xi = (d.xi || []).length;
+      const fecha = new Date(r.actualizado_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
+      return `<div class="act-row"><img src="escudos/${esc(r.club)}.png" alt="" onerror="this.style.visibility='hidden'">
+        <span class="n">${esc(nombreClub(r.club))}<small>${js} jugadores${xi ? ' · 11 ' + (xi === 11 ? 'armado' : `con ${xi}`) : ''} · guardado el ${fecha}</small></span>
+        <a class="abrir" href="plantel.html?c=${encodeURIComponent(r.club)}">Abrir</a>
+        <button type="button" class="borrar" data-club="${esc(r.club)}">Borrar</button></div>`;
+    }).join('');
+    box.querySelectorAll('button.borrar').forEach(b => b.onclick = async () => {
+      if (!confirm(`¿Borrar tu plantel de ${nombreClub(b.dataset.club)} de la cuenta? Si después lo abrís en un dispositivo donde lo armaste, se vuelve a guardar.`)) return;
+      b.disabled = true;
+      const { error: e } = await C().client.from('planteles_usuario').delete().eq('user_id', C().user.id).eq('club', b.dataset.club);
+      if (e) { b.disabled = false; alert('No se pudo borrar. Probá de nuevo.'); return; }
+      pintarPlanteles();
+    });
   }
 
   async function pintarPublico(u) {
