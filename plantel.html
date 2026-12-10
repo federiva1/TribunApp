@@ -349,7 +349,25 @@ const ZONA_FM = {
 // Sin puesto en FotMob: la línea del plantel decide (juveniles, recién llegados).
 const ZONA_LINEA = { keepers: 'ARQ', defenders: 'CEN', midfielders: 'INT', attackers: 'DC' };
 let PUESTOS = {};               // slug -> {fid: "RB"}
-const zonaDe = (p, slug) => ZONA_FM[(PUESTOS[slug] || {})[String(p.fid)]] || ZONA_LINEA[p.position] || 'INT';
+let PUESTOS_MANUAL = {};        // slug -> {nombre: zona} (data/planteles_puestos_overrides.json)
+// Si el puesto de FotMob cae en otra línea que la del plantel, se acomoda a la zona más
+// parecida de esa línea: así siguen las correcciones de data/planteles_overrides.json
+// (Andrada, extremo para FotMob y volante en el plantel, va de volante por derecha).
+const LINEA_PLANTEL = { keepers: 'ARQ', defenders: 'DEF', midfielders: 'MED', attackers: 'DEL' };
+const ACOMODAR = {
+  DEF: { VEI: 'LI', VED: 'LD', EXI: 'LI', EXD: 'LD', VC: 'CEN', INT: 'CEN', ENG: 'CEN', DC: 'CEN', ARQ: 'CEN' },
+  MED: { LI: 'VEI', LD: 'VED', EXI: 'VEI', EXD: 'VED', CEN: 'VC', DC: 'ENG', ARQ: 'INT' },
+  DEL: { LI: 'EXI', LD: 'EXD', VEI: 'EXI', VED: 'EXD', CEN: 'DC', VC: 'DC', INT: 'DC', ENG: 'DC', ARQ: 'DC' },
+};
+function zonaDe(p, slug) {
+  const man = PUESTOS_MANUAL[slug] || {};               // a mano: gana siempre
+  for (const n in man) if (ZONAS[man[n]] && norm(p.name).includes(norm(n))) return man[n];
+  const z = ZONA_FM[(PUESTOS[slug] || {})[String(p.fid)]];
+  const lin = LINEA_PLANTEL[p.position];
+  if (!z) return ZONA_LINEA[p.position] || 'INT';
+  if (!lin || ZONAS[z].linea === lin) return z;
+  return lin === 'ARQ' ? 'ARQ' : (ACOMODAR[lin][z] || z);
+}
 const lineaDe = z => (ZONAS[z] || ZONAS.INT).linea;
 const LS_KEY = `plantel_v2_${SLUG}`;
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -439,7 +457,19 @@ function cargarGuardado() {
           if (fm === 'RM' && j.pos === 'EXD') j.pos = 'VED';
         }
       });
-      s.v3 = true;
+      // v4: el puesto detallado sigue la línea del plantel y las correcciones a mano. Se
+      // recalcula solo el de los que seguían en su zona automática: los que movió el hincha
+      // quedan donde los puso.
+      if (!s.v4) {
+        const porFid = new Map(PLANTEL_ACTUAL.map(p => [String(p.fid), p]));
+        s.jugadores.forEach(j => {
+          const p = j.origen === 'plantel' && j.club === SLUG && porFid.get(String(j.fid));
+          if (!p) return;
+          const antes = ZONA_FM[(PUESTOS[SLUG] || {})[String(j.fid)]] || ZONA_LINEA[p.position] || 'INT';
+          if (j.pos === antes) j.pos = zonaDe(p, SLUG);
+        });
+      }
+      s.v3 = s.v4 = true;
       return s;
     }
   } catch (e) {}
@@ -862,7 +892,7 @@ document.getElementById('btn-numeros').onclick = abrirNumeros;
 // ---------- Reiniciar ----------
 document.getElementById('btn-reiniciar').onclick = () => {
   if (!confirm('¿Volver al plantel actual? Se pierden los cambios.')) return;
-  ST = { v3: true, jugadores: desdePlantel(PLANTEL_ACTUAL) }; render(); toast('Plantel reiniciado');
+  ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL) }; render(); toast('Plantel reiniciado');
 };
 
 // ---------- Descargar imagen: Cancha o Lista, dibujadas a mano en un <canvas> ----------
@@ -1116,8 +1146,9 @@ window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTi
   document.getElementById('volver').href = `club.html?c=${SLUG}`;
   document.title = `Armá tu plantel · ${CLUB.nombreCorto} — TribunApp`;
   try { PUESTOS = await (await fetch('data/planteles_puestos.json')).json(); } catch (e) { PUESTOS = {}; }
+  try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
   try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
-  ST = cargarGuardado() || { v3: true, jugadores: desdePlantel(PLANTEL_ACTUAL) };
+  ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL) };
   document.body.classList.add('mostrar-vacias');          // el Enganche vacío se ve 5 s y se pliega
   pintarPaleta();
   render();
