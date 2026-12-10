@@ -1,5 +1,5 @@
 {
-  "_comentario": "Ajustes manuales que se aplican DESPUES de scrapear FotMob, para casos que FotMob no refleja bien (pases recientes, dorsales viejos). Los aplica scripts/fetch_planteles_liga.py, asi sobreviven a cada refresco. 'agregar' = jugadores que faltan; 'quitar' = nombres a sacar (substring, sin tildes); 'numeros' = corregir dorsal {nombre: num} (num '' = sin numero); 'nombres' = corregir la grafia {substring actual: nombre correcto}.",
+  "_comentario": "Ajustes manuales que se aplican DESPUES de scrapear FotMob, para casos que FotMob no refleja bien (pases recientes, dorsales viejos). Los aplica scripts/fetch_planteles_liga.py, asi sobreviven a cada refresco. 'agregar' = jugadores que faltan; 'quitar' = nombres a sacar (substring, sin tildes); 'numeros' = corregir dorsal {nombre: num} (num '' = sin numero); 'nombres' = corregir la grafia {substring actual: nombre correcto}; 'posiciones' = corregir el puesto {nombre: keepers|defenders|midfielders|attackers} cuando FotMob lo agrupa mal (substring, sin tildes).",
   "barracascentral": {
     "agregar": [
       {
@@ -62,6 +62,10 @@
     ],
     "numeros": {
       "Tobías Andrada": "50"
+    },
+    "posiciones": {
+      "Tobías Andrada": "midfielders",
+      "Tomás Galván": "midfielders"
     }
   },
   "independienterivadavia": {
@@ -242,6 +246,9 @@
     "numeros": {
       "Marco Ruben": "9",
       "Felipe Carnicero": "55"
+    },
+    "posiciones": {
+      "Alan Rodríguez": "midfielders"
     }
   },
   "aldosivi": {
