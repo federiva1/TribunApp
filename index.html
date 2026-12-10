@@ -951,8 +951,8 @@ renderGrid(ZONA_B, 'zonaB-grid');
   if (estado.every(e => e.st === 'post')) return;   // ya se jugó: no ocupa lugar
 
   // Tarjeta de cada cruce que falta jugar: hoy, la final. Antes, armar; en vivo, seguirlo.
-  // Apagada el 9/12 (pedido de Fede: "más adelante lo volvemos a poner"): para mostrarla, true.
-  const MOSTRAR_ARMAR = false;
+  // Se apagó el 9/12 y se volvió a prender el 10/12 (pedidos de Fede): para ocultarla, false.
+  const MOSTRAR_ARMAR = true;
   const grid = document.getElementById('cruces-grid');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tz = 'America/Argentina/Buenos_Aires';
