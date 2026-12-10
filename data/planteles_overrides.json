@@ -1,5 +1,5 @@
 {
-  "_comentario": "Ajustes manuales que se aplican DESPUES de scrapear FotMob, para casos que FotMob no refleja bien (pases recientes, dorsales viejos). Los aplica scripts/fetch_planteles_liga.py, asi sobreviven a cada refresco. 'agregar' = jugadores que faltan; 'quitar' = nombres a sacar (substring, sin tildes); 'numeros' = corregir dorsal {nombre: num} (num '' = sin numero); 'nombres' = corregir la grafia {substring actual: nombre correcto}.",
+  "_comentario": "Ajustes manuales que se aplican DESPUES de scrapear FotMob, para casos que FotMob no refleja bien (pases recientes, dorsales viejos). Los aplica scripts/fetch_planteles_liga.py, asi sobreviven a cada refresco. 'agregar' = jugadores que faltan; 'quitar' = nombres a sacar (substring, sin tildes); 'numeros' = corregir dorsal {nombre: num} (num '' = sin numero); 'nombres' = corregir la grafia {substring actual: nombre correcto}; 'posiciones' = corregir el puesto {nombre: keepers|defenders|midfielders|attackers} cuando FotMob lo agrupa mal (substring, sin tildes).",
   "barracascentral": {
     "agregar": [
       {
@@ -20,6 +20,9 @@
     "quitar": [],
     "numeros": {
       "Nicolás Orsini": "34"
+    },
+    "posiciones": {
+      "Rodrigo Insúa": "defenders"
     }
   },
   "riverplate": {
@@ -37,13 +40,6 @@
         "fid": 955271,
         "nationality": "ARG",
         "position": "midfielders"
-      },
-      {
-        "num": "",
-        "name": "Alexis González",
-        "fid": 1679356,
-        "nationality": "ARG",
-        "position": "attackers"
       }
     ],
     "quitar": [
@@ -58,10 +54,19 @@
       "Facundo Colidio",
       "Ian Subiabre",
       "Santiago Lencina",
-      "Alex Woiski"
+      "Alex Woiski",
+      "Alexis González",
+      "Tobias Goytia"
     ],
     "numeros": {
       "Tobías Andrada": "50"
+    },
+    "posiciones": {
+      "Tobías Andrada": "midfielders",
+      "Tomás Galván": "midfielders",
+      "Juan Meza": "midfielders",
+      "Ángel Correa": "attackers",
+      "Thiago Almada": "attackers"
     }
   },
   "independienterivadavia": {
@@ -97,6 +102,9 @@
       "Román Ruiz": "64",
       "Luis Díaz": "23",
       "Nicolás Bolcato": "30"
+    },
+    "posiciones": {
+      "Diego Crego": "defenders"
     }
   },
   "bocajuniors": {
@@ -125,6 +133,9 @@
     },
     "nombres": {
       "Battaglia": "Rodrigo Battaglia"
+    },
+    "posiciones": {
+      "Tomás Aranda": "attackers"
     }
   },
   "independiente": {
@@ -242,6 +253,10 @@
     "numeros": {
       "Marco Ruben": "9",
       "Felipe Carnicero": "55"
+    },
+    "posiciones": {
+      "Alan Rodríguez": "midfielders",
+      "Ángel Di María": "attackers"
     }
   },
   "aldosivi": {
@@ -269,6 +284,9 @@
       "Lucas Rodríguez": "",
       "Joaquín Pombo": "32",
       "Andrés Chávez": "18"
+    },
+    "posiciones": {
+      "Agustín Palavecino": "midfielders"
     }
   },
   "banfield": {
@@ -363,6 +381,9 @@
     "numeros": {
       "Mauricio Martínez": "16",
       "Elián Giménez": "23"
+    },
+    "posiciones": {
+      "Jhon Rentería": "attackers"
     }
   },
   "huracan": {
@@ -386,6 +407,9 @@
     "quitar": [],
     "numeros": {
       "Leonardo Sequeira": "28"
+    },
+    "posiciones": {
+      "Fernando Martínez": "defenders"
     }
   },
   "newellsoldboys": {
@@ -468,5 +492,13 @@
       "Dylan Aquino"
     ],
     "numeros": {}
+  },
+  "deportivoriestra": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {},
+    "posiciones": {
+      "Antony Alonso": "attackers"
+    }
   }
 }
