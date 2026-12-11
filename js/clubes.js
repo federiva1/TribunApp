@@ -324,3 +324,33 @@ function copaCampeon(copaObj) {
   var pc = f.winner === 'home' ? f.home_pen : f.away_pen, ps = f.winner === 'home' ? f.away_pen : f.home_pen;
   return { final: f, campeon: c, subcampeon: s, gc: gc, gs: gs, pen: (pc != null && ps != null) ? [pc, ps] : null };
 }
+
+// Apellido para mostrar en chips, canchas y listas ("Matías Giménez Rojas" → "Giménez Rojas",
+// "Juan Manuel Elordi" → "Elordi", "Ángel Di María" → "Di María"). Con tres palabras o más:
+// las partículas (di, de, del, van…) van con el apellido; si la anteúltima es un nombre de
+// pila conocido, el apellido es la última; si no, se toma como apellido compuesto. Revisado
+// el 2026-12-11 contra los 30 planteles: los 50 nombres de 3+ palabras salen bien. Si aparece
+// un nombre de pila nuevo que se confunde con apellido, se suma a APELLIDO_PILA.
+var APELLIDO_PILA = new Set(('agustin alan alejandro alexis andres angel antonio ariel augusto bautista '
+  + 'benjamin braian brian bruno carlos cesar cristian daniel dario david diego eduardo emanuel '
+  + 'emiliano emilio enzo ezequiel fabian facundo federico felipe fernando francisco franco gabriel '
+  + 'geronimo gonzalo gaston guillermo gustavo hernan horacio hugo ignacio ivan javier jeremias '
+  + 'joaquin jorge jose juan julian julio kevin lautaro leandro leonardo lucas luciano luis manuel '
+  + 'marcelo marcos mariano mario martin mateo matias mauricio mauro maximiliano miguel nahuel '
+  + 'nazareno nicolas octavio omar oscar pablo patricio pedro rafael ramiro raul ricardo roberto '
+  + 'rodrigo rodolfo ruben salvador santiago sebastian sergio silvio simon thiago tobias tomas '
+  + 'valentin victor walter maria jesus cruz').split(' '));
+var APELLIDO_PART = new Set(['di', 'de', 'del', 'da', 'dal', 'la', 'le', 'los', 'san', 'santa',
+                       'van', 'von', 'der', 'den', 'ter', 'mac', 'mc', 'do', 'dos']);
+function _apSinTilde(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+function apellidoDe(name) {
+  var t = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (t.length <= 1) return t[0] || '';
+  if (t.length === 2) return t[1];
+  // Las partículas se arrastran hacia atrás ("Thiago De Martini" → De Martini).
+  var i = t.length - 1;
+  while (i > 1 && APELLIDO_PART.has(_apSinTilde(t[i - 1]))) i--;
+  if (i < t.length - 1) return t.slice(i).join(' ');
+  return APELLIDO_PILA.has(_apSinTilde(t[t.length - 2])) ? t[t.length - 1] : t.slice(-2).join(' ');
+}

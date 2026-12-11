@@ -186,6 +186,7 @@ The single source of truth for all 30 clubs (frontend). Defines three globals:
 - `CLUBES_CONFIG` — per-club: `id` (api-sports ID), `nombre`, `nombreCorto`, `color`, `rivalActual`, `squad` (populated at runtime from JSON)
 - `ESCUDO_MAP` — api-sports ID → slug
 - `NOMBRE_CORTO_T` — api-sports ID → short display name
+- `apellidoDe(nombre)` — el apellido que se muestra en chips, canchas y listas (2026-12-11, antes cada página cortaba distinto y "Matías Giménez Rojas" salía "Rojas"): partículas con el apellido ("Di María"), nombre de pila conocido en el medio → la última palabra ("Juan Manuel Elordi" → Elordi), si no, apellido compuesto ("Giménez Rojas"). Lo usan `club.html` (`_shApellido`, banco, plantel del menú, chips de stats), `puntuar.html`, `tribunapp-equipo.html` y `plantel.html`. Si un nombre de pila nuevo se lee como apellido, sumarlo a `APELLIDO_PILA`.
 
 Para los scripts Python hay un equivalente: `scripts/clubes_map.py` (slug → `{apisports, fotmob, nombre}`).
 
