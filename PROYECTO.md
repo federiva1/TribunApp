@@ -103,7 +103,8 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 | Página | URL amigable | Qué muestra |
 |---|---|---|
 | `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos) el banner de la **previa** (`previa.html`, hoy la de la final, con los escudos de River y Central) y debajo, del mismo tamaño, la tarjeta de **la final** con "Armá tu formación" a `/armar/river-central` (se apagó el 9/12 y se volvió a prender el 10/12; `MOSTRAR_ARMAR` en `index.html`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
-| `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** + ver fechas |
+| `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** y, en la liga, **Armá tu plantel** (segundo, o al final si el club sigue compitiendo) + ver fechas |
+| `plantel.html?c={slug}` | — | **Armá tu plantel** de la temporada 2027: descartar, sumar refuerzos de cualquier club, crear jugadores, cambiar números, elegir tu 11 y bajar las imágenes. Sin `?c=`, elegir club |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
 | `previa.html` | `/previa` | **Previa de la final del Clausura 2026** (River vs Central, 12/12): el juego de los once (el Futbolero de la rama `login`, sin nombre en la página) con cinco River–Central; cada hincha elige su equipo y juega con el 11 de su club. Antes fue la previa de las semis (5–6/12). Sin cuenta: el progreso queda en el navegador |
 | `fixture.html` | — | Fixture por fecha (liga) y por ronda (copas), con marcador en vivo y pestañas por partido |
@@ -141,6 +142,17 @@ Alias de los 30 clubes: `/river /boca /racing /independiente /sanlorenzo /huraca
 - Extensión manual: `data/puntajes_abiertos.json` (`{"local-visitante": "fecha ISO hasta"}`).
 - Resultados: promedio de la gente por jugador. El acumulado ordena con **promedio ajustado estilo
   IMDb** y exige haber sido puntuado en al menos la mitad de los partidos.
+
+### Armá tu plantel
+- Desde el menú de cada club (botón **ARMÁ TU PLANTEL**, en la liga): el hincha arma el plantel que
+  quiere para 2027. Arranca con el plantel de hoy, cada uno en su puesto (lateral, central, volante
+  central, extremo…), y puede descartar, sumar refuerzos de cualquier club de la liga, crear jugadores
+  que no están, mover a cualquiera de puesto y cambiar los números.
+- Pestaña **Tu 11**: con ese plantel elige su equipo titular en una cancha.
+- Baja las imágenes (plantel en cancha o en lista, y su 11). No hace falta cuenta: queda guardado
+  en el navegador.
+- El botón va segundo en el menú, salvo en los clubes que todavía juegan (próximo partido o puntajes
+  abiertos), donde va al final; se acomoda solo.
 
 ### En vivo
 - La web consulta `live=all` a api-sports (vía el proxy) cada 60 s y muestra solo **nuestros**
@@ -363,6 +375,8 @@ número de fecha (las postergaciones rompen el orden).
 | `partidos/index.json` + `partidos/{id}.json` | Ficha de cada partido jugado: goles, formaciones, stats de equipo y por jugador (154 al 18/9) | `cierre_rapido.py`, `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` |
 | `planteles/{slug}.json` | Plantel de cada club (dorsal, nombre, posición) | `fetch_planteles_liga.py` |
 | `planteles_overrides.json` | Altas, bajas, dorsales y puestos a mano que sobreviven al refresco | a mano |
+| `planteles_puestos.json` | Puesto detallado de FotMob de cada jugador (`{slug: {fid: "RB"}}`), para Armá tu plantel | `fetch_puestos.py` |
+| `planteles_puestos_overrides.json` | Puesto detallado a mano (`{slug: {nombre: zona}}`), gana sobre FotMob | a mano |
 | `dt_overrides.json` | DT correcto cuando api-sports está atrasado | a mano |
 | `puntajes_abiertos.json` | Extensión manual de la ventana de puntajes | a mano |
 | `tabla_xg.json` | Tabla xG (hoy no la muestra ninguna página) | `build_tabla_xg.py` |
@@ -407,7 +421,7 @@ desde el SQL Editor del dashboard.
 | **Cierre de partidos** | `cierre_rapido.py` (el principal), `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` (si api-sports está caído), `build_tabla_xg.py` |
 | **Fixtures** | `fetch_liga_fixtures.py`, `fetch_copas_fixtures.py`, `fetch_fixtures.py`, `fetch_proximos_partidos.py`, `fetch_escudos_copa.py` |
 | **FotMob / stats** | `scrape_fotmob_mundial.py` (motor del enrich), `backfill_formaciones.py`, `fetch_mapas.py`, `backfill_duelos.py` (one-shot: duelos disputados por tipo en fichas viejas), `fetch_match_stats.py` + `scrape_fotmob_partidos.py` (formato viejo) |
-| **Planteles** | `fetch_planteles_liga.py`, `backfill_plantel_nums.py`, `scraper_planteles.py` (legacy) |
+| **Planteles** | `fetch_planteles_liga.py`, `backfill_plantel_nums.py`, `fetch_puestos.py` (puesto detallado para Armá tu plantel), `scraper_planteles.py` (legacy) |
 | **Placas** | `social_fecha.py`, `social_club.py`, `social_xi_cruce.py`, `social_resultado.py`, `social_lineups.py`, `social_comparativa.py` |
 | **Datos / utilidades** | `check_datos.py` (red de seguridad), `exportar_datos.py`, `clubes_map.py`, `apikey.py`, `extract_club_colors.py` |
 | **Mundial / one-shots** | `fetch_mundial_*.py`, `scraper_mundial.py`, `scraper_dt_mundial.py`, `excel_to_json.py`, `migrar_votos_formaaajcion.py` (**no volver a correr con `--execute`**) |
@@ -473,6 +487,7 @@ aprobación más contundente.
 | Nombre mal escrito por FotMob ("Silveor") | Corregir a mano en las fichas afectadas (un reproceso con `--force` lo reintroduce) |
 | DT viejo en api-sports | `data/dt_overrides.json` |
 | Alta/baja/dorsal/puesto de un jugador | `data/planteles/{slug}.json` **y** `data/planteles_overrides.json` (`posiciones`: un volante que FotMob pone de delantero, como Andrada en River) |
+| Puesto detallado mal en Armá tu plantel (lateral que sale de volante) | `data/planteles_puestos_overrides.json` (`{slug: {nombre: zona}}`) |
 | Lesionado / suspendido | `injured: ['dorsal']` en `js/clubes.js` |
 | Reabrir puntajes fuera de la ventana | `data/puntajes_abiertos.json` (borrar la entrada cuando vence) |
 | `liga.json` sin el FT (lag de api-sports) | Lo repara solo `reparar_estados()` con la ficha del partido |
@@ -525,7 +540,7 @@ Configuración del entorno (ícono de nube → engranaje):
 |---|---|---|
 | `master` | Producción | Fuente de verdad |
 | `pizarra` | **Pizarra táctica** (`pizarra.html`: dibujar jugadas, animar por fotogramas, grabar video con micrófono y subtítulos) + botón en el header | En pruebas, no está en producción. Se actualiza mergeándole `master` |
-| `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) | En pruebas, no está en producción |
+| `login` | **Futbolero** (juego "¿te acordás del 11?" con campañas históricas, medallas y cuenta de usuario) + guardar Armá tu plantel en la cuenta | En pruebas, no está en producción (Armá tu plantel sí, sin cuenta, desde el 11/12) |
 | `claude/previa-semis` | **Previa de las semis** (`/previa`): el juego de `login` acotado a 4 partidos | Mergeada a `master` el 2026-12-05 (PR #400, squash); queda como histórico |
 | `claude/previa-final` | **Previa de la final** (`/previa`): cinco River–Central, campaña de River o de Central | En prueba: PR a `master` abierto, sin mergear hasta el OK de Fede (2026-12-08) |
 | `video` | **Demo para un video promocional**: Rosario Central-Gimnasia simulado en vivo + puntajes abiertos (el envío no se guarda) | **Nunca mergear.** Borrar cuando esté el video |
@@ -566,6 +581,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | **5/12** | **Previa de las semis** (`/previa`, PR #400): el juego de los once de la rama `login` acotado a la última victoria de cada semifinalista en la cancha de su semi, con la invitación a armar el equipo para el domingo. Es la primera parte del juego que sale en producción (merge del PR #400 el mismo 5/12), sin nombre todavía |
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
 | **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan. En la campaña abierta, "Jugar todo" como opción principal y los partidos de a uno en un carrusel |
+| **11/12** | **Armá tu plantel** pasa a producción para los 30 clubes, sin cuenta (el guardado en la cuenta queda en la rama `login`). En el menú del club va segundo, donde estaba "Poné tu puntaje", y al final en River y Central mientras juegan la final; se acomoda solo |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
