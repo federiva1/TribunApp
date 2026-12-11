@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DN9D9L127"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0DN9D9L127');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ícono (solo el emblema de la cancha) y app instalable -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TribunApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Armá tu plantel — TribunApp</title>
+<meta name="description" content="Armá el plantel de tu club para la temporada 2027: descartá, sumá refuerzos de cualquier equipo de la liga, creá jugadores y elegí tu 11.">
+<meta property="og:title" content="Armá tu plantel — TribunApp">
+<meta property="og:description" content="Armá el plantel de tu club para la temporada 2027 y elegí tu 11.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  ARMÁ TU PLANTEL (plantel.html?c={slug}, los 30 clubes; se entra desde el menú de cada club).
+  El hincha arma el plantel de la temporada que viene: arranca con los jugadores
+  registrados hoy (data/planteles/{slug}.json), descarta a los que no quiere, suma
+  refuerzos de cualquier club de la liga (buscador sobre los 30 planteles) o crea
+  jugadores que no están en la liga (Icardi a River), y descarga la imagen.
+  Cada jugador cae en su línea según `position` del plantel (keepers/defenders/
+  midfielders/attackers → ARQ/DEF/MED/DEL); arrastrarlo a otra línea le cambia el puesto.
+  Pestaña "Tu 11": con ese plantel arma su equipo (11 en la cancha, el resto en el banco) y
+  baja la imagen. El estado vive en localStorage (plantel_v2_{slug}: jugadores + xi + t, la hora
+  del último cambio). Con sesión iniciada (js/cuenta.js, solo en la rama login) se guarda
+  también en la cuenta (Supabase, tabla planteles_usuario, uno por club): al entrar gana el
+  más nuevo de los dos. Sin js/cuenta.js (master, hoy) no hay aviso de cuenta: vive en el navegador.
+  Sin ?c= o con un club que no existe, muestra los 30 escudos para elegir.
+-->
+<style>
+/* Fuentes: las de Google Fonts (<link> de arriba). La CSP de vercel.json solo deja cargar fuentes
+   de fonts.gstatic.com, así que fonts/*.woff2 locales quedaban bloqueadas en la web; la imagen
+   descargada (canvas) espera a que carguen con document.fonts.load() en prepararImagen(). */
+:root {
+  --dark: #0d0d1a; --dark2: #13131f; --celeste: #4fc3f7; --gold: #f5c518;
+  --club-color: #e53935;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: var(--dark); color: #fff; overflow-x: hidden; }
+#app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--dark2); padding-bottom: 40px; }
+
+#site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px 10px; gap: 12px;
+  background: linear-gradient(180deg, rgba(79,195,247,0.12) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.logo-wrap img { height: 72px; object-fit: contain; display: block; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 430px) { .logo-wrap img { height: 60px; } }
+
+.club-bar {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--club-color) 26%, transparent), transparent 75%);
+}
+.club-bar a { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; color: rgba(255,255,255,0.6); text-decoration: none; }
+.club-bar .tt { flex: 1; min-width: 0; }
+.club-bar .tt div { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; line-height: 1; }
+.club-bar .tt span { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.55); }
+.club-bar img { width: 40px; height: 40px; object-fit: contain; }
+
+.intro { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; color: rgba(255,255,255,0.62); line-height: 1.35; padding: 12px 16px 4px; }
+
+/* ===== BUSCADOR ===== */
+.buscar { padding: 10px 16px 0; position: relative; }
+.buscar input {
+  width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px; padding: 11px 12px 11px 36px; color: #fff; font-size: 15px; outline: none;
+}
+.buscar input:focus { border-color: var(--celeste); }
+.buscar .lupa { position: absolute; left: 28px; top: 21px; width: 16px; height: 16px; color: rgba(255,255,255,0.45); }
+#resultados { margin: 6px 16px 0; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); display: none; max-height: 330px; overflow-y: auto; background: #10101b; }
+.res { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.res:last-child { border-bottom: none; }
+.res .nm { flex: 1; min-width: 0; }
+.res .nm div { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.res .nm span { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 5px; }
+.res .nm span img { width: 15px; height: 15px; object-fit: contain; }
+.res button, .btn {
+  font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; border-radius: 8px;
+  padding: 7px 10px; cursor: pointer; border: 1px solid rgba(79,195,247,0.5); background: rgba(79,195,247,0.14); color: #fff; white-space: nowrap;
+}
+.res button[disabled] { opacity: 0.4; cursor: default; }
+.res.crear { background: rgba(245,197,24,0.06); }
+.res.crear .plus { width: 34px; height: 34px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; font-size: 20px; color: rgba(255,255,255,0.7); flex: 0 0 auto; }
+.res.crear button { border-color: rgba(245,197,24,0.6); background: rgba(245,197,24,0.14); }
+.res .vacio { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.5); padding: 2px 0; }
+.pos-tag { font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: 1px; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); }
+
+/* ===== RESUMEN ===== */
+.resumen { display: flex; align-items: center; gap: 6px; padding: 14px 16px 8px; flex-wrap: wrap; }
+.resumen .tot { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; margin-right: auto; }
+.resumen .tot small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.3px; color: rgba(255,255,255,0.55); margin-left: 4px; }
+.resumen .lin { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.05); border-radius: 6px; padding: 3px 7px; }
+.resumen .lin b { color: #fff; }
+
+/* ===== CANCHA ===== */
+#cancha, .cancha-img {
+  margin: 0 16px; border-radius: 10px; overflow: hidden; position: relative;
+  background: repeating-linear-gradient(180deg, #2d7a3a 0 46px, #2a7236 46px 92px);
+  border: 2px solid rgba(255,255,255,0.18);
+}
+.linea { position: relative; padding: 24px 5px 8px; display: flex; flex-direction: column; gap: 5px; }
+.linea + .linea { border-top: 1.5px solid rgba(255,255,255,0.28); }
+.linea.mitad { border-top: 2px solid rgba(255,255,255,0.55); }
+.linea.mitad::before {
+  content: ''; position: absolute; left: 50%; top: -38px; width: 76px; height: 76px; margin-left: -38px;
+  border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; pointer-events: none;
+}
+.linea.del::after, .linea.arq::after {
+  content: ''; position: absolute; left: 22%; right: 22%; height: 36px; border: 2px solid rgba(255,255,255,0.35); pointer-events: none;
+}
+.linea.del::after { top: -2px; border-top: none; }
+.linea.arq::after { bottom: -2px; border-bottom: none; }
+.linea .rot {
+  position: absolute; left: 8px; top: 5px; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.25); border-radius: 5px; padding: 1px 6px; z-index: 2;
+}
+/* html2canvas no pinta repeating-linear-gradient: en la imagen, verde liso con una franja por línea */
+.cancha-img { background: #2d7a3a !important; }
+.cancha-img .linea:nth-child(even) { background: #2a7236; }
+.fila-z { display: flex; gap: 5px; position: relative; z-index: 1; }
+.zona { flex: 1 1 0; min-width: 0; position: relative; border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; padding: 17px 2px 6px; min-height: 76px; transition: background 0.15s, border-color 0.15s, min-height 0.15s; display: flex; flex-direction: column; }
+/* Zona vacía sola en su fila (ej. Enganche): se muestra los primeros 5 s (body.mostrar-vacias) para
+   que el hincha sepa que existe y después se pliega del todo (la cancha se acomoda sola). Mientras se
+   arrastra un jugador (body.arrastrando) vuelve a desplegarse para poder soltarlo ahí. */
+.zona.colapsada { max-height: 90px; overflow: hidden;
+  transition: max-height 0.45s ease, min-height 0.45s ease, padding 0.45s ease, opacity 0.35s ease, border-color 0.2s, background 0.15s; }
+.zona.colapsada .zl { position: static; color: rgba(255,255,255,0.55); padding-top: 4px; }
+.zona.colapsada .chips { display: none; }
+body:not(.mostrar-vacias):not(.arrastrando) .zona.colapsada {
+  max-height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; border-width: 0; }
+body:not(.mostrar-vacias):not(.arrastrando) .fila-z:has(> .zona.colapsada:only-child) { margin-top: -5px; }
+body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,255,0.5); }
+.zona.chica { flex: 0 0 auto; width: 70%; margin: 0 auto; }
+/* Costados (extremos, volantes por afuera, laterales): mismo ancho fijo a los dos lados, así lo del
+   medio (centrodelanteros, centrales) queda siempre centrado en la cancha. */
+.zona.lado { flex: 0 0 24%; }
+.col-z { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.col-z > .zona { flex: 0 0 auto; }   /* en la columna cada zona toma el alto de su contenido (con flex-basis 0 se encimaban) */
+/* La columna del extremo sigue hasta la mitad de la cancha: arriba Extremo, abajo Volante ext. La línea
+   que separa Delanteros de Mediocampistas hace de división entre las dos subsecciones. */
+.linea.del .zona.lado { margin-bottom: -8px; border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.linea.med .zona.lado { margin-top: -24px; margin-bottom: -8px; border-top: none; border-bottom: none; border-radius: 0; padding-top: 22px; }
+.linea.med .zona.lado .zl { top: 6px; }
+/* Volantes por afuera: arriba de su zona, pegados (con un margen mínimo) a los extremos; no abajo de todo */
+.linea.med .zona.lado .chips { flex-wrap: wrap; margin-top: 0; align-content: flex-start; padding-top: 2px; }
+/* El rótulo de la línea va arriba de la zona del medio (los costados llegan hasta el borde) */
+.linea.lados .rot { left: calc(24% + 13px); }
+.zona .zl { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 10.5px; letter-spacing: 0.4px; text-transform: uppercase; color: rgba(255,255,255,0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.zona .chips { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: 6px 2px; margin-top: auto; }
+.zona.drop { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.7); border-style: solid; }
+.zona .vacia { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: rgba(255,255,255,0.4); padding: 10px 0 4px; text-align: center; width: 100%; }
+
+.chip { width: var(--cw, 60px); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: relative; }
+.chip .kit { position: relative; width: var(--kw, 40px); height: var(--kw, 40px); border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 2px 5px rgba(0,0,0,0.45); }
+.chip .kit canvas { width: 100%; height: 100%; display: block; }
+.chip .kit span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: var(--nf, 19px); color: #fff; line-height: 1; }
+.chip .ap { font-family: 'Barlow Condensed', sans-serif; font-size: var(--fs, 12.5px); font-weight: 600; line-height: 1.05; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.7); max-width: var(--cw, 60px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .ap.completo { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }   /* nombre y apellido de un creado: hasta 2 renglones */
+.chip .xbtn {
+  position: absolute; top: -5px; left: calc(50% - var(--kw, 40px) / 2 - 8px);   /* arriba a la izquierda: a la derecha va el escudito de origen */
+  width: 17px; height: 17px; border-radius: 50%; background: #c62828; border: 1.5px solid #fff; color: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);   /* borde blanco: sobre camisetas rojas la X roja no se veía */
+  font-size: 9px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 5; padding: 0;
+}
+.chip:hover .xbtn { display: flex; }
+@media (hover: none) { .chip .xbtn { display: flex; } }
+#descarte .chip .xbtn { display: none; }
+.chip.nuevo .kit { border-color: var(--gold); }
+/* Refuerzo de otro club: camiseta del club nuevo + escudito del club de donde viene, arriba a la derecha */
+.chip .origen { position: absolute; top: -4px; left: calc(50% + var(--kw, 40px) / 2 - 11px); width: calc(var(--kw, 40px) * 0.42); height: calc(var(--kw, 40px) * 0.42);
+  min-width: 14px; min-height: 14px; border-radius: 50%; background: #fff; padding: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,0.5); z-index: 4; object-fit: contain; pointer-events: none; }
+.chip.dragging { opacity: 0.3; }
+#ghost { position: fixed; z-index: 999; pointer-events: none; transform: translate(-50%, -60%) scale(1.12); display: none; }
+
+/* ===== DESCARTADOS ===== */
+#descarte {
+  margin: 12px 16px 0; border: 1.5px dashed rgba(255,255,255,0.18); border-radius: 10px; padding: 10px;
+  transition: border-color 0.2s, background 0.2s;
+}
+#descarte.drop { border-color: #ef5350; background: rgba(239,83,80,0.1); }
+#descarte h4 { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 1.5px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 8px; }
+#descarte h4 small { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.45); }
+#descarte .chips { display: flex; flex-wrap: wrap; gap: 8px 4px; margin-top: 8px; }
+#descarte .chip { opacity: 0.5; }
+#descarte .chip .ap { text-decoration: line-through; text-shadow: none; }
+
+/* ===== PALETA: ficha genérica de refuerzo ===== */
+.paleta { display: flex; align-items: center; gap: 12px; margin: 0 16px 10px; padding: 8px 12px; border-radius: 10px;
+  border: 1px dashed rgba(245,197,24,0.45); background: rgba(245,197,24,0.06); }
+.paleta .chip { --cw: 60px; --kw: 40px; flex: 0 0 auto; }
+.paleta-txt { display: flex; flex-direction: column; font-family: 'Barlow Condensed', sans-serif; line-height: 1.2; }
+.paleta-txt b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 1.2px; color: #f5c518; }
+.paleta-txt span { font-size: 13px; color: rgba(255,255,255,0.6); }
+.acciones { display: flex; gap: 8px; padding: 14px 16px 0; }
+.acciones .btn { flex: 1; padding: 11px 10px; font-size: 16px; }
+.acciones .btn.sec { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); flex: 0 0 auto; }
+
+/* ===== HOJA DE ACCIONES / MODAL ===== */
+.velo { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.65); align-items: flex-end; justify-content: center; }
+.velo.on { display: flex; }
+.hoja { background: var(--dark2); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px 16px 0 0; width: 100%; max-width: 560px; padding: 16px 16px 22px; }
+@media (min-width: 600px) { .velo { align-items: center; } .hoja { border-radius: 16px; max-width: 360px; } }
+.hoja h3 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1.5px; }
+.hoja .sub { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: rgba(255,255,255,0.55); margin-bottom: 12px; }
+.hoja label { display: block; font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin: 10px 0 5px; }
+.hoja input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; color: #fff; font-size: 15px; outline: none; }
+.puestos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.puestos button { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.3px; border-radius: 8px; padding: 9px 0; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+.puestos button.on { border-color: var(--celeste); background: rgba(79,195,247,0.18); color: #fff; }
+.hoja .fila { display: flex; gap: 8px; margin-top: 14px; }
+.hoja .fila .btn { flex: 1; padding: 11px; font-size: 15px; }
+.btn.rojo { border-color: rgba(239,83,80,0.6); background: rgba(239,83,80,0.14); }
+.btn.gris { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); }
+
+/* ===== DESCARGAR: cancha o lista ===== */
+.dl-opc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dl-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(79,195,247,0.45); background: rgba(79,195,247,0.1); color: #fff; }
+.dl-btn:hover { background: rgba(79,195,247,0.2); }
+.dl-btn svg { width: 36px; height: 46px; color: #4fc3f7; }
+.dl-btn b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 1.5px; }
+.dl-btn span { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: rgba(255,255,255,0.55); text-align: center; line-height: 1.2; }
+/* ===== NÚMEROS ===== */
+.nu-aviso { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: #ef9a9a; min-height: 18px; margin-top: 6px; }
+.hoja-larga { max-height: 86vh; display: flex; flex-direction: column; }
+.nums-acc { display: flex; gap: 6px; margin-bottom: 8px; }
+.nums-acc .btn { flex: 1; font-size: 13px; padding: 8px 6px; }
+.nums-lista { overflow-y: auto; flex: 1; min-height: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+.nums-lista h5 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 1.5px; color: rgba(255,255,255,0.55); margin: 10px 0 4px; }
+.nums-lista .fn { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.nums-lista .fn span { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nums-lista .fn input { width: 58px; flex: 0 0 auto; text-align: center; padding: 7px 4px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.nums-lista .fn input.rep { border-color: #ef5350; background: rgba(239,83,80,0.14); }
+.acciones .btn#btn-numeros { font-size: 15px; }
+/* ===== PESTAÑAS: plantel / Mi 11 ===== */
+.vistas { display: flex; gap: 6px; padding: 12px 16px 0; }
+.vistas button { flex: 1; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1.3px; padding: 9px 6px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); }
+.vistas button.on { border-color: rgba(245,197,24,0.8); background: rgba(245,197,24,0.14); color: #fff; }
+.vistas button small { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.3px; color: rgba(255,255,255,0.6); margin-left: 3px; }
+.ir-equipo { padding: 10px 16px 0; }
+.btn.cta { width: 100%; padding: 13px 10px; font-size: 18px; letter-spacing: 1.4px; border-color: #f5c518; background: #f5c518; color: #151100; }
+.acciones .btn.ancho { flex: 1; }
+
+/* ===== DÓNDE SE GUARDA (cuenta o este dispositivo) ===== */
+.nube { margin: 10px 16px 0; padding: 8px 12px; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; line-height: 1.3;
+  color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 8px; }
+.nube:empty { display: none; }
+.nube .ico { flex: 0 0 auto; font-size: 15px; }
+.nube a, .nube button { color: #f5c518; font: inherit; font-weight: 600; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; }
+.nube.ok { color: #a5d6a7; border-color: rgba(129,199,132,0.25); background: rgba(129,199,132,0.07); }
+.nube.mal { color: #ef9a9a; border-color: rgba(239,83,80,0.3); background: rgba(239,83,80,0.08); }
+
+/* ===== MI 11 ===== */
+.xi-bar { display: flex; align-items: center; gap: 8px; padding: 6px 16px 10px; }
+.xi-cnt { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; color: rgba(255,255,255,0.75); line-height: 1; margin-right: auto; }
+.xi-cnt b { font-weight: 400; color: #f5c518; }
+.xi-cnt small { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.5); margin-left: 8px; }
+.xi-bar .btn { padding: 9px 12px; font-size: 15px; }
+.xi-bar .btn.sec { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); }
+#xi-cancha { position: relative; margin: 0 16px; aspect-ratio: 0.82; border-radius: 10px; overflow: hidden; container-type: inline-size;
+  background: repeating-linear-gradient(180deg, #2e7c3b 0 8.34%, #2a7236 8.34% 16.67%); border: 2px solid rgba(255,255,255,0.18); transition: box-shadow 0.15s; }
+#xi-cancha.drop { box-shadow: 0 0 0 3px rgba(245,197,24,0.75) inset; }
+#xi-cancha .lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#xi-jug { position: absolute; inset: 0; }
+#xi-jug .chip { position: absolute; transform: translate(-50%, -50%); z-index: 2; touch-action: none;
+  --kw: 11.5cqw; --cw: 17cqw; --nf: max(14px, 5.4cqw); --fs: max(10.5px, 2.7cqw); }
+#xi-jug .chip.moviendo { z-index: 10; cursor: grabbing; }
+#xi-jug .chip .xbtn { display: flex; }
+#xi-banco { margin: 12px 16px 0; border: 1.5px dashed rgba(255,255,255,0.18); border-radius: 10px; padding: 10px; transition: border-color 0.2s, background 0.2s; }
+#xi-banco.drop { border-color: #f5c518; background: rgba(245,197,24,0.08); }
+#xi-banco h4 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 1.5px; color: rgba(255,255,255,0.75); display: flex; align-items: center; gap: 8px; }
+#xi-banco h4 small { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; letter-spacing: 0.3px; color: rgba(255,255,255,0.45); }
+.xi-linea { margin-top: 10px; }
+.xi-linea h5 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 13.5px; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+.xi-linea .chips { display: flex; flex-wrap: wrap; gap: 8px 4px; }
+.xi-vacio { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; color: rgba(255,255,255,0.5); padding: 8px 0 2px; }
+/* Sin ?c= (o club inexistente): elegir el club */
+#elegir { padding: 14px 16px 4px; }
+#elegir p { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 12px; }
+#elegir .clubes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+#elegir a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 10px; text-decoration: none;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; text-align: center; line-height: 1.1; }
+#elegir a:hover { border-color: #f5c518; }
+#elegir img { width: 40px; height: 40px; object-fit: contain; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2233; border: 1px solid rgba(255,255,255,0.15); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; padding: 9px 16px; border-radius: 10px; z-index: 1100; display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="site-header">
+    <a class="logo-wrap" href="index.html"><img src="logo-header.png" alt="TribunApp"></a>
+    <div class="header-actions"></div>
+  </header>
+
+  <div class="club-bar">
+    <a id="volver" href="index.html">←</a>
+    <div class="tt"><div id="club-tit">ARMÁ TU PLANTEL</div><span id="club-sub">Cargando…</span></div>
+    <img id="club-escudo" src="" alt="" onerror="this.style.display='none'">
+  </div>
+
+  <div class="vistas" id="vistas">
+    <button type="button" data-v="plantel" class="on">1 · TU PLANTEL</button>
+    <button type="button" data-v="equipo">2 · TU 11 <small id="vista-n"></small></button>
+  </div>
+  <div class="nube" id="nube"></div>
+
+  <div id="vista-plantel">
+  <p class="intro">Arrancás con los jugadores que tiene hoy el club, cada uno en su puesto. Arrastralos a otra zona si los ves en otro lugar, sacalos con la ✕ y sumá refuerzos de cualquier equipo de la liga con el buscador. Si no está, crealo. Tocá un jugador para cambiarle el número, o usá <b># Números</b> para cambiarlos todos.</p>
+
+  <div class="buscar">
+    <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+    <input id="q" type="search" placeholder="Buscá un jugador o un club para sumar" autocomplete="off">
+  </div>
+  <div id="resultados"></div>
+
+  <div class="resumen" id="resumen"></div>
+  <div class="paleta" id="paleta">
+    <div class="paleta-txt"><b>Ficha de refuerzo</b><span>Arrastrala a cualquier zona para sumar un refuerzo sin nombre</span></div>
+  </div>
+  <div id="cancha"></div>
+
+  <div id="descarte">
+    <h4>DESCARTADOS <small id="descarte-txt">Los que saques con la ✕ quedan acá</small></h4>
+    <div class="chips" id="descarte-chips"></div>
+  </div>
+
+  <div class="acciones">
+    <button class="btn" id="btn-descargar">⬇ DESCARGAR IMAGEN</button>
+    <button class="btn sec" id="btn-numeros" title="Cambiar los números del plantel">#&nbsp;NÚMEROS</button>
+    <button class="btn sec" id="btn-reiniciar" title="Volver al plantel actual">↺</button>
+  </div>
+  <div class="ir-equipo"><button class="btn cta" id="btn-ir-equipo">ARMÁ TU 11 CON ESTE PLANTEL →</button></div>
+  </div>
+
+  <!-- Mi 11: los once del plantel que armó el hincha; el resto queda en el banco -->
+  <div id="vista-equipo" hidden>
+    <p class="intro">Elegí tus 11 entre los jugadores de tu plantel. Tocá uno del banco y va solo a su puesto; arrastralo para moverlo y con la ✕ (o soltándolo en el banco) vuelve al banco.</p>
+    <div class="xi-bar">
+      <div class="xi-cnt"><b id="xi-n">0</b>/11<small id="xi-falta"></small></div>
+      <button class="btn sec" id="xi-limpiar" title="Sacar a todos de la cancha">LIMPIAR</button>
+    </div>
+    <div id="xi-cancha">
+      <svg class="lineas" viewBox="0 0 68 83" preserveAspectRatio="none" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.35">
+        <rect x="2" y="1.5" width="64" height="80"/><line x1="2" y1="41.5" x2="66" y2="41.5"/><circle cx="34" cy="41.5" r="7"/>
+        <circle cx="34" cy="41.5" r="0.6" fill="rgba(255,255,255,0.42)" stroke="none"/>
+        <rect x="14" y="1.5" width="40" height="13"/><rect x="25" y="1.5" width="18" height="4.3"/><path d="M28.4 14.5 A7 7 0 0 0 39.6 14.5"/>
+        <rect x="14" y="68.5" width="40" height="13"/><rect x="25" y="77.2" width="18" height="4.3"/><path d="M28.4 68.5 A7 7 0 0 1 39.6 68.5"/>
+      </svg>
+      <div id="xi-jug"></div>
+    </div>
+    <div class="acciones"><button class="btn" id="xi-descargar" disabled>⬇ DESCARGAR IMAGEN</button></div>
+    <div id="xi-banco">
+      <h4>BANCO <small id="xi-banco-txt">Tocá un jugador para ponerlo en la cancha</small></h4>
+      <div id="xi-banco-lineas"></div>
+    </div>
+    <div class="acciones"><button class="btn sec ancho" id="xi-volver">← VOLVER AL PLANTEL</button></div>
+  </div>
+</div>
+
+<div id="ghost"></div>
+
+
+<!-- Modal: crear jugador -->
+<div class="velo" id="velo-crear"><div class="hoja">
+  <h3>CREAR JUGADOR</h3><div class="sub">Para sumar a alguien que no está en ningún club de la liga.</div>
+  <label for="cr-nombre">Nombre</label><input id="cr-nombre" maxlength="32" placeholder="Ej: Mauro Icardi">
+  <label for="cr-num">Número (opcional)</label><input id="cr-num" inputmode="numeric" maxlength="2" placeholder="9">
+  <label>Puesto (después lo podés mover a cualquier zona)</label><div class="puestos" id="cr-puestos"></div>
+  <div class="fila"><button class="btn" id="cr-ok">SUMAR AL PLANTEL</button><button class="btn gris" id="cr-cancel">CANCELAR</button></div>
+</div></div>
+
+<!-- Modal: descargar como cancha o como lista -->
+<div class="velo" id="velo-desc"><div class="hoja">
+  <h3>DESCARGAR IMAGEN</h3><div class="sub">¿Cómo querés tu plantel?</div>
+  <div class="dl-opc">
+    <button class="dl-btn" id="dl-cancha"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="36" height="48" rx="3"/><line x1="2" y1="26" x2="38" y2="26"/><circle cx="20" cy="26" r="6"/><rect x="11" y="2" width="18" height="8"/><rect x="11" y="42" width="18" height="8"/></svg><b>CANCHA</b><span>Cada uno en su zona</span></button>
+    <button class="dl-btn" id="dl-lista"><svg viewBox="0 0 40 52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="2" width="36" height="48" rx="3"/><line x1="9" y1="13" x2="31" y2="13"/><line x1="9" y1="22" x2="31" y2="22"/><line x1="9" y1="31" x2="31" y2="31"/><line x1="9" y1="40" x2="24" y2="40"/></svg><b>LISTA</b><span>Arqueros, defensores, volantes y delanteros</span></button>
+  </div>
+  <div class="fila"><button class="btn gris" id="dl-cancel">CANCELAR</button></div>
+</div></div>
+<!-- Modal: número de un jugador (tocar una ficha) -->
+<div class="velo" id="velo-num"><div class="hoja">
+  <h3 id="nu-tit">CAMBIAR NÚMERO</h3><div class="sub" id="nu-sub"></div>
+  <div id="nu-nombre-box"><label for="nu-nombre">Nombre</label><input id="nu-nombre" maxlength="32" placeholder="Ej: Mauro Icardi"></div>
+  <label for="nu-num">Número</label><input id="nu-num" inputmode="numeric" maxlength="2" placeholder="Sin número">
+  <div class="nu-aviso" id="nu-aviso"></div>
+  <div class="fila"><button class="btn" id="nu-ok">GUARDAR</button><button class="btn gris" id="nu-cancel">CANCELAR</button></div>
+</div></div>
+<!-- Modal: todos los números -->
+<div class="velo" id="velo-nums"><div class="hoja hoja-larga">
+  <h3>NÚMEROS DEL PLANTEL</h3><div class="sub">Cambiá los que quieras y guardá. Los repetidos se marcan en rojo.</div>
+  <div class="nums-acc"><button class="btn gris" id="ns-auto">Numerar 1 a <span id="ns-n"></span></button><button class="btn gris" id="ns-borrar">Borrar todos</button></div>
+  <div class="nums-lista" id="ns-lista"></div>
+  <div class="fila"><button class="btn" id="ns-ok">GUARDAR</button><button class="btn gris" id="ns-cancel">CANCELAR</button></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script src="js/clubes.js"></script>
+<script src="js/club-colors.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/config.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const SLUG = (params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+const CLUB = CLUBES_CONFIG[SLUG];
+const TEMPORADA = '2027';
+// Zonas de la cancha. Cada línea tiene filas de zonas, de arriba (ataque) a abajo (arco).
+const ZONAS = {
+  EXI: { nombre: 'Ext. izq.', corto: 'Extremo izquierdo', linea: 'DEL', cls: 'lado' },
+  DC:  { nombre: 'Centrodelanteros', corto: 'Centrodelantero', linea: 'DEL' },
+  EXD: { nombre: 'Ext. der.', corto: 'Extremo derecho', linea: 'DEL', cls: 'lado' },
+  VEI: { nombre: 'Vol. ext. izq.', corto: 'Volante por izquierda', linea: 'MED', cls: 'lado' },
+  ENG: { nombre: 'Enganche / organizador', corto: 'Enganche', linea: 'MED', cls: 'chica' },
+  INT: { nombre: 'Internos', corto: 'Interno', linea: 'MED' },
+  VC:  { nombre: 'Volantes centrales', corto: 'Volante central', linea: 'MED' },
+  VED: { nombre: 'Vol. ext. der.', corto: 'Volante por derecha', linea: 'MED', cls: 'lado' },
+  LI:  { nombre: 'Lat. izq.', corto: 'Lateral izquierdo', linea: 'DEF', cls: 'lado' },
+  CEN: { nombre: 'Centrales', corto: 'Central', linea: 'DEF' },
+  LD:  { nombre: 'Lat. der.', corto: 'Lateral derecho', linea: 'DEF', cls: 'lado' },
+  ARQ: { nombre: 'Arqueros', corto: 'Arquero', linea: 'ARQ' },
+};
+const LINEAS = [
+  // Un elemento de una fila puede ser una zona o una columna de zonas (array): en el medio, los
+  // volantes por afuera a los costados y Enganche / Internos / Volantes centrales apilados al centro.
+  // Las zonas "lado" tienen el mismo ancho fijo a los dos costados, así el centro queda siempre
+  // centrado en la cancha, y la columna del extremo sigue hasta la mitad de la cancha (volante ext.).
+  { k: 'DEL', nombre: 'Delanteros', cls: 'del lados', filas: [['EXI', 'DC', 'EXD']] },
+  { k: 'MED', nombre: 'Mediocampistas', cls: 'med lados', filas: [['VEI', ['ENG', 'INT', 'VC'], 'VED']] },
+  { k: 'DEF', nombre: 'Defensores', cls: 'mitad lados', filas: [['LI', 'CEN', 'LD']] },
+  { k: 'ARQ', nombre: 'Arqueros', cls: 'arq', filas: [['ARQ']] },
+];
+// Puesto de FotMob (data/planteles_puestos.json, scripts/fetch_puestos.py) → zona.
+const ZONA_FM = {
+  GK: 'ARQ', RB: 'LD', RWB: 'LD', LB: 'LI', LWB: 'LI', CB: 'CEN',
+  CDM: 'VC', DM: 'VC', CM: 'INT', CAM: 'ENG', AM: 'ENG',
+  LM: 'VEI', LW: 'EXI', RM: 'VED', RW: 'EXD', ST: 'DC', CF: 'DC',
+};
+// Sin puesto en FotMob: la línea del plantel decide (juveniles, recién llegados).
+const ZONA_LINEA = { keepers: 'ARQ', defenders: 'CEN', midfielders: 'INT', attackers: 'DC' };
+let PUESTOS = {};               // slug -> {fid: "RB"}
+let PUESTOS_MANUAL = {};        // slug -> {nombre: zona} (data/planteles_puestos_overrides.json)
+// Si el puesto de FotMob cae en otra línea que la del plantel, se acomoda a la zona más
+// parecida de esa línea: así siguen las correcciones de data/planteles_overrides.json
+// (Andrada, extremo para FotMob y volante en el plantel, va de volante por derecha).
+const LINEA_PLANTEL = { keepers: 'ARQ', defenders: 'DEF', midfielders: 'MED', attackers: 'DEL' };
+const ACOMODAR = {
+  DEF: { VEI: 'LI', VED: 'LD', EXI: 'LI', EXD: 'LD', VC: 'CEN', INT: 'CEN', ENG: 'CEN', DC: 'CEN', ARQ: 'CEN' },
+  MED: { LI: 'VEI', LD: 'VED', EXI: 'VEI', EXD: 'VED', CEN: 'VC', DC: 'ENG', ARQ: 'INT' },
+  DEL: { LI: 'EXI', LD: 'EXD', VEI: 'EXI', VED: 'EXD', CEN: 'DC', VC: 'DC', INT: 'DC', ENG: 'DC', ARQ: 'DC' },
+};
+function zonaDe(p, slug) {
+  const man = PUESTOS_MANUAL[slug] || {};               // a mano: gana siempre
+  for (const n in man) if (ZONAS[man[n]] && norm(p.name).includes(norm(n))) return man[n];
+  const z = ZONA_FM[(PUESTOS[slug] || {})[String(p.fid)]];
+  const lin = LINEA_PLANTEL[p.position];
+  if (!z) return ZONA_LINEA[p.position] || 'INT';
+  if (!lin || ZONAS[z].linea === lin) return z;
+  return lin === 'ARQ' ? 'ARQ' : (ACOMODAR[lin][z] || z);
+}
+const lineaDe = z => (ZONAS[z] || ZONAS.INT).linea;
+const LS_KEY = `plantel_v2_${SLUG}`;
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let PLANTEL_ACTUAL = [];       // el de data/planteles (para "reiniciar")
+let ST = null;                 // { jugadores: [...] }
+const TODOS = {};              // slug -> plantel (lazy, para el buscador)
+
+// ---------- Kit en <canvas> (html2canvas no pinta los gradientes de kits.js) ----------
+const KIT_GENERICO = { type: 'band', colors: ['#59627a', '#8a93a8'] };   // sin club conocido (las fichas usan siempre la camiseta del club)
+function kitCanvas(slug, size) {
+  const kit = slug && CLUBES_CONFIG[slug] ? clubKit(slug) : KIT_GENERICO;
+  const S = size * 2, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const a = kit.colors[0] || '#888', b = kit.colors[1] || '#ffffff';
+  g.fillStyle = a; g.fillRect(0, 0, S, S);
+  const bandas = (grados, defs) => {
+    g.save(); g.translate(S / 2, S / 2); g.rotate(grados * Math.PI / 180);
+    defs.forEach(([d, h, col]) => { g.fillStyle = col; g.fillRect(S * (d - 0.5), -S, S * (h - d), 2 * S); });
+    g.restore();
+  };
+  const w = Math.max(3, Math.round(size / (kit.div || 6))) * 2 / S;
+  switch (kit.type) {
+    case 'stripesV': case 'stripesH': {
+      const defs = [];
+      for (let x = -0.5, i = 0; x < 1.5; x += w, i++) if (i % 2) defs.push([x, x + w, b]);
+      bandas(kit.type === 'stripesH' ? 90 : 0, defs); break;
+    }
+    case 'halves': bandas(0, [[0.5, 1.5, b]]); break;
+    case 'bandV': bandas(0, [[0.33, 0.67, b]]); break;
+    case 'band': bandas(90, [[0.36, 0.64, b]]); break;
+    case 'sash': bandas(-45, [[0.42, 0.58, b]]); break;
+    case 'sashR': bandas(45, [[0.42, 0.58, b]]); break;
+    case 'svg': {
+      const path = (kit.svg || '').match(/d='([^']+)'/);
+      const fill = (kit.svg || '').match(/fill='(?:%23|#)([0-9a-fA-F]{3,6})'/);
+      const nums = path ? (path[1].match(/-?\d+(?:\.\d+)?/g) || []).map(Number) : [];
+      if (nums.length >= 6) {
+        g.fillStyle = '#' + (fill ? fill[1] : '000'); g.beginPath();
+        for (let i = 0; i + 1 < nums.length; i += 2) {
+          const x = nums[i] / 100 * S, y = nums[i + 1] / 100 * S;
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.closePath(); g.fill();
+      }
+      break;
+    }
+  }
+  return c;
+}
+
+// La misma regla que el resto del sitio (apellidoDe en js/clubes.js): respeta los compuestos
+// ("Matías Giménez Rojas" → Giménez Rojas, que antes salía "Rojas").
+function apellido(n) { return apellidoDe(n) || n || ''; }
+// Refuerzos genéricos y creados: el nombre lo escribe el hincha (se le puede poner o cambiar). Los del
+// plantel y los refuerzos de otro club tienen nombre real, solo se les cambia el número.
+const conNombre = j => j.origen === 'generico' || j.origen === 'creado';
+// Nombre en la ficha: del plantel o de otro club, el apellido; si lo escribió el hincha, tal cual
+// (pedido de Fede: "Rodrigo Fernández" quedaba "Fernández").
+const nombreFicha = j => conNombre(j) ? (j.name || '') : apellido(j.name);
+
+// ---------- Estado ----------
+function desdePlantel(arr) {
+  return arr.map(p => ({
+    key: 'p' + p.fid, fid: p.fid, num: String(p.num || ''), name: p.name,
+    pos: zonaDe(p, SLUG), club: SLUG, origen: 'plantel', estado: 'cancha',
+  }));
+}
+// Firma del contenido: render() guarda en cada repintado, pero la hora del cambio (ST.t) y la subida a la
+// cuenta solo se mueven si cambió algo de verdad.
+const firma = s => JSON.stringify({ j: s.jugadores, x: s.xi || [] });
+let FIRMA = null;
+function guardar() {
+  if (!ST) return;
+  const f = firma(ST);
+  if (f !== FIRMA) { FIRMA = f; ST.t = Date.now(); nubeAgendar(); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function cargarGuardado() {
+  try { return normalizar(JSON.parse(localStorage.getItem(LS_KEY) || 'null')); } catch (e) { return null; }
+}
+// Un estado guardado (de este navegador o de la cuenta) pasado a la versión actual.
+function normalizar(s) {
+  try {
+    if (s && Array.isArray(s.jugadores)) {
+      s.jugadores.forEach(j => {                       // "Extremos" (una sola zona) se separó en izq./der.
+        if (j.pos === 'EXT') j.pos = ZONA_FM[(PUESTOS[j.club] || {})[String(j.fid)]] === 'EXD' ? 'EXD' : 'EXI';
+        if (!ZONAS[j.pos]) j.pos = 'INT';
+        // v3: los volantes por afuera (LM/RM de FotMob) pasan de Extremo a Volante ext.
+        if (!s.v3 && j.origen !== 'creado' && j.origen !== 'generico') {
+          const fm = (PUESTOS[j.club] || {})[String(j.fid)];
+          if (fm === 'LM' && j.pos === 'EXI') j.pos = 'VEI';
+          if (fm === 'RM' && j.pos === 'EXD') j.pos = 'VED';
+        }
+      });
+      // v4: el puesto detallado sigue la línea del plantel y las correcciones a mano. Se
+      // recalcula solo el de los que seguían en su zona automática: los que movió el hincha
+      // quedan donde los puso.
+      if (!s.v4) {
+        const porFid = new Map(PLANTEL_ACTUAL.map(p => [String(p.fid), p]));
+        s.jugadores.forEach(j => {
+          const p = j.origen === 'plantel' && j.club === SLUG && porFid.get(String(j.fid));
+          if (!p) return;
+          const antes = ZONA_FM[(PUESTOS[SLUG] || {})[String(j.fid)]] || ZONA_LINEA[p.position] || 'INT';
+          if (j.pos === antes) j.pos = zonaDe(p, SLUG);
+        });
+      }
+      s.v3 = s.v4 = true;
+      s.xi = (Array.isArray(s.xi) ? s.xi : []).filter(e => e && e.key && ZONAS[e.zona]
+        && (e.auto || (Number.isFinite(e.x) && Number.isFinite(e.y))));
+      if (!Number.isFinite(s.t)) delete s.t;
+      return s;
+    }
+  } catch (e) {}
+  return null;
+}
+const enCancha = () => ST.jugadores.filter(j => j.estado === 'cancha');
+const ordenNum = (a, b) => (a.origen === 'plantel' ? 0 : 1) - (b.origen === 'plantel' ? 0 : 1)
+  || (parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999) || a.name.localeCompare(b.name);
+
+// ---------- Render ----------
+function chipEl(j, imagen) {
+  const d = document.createElement('div');
+  d.className = 'chip' + (j.origen !== 'plantel' ? ' nuevo' : '');
+  d.dataset.key = j.key;
+  const k = document.createElement('div'); k.className = 'kit';
+  k.appendChild(kitCanvas(SLUG, 40));          // todos con la camiseta del club: es SU plantel
+  const n = document.createElement('span'); n.textContent = j.num || ''; n.style.textShadow = NUM_OUTLINE;
+  k.appendChild(n); d.appendChild(k);
+  if (j.origen === 'refuerzo' && j.club && j.club !== SLUG && CLUBES_CONFIG[j.club]) {   // de dónde viene
+    const o = document.createElement('img'); o.className = 'origen'; o.src = `escudos/${j.club}.png`; o.alt = '';
+    o.title = 'Viene de ' + CLUBES_CONFIG[j.club].nombreCorto; d.appendChild(o);
+  }
+  if (!imagen && j.estado === 'cancha') {
+    const x = document.createElement('button'); x.className = 'xbtn'; x.textContent = '✕'; x.title = 'Sacar del plantel';
+    x.addEventListener('pointerdown', e => e.stopPropagation());
+    x.addEventListener('click', e => { e.stopPropagation(); quitar(j.key); });
+    d.appendChild(x);
+  }
+  const a = document.createElement('div'); a.className = 'ap' + (conNombre(j) ? ' completo' : ''); a.textContent = nombreFicha(j); d.appendChild(a);
+  d.title = j.name;
+  return d;
+}
+
+// Tamaño de las fichas: uno solo por FILA de zonas (laterales y centrales iguales), el más grande con
+// el que ninguna zona pasa de 2 filas de jugadores (pedido de Fede). Si ni el más chico alcanza, el que
+// menos filas deja.
+const MAX_FILAS = 2;
+const TAMANOS = [
+  { cw: 60, kw: 40, nf: 19, fs: 12.5 },
+  { cw: 54, kw: 36, nf: 17, fs: 11.5 },
+  { cw: 48, kw: 32, nf: 15, fs: 10.5 },
+  { cw: 44, kw: 30, nf: 14, fs: 10 },
+  { cw: 40, kw: 27, nf: 13, fs: 9.5 },
+  { cw: 36, kw: 25, nf: 12, fs: 9 },
+];
+function ajustarTamanos(raiz) {
+  raiz.querySelectorAll('.fila-z').forEach(fila => {
+    const zonas = [...fila.querySelectorAll('.zona')].map(z => ({
+      z, n: z.querySelectorAll('.chip').length,
+      W: (z.querySelector('.chips') || z).clientWidth || (z.clientWidth - 4),
+    })).filter(x => x.n && x.W);
+    if (!zonas.length) return;
+    const filas = t => Math.max(...zonas.map(x => Math.ceil(x.n / Math.max(1, Math.floor((x.W + 2) / (t.cw + 2))))));
+    let mejor = TAMANOS.find(t => filas(t) <= MAX_FILAS);
+    if (!mejor) { mejor = TAMANOS[0]; TAMANOS.forEach(t => { if (filas(t) < filas(mejor)) mejor = t; }); }
+    zonas.forEach(({ z }) => {
+      z.style.setProperty('--cw', mejor.cw + 'px'); z.style.setProperty('--kw', mejor.kw + 'px');
+      z.style.setProperty('--nf', mejor.nf + 'px'); z.style.setProperty('--fs', mejor.fs + 'px');
+    });
+  });
+}
+
+function pintarCancha(cancha, imagen) {
+  cancha.innerHTML = '';
+  const jug = enCancha();
+  LINEAS.forEach(L => {
+    const div = document.createElement('div');
+    div.className = 'linea ' + L.cls;
+    const nLinea = jug.filter(j => lineaDe(j.pos) === L.k).length;
+    div.innerHTML = `<div class="rot">${L.nombre.toUpperCase()} · ${nLinea}</div>`;
+    L.filas.forEach(fila => {
+      const f = document.createElement('div'); f.className = 'fila-z';
+      // sola = zona que ocupa su renglón (o una columna del medio): vacía, se pliega
+      const zonaEl = (zk, sola) => {
+        const Z = ZONAS[zk];
+        const lista = jug.filter(j => j.pos === zk).sort(ordenNum);
+        if (imagen && !lista.length && sola) return null;                  // en la imagen no van zonas vacías
+        const z = document.createElement('div');
+        z.className = 'zona ' + (Z.cls || '') + (!lista.length && sola ? ' colapsada' : '');
+        z.dataset.pos = zk;
+        if (L.filas.length > 1 || fila.length > 1) {                     // una línea de una sola zona ya tiene su rótulo
+          const zl = document.createElement('div'); zl.className = 'zl';
+          zl.textContent = Z.nombre + (lista.length ? ' · ' + lista.length : sola ? ' · arrastrá un jugador acá' : '');
+          z.appendChild(zl);
+        } else z.style.paddingTop = '8px';
+        const chips = document.createElement('div'); chips.className = 'chips';
+        if (!lista.length && !imagen && !sola) chips.innerHTML = '<div class="vacia">Arrastrá acá</div>';
+        lista.forEach(j => chips.appendChild(chipEl(j, imagen)));
+        z.appendChild(chips);
+        return z;
+      };
+      fila.forEach(item => {
+        if (Array.isArray(item)) {
+          const col = document.createElement('div'); col.className = 'col-z';
+          item.forEach(zk => { const z = zonaEl(zk, true); if (z) col.appendChild(z); });
+          f.appendChild(col);
+        } else {
+          const z = zonaEl(item, fila.length === 1);
+          if (z) f.appendChild(z);
+        }
+      });
+      if (f.children.length) div.appendChild(f);
+    });
+    cancha.appendChild(div);
+  });
+  return jug;
+}
+
+function render() {
+  const jug = pintarCancha(document.getElementById('cancha'), false);
+  ajustarTamanos(document.getElementById('cancha'));
+  const des = ST.jugadores.filter(j => j.estado === 'descartado').sort(ordenNum);
+  const dc = document.getElementById('descarte-chips');
+  dc.innerHTML = '';
+  des.forEach(j => dc.appendChild(chipEl(j)));
+  document.getElementById('descarte-txt').textContent = des.length
+    ? `${des.length} · tocá uno (o arrastralo a la cancha) para devolverlo` : 'Los que saques con la ✕ quedan acá';
+  const cnt = k => jug.filter(j => lineaDe(j.pos) === k).length;
+  const nuevos = jug.filter(j => j.origen !== 'plantel').length;
+  document.getElementById('resumen').innerHTML =
+    `<div class="tot">${jug.length} JUGADORES<small>${nuevos ? nuevos + (nuevos === 1 ? ' refuerzo' : ' refuerzos') : 'plantel ' + TEMPORADA}</small></div>`
+    + ['ARQ', 'DEF', 'MED', 'DEL'].map(k => `<span class="lin">${k} <b>${cnt(k)}</b></span>`).join('');
+  pintarEquipo();
+  guardar();
+}
+
+// ---------- Ficha genérica de refuerzo (paleta): se arrastra a cualquier zona ----------
+const GENERICO = '__generico__';
+function pintarPaleta() {
+  const pal = document.getElementById('paleta');
+  if (pal.querySelector('.chip')) return;
+  const ch = chipEl({ key: GENERICO, num: '+', name: 'Refuerzo', club: null, origen: 'generico', estado: 'paleta' }, true);
+  ch.title = 'Arrastrá la ficha a la zona donde la quieras';
+  pal.insertBefore(ch, pal.firstChild);
+}
+
+// ---------- Arrastrar (mouse: al mover; touch: mantener apretado, así el dedo sigue scrolleando) ----------
+let drag = null;
+const ghost = document.getElementById('ghost');
+function zonaEn(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const zo = el.closest('.zona'); if (zo) return { tipo: 'pos', pos: zo.dataset.pos, el: zo };
+  const des = el.closest('#descarte'); if (des) return { tipo: 'descarte', el: des };
+  return null;
+}
+function marcar(z) {
+  document.querySelectorAll('.zona.drop, #descarte.drop').forEach(e => e.classList.remove('drop'));
+  if (z) z.el.classList.add('drop');
+}
+function empezarDrag(st) {
+  drag = st; drag.activo = true;
+  st.el.classList.add('dragging'); document.body.classList.add('arrastrando');
+  ghost.innerHTML = ''; ghost.appendChild(st.el.cloneNode(true)); ghost.style.display = 'block';
+  moverGhost(st.x, st.y);
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+}
+function moverGhost(x, y) { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; marcar(zonaEn(x, y)); }
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.chip'); if (!el || !el.dataset.key || e.button > 0) return;
+  if (el.closest('#vista-equipo')) return;                                // esas las maneja el 11
+  const st = { el, key: el.dataset.key, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, activo: false, touch: e.pointerType !== 'mouse' };
+  drag = st;
+  if (st.touch) st.timer = setTimeout(() => { if (drag === st) empezarDrag(st); }, 260);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  const lejos = Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 8;
+  if (!drag.activo) {
+    if (drag.touch) { if (lejos) { clearTimeout(drag.timer); drag = null; } return; }   // el dedo scrollea
+    if (lejos) empezarDrag(drag); else return;
+  }
+  moverGhost(drag.x, drag.y);
+});
+document.addEventListener('touchmove', e => { if (drag && drag.activo) e.preventDefault(); }, { passive: false });
+function terminar(e, cancelado) {
+  if (!drag) return;
+  const st = drag; drag = null; clearTimeout(st.timer);
+  if (st.key === GENERICO) {                                              // ficha de la paleta
+    if (st.activo) { st.el.classList.remove('dragging'); document.body.classList.remove('arrastrando'); ghost.style.display = 'none'; marcar(null); }
+    const z = st.activo && !cancelado ? zonaEn(st.x, st.y) : null;
+    if (z && z.tipo === 'pos') {
+      const nj = { key: 'g' + Date.now(), fid: null, num: '', name: 'Refuerzo', pos: z.pos, club: null, origen: 'generico', estado: 'cancha' };
+      ST.jugadores.push(nj);
+      render(); abrirNumero(nj, true);          // recién soltado: nombre y número (se puede dejar en blanco)
+    } else if (!st.activo && !cancelado) toast('Arrastrá la ficha a la zona donde la quieras');
+    return;
+  }
+  if (!st.activo) {                                                       // fue un toque
+    const j = ST.jugadores.find(x => x.key === st.key);
+    if (!cancelado && j && j.estado === 'descartado') { j.estado = 'cancha'; render(); toast(`${apellido(j.name)} vuelve al plantel`); }
+    else if (!cancelado && j && j.estado === 'cancha') abrirNumero(j);          // tocar = cambiarle el número
+    return;
+  }
+  st.el.classList.remove('dragging'); document.body.classList.remove('arrastrando'); ghost.style.display = 'none'; marcar(null);
+  if (cancelado) return;
+  const z = zonaEn(st.x, st.y); const j = ST.jugadores.find(x => x.key === st.key);
+  if (!z || !j) return;
+  if (z.tipo === 'pos') { j.pos = z.pos; j.estado = 'cancha'; }
+  else descartar(j);
+  render();
+}
+document.addEventListener('pointerup', e => terminar(e, false));
+document.addEventListener('pointercancel', e => terminar(e, true));
+document.addEventListener('contextmenu', e => { if (e.target.closest('.chip')) e.preventDefault(); });
+
+// ---------- Acciones sobre un jugador ----------
+function descartar(j) {
+  if (j.origen === 'plantel') j.estado = 'descartado';
+  else ST.jugadores = ST.jugadores.filter(x => x.key !== j.key);    // un refuerzo o creado se quita del todo
+}
+function quitar(key) {
+  const j = ST.jugadores.find(x => x.key === key); if (!j) return;
+  descartar(j); render();
+  toast(j.origen === 'plantel' ? `${apellido(j.name)} pasa a descartados` : `${nombreFicha(j)} sale del plantel`);
+}
+function cerrarHoja() { document.querySelectorAll('.velo').forEach(v => v.classList.remove('on')); }
+document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) cerrarHoja(); }));
+
+// ---------- Buscador (los 30 planteles, a demanda) ----------
+let cargandoTodos = null;
+function cargarTodos() {
+  if (!cargandoTodos) cargandoTodos = Promise.all(Object.keys(CLUBES_CONFIG).map(s =>
+    fetch(`data/planteles/${s}.json`).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { TODOS[s] = Array.isArray(a) ? a : []; })));
+  return cargandoTodos;
+}
+function clubesQueCoinciden(q) {
+  const out = new Set();
+  Object.entries(CLUBES_CONFIG).forEach(([s, c]) => {
+    if ([c.nombre, c.nombreCorto, s].some(n => norm(n).includes(q))) out.add(s);
+  });
+  Object.entries(typeof URL_ALIAS !== 'undefined' ? URL_ALIAS : {}).forEach(([a, s]) => { if (norm(a) === q) out.add(s); });
+  return [...out];
+}
+async function buscar() {
+  const raw = document.getElementById('q').value.trim();
+  const q = norm(raw);
+  const box = document.getElementById('resultados');
+  if (q.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  await cargarTodos();
+  if (norm(document.getElementById('q').value.trim()) !== q) return;      // ya escribió otra cosa
+  const yaEsta = new Set(ST.jugadores.filter(j => j.fid).map(j => j.fid));
+  const res = [];
+  const clubes = clubesQueCoinciden(q);
+  Object.entries(TODOS).forEach(([s, arr]) => {
+    arr.forEach(p => {
+      const porNombre = norm(p.name).split(/\s+/).some(t => t.startsWith(q)) || norm(p.name).includes(q);
+      if (porNombre || clubes.includes(s)) res.push({ p, s, porNombre });
+    });
+  });
+  res.sort((a, b) => (b.porNombre - a.porNombre) || (a.s === SLUG ? -1 : 0) || a.p.name.localeCompare(b.p.name));
+  const lista = res.slice(0, 40);
+  box.innerHTML = '';
+  lista.forEach(({ p, s, porNombre }) => {
+    const propio = s === SLUG;
+    const jPropio = propio ? ST.jugadores.find(j => j.fid === p.fid) : null;
+    const row = document.createElement('div'); row.className = 'res';
+    const kit = document.createElement('div'); kit.className = 'chip'; kit.style.width = 'auto'; kit.style.cursor = 'default';
+    const k = document.createElement('div'); k.className = 'kit'; k.style.width = k.style.height = '34px';
+    k.appendChild(kitCanvas(s, 34));
+    const n = document.createElement('span'); n.textContent = p.num || ''; n.style.textShadow = NUM_OUTLINE; n.style.fontSize = '16px'; k.appendChild(n);
+    kit.appendChild(k); row.appendChild(kit);
+    const nm = document.createElement('div'); nm.className = 'nm';
+    nm.innerHTML = `<div>${esc(p.name)}</div><span><img src="escudos/${s}.png" alt="">${esc(CLUBES_CONFIG[s].nombreCorto)} · <span class="pos-tag">${ZONAS[zonaDe(p, s)].corto}</span></span>`;
+    row.appendChild(nm);
+    const b = document.createElement('button');
+    if (propio && jPropio) {
+      b.textContent = jPropio.estado === 'descartado' ? 'VOLVER' : 'YA ESTÁ';
+      b.disabled = jPropio.estado !== 'descartado';
+      b.onclick = () => { jPropio.estado = 'cancha'; render(); trasSumar(porNombre); toast(`${apellido(p.name)} vuelve al plantel`); };
+    } else if (yaEsta.has(p.fid)) {
+      b.textContent = 'YA ESTÁ'; b.disabled = true;
+    } else {
+      b.textContent = '+ SUMAR';
+      b.onclick = () => {
+        ST.jugadores.push({ key: 'r' + p.fid, fid: p.fid, num: String(p.num || ''), name: p.name,
+          pos: zonaDe(p, s), club: s, origen: 'refuerzo', estado: 'cancha' });
+        render(); trasSumar(porNombre); toast(`${apellido(p.name)} se suma desde ${CLUBES_CONFIG[s].nombreCorto}`);
+      };
+    }
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+  if (!lista.length) {
+    const v = document.createElement('div'); v.className = 'res';
+    v.innerHTML = `<div class="vacio">Ningún jugador de la liga se llama «${esc(raw)}».</div>`;
+    box.appendChild(v);
+  }
+  const cr = document.createElement('div'); cr.className = 'res crear';
+  cr.innerHTML = `<div class="plus">+</div><div class="nm"><div>Crear «${esc(raw)}»</div><span>Para sumar a alguien de afuera de la liga</span></div>`;
+  const cb = document.createElement('button'); cb.textContent = 'CREAR'; cb.onclick = () => abrirCrear(raw);
+  cr.appendChild(cb); box.appendChild(cr);
+  box.style.display = 'block';
+}
+let tBuscar;
+document.getElementById('q').addEventListener('input', () => { clearTimeout(tBuscar); tBuscar = setTimeout(buscar, 180); });
+function limpiarBusqueda() {
+  clearTimeout(tBuscar);
+  const q = document.getElementById('q'); q.value = ''; q.blur();          // blur: en el celular baja el teclado
+  const box = document.getElementById('resultados'); box.style.display = 'none'; box.innerHTML = '';
+}
+// Sumaste al que buscabas por nombre: la búsqueda ya cumplió y se borra (pedido de Fede). Si salió de
+// buscar un club ("river"), la lista queda (con "YA ESTÁ") para seguir sumando de ese club.
+function trasSumar(porNombre) { if (porNombre) limpiarBusqueda(); else buscar(); }
+
+// ---------- Crear jugador ----------
+let crPos = 'DC';
+function abrirCrear(nombre) {
+  document.getElementById('cr-nombre').value = nombre || '';
+  document.getElementById('cr-num').value = '';
+  crPos = 'DC'; pintarCrPos();
+  document.getElementById('velo-crear').classList.add('on');
+  setTimeout(() => document.getElementById(nombre ? 'cr-num' : 'cr-nombre').focus(), 50);
+}
+function pintarCrPos() {
+  const pz = document.getElementById('cr-puestos'); pz.innerHTML = '';
+  // Solo los puestos genéricos (pedido de Fede): después se lo arrastra a la zona que quiera.
+  [['ARQ', 'Arquero'], ['CEN', 'Defensor'], ['INT', 'Volante'], ['DC', 'Delantero']].forEach(([k, txt]) => {
+    const b = document.createElement('button'); b.textContent = txt; if (k === crPos) b.classList.add('on');
+    b.onclick = () => { crPos = k; pintarCrPos(); }; pz.appendChild(b);
+  });
+}
+document.getElementById('cr-cancel').onclick = cerrarHoja;
+document.getElementById('cr-ok').onclick = () => {
+  const name = document.getElementById('cr-nombre').value.trim().replace(/\s+/g, ' ')
+    .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const num = document.getElementById('cr-num').value.replace(/\D/g, '').slice(0, 2);
+  if (!name) { document.getElementById('cr-nombre').focus(); return; }
+  ST.jugadores.push({ key: 'c' + Date.now(), fid: null, num, name, pos: crPos, club: null, origen: 'creado', estado: 'cancha' });
+  cerrarHoja(); render(); limpiarBusqueda();
+  toast(`${name} se suma al plantel`);
+};
+
+// ---------- Números: de a uno (tocar una ficha) o todos juntos ----------
+const limpiarNum = v => String(v || '').replace(/\D/g, '').slice(0, 2);
+let nuJ = null;
+function abrirNumero(j, nuevo) {
+  nuJ = j;
+  const editaNombre = conNombre(j);
+  document.getElementById('nu-tit').textContent = nuevo ? 'NUEVO REFUERZO' : editaNombre ? 'EDITAR JUGADOR' : 'CAMBIAR NÚMERO';
+  document.getElementById('nu-sub').textContent = nuevo ? `En ${ZONAS[j.pos].corto.toLowerCase()} · ponele nombre y número`
+    : editaNombre ? 'Nombre y número' : j.name;
+  document.getElementById('nu-nombre-box').style.display = editaNombre ? '' : 'none';
+  const nom = document.getElementById('nu-nombre');
+  nom.value = editaNombre && !(j.origen === 'generico' && j.name === 'Refuerzo') ? j.name : '';
+  const inp = document.getElementById('nu-num'); inp.value = j.num || '';
+  document.getElementById('nu-aviso').textContent = '';
+  document.getElementById('velo-num').classList.add('on');
+  setTimeout(() => { const f = editaNombre && !nom.value ? nom : inp; f.focus(); f.select(); }, 50);
+}
+// Número ocupado: al guardar, los dos intercambian (pedido de Fede: antes quedaban repetidos). El otro
+// se queda con el número que tenía este, o sin número si este no tenía.
+const duenoNum = (v, j) => (v && enCancha().find(x => x !== j && x.num === v)) || null;
+function avisoNum() {
+  const v = limpiarNum(document.getElementById('nu-num').value), viejo = nuJ.num || '';
+  const otro = duenoNum(v, nuJ);
+  document.getElementById('nu-aviso').textContent = !otro ? ''
+    : v === viejo ? `Ojo: el ${v} también lo tiene ${otro.name}`      // ya venían repetidos
+    : `El ${v} lo tiene ${otro.name}: al guardar, ${nombreFicha(otro)} ${viejo ? 'pasa al ' + viejo : 'queda sin número'}`;
+}
+document.getElementById('nu-num').addEventListener('input', avisoNum);
+document.getElementById('nu-num').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-ok').click(); });
+document.getElementById('nu-cancel').onclick = cerrarHoja;
+document.getElementById('nu-nombre').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('nu-num').focus(); });
+document.getElementById('nu-ok').onclick = () => {
+  if (!nuJ) return;
+  if (conNombre(nuJ)) {
+    const nom = document.getElementById('nu-nombre').value.trim().replace(/\s+/g, ' ')
+      .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+    nuJ.name = nom || 'Refuerzo';
+  }
+  const viejo = nuJ.num || '', nuevo = limpiarNum(document.getElementById('nu-num').value);
+  const otro = nuevo !== viejo ? duenoNum(nuevo, nuJ) : null;
+  nuJ.num = nuevo;
+  if (otro) otro.num = viejo;
+  cerrarHoja(); render();
+  toast(otro ? `${nombreFicha(nuJ)} · ${nuevo}  ⇄  ${nombreFicha(otro)} · ${viejo || 'sin número'}`
+    : nuJ.num ? `${nombreFicha(nuJ)} · ${nuJ.num}` : `${nombreFicha(nuJ)} queda sin número`);
+};
+const ORDEN_LINEAS = ['ARQ', 'DEF', 'MED', 'DEL'];
+const ORDEN_ZONAS = ['ARQ', 'LD', 'CEN', 'LI', 'VC', 'INT', 'VED', 'VEI', 'ENG', 'EXD', 'DC', 'EXI'];
+function abrirNumeros() {
+  const lista = document.getElementById('ns-lista'); lista.innerHTML = '';
+  const jug = enCancha().slice().sort((a, b) => ORDEN_ZONAS.indexOf(a.pos) - ORDEN_ZONAS.indexOf(b.pos) || ordenNum(a, b));
+  document.getElementById('ns-n').textContent = jug.length;
+  ORDEN_LINEAS.forEach(L => {
+    const js = jug.filter(j => lineaDe(j.pos) === L); if (!js.length) return;
+    const h = document.createElement('h5'); h.textContent = { ARQ: 'ARQUEROS', DEF: 'DEFENSORES', MED: 'MEDIOCAMPISTAS', DEL: 'DELANTEROS' }[L]; lista.appendChild(h);
+    js.forEach(j => {
+      const f = document.createElement('div'); f.className = 'fn';
+      f.innerHTML = `<span>${esc(j.name)}</span><input inputmode="numeric" maxlength="2" placeholder="—" value="${esc(j.num || '')}">`;
+      f.querySelector('input').dataset.key = j.key;
+      lista.appendChild(f);
+    });
+  });
+  marcarRepetidos();
+  document.getElementById('velo-nums').classList.add('on');
+}
+function marcarRepetidos() {
+  const ins = [...document.querySelectorAll('#ns-lista input')];
+  const cuenta = {};
+  ins.forEach(i => { const v = limpiarNum(i.value); if (v) cuenta[v] = (cuenta[v] || 0) + 1; });
+  ins.forEach(i => i.classList.toggle('rep', (cuenta[limpiarNum(i.value)] || 0) > 1));
+}
+document.getElementById('ns-lista').addEventListener('input', marcarRepetidos);
+document.getElementById('ns-auto').onclick = () => {
+  // 1 a N siguiendo el orden de la lista (arqueros primero, después defensa, medio y ataque)
+  document.querySelectorAll('#ns-lista input').forEach((i, n) => { i.value = String(n + 1); });
+  marcarRepetidos();
+};
+document.getElementById('ns-borrar').onclick = () => { document.querySelectorAll('#ns-lista input').forEach(i => { i.value = ''; }); marcarRepetidos(); };
+document.getElementById('ns-cancel').onclick = cerrarHoja;
+document.getElementById('ns-ok').onclick = () => {
+  document.querySelectorAll('#ns-lista input').forEach(i => {
+    const j = ST.jugadores.find(x => x.key === i.dataset.key); if (j) j.num = limpiarNum(i.value);
+  });
+  cerrarHoja(); render(); toast('Números actualizados');
+};
+document.getElementById('btn-numeros').onclick = abrirNumeros;
+
+// ---------- Reiniciar ----------
+document.getElementById('btn-reiniciar').onclick = () => {
+  if (!confirm('¿Volver al plantel actual? Se pierden los cambios (también tu 11' + (NUBE.user ? ', y en tu cuenta' : '') + ').')) return;
+  ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] }; render(); toast('Plantel reiniciado');
+};
+
+// ---------- Descargar imagen: Cancha o Lista, dibujadas a mano en un <canvas> ----------
+// (antes era una "foto" de la página con html2canvas: escuditos deformes, zonas vacías ocupando
+// lugar y fichas de tamaños distintos). 1080 de ancho, alto según el contenido.
+const IMG_CACHE = {};
+function cargarImg(src) {
+  return IMG_CACHE[src] || (IMG_CACHE[src] = new Promise(r => {
+    const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src;
+  }));
+}
+async function prepararImagen() {
+  try {
+    await Promise.all(['400 40px "Bebas Neue"', '600 22px "Barlow Condensed"', '400 22px "Barlow Condensed"'].map(f => document.fonts.load(f)));
+  } catch (e) {}
+  const origenes = [...new Set(enCancha().filter(j => j.origen === 'refuerzo' && j.club && j.club !== SLUG).map(j => j.club))];
+  const [escudo, logo] = await Promise.all([cargarImg(`escudos/${SLUG}.png`), cargarImg('logo-header.png')]);
+  const esc = {};
+  await Promise.all(origenes.map(async s => { esc[s] = await cargarImg(`escudos/${s}.png`); }));
+  return { escudo, logo, esc };
+}
+function rrect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function textoCorto(g, t, max) {
+  if (g.measureText(t).width <= max) return t;
+  while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1);
+  return t + '…';
+}
+function containImg(g, im, cx, cy, s) {
+  if (!im) return;
+  const k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
+  g.drawImage(im, cx - w / 2, cy - h / 2, w, h);
+}
+// Renglones del nombre debajo de la ficha: uno si entra; un nombre escrito por el hincha que no entra
+// ("Rodrigo Fernández") va en dos, cortado entre palabras donde quedan más parejos.
+const FS_NOMBRE = 0.33, INTERLINEA = 0.36;            // × K (tamaño de la ficha)
+function lineasFicha(g, j, K, cw) {
+  g.save(); g.font = `600 ${Math.round(K * FS_NOMBRE)}px "Barlow Condensed"`;
+  const t = nombreFicha(j), max = cw - 6, w = t.split(' ');
+  let out = [textoCorto(g, t, max)];
+  if (conNombre(j) && w.length > 1 && g.measureText(t).width > max) {
+    let mejor = null;
+    for (let i = 1; i < w.length; i++) {
+      const a = w.slice(0, i).join(' '), b = w.slice(i).join(' ');
+      const m = Math.max(g.measureText(a).width, g.measureText(b).width);
+      if (!mejor || m < mejor.m) mejor = { a, b, m };
+    }
+    out = [textoCorto(g, mejor.a, max), textoCorto(g, mejor.b, max)];
+  }
+  g.restore();
+  return out;
+}
+// Ficha: camiseta del club con el número, borde dorado si es refuerzo/creado, escudito de origen
+// arriba a la derecha y el apellido abajo. (cx, top) = centro horizontal y borde de arriba.
+function dibujarFicha(g, j, cx, top, K, cw, rec, sub) {
+  const r = K / 2, cy = top + r;
+  g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+  g.drawImage(kitCanvas(SLUG, K), cx - r, top, K, K); g.restore();
+  g.lineWidth = Math.max(3, K * 0.05); g.strokeStyle = j.origen !== 'plantel' ? '#f5c518' : 'rgba(255,255,255,0.95)';
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  if (j.num) {
+    g.font = `400 ${Math.round(K * 0.5)}px "Bebas Neue"`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = Math.max(4, K * 0.07); g.strokeStyle = 'rgba(0,0,0,0.65)';
+    g.strokeText(j.num, cx, cy + K * 0.03); g.fillStyle = '#fff'; g.fillText(j.num, cx, cy + K * 0.03);
+  }
+  const im = j.origen === 'refuerzo' && j.club !== SLUG ? rec.esc[j.club] : null;
+  if (im) {
+    const er = K * 0.21, ex = cx + r * 0.78, ey = top + er * 0.55;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, er, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.25)'; g.stroke();
+    containImg(g, im, ex, ey, er * 1.55);
+  }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const lineas = lineasFicha(g, j, K, cw), extra = (lineas.length - 1) * K * INTERLINEA;
+  g.font = `600 ${Math.round(K * FS_NOMBRE)}px "Barlow Condensed"`; g.fillStyle = '#fff';
+  g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 4; g.shadowOffsetY = 1;
+  lineas.forEach((t, i) => g.fillText(t, cx, top + K + K * 0.38 + i * K * INTERLINEA));
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  if (sub) {
+    g.font = `400 ${Math.round(K * 0.24)}px "Barlow Condensed"`; g.fillStyle = 'rgba(255,255,255,0.5)';
+    g.fillText(textoCorto(g, sub, cw - 6), cx, top + K + K * 0.68 + extra);
+  }
+}
+function dibujarCabecera(g, W, rec, sub, titulo) {
+  g.fillStyle = '#0b0f1c'; g.fillRect(0, 0, W, 9999);
+  containImg(g, rec.escudo, 36 + 44, 40 + 44, 88);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+  g.font = '400 64px "Bebas Neue"'; g.fillText(titulo || `MI PLANTEL ${TEMPORADA}`, 142, 92);
+  g.font = '400 27px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.62)'; g.fillText(sub, 144, 126);
+  if (rec.logo) { const h = 54, w = rec.logo.width * h / rec.logo.height; g.drawImage(rec.logo, W - 36 - w, 56, w, h); }
+}
+// Lista: por puesto, primero el del medio y después los de los costados.
+const ORDEN_LISTA = ['ARQ', 'CEN', 'LD', 'LI', 'VC', 'INT', 'ENG', 'VED', 'VEI', 'DC', 'EXD', 'EXI'];
+const ordenZona = (a, b) => ORDEN_LISTA.indexOf(a.pos) - ORDEN_LISTA.indexOf(b.pos) || ordenNum(a, b);
+
+// Cancha (cuarta versión, 2026-11-29): cancha grande con jugadores más chicos, cada grupo en SU
+// lugar de la cancha (como una formación): costados contra las bandas, el resto por el centro,
+// a la altura de su puesto. Si dos grupos se pisan, el de abajo se corre hacia el propio arco.
+// Se elige la ficha más grande (con tope, para que la cancha "respire") con la que todo entra.
+const GRUPOS_CANCHA = [
+  { zonas: ['DC'],  et: 'CENTRODELANTEROS',   x: 0.50, y: 0.08, max: 4 },
+  { zonas: ['EXI'], et: 'EXT. IZQ.',          x: 0.15, y: 0.14, max: 2 },
+  { zonas: ['EXD'], et: 'EXT. DER.',          x: 0.85, y: 0.14, max: 2 },
+  { zonas: ['ENG'], et: 'ENGANCHE',           x: 0.50, y: 0.26, max: 3 },
+  { zonas: ['VEI'], et: 'VOL. EXT. IZQ.',     x: 0.15, y: 0.35, max: 2 },
+  { zonas: ['VED'], et: 'VOL. EXT. DER.',     x: 0.85, y: 0.35, max: 2 },
+  { zonas: ['INT'], et: 'INTERNOS',           x: 0.50, y: 0.37, max: 4 },
+  { zonas: ['VC'],  et: 'VOLANTES CENTRALES', x: 0.50, y: 0.51, max: 4 },
+  { zonas: ['LI'],  et: 'LAT. IZQ.',          x: 0.15, y: 0.66, max: 2 },
+  { zonas: ['CEN'], et: 'CENTRALES',          x: 0.50, y: 0.68, max: 4 },
+  { zonas: ['LD'],  et: 'LAT. DER.',          x: 0.85, y: 0.66, max: 2 },
+  { zonas: ['ARQ'], et: 'ARQUEROS',           x: 0.50, y: 0.89, max: 4 },
+];
+
+// Césped con las líneas reglamentarias (lo usan la imagen del plantel y la del 11).
+function dibujarCesped(g, x0, pitchTop, pw, pH) {
+  g.save(); rrect(g, x0, pitchTop, pw, pH, 14); g.clip();
+  for (let y = pitchTop, i = 0; y < pitchTop + pH; y += 64, i++) { g.fillStyle = i % 2 ? '#2a7236' : '#2e7c3b'; g.fillRect(x0, y, pw, 64); }
+  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 3;
+  const mx = x0 + pw / 2, my = pitchTop + pH / 2;
+  g.beginPath(); g.moveTo(x0, my); g.lineTo(x0 + pw, my); g.stroke();
+  g.beginPath(); g.arc(mx, my, pw * 0.135, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(mx, my, 5, 0, Math.PI * 2); g.fill();
+  const area = (y, abajo) => {
+    const aw = pw * 0.59, ad = pH * 0.157, gw = pw * 0.27, gd = pH * 0.052, s = abajo ? -1 : 1;
+    g.strokeRect(mx - aw / 2, abajo ? y - ad : y, aw, ad);
+    g.strokeRect(mx - gw / 2, abajo ? y - gd : y, gw, gd);
+    g.beginPath(); g.arc(mx, y + s * pH * 0.105, pw * 0.135, abajo ? Math.PI * 1.2 : Math.PI * 0.2, abajo ? Math.PI * 1.8 : Math.PI * 0.8); g.stroke();
+  };
+  area(pitchTop, false); area(pitchTop + pH, true);
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3; rrect(g, x0, pitchTop, pw, pH, 14); g.stroke();
+}
+
+function imagenCancha(rec) {
+  const W = 1080, H0 = 1350, M = 30, HEAD = 160, LBL = 24, GV = 14, GH = 14;
+  const jug = enCancha();
+  const x0 = M, pw = W - 2 * M, pitchTop = HEAD;
+  const de = gr => gr.zonas.flatMap(zk => jug.filter(j => j.pos === zk).sort(ordenNum));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H0;
+  const g = cv.getContext('2d');
+  g.font = '600 15px "Barlow Condensed"';
+  const etq = (gr, n) => `${gr.et} · ${n}`;
+  const ubicar = (s, pH) => {
+    const CW = s, K = Math.round(s * 0.6);
+    const puestos = [];
+    let fondo = 0;
+    GRUPOS_CANCHA.map(gr => ({ ...gr, js: de(gr) })).filter(gr => gr.js.length)
+      .sort((a, b) => a.y - b.y).forEach(gr => {
+        const renglones = Math.max(...gr.js.map(j => lineasFicha(g, j, K, CW).length));
+        const CH = Math.round(K * (1.6 + (renglones - 1) * INTERLINEA)) + 2;
+        const c = Math.min(gr.js.length, gr.max), filas = Math.ceil(gr.js.length / c);
+        const w = Math.max(c * CW, g.measureText(etq(gr, gr.js.length)).width + 20), h = LBL + filas * CH;
+        const cx = Math.max(x0 + 12 + w / 2, Math.min(x0 + pw - 12 - w / 2, x0 + gr.x * pw));
+        let top = Math.max(pitchTop + 14, pitchTop + gr.y * pH - (LBL + CH) / 2);   // alineado por la primera fila: si tiene más, crece hacia abajo
+        puestos.forEach(p => { if (cx - w / 2 < p.cx + p.w / 2 + GH && cx + w / 2 > p.cx - p.w / 2 - GH) top = Math.max(top, p.top + p.h + GV); });
+        puestos.push({ ...gr, c, filas, w, h, cx, top, CH });
+        fondo = Math.max(fondo, top + h);
+      });
+    return { CW, K, puestos, fondo };
+  };
+  const pH0 = H0 - pitchTop - 30;
+  let lay = null;
+  for (let s = 92; s >= 56; s -= 2) { const l = ubicar(s, pH0); if (l.fondo <= pitchTop + pH0 - 12) { lay = l; break; } }
+  let pH = pH0;
+  if (!lay) {                                                   // ni con la ficha mínima: la cancha se alarga
+    lay = ubicar(56, pH0);
+    pH = lay.fondo - pitchTop + 12;
+    cv.height = pitchTop + pH + 30;
+  }
+  const { CW, K, puestos } = lay;
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
+  dibujarCesped(g, x0, pitchTop, pw, pH);
+  // grupos
+  puestos.forEach(p => {
+    const t = etq(p, p.js.length);
+    g.font = '600 15px "Barlow Condensed"'; const tw = g.measureText(t).width + 18;
+    g.fillStyle = 'rgba(0,0,0,0.38)'; rrect(g, p.cx - tw / 2, p.top, tw, 21, 10.5); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.9)'; g.textAlign = 'center'; g.fillText(t, p.cx, p.top + 15);
+    p.js.forEach((j, n) => {
+      const fila = Math.floor(n / p.c), enFila = Math.min(p.c, p.js.length - fila * p.c), col = n % p.c;
+      dibujarFicha(g, j, p.cx + (col - (enFila - 1) / 2) * CW, p.top + LBL + fila * p.CH + 2, K, CW, rec);
+    });
+  });
+  return cv;
+}
+
+function imagenLista(rec) {
+  const W = 1080, M = 36, PAD = 20, K = 72, CW = 120, CH = 136;
+  const jug = enCancha();
+  const cv = document.createElement('canvas'); cv.width = W;
+  const g = cv.getContext('2d');
+  const grupos = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']]
+    .map(([k, nom]) => ({ nom, js: jug.filter(j => lineaDe(j.pos) === k).sort(ordenZona) })).filter(gr => gr.js.length)
+    .map(gr => ({ ...gr, ch: CH + Math.round((Math.max(...gr.js.map(j => lineasFicha(g, j, K, CW).length)) - 1) * K * INTERLINEA) }));
+  const boxW = W - 2 * M, porFila = Math.floor((boxW - 2 * PAD) / CW);
+  const altoBox = gr => 64 + Math.ceil(gr.js.length / porFila) * gr.ch + 12;
+  const HEAD = 170, H = HEAD + grupos.reduce((a, gr) => a + altoBox(gr) + 18, 0) + 18;
+  cv.height = H;
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${jug.length} jugadores`);
+  let y = HEAD;
+  grupos.forEach(gr => {
+    const h = altoBox(gr);
+    g.fillStyle = 'rgba(255,255,255,0.035)'; rrect(g, M, y, boxW, h, 18); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1.5; g.stroke();
+    g.textAlign = 'left'; g.font = '400 34px "Bebas Neue"'; g.fillStyle = '#e8edf7';
+    g.fillText(gr.nom, M + PAD, y + 46);
+    const tw = g.measureText(gr.nom).width;
+    g.font = '400 26px "Barlow Condensed"'; g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillText(`· ${gr.js.length}`, M + PAD + tw + 10, y + 45);
+    const ancho = porFila * CW, xi = M + (boxW - ancho) / 2;
+    gr.js.forEach((j, n) => {
+      const col = n % porFila, fila = Math.floor(n / porFila);
+      dibujarFicha(g, j, xi + col * CW + CW / 2, y + 64 + fila * gr.ch, K, CW, rec, ZONAS[j.pos].nombre);
+    });
+    y += h + 18;
+  });
+  return cv;
+}
+
+async function descargar(tipo) {
+  cerrarHoja();
+  const btn = document.getElementById(tipo === 'equipo' ? 'xi-descargar' : 'btn-descargar');
+  btn.disabled = true; const txt = btn.textContent; btn.textContent = 'GENERANDO…';
+  try {
+    const rec = await prepararImagen();
+    const cv = tipo === 'lista' ? imagenLista(rec) : tipo === 'equipo' ? imagenEquipo(rec) : imagenCancha(rec);
+    const a = document.createElement('a');
+    a.download = `mi-plantel-${SLUG}-${TEMPORADA}-${tipo}.png`;
+    a.href = cv.toDataURL('image/png'); a.click();
+  } catch (e) { console.error(e); toast('No se pudo generar la imagen'); }
+  btn.textContent = txt;
+  if (tipo === 'equipo') pintarEquipo(); else btn.disabled = false;     // el del 11 se habilita solo con 11
+}
+document.getElementById('btn-descargar').onclick = () => document.getElementById('velo-desc').classList.add('on');
+document.getElementById('dl-cancha').onclick = () => descargar('cancha');
+document.getElementById('dl-lista').onclick = () => descargar('lista');
+document.getElementById('dl-cancel').onclick = cerrarHoja;
+
+// ---------- Tu 11: el equipo con el plantel que armó el hincha ----------
+// ST.xi = [{ key, zona, auto, x, y }] (x, y en % de la cancha, se ataca hacia arriba). Tocar a uno del
+// banco lo pone en el lugar de su puesto (auto: los de un mismo puesto se reparten parejos); arrastrarlo
+// fija su lugar. Si sale del plantel (✕ o reiniciar), sale también del 11.
+const XI_MAX = 11;
+const XI_LUGAR = {
+  DC: [50, 16], EXI: [19, 22], EXD: [81, 22],
+  ENG: [50, 33], VEI: [16, 45], INT: [50, 46], VED: [84, 45], VC: [50, 61],
+  LI: [16, 70], CEN: [50, 74], LD: [84, 70], ARQ: [50, 90],
+};
+const XI_LINEAS = [['ARQ', 'ARQUEROS'], ['DEF', 'DEFENSORES'], ['MED', 'MEDIOCAMPISTAS'], ['DEL', 'DELANTEROS']];
+let VISTA = 'plantel';
+
+function xiLista() {
+  const vivos = new Map(enCancha().map(j => [j.key, j]));
+  ST.xi = (ST.xi || []).filter(e => vivos.has(e.key)).slice(0, XI_MAX);
+  return ST.xi.map(e => ({ e, j: vivos.get(e.key) }));
+}
+const xiChoca = (a, b) => Math.abs(a.x - b.x) < 11 && Math.abs(a.y - b.y) < 9;
+// Reparte parejo a los que están en su lugar automático de un puesto; si alguno cae encima de uno que
+// el hincha ya acomodó a mano, se corre por la misma línea.
+function xiAcomodar(zona) {
+  const [bx, by] = XI_LUGAR[zona] || [50, 50];
+  const todos = xiLista().map(x => x.e);
+  const grupo = todos.filter(e => e.auto && e.zona === zona);
+  const fijos = todos.filter(e => !e.auto);
+  const n = grupo.length, lado = (ZONAS[zona] || {}).cls === 'lado', paso = n >= 3 ? 20 : 22;
+  grupo.forEach((e, i) => {
+    const d = i - (n - 1) / 2;
+    e.x = lado ? bx : bx + d * paso;
+    e.y = lado ? by + d * 11 : by;
+    for (const dx of [0, 12, -12, 24, -24, 36, -36]) {
+      const c = { x: Math.max(8, Math.min(92, e.x + dx)), y: e.y };
+      if (!fijos.some(f => xiChoca(f, c))) { e.x = c.x; break; }
+    }
+  });
+}
+function xiPoner(j, x, y) {
+  if (ST.xi.some(e => e.key === j.key)) return;
+  if (xiLista().length >= XI_MAX) { toast('Ya tenés 11 en la cancha'); return; }
+  const auto = x == null;
+  ST.xi.push(auto ? { key: j.key, zona: j.pos, auto } : { key: j.key, zona: j.pos, auto, x, y });
+  if (auto) xiAcomodar(j.pos);
+  render();
+}
+function xiSacar(key) {
+  const e = ST.xi.find(x => x.key === key); if (!e) return;
+  ST.xi = ST.xi.filter(x => x !== e);
+  if (e.auto) xiAcomodar(e.zona);
+  render();
+}
+
+function pintarEquipo() {
+  if (!ST) return;
+  const lista = xiLista(), n = lista.length;
+  const capa = document.getElementById('xi-jug'); capa.innerHTML = '';
+  lista.forEach(({ e, j }) => {
+    const d = chipEl(j, true);
+    d.style.left = e.x + '%'; d.style.top = e.y + '%';
+    const x = document.createElement('button'); x.className = 'xbtn'; x.textContent = '✕'; x.title = 'Al banco';
+    x.addEventListener('pointerdown', ev => ev.stopPropagation());
+    x.addEventListener('click', ev => { ev.stopPropagation(); xiSacar(j.key); });
+    d.appendChild(x);
+    capa.appendChild(d);
+  });
+  const enXI = new Set(lista.map(x => x.e.key));
+  const banco = enCancha().filter(j => !enXI.has(j.key));
+  const cont = document.getElementById('xi-banco-lineas'); cont.innerHTML = '';
+  XI_LINEAS.forEach(([k, nom]) => {
+    const js = banco.filter(j => lineaDe(j.pos) === k).sort(ordenZona);
+    if (!js.length) return;
+    const box = document.createElement('div'); box.className = 'xi-linea';
+    box.innerHTML = `<h5>${nom} · ${js.length}</h5>`;
+    const ch = document.createElement('div'); ch.className = 'chips';
+    js.forEach(j => { const c = chipEl(j, true); c.title = `${j.name} · ${ZONAS[j.pos].corto}`; ch.appendChild(c); });
+    box.appendChild(ch); cont.appendChild(box);
+  });
+  if (!banco.length) cont.innerHTML = '<div class="xi-vacio">No queda nadie en el banco: sumá jugadores en tu plantel.</div>';
+  document.getElementById('xi-banco-txt').textContent = banco.length
+    ? `${banco.length} · tocá uno para ponerlo en la cancha` : '';
+  document.getElementById('xi-n').textContent = n;
+  document.getElementById('xi-falta').textContent = n === XI_MAX ? '¡Equipo completo!' : `Te ${XI_MAX - n === 1 ? 'falta 1' : 'faltan ' + (XI_MAX - n)}`;
+  document.getElementById('vista-n').textContent = n ? `${n}/11` : '';
+  const dl = document.getElementById('xi-descargar');
+  if (dl.textContent !== 'GENERANDO…') dl.disabled = n !== XI_MAX;
+}
+
+function verVista(v) {
+  VISTA = v === 'equipo' ? 'equipo' : 'plantel';
+  document.getElementById('vista-plantel').hidden = VISTA !== 'plantel';
+  document.getElementById('vista-equipo').hidden = VISTA !== 'equipo';
+  document.querySelectorAll('#vistas button').forEach(b => b.classList.toggle('on', b.dataset.v === VISTA));
+  document.getElementById('club-tit').textContent = VISTA === 'equipo' ? 'ARMÁ TU 11' : 'ARMÁ TU PLANTEL';
+  history.replaceState(null, '', location.pathname + location.search + (VISTA === 'equipo' ? '#mi11' : ''));
+  if (ST) render();                       // las fichas del plantel se miden recién cuando se ven
+  nubePintar();
+  if (VISTA === 'equipo') limpiarBusqueda();
+}
+document.querySelectorAll('#vistas button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v !== VISTA) { verVista(b.dataset.v); window.scrollTo(0, 0); } }));
+document.getElementById('btn-ir-equipo').onclick = () => { verVista('equipo'); window.scrollTo(0, 0); };
+document.getElementById('xi-volver').onclick = () => { verVista('plantel'); window.scrollTo(0, 0); };
+document.getElementById('xi-limpiar').onclick = () => {
+  if (!ST.xi.length) return;
+  ST.xi = []; render(); toast('Todos al banco');
+};
+document.getElementById('xi-descargar').onclick = () => descargar('equipo');
+
+// Arrastrar en el 11: las fichas de la cancha se mueven al toque (no scrollean); las del banco, como en
+// el plantel (mouse: al mover; touch: mantener apretado, así el dedo sigue scrolleando el banco).
+let dXI = null;
+const xiCancha = document.getElementById('xi-cancha'), xiBanco = document.getElementById('xi-banco');
+const sobre = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+function xiMarcar(x, y) {
+  xiCancha.classList.toggle('drop', !!dXI && !dXI.enCancha && sobre(xiCancha, x, y));
+  xiBanco.classList.toggle('drop', !!dXI && dXI.enCancha && sobre(xiBanco, x, y));
+}
+function xiEmpezar(st) {
+  st.activo = true;
+  if (st.enCancha) st.el.classList.add('moviendo');
+  else {
+    st.el.classList.add('dragging');
+    ghost.innerHTML = ''; ghost.appendChild(st.el.cloneNode(true)); ghost.style.display = 'block';
+    ghost.style.left = st.x + 'px'; ghost.style.top = st.y + 'px';
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+  }
+}
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('#vista-equipo .chip'); if (!el || !el.dataset.key || e.button > 0) return;
+  const st = { el, key: el.dataset.key, enCancha: !!el.closest('#xi-jug'), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
+    activo: false, touch: e.pointerType !== 'mouse' };
+  dXI = st;
+  if (st.touch && !st.enCancha) st.timer = setTimeout(() => { if (dXI === st) xiEmpezar(st); }, 260);
+});
+document.addEventListener('pointermove', e => {
+  const st = dXI; if (!st) return;
+  st.x = e.clientX; st.y = e.clientY;
+  const lejos = Math.hypot(st.x - st.x0, st.y - st.y0) > 6;
+  if (!st.activo) {
+    if (!lejos) return;
+    if (st.touch && !st.enCancha) { clearTimeout(st.timer); dXI = null; return; }   // el dedo scrollea el banco
+    xiEmpezar(st);
+  }
+  if (st.enCancha) {
+    const r = xiCancha.getBoundingClientRect();
+    st.el.style.left = Math.max(4, Math.min(96, (st.x - r.left) / r.width * 100)) + '%';
+    st.el.style.top = Math.max(4, Math.min(96, (st.y - r.top) / r.height * 100)) + '%';
+  } else { ghost.style.left = st.x + 'px'; ghost.style.top = st.y + 'px'; }
+  xiMarcar(st.x, st.y);
+});
+document.addEventListener('touchmove', e => { if (dXI && dXI.activo) e.preventDefault(); }, { passive: false });
+function xiTerminar(cancelado) {
+  const st = dXI; if (!st) return;
+  dXI = null; clearTimeout(st.timer);
+  xiCancha.classList.remove('drop'); xiBanco.classList.remove('drop');
+  ghost.style.display = 'none'; st.el.classList.remove('dragging', 'moviendo');
+  const j = ST.jugadores.find(x => x.key === st.key);
+  if (!j) return;
+  if (!st.activo) {                                                       // fue un toque
+    if (!cancelado && !st.enCancha) xiPoner(j);
+    return;
+  }
+  if (cancelado) { render(); return; }
+  if (st.enCancha) {
+    if (sobre(xiBanco, st.x, st.y)) { xiSacar(j.key); return; }
+    const e = ST.xi.find(x => x.key === j.key); if (!e) return;
+    // El hincha acomodó a mano: los de ese puesto quedan donde están (si no, al mover a uno de dos
+    // centrales el otro saltaría al medio).
+    ST.xi.forEach(x => { if (x.auto && x.zona === e.zona) x.auto = false; });
+    e.x = parseFloat(st.el.style.left); e.y = parseFloat(st.el.style.top); e.auto = false;
+    render();
+  } else if (sobre(xiCancha, st.x, st.y)) {
+    const r = xiCancha.getBoundingClientRect();
+    xiPoner(j, Math.max(4, Math.min(96, (st.x - r.left) / r.width * 100)), Math.max(4, Math.min(96, (st.y - r.top) / r.height * 100)));
+  }
+}
+document.addEventListener('pointerup', () => xiTerminar(false));
+document.addEventListener('pointercancel', () => xiTerminar(true));
+
+// Imagen del 11: cancha entera con cada uno donde lo dejó el hincha.
+function imagenEquipo(rec) {
+  const W = 1080, M = 30, HEAD = 160, K = 96, CW = 170;
+  const lista = xiLista();
+  const pw = W - 2 * M, pH = Math.round(pw / 0.82), top = HEAD;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = top + pH + 30;
+  const g = cv.getContext('2d');
+  const nuevos = lista.filter(({ j }) => j.origen !== 'plantel').length;
+  dibujarCabecera(g, W, rec, `${CLUB.nombre} · ${nuevos ? nuevos + (nuevos === 1 ? ' refuerzo' : ' refuerzos') + ' en el 11' : 'con mi plantel'}`,
+    `MI EQUIPO ${TEMPORADA}`);
+  dibujarCesped(g, M, top, pw, pH);
+  lista.slice().sort((a, b) => a.e.y - b.e.y).forEach(({ e, j }) => {
+    const cx = Math.max(M + CW / 2, Math.min(M + pw - CW / 2, M + e.x / 100 * pw));
+    const cy = top + e.y / 100 * pH;
+    dibujarFicha(g, j, cx, Math.max(top + 8, Math.min(top + pH - K * 1.6, cy - K * 0.7)), K, CW, rec);
+  });
+  return cv;
+}
+
+// ---------- Guardado en la cuenta (login opcional, js/cuenta.js) ----------
+// Sin sesión, el plantel vive solo en este navegador. Con sesión, cada cambio se sube a la cuenta
+// (planteles_usuario, uno por club) al ratito, sin botón de guardar. Al entrar (o al iniciar sesión con
+// la página abierta) se trae el de la cuenta y gana el más nuevo de los dos (ST.t).
+const NUBE = { user: null, listo: false, timer: null, subiendo: false, pendiente: false, estado: '', fallo: '' };
+const cuenta = () => window.TA_CUENTA;
+const plantelDefault = () => ({ jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] });
+function nubePintar() {
+  const el = document.getElementById('nube');
+  const volver = encodeURIComponent(`plantel.html?c=${SLUG}` + (VISTA === 'equipo' ? '#mi11' : ''));
+  const e = NUBE.estado;
+  el.className = 'nube' + (e === 'ok' ? ' ok' : e === 'error' ? ' mal' : '');
+  el.innerHTML = !e ? ''
+    : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para tenerlo en tu cuenta y verlo desde cualquier lado.</span>`
+    : e === 'cargando' ? '<span class="ico">☁️</span><span>Buscando tu plantel en la cuenta…</span>'
+    : e === 'guardando' ? '<span class="ico">☁️</span><span>Guardando en tu cuenta…</span>'
+    : e === 'ok' ? '<span class="ico">☁️</span><span>Guardado en tu cuenta. Lo ves igual desde cualquier dispositivo.</span>'
+    : '<span class="ico">⚠️</span><span>No se pudo ' + (NUBE.fallo === 'traer' ? 'leer tu cuenta' : 'guardar en tu cuenta')
+      + ': queda en este dispositivo. <button type="button" id="nube-reintentar">Reintentar</button></span>';
+  const r = document.getElementById('nube-reintentar');
+  if (r) r.onclick = () => (NUBE.fallo === 'traer' ? nubeTraer() : nubeSubir());
+}
+function nubeAgendar() {
+  if (!NUBE.user || !NUBE.listo) return;        // sin sesión, o todavía no se leyó la cuenta (no pisarla)
+  clearTimeout(NUBE.timer);
+  NUBE.estado = 'guardando'; nubePintar();
+  NUBE.timer = setTimeout(nubeSubir, 1200);
+}
+async function nubeSubir() {
+  clearTimeout(NUBE.timer); NUBE.timer = null;
+  if (!NUBE.user || !NUBE.listo) return;
+  if (NUBE.subiendo) { NUBE.pendiente = true; return; }
+  NUBE.subiendo = true; NUBE.estado = 'guardando'; nubePintar();
+  let error = null;
+  try {
+    ({ error } = await cuenta().client.from('planteles_usuario').upsert(
+      { user_id: NUBE.user.id, club: SLUG, datos: ST, actualizado_at: new Date().toISOString() }, { onConflict: 'user_id,club' }));
+  } catch (e) { error = e; }
+  NUBE.subiendo = false;
+  if (NUBE.pendiente) { NUBE.pendiente = false; return nubeSubir(); }
+  if (error) console.warn('plantel en la cuenta:', error.message || error);
+  NUBE.estado = error ? 'error' : 'ok'; NUBE.fallo = error ? 'subir' : ''; nubePintar();
+}
+async function nubeTraer() {
+  if (!NUBE.user) return;
+  NUBE.listo = false; NUBE.estado = 'cargando'; nubePintar();
+  let data = null, error = null;
+  try {
+    ({ data, error } = await cuenta().client.from('planteles_usuario').select('datos')
+      .eq('user_id', NUBE.user.id).eq('club', SLUG).maybeSingle());
+  } catch (e) { error = e; }
+  if (error) { console.warn('plantel en la cuenta:', error.message || error); NUBE.estado = 'error'; NUBE.fallo = 'traer'; nubePintar(); return; }
+  NUBE.listo = true;
+  const remoto = data && normalizar(data.datos);
+  if (remoto && (remoto.t || 0) >= (ST.t || 0)) {             // el de la cuenta es el más nuevo
+    if (firma(remoto) !== firma(ST)) {
+      ST = remoto; FIRMA = firma(ST); render();
+      toast('Trajimos el plantel que tenías guardado en tu cuenta');
+    }
+    NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar();
+  } else if (remoto || firma(ST) !== firma(plantelDefault())) {
+    nubeSubir();                                               // el de este dispositivo es más nuevo (o la cuenta no tiene)
+  } else { NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar(); }   // nada que guardar todavía
+}
+async function nubeIniciar() {
+  const C = cuenta();
+  if (!C) { NUBE.estado = ''; nubePintar(); return; }       // sin js/cuenta.js (master): sin aviso de cuenta
+  NUBE.estado = 'local'; nubePintar();
+  await Promise.race([C.listo, new Promise(r => setTimeout(r, 8000))]);
+  if (!C.client) return;
+  const cambio = async () => {
+    const u = C.user || null;
+    if ((u && u.id) === (NUBE.user && NUBE.user.id)) return;
+    NUBE.user = u; NUBE.listo = false; clearTimeout(NUBE.timer);
+    if (!u) { NUBE.estado = 'local'; nubePintar(); return; }
+    await nubeTraer();
+  };
+  C.onCambio(cambio);
+  await cambio();
+}
+// Si cierra la pestaña o pasa a otra app con un cambio sin subir, se sube ya.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && NUBE.timer) nubeSubir(); });
+
+function toast(t) {
+  const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2200);
+}
+
+let tResize;
+window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTimeout(() => ajustarTamanos(document.getElementById('cancha')), 150); });
+
+// Sin club (plantel.html a secas o un ?c= que no existe): los 30 escudos para elegir.
+function elegirClub() {
+  ['vistas', 'nube', 'vista-plantel', 'vista-equipo'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = true; });
+  document.getElementById('club-sub').textContent = `Elegí tu club · temporada ${TEMPORADA}`;
+  const slugs = Object.keys(CLUBES_CONFIG).sort((a, b) => CLUBES_CONFIG[a].nombreCorto.localeCompare(CLUBES_CONFIG[b].nombreCorto, 'es'));
+  const box = document.createElement('div'); box.id = 'elegir';
+  box.innerHTML = '<p>¿De qué club querés armar el plantel?</p><div class="clubes">'
+    + slugs.map(s => `<a href="plantel.html?c=${s}"><img src="escudos/${s}.png" alt="" onerror="this.style.visibility='hidden'">${esc(CLUBES_CONFIG[s].nombreCorto)}</a>`).join('')
+    + '</div>';
+  document.querySelector('.club-bar').after(box);
+}
+
+// ---------- Inicio ----------
+(async function init() {
+  if (!CLUB) { elegirClub(); return; }
+  const cc = (window.CLUB_COLORS || {})[SLUG];
+  document.documentElement.style.setProperty('--club-color', (cc && cc.primary) || CLUB.color || '#e53935');
+  document.getElementById('club-sub').textContent = `${CLUB.nombre} · temporada ${TEMPORADA}`;
+  document.getElementById('club-escudo').src = `escudos/${SLUG}.png`;
+  document.getElementById('volver').href = `club.html?c=${SLUG}`;
+  document.title = `Armá tu plantel · ${CLUB.nombreCorto} — TribunApp`;
+  try { PUESTOS = await (await fetch('data/planteles_puestos.json')).json(); } catch (e) { PUESTOS = {}; }
+  try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
+  try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
+  ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] };
+  FIRMA = firma(ST);
+  document.body.classList.add('mostrar-vacias');          // el Enganche vacío se ve 5 s y se pliega
+  pintarPaleta();
+  if (location.hash === '#mi11') verVista('equipo'); else render();
+  setTimeout(() => document.body.classList.remove('mostrar-vacias'), 5000);
+  nubeIniciar();
+})();
+</script>
+</body>
+</html>

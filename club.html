@@ -202,6 +202,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 @media (min-width: 980px) {
   #home-app  { max-width: 920px; }
   .club-grid { max-width: 920px; grid-template-columns: 1fr 1fr; gap: 14px; }
+  /* Con 5 secciones (Armá tu plantel) la que queda sola abajo va centrada, del mismo tamaño */
+  .club-grid > .club-tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
 }
 .club-tile {
   position: relative; cursor: pointer; overflow: hidden;
@@ -244,6 +246,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tile-puntajes     .club-tile-photo { background-image: url('fotos/secciones/puntajes.jpg'); }
 .tile-estadisticas .club-tile-photo { background-image: url('fotos/secciones/estadisticas.jpg'); }
 .tile-tribunapp    .club-tile-photo { background-image: url('fotos/secciones/est-tribunapp.jpg'); }
+.tile-plantel      .club-tile-photo { background-image: url('fotos/secciones/formacion.jpg'); filter: hue-rotate(150deg) saturate(1.1); }
+/* Armá tu plantel (plantel.html): lo agrega ubicarTilePlantel() solo en la liga, no en copa */
+.tile-plantel .tile-nuevo { position: absolute; top: 12px; right: 12px; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px; color: #111; background: #f5c518; border-radius: 6px; padding: 2px 8px; }
 .club-tile-title {
   font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1.8px;
   color: #fff; line-height: 1.05;
@@ -971,7 +976,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   <div class="ch-prox" id="ch-prox" hidden></div>
   <div class="ch-forma" id="ch-forma" hidden></div>
 
-  <!-- MENÚ PRINCIPAL — 4 SECCIONES -->
+  <!-- MENÚ PRINCIPAL — 4 SECCIONES (+ Armá tu plantel en la liga, ubicarTilePlantel) -->
   <div class="club-grid">
     <div class="club-tile tile-formacion" onclick="openSection('formation')">
       <div class="club-tile-photo"></div>
@@ -1333,6 +1338,7 @@ let SCORES_FORMACION = '';
 // después se cierran y se abre la formación
 // de la fecha siguiente. Se calcula client-side en applyGating() (no hay archivo de estado).
 let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
+let _ventanaUltimo = false;   // ventana de puntajes del último partido, haya ficha o no (sin ?testpuntajes ni demo): ubicarTilePlantel()
 // Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, la formación de esa
 // copa queda cerrada y el home del club muestra al campeón. Los puntajes de la FINAL siguen la
 // ventana normal (PUNTAJES_VENTANA_H desde el kickoff) y después se cierran también.
@@ -4484,6 +4490,7 @@ async function resolveMatchContext() {
       refreshMatchTags();
       updateTilesGating();
       updateCounter();
+      ubicarTilePlantel(!!proximo || _ventanaUltimo);
       return;
     }
     // Copa: mismo esquema que la liga — formación para el próximo partido y
@@ -4508,7 +4515,30 @@ async function resolveMatchContext() {
     refreshMatchTags();
     updateCopaTiles();
     updateCounter();
-  } catch(e) {}
+  } catch(e) { ubicarTilePlantel(true); }   // sin contexto: el plantel igual aparece, al final
+}
+
+// Armá tu plantel (plantel.html), solo en la liga (en copa no). Va segundo, donde estaba
+// "Poné tu puntaje", salvo en los clubes que siguen compitiendo (próximo partido o puntajes del
+// último todavía abiertos): ahí mandan la formación y los puntajes y el plantel va al final.
+// Lo decide el contexto del partido, así que al terminar la ventana de la final sube solo.
+function ubicarTilePlantel(compitiendo) {
+  if (COPA || !CLUB) return;
+  const grid = document.querySelector('.club-grid');
+  if (!grid) return;
+  let t = document.getElementById('tile-plantel');
+  if (!t) {
+    t = document.createElement('div');
+    t.className = 'club-tile tile-plantel'; t.id = 'tile-plantel';
+    t.onclick = () => { location.href = 'plantel.html?c=' + encodeURIComponent(CLUB_SLUG); };
+    t.innerHTML = '<div class="club-tile-photo"></div><div class="tile-nuevo">NUEVO</div>'
+      + '<div class="club-tile-body"><div class="club-tile-title">ARMÁ TU PLANTEL</div>'
+      + '<div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>'
+      + '<div class="club-tile-desc">El plantel que querés para el año que viene, y tu 11</div></div>';
+  }
+  const form = grid.querySelector('.tile-formacion');
+  if (compitiendo || !form) grid.appendChild(t);
+  else form.after(t);
 }
 // Deep-link ?s=puntajes (desde "Puntuar jugadores" en fixture.html): abre la
 // sección de puntajes recién cuando el contexto está resuelto (gate + plantel).
@@ -4706,7 +4736,8 @@ function applyGating() {
   const dentroVentana = SCORES_FT ? (Date.now() - SCORES_FT.getTime()) < PUNTAJES_VENTANA_H * 3600 * 1000 : false;
   const hasta = scoresMatchId && PUNTAJES_HASTA[scoresMatchId];
   const extendido = !!hasta && Date.now() < Date.parse(hasta);
-  PUNTAJES_OPEN = override || (hasData && (dentroVentana || extendido));
+  _ventanaUltimo = dentroVentana || extendido;
+  PUNTAJES_OPEN = override || (hasData && _ventanaUltimo);
   FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
   if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
   if (COPA_FIN && !_copaFinOverride()) FORMACION_OPEN = false;   // puntajes: ventana normal (la final se puntúa)
