@@ -504,13 +504,9 @@ function kitCanvas(slug, size) {
   return c;
 }
 
-function apellido(n) {
-  const p = (n || '').trim().split(/\s+/);
-  if (p.length <= 1) return n || '';
-  const parts = ['de', 'del', 'la', 'van', 'da', 'dos', 'di'];
-  if (p.length >= 3 && parts.includes(p[p.length - 2].toLowerCase())) return p.slice(-2).join(' ');
-  return p[p.length - 1];
-}
+// La misma regla que el resto del sitio (apellidoDe en js/clubes.js): respeta los compuestos
+// ("Matías Giménez Rojas" → Giménez Rojas, que antes salía "Rojas").
+function apellido(n) { return apellidoDe(n) || n || ''; }
 // Refuerzos genéricos y creados: el nombre lo escribe el hincha (se le puede poner o cambiar). Los del
 // plantel y los refuerzos de otro club tienen nombre real, solo se les cambia el número.
 const conNombre = j => j.origen === 'generico' || j.origen === 'creado';
