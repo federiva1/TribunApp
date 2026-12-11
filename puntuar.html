@@ -457,7 +457,7 @@ const _LINEAS_CANCHA = '<div class="stripe" style="left:0%"></div><div class="st
   + '<div class="pl" style="left:21%;right:21%;bottom:0;height:18%;border-bottom:none"></div>'
   + '<div class="pl" style="left:33%;right:33%;top:0;height:9%;border-top:none"></div>'
   + '<div class="pl" style="left:33%;right:33%;bottom:0;height:9%;border-bottom:none"></div>';
-const apellido = n => { const t = String(n || '').trim().split(/\s+/); return t[t.length - 1] || ''; };
+const apellido = apellidoDe;   // js/clubes.js: respeta los apellidos compuestos
 
 // Tamaño de la ficha (igual que el CSS de .mp-chip): el kit se dibuja a ese tamaño, no se estira.
 const CHIP_PX = matchMedia('(min-width: 700px)').matches ? 32 : 23;

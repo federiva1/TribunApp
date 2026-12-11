@@ -1678,34 +1678,11 @@ function _shChip(p, size) {
   return cell;
 }
 
-// Nombres de pila frecuentes: resuelven la ambigüedad de los nombres de tres
-// palabras. Si la del medio es un nombre de pila, el apellido es solo el último
-// ("Juan Manuel Villalba" → Villalba); si no lo es, se asume apellido compuesto
-// ("Jerónimo Gómez Mattar" → Gómez Mattar). Cortar un compuesto por la mitad
-// cambia a quién nombra, así que conviene errar hacia conservarlo entero.
-const _PILA = new Set(('agustin alan alejandro alexis andres angel antonio ariel augusto bautista '
-  + 'benjamin braian brian bruno carlos cesar cristian daniel dario david diego eduardo emanuel '
-  + 'emiliano emilio enzo ezequiel fabian facundo federico felipe fernando francisco franco gabriel '
-  + 'geronimo gonzalo gaston guillermo gustavo hernan horacio hugo ignacio ivan javier jeremias '
-  + 'joaquin jorge jose juan julian julio kevin lautaro leandro leonardo lucas luciano luis manuel '
-  + 'marcelo marcos mariano mario martin mateo matias mauricio mauro maximiliano miguel nahuel '
-  + 'nazareno nicolas octavio omar oscar pablo patricio pedro rafael ramiro raul ricardo roberto '
-  + 'rodrigo rodolfo ruben salvador santiago sebastian sergio silvio simon thiago tobias tomas '
-  + 'valentin victor walter maria jesus cruz').split(' '));
-const _PART = new Set(['di', 'de', 'del', 'da', 'dal', 'la', 'le', 'los', 'san', 'santa',
-                       'van', 'von', 'der', 'den', 'ter', 'mac', 'mc', 'do', 'dos']);
-const _sinTilde = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-function _shApellido(name) {
-  const t = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (t.length <= 1) return t[0] || '';
-  if (t.length === 2) return t[1];
-  // Las partículas se arrastran hacia atrás ("Thiago De Martini" → De Martini).
-  let i = t.length - 1;
-  while (i > 1 && _PART.has(_sinTilde(t[i - 1]))) i--;
-  if (i < t.length - 1) return t.slice(i).join(' ');
-  return _PILA.has(_sinTilde(t[t.length - 2])) ? t[t.length - 1] : t.slice(-2).join(' ');
-}
+// Apellido para mostrar: apellidoDe() de js/clubes.js, compartido con las otras páginas.
+// Con tres palabras, si la del medio es un nombre de pila el apellido es el último
+// ("Juan Manuel Villalba" → Villalba); si no, se asume compuesto ("Jerónimo Gómez Mattar"
+// → Gómez Mattar): cortar un compuesto por la mitad cambia a quién nombra.
+const _shApellido = apellidoDe;
 
 // Coordenadas de la cancha en apaisado. La cancha de "armá tu formación" es
 // vertical con el ataque hacia arriba: se rota 90° (x' = 100 - y, y' = x) para
@@ -2277,7 +2254,6 @@ function renderGrid() {
     grid.appendChild(box); cajas[k] = g;
   });
   const cajaDe = p => cajas[p.position] || cajas[''] || grid;
-  const apellidoBanco = n => { const t = (n || '').trim().split(/\s+/); return t.length > 1 ? t.slice(1).join(' ') : n; };
   squad.forEach(p => {
     const used = onPitch.find(x => _pKey(x) === _pKey(p));
     const isInjured = INJURED.includes(p.num);
@@ -2286,7 +2262,7 @@ function renderGrid() {
     const chip = document.createElement('div');
     chip.className = 'player-chip' + (used ? ' used' : '') + (blocked ? ' injured' : '');
     chip.appendChild(kitChip(CLUB_SLUG, p.num, 36));
-    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = apellidoBanco(p.name); chip.appendChild(nm);
+    const nm = document.createElement('span'); nm.className = 'chip-name'; nm.textContent = apellidoDe(p.name); chip.appendChild(nm);
     chip.title = p.name;
     if (isInjured) { const b = document.createElement('div'); b.className = 'injury-badge'; b.textContent = '✚'; b.style.color = '#fff'; b.style.fontWeight = '700'; chip.appendChild(b); }
     if (isSuspended) { const b = document.createElement('div'); b.className = 'injury-badge'; b.style.background = '#f9a825'; b.textContent = '🟨'; chip.appendChild(b); }
@@ -3967,7 +3943,7 @@ function _statsRenderPlayerChips(cont, rows) {
     const chip = document.createElement('div'); chip.className = 'stats-pchip' + (on ? '' : ' off');
     chip.appendChild(kitChip(CLUB_SLUG, r.num || '', 22));
     const nm = document.createElement('span'); nm.className = 'pchip-name';
-    nm.textContent = r.nombre.split(' ').filter(Boolean).slice(-1)[0] || r.nombre;
+    nm.textContent = apellidoDe(r.nombre) || r.nombre;
     chip.appendChild(nm);
     chip.onclick = () => {
       const s = new Set(eq.hiddenPlayers);
@@ -4452,7 +4428,7 @@ async function renderFichaClub() {
     const caja = document.getElementById('ch-caja');
     if (!pl.length || !caja) return;
     const grupos = [['keepers', 'ARQUEROS'], ['defenders', 'DEFENSORES'], ['midfielders', 'MEDIOCAMPISTAS'], ['attackers', 'DELANTEROS']];
-    const apellido = n => { const p = (n || '').trim().split(/\s+/); return p.length > 1 ? p.slice(1).join(' ') : n; };
+    const apellido = apellidoDe;
     const numOrd = j => (j.num === '' || j.num == null) ? 999 : Number(j.num);
     caja.innerHTML = `<h2>PLANTEL<small>${pl.length} jugadores</small></h2>`;
     grupos.forEach(([k, lbl]) => {
