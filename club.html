@@ -247,7 +247,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tile-estadisticas .club-tile-photo { background-image: url('fotos/secciones/estadisticas.jpg'); }
 .tile-tribunapp    .club-tile-photo { background-image: url('fotos/secciones/est-tribunapp.jpg'); }
 .tile-plantel      .club-tile-photo { background-image: url('fotos/secciones/formacion.jpg'); filter: hue-rotate(150deg) saturate(1.1); }
-/* Armá tu plantel (plantel.html): lo agrega ubicarTilePlantel() solo en la liga, no en copa */
+/* Armá tu plantel (plantel.html): lo agrega acomodarMenuClub() solo en la liga, no en copa */
 .tile-plantel .tile-nuevo { position: absolute; top: 12px; right: 12px; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px; color: #111; background: #f5c518; border-radius: 6px; padding: 2px 8px; }
 .club-tile-title {
   font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1.8px;
@@ -976,7 +976,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   <div class="ch-prox" id="ch-prox" hidden></div>
   <div class="ch-forma" id="ch-forma" hidden></div>
 
-  <!-- MENÚ PRINCIPAL — 4 SECCIONES (+ Armá tu plantel en la liga, ubicarTilePlantel) -->
+  <!-- MENÚ PRINCIPAL — 4 SECCIONES; en la liga las acomoda acomodarMenuClub() (Armá tu plantel, puntajes solo si el club sigue jugando) -->
   <div class="club-grid">
     <div class="club-tile tile-formacion" onclick="openSection('formation')">
       <div class="club-tile-photo"></div>
@@ -1338,7 +1338,7 @@ let SCORES_FORMACION = '';
 // después se cierran y se abre la formación
 // de la fecha siguiente. Se calcula client-side en applyGating() (no hay archivo de estado).
 let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
-let _ventanaUltimo = false;   // ventana de puntajes del último partido, haya ficha o no (sin ?testpuntajes ni demo): ubicarTilePlantel()
+let _ventanaUltimo = false;   // ventana de puntajes del último partido, haya ficha o no (sin ?testpuntajes ni demo): acomodarMenuClub()
 // Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, la formación de esa
 // copa queda cerrada y el home del club muestra al campeón. Los puntajes de la FINAL siguen la
 // ventana normal (PUNTAJES_VENTANA_H desde el kickoff) y después se cierran también.
@@ -4358,9 +4358,10 @@ async function fillTiles() {
   const { proximo, ultimo } = await clubLigaMatches();
   const fSub = document.getElementById('tile-formacion-sub');
   const pSub = document.getElementById('tile-puntaje-sub');
-  if (proximo) { const l = _matchInfo(proximo); fSub.innerHTML = `${etiquetaFecha(l.fecha)} · <b>vs ${escapeHtml(l.rival)}</b>`; }
+  if (proximo && fSub) { const l = _matchInfo(proximo); fSub.innerHTML = `${etiquetaFecha(l.fecha)} · <b>vs ${escapeHtml(l.rival)}</b>`; }
   else if (fSub) fSub.textContent = 'Sin próximo partido';
-  if (ultimo) { const l = _matchInfo(ultimo); pSub.innerHTML = `${etiquetaFecha(l.fecha)} · <b>vs ${escapeHtml(l.rival)}</b>`; }
+  // pSub puede no estar: acomodarMenuClub() saca el tile de puntajes en los clubes que ya no juegan
+  if (ultimo && pSub) { const l = _matchInfo(ultimo); pSub.innerHTML = `${etiquetaFecha(l.fecha)} · <b>vs ${escapeHtml(l.rival)}</b>`; }
   else if (pSub) pSub.textContent = 'Al terminar el partido';
 }
 fillTiles();
@@ -4490,7 +4491,7 @@ async function resolveMatchContext() {
       refreshMatchTags();
       updateTilesGating();
       updateCounter();
-      ubicarTilePlantel(!!proximo || _ventanaUltimo);
+      acomodarMenuClub(!!proximo || _ventanaUltimo);
       return;
     }
     // Copa: mismo esquema que la liga — formación para el próximo partido y
@@ -4515,17 +4516,28 @@ async function resolveMatchContext() {
     refreshMatchTags();
     updateCopaTiles();
     updateCounter();
-  } catch(e) { ubicarTilePlantel(true); }   // sin contexto: el plantel igual aparece, al final
+  } catch(e) { acomodarMenuClub(true); }   // sin contexto: queda todo, con el plantel al final
 }
 
-// Armá tu plantel (plantel.html), solo en la liga (en copa no). Va segundo, donde estaba
-// "Poné tu puntaje", salvo en los clubes que siguen compitiendo (próximo partido o puntajes del
-// último todavía abiertos): ahí mandan la formación y los puntajes y el plantel va al final.
-// Lo decide el contexto del partido, así que al terminar la ventana de la final sube solo.
-function ubicarTilePlantel(compitiendo) {
+// Menú del club en la liga (en copa no se toca) según si el club sigue compitiendo: próximo
+// partido en liga.json o ventana de puntajes del último partido abierta.
+// - Sigue compitiendo: Formación, Poné tu puntaje, Estadísticas, Est. TribunApp y, al final,
+//   Armá tu plantel (no les quita lugar a la formación y los puntajes).
+// - Ya no juega: sin "Poné tu puntaje" (pedido de Fede, 2026-12-11) y Armá tu plantel segundo,
+//   en su lugar. Al arrancar el torneo siguiente todos vuelven a tener próximo partido y el tile
+//   de puntajes vuelve solo; al vencer la ventana de la final, River y Central lo pierden solos.
+// La sección de puntajes sigue existiendo (?s=puntajes la abre, cerrada); solo se saca el tile.
+let _tilePuntajes = null;
+function acomodarMenuClub(compitiendo) {
   if (COPA || !CLUB) return;
   const grid = document.querySelector('.club-grid');
   if (!grid) return;
+  const form = grid.querySelector('.tile-formacion');
+  _tilePuntajes = _tilePuntajes || grid.querySelector('.tile-puntajes');
+  if (_tilePuntajes) {
+    if (!compitiendo) _tilePuntajes.remove();
+    else if (!_tilePuntajes.isConnected) { if (form) form.after(_tilePuntajes); else grid.prepend(_tilePuntajes); }
+  }
   let t = document.getElementById('tile-plantel');
   if (!t) {
     t = document.createElement('div');
@@ -4536,7 +4548,6 @@ function ubicarTilePlantel(compitiendo) {
       + '<div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>'
       + '<div class="club-tile-desc">El plantel que querés para el año que viene, y tu 11</div></div>';
   }
-  const form = grid.querySelector('.tile-formacion');
   if (compitiendo || !form) grid.appendChild(t);
   else form.after(t);
 }

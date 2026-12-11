@@ -145,7 +145,7 @@ c.push(H1('4. Mapa del sitio', true));
 c.push(...IMG('2-mapa-del-sitio.png', 'Diagrama 3 · Páginas y cómo se navega entre ellas'));
 c.push(TABLA(['Página', 'Dirección', 'Qué muestra'], [
   ['**Inicio**', '/', 'Tira EN JUEGO con los partidos en vivo, posiciones por zona, cuadro de playoffs (con los resultados reales y simulable) y copas (cruces o campeón)'],
-  ['**Club**', '/boca, /river… · copa: /boca/sudamericana', 'La app de cada club: próximo partido, últimos 5 (solo si sigue en competencia), tiles Formación, Puntajes, Estadísticas, Est. TribunApp, Armá tu plantel (en la liga) y el plantel por puesto'],
+  ['**Club**', '/boca, /river… · copa: /boca/sudamericana', 'La app de cada club: próximo partido, últimos 5 (solo si sigue en competencia), tiles Formación, Puntajes (solo si el club sigue jugando), Estadísticas, Est. TribunApp, Armá tu plantel (en la liga) y el plantel por puesto'],
   ['**Armá tu plantel**', 'plantel.html?c={club}', 'El plantel que el hincha quiere para 2027: descartar, sumar refuerzos de cualquier club, crear jugadores, cambiar números, elegir su 11 y bajar las imágenes'],
   ['**Landing del partido**', '/armar/boca-river · /puntuar/boca-river', 'Link para compartir. Lo que muestra depende del estado del partido: antes, "¿qué equipo armás?"; en vivo, link a la ficha; después, "¿a quién puntuás?" y lo que votó la gente'],
   ['**Fixture**', 'fixture.html', 'Por fecha (liga) y por ronda (copas). En cada partido: ⓪ Armá tu formación, ① Ficha, ② Estadísticas, ③ Puntuar jugadores'],
@@ -174,7 +174,7 @@ c.push(H2('Armá tu plantel'));
 c.push(B('Se entra desde el menú de cada club, en la liga. Arranca con el plantel de hoy, cada jugador en su puesto (lateral, central, volante central, extremo…). El puesto sale de FotMob, acomodado a nuestra línea, y se corrige a mano en data/planteles_puestos_overrides.json.'));
 c.push(B('Se puede descartar, sumar refuerzos de cualquier club de la liga, crear jugadores que no están, mover a cualquiera de puesto y cambiar los números (si el número está ocupado, se intercambian).'));
 c.push(B('En la pestaña **Tu 11** se elige el equipo titular con ese plantel. Se bajan imágenes del plantel (cancha o lista) y del 11. No hace falta cuenta: queda guardado en el navegador.'));
-c.push(B('En el menú del club el botón va segundo, salvo en los clubes que todavía juegan (próximo partido o puntajes abiertos), donde va al final para no tapar la formación y los puntajes. Se acomoda solo.'));
+c.push(B('En los clubes que ya no juegan, el botón va segundo y "Poné tu puntaje" sale del menú. En los que todavía juegan (próximo partido o puntajes abiertos) quedan los puntajes y el plantel va al final. Se acomoda solo: con el torneo siguiente los puntajes vuelven en todos.'));
 c.push(H2('En vivo'));
 c.push(B('La web pregunta cada 60 segundos qué partidos se están jugando y muestra solo los nuestros (liga y copas).'));
 c.push(B('La ficha en vivo muestra la cancha con las formaciones, goles, tarjetas y cambios, y las estadísticas. Si api-sports no trae algo, lo completa FotMob.'));
