@@ -108,7 +108,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 /* Equipos de la gente debajo de cada club (estado pre) */
 .gente-tit { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; text-align: center; margin: 40px 0 14px; }
-.gente-row { display: flex; gap: 22px; margin: 0 -8px; align-items: flex-start; }
+/* La sección sale del ancho de la columna (520 px): en la compu las canchas eran chicas (pedido de Fede, 11/12). */
+#gente-wrap { width: min(860px, calc(100vw - 16px)); margin-left: 50%; transform: translateX(-50%); }
+.gente-row { display: flex; gap: 14px; align-items: flex-start; }
 .gente { flex: 1; min-width: 0; }
 .gente-card { margin-bottom: 12px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
 .mini-pitch { width: 100%; aspect-ratio: 0.82; background: #2d7a3a; position: relative; overflow: hidden; }
@@ -135,6 +137,17 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .pg-b .mp-chip { width: 22px; height: 22px; font-size: 11.5px; flex: none; }
 .pg-b span.n { font-size: 10.5px; color: #ddd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gente-foot { display: flex; justify-content: flex-end; padding: 4px 8px; font-size: 11px; color: rgba(255,255,255,0.5); }
+/* Canchas más grandes: fichas y nombres en proporción (el kit se regenera a ese tamaño, CHIP_PX) */
+@media (min-width: 700px) {
+  .gente-row { gap: 28px; }
+  .mp-chip { width: 32px; height: 32px; border-width: 2px; font-size: 17px; }
+  .mp-nom { font-size: 11.5px; max-width: 86px; padding: 0 4px; margin-top: 2px; }
+  .mp-nota { width: 36px; height: 36px; font-size: 17px; }
+  .pg-b .mp-chip { width: 28px; height: 28px; font-size: 14px; }
+  .pg-b span.n { font-size: 13px; }
+  .pg-banco { padding: 10px 12px 8px; }
+  .gente-foot { font-size: 13px; padding: 6px 10px; }
+}
 
 .estado { margin-top: 18px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
 .estado .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
@@ -446,8 +459,10 @@ const _LINEAS_CANCHA = '<div class="stripe" style="left:0%"></div><div class="st
   + '<div class="pl" style="left:33%;right:33%;bottom:0;height:9%;border-bottom:none"></div>';
 const apellido = n => { const t = String(n || '').trim().split(/\s+/); return t[t.length - 1] || ''; };
 
+// Tamaño de la ficha (igual que el CSS de .mp-chip): el kit se dibuja a ese tamaño, no se estira.
+const CHIP_PX = matchMedia('(min-width: 700px)').matches ? 32 : 23;
 function miniCancha(row, slug) {
-  const bg = kitBackground(clubKit(slug), 20);
+  const bg = kitBackground(clubKit(slug), CHIP_PX);
   const js = (row.jugadores || []).filter(j => j && isFinite(j.x) && isFinite(j.y)).map(j => `
     <div class="mp-j" style="left:${Math.min(94, Math.max(6, +j.x))}%;top:${Math.min(92, Math.max(6, +j.y))}%">
       <div class="mp-chip" style="background:${ESC(bg)};text-shadow:${NUM_OUTLINE}">${ESC(j.num != null ? j.num : '')}</div>
@@ -512,7 +527,7 @@ async function cargarPuntajesGente(slug, fecha, fichaP) {
   };
   rows = rows.filter(row => jug.some(j => deHincha(row)(j) != null));   // votos con alguna nota real
   if (!rows.length) return;
-  const bg = kitBackground(clubKit(slug), 26);
+  const bg = kitBackground(clubKit(slug), CHIP_PX + 4);
   const tit = jug.filter(j => j.tipo === 'titular');
   const posiciones = posTitulares(tit, ((ficha.partido || {}).formacion || {})[slug]);
   const banco = jug.filter(j => (j.tipo === 'suplente' && j.min != null && j.min > 0) || j.tipo === 'dt');
