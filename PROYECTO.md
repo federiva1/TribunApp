@@ -102,7 +102,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos) el banner de la **previa** (`previa.html`, hoy la de la final, con los escudos de River y Central) y debajo, del mismo tamaño, la tarjeta de **la final** con "Armá tu formación" a `/armar/river-central` (se apagó el 9/12 y se volvió a prender el 10/12; `MOSTRAR_ARMAR` en `index.html`); después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas |
+| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos; aparece después de la final), después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas. El banner de la **previa** y la tarjeta de **la final** con "Armá tu formación" se sacaron el 12/12 (pedido de Fede); quedan en el historial de `index.html` |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** y, en la liga, **Armá tu plantel**. Si el club ya no juega (sin próximo partido ni puntajes abiertos) no se muestra Puntajes y el plantel va segundo; si sigue compitiendo, el plantel va al final + ver fechas |
 | `plantel.html?c={slug}` | — | **Armá tu plantel** de la temporada 2027: descartar, sumar refuerzos de cualquier club, crear jugadores, cambiar números, elegir tu 11 y bajar las imágenes. Sin `?c=`, elegir club |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
@@ -280,8 +280,8 @@ Por cada partido, según el momento:
   | `previa_hincha` | se abre la campaña de un equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`lista`/`cierre`/`link`) |
   | `previa_jugar_todo` | toque en "Jugar todo" (o "Seguir jugando") de una campaña | `club` |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
-  | `previa_banner_click` | toque en el banner de la previa del inicio | `desde` |
-  | `final_inicio_click` | toque en "Armá tu formación" (o "Seguilo en vivo") de la tarjeta de la final del inicio (desde el 2026-12-09; la tarjeta estuvo apagada del 9 al 10/12, y mientras está apagada no se envía) | `partido`, `estado` (`pre`/`vivo`) |
+  | `previa_banner_click` | toque en el banner de la previa del inicio (ya no se envía: banner sacado el 2026-12-12) | `desde` |
+  | `final_inicio_click` | toque en "Armá tu formación" (o "Seguilo en vivo") de la tarjeta de la final del inicio (desde el 2026-12-09; la tarjeta estuvo apagada del 9 al 10/12; ya no se envía: sacada el 2026-12-12) | `partido`, `estado` (`pre`/`vivo`) |
   | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
   | `semis_inicio_click` | toque en una semi de arriba del inicio (sacadas del inicio el 2026-12-06; ya no se envía) | `semi`, `estado` |
 
@@ -583,6 +583,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | **5/12 (cont.)** | **Inicio con las semis**: arriba del home las dos semis en horizontal con "Armá tu formación" y debajo el banner "¿Te acordás del 11?" que lleva a `/previa`. Se decidió dejar el cuadro de playoffs donde estaba (abajo de las zonas) en vez de invertirlo; queda como alternativa si Fede lo pide. Los dos bloques se ocultan solos cuando las semis terminan. La promo para X, Instagram y TikTok quedó preparada (sección 4) sin publicar |
 | **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan. En la campaña abierta, "Jugar todo" como opción principal y los partidos de a uno en un carrusel |
 | **11/12** | **Armá tu plantel** pasa a producción para los 30 clubes, sin cuenta (el guardado en la cuenta queda en la rama `login`). En el menú del club va segundo, donde estaba "Poné tu puntaje", y al final en River y Central mientras juegan la final; se acomoda solo. El mismo día, a pedido de Fede, el tile de puntajes sale del menú de los clubes que ya no juegan (vuelve solo con el torneo siguiente) |
+| **12/12** | El día de la final, a pedido de Fede, salen del inicio el banner de la previa y la tarjeta de la final con "Armá tu formación" (la página `/previa` sigue en pie por link directo) |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
