@@ -178,7 +178,11 @@ Sections are overlay `div`s toggled via `display:none/block` (`openSection('form
 Con URL amigable (`/river`, `/boca/sudamericana`) el `?c=` del rewrite no llega al navegador: el slug se resuelve del path con `URL_ALIAS` (en `js/clubes.js`) y un `<base href="/">` condicional (solo en el dominio/localhost) mantiene las rutas relativas; `puntuar.html` usa el mismo truco.
 
 ### Sin login — modo invitado (`device_id`)
-Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). La app corre entera como invitado: la identidad es `getDeviceId()` (UUID en localStorage) que va a la columna `device_id` de `formaciones`; los votos se deduplican por dispositivo (constraint club+fecha+device → 409 = "ya votaste"). `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por si vuelve el login).
+`js/votos-locales.js` centraliza el envío de votos y likes. Las vistas previas bloquean las escrituras a la base de producción. El feed pide campos públicos y reconoce «Tu formación» con el id del comprobante que devuelve el envío (`select=id`, `return=representation`). No pedir identificadores de dispositivos de terceros. Las formaciones anteriores sin recibo siguen contando.
+
+`lib/edge.js` valida el método y el origen, y limita ráfagas por instancia. Al cambiar de año revisar la temporada y los parámetros aceptados en `api/apisports.js` y `api/fotmob.js`. Verificar con `node scripts/check_seguridad.mjs`. La migración `db/001_votos.sql` se aplica por separado después de probar permisos y respaldar la configuración previa. Subir código a GitHub no ejecuta SQL.
+
+Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). La app corre entera como invitado: la identidad es `getDeviceId()` (identificador aleatorio en localStorage) que se guarda en `device_id` al enviar la formación. La combinación de club, fecha y dispositivo evita formaciones repetidas. Para mostrar «ya votaste», comprobar el código de duplicado y el índice esperado con `TA_VOTOS.duplicado`. `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por si vuelve el login).
 
 ### Central config: `js/clubes.js`
 The single source of truth for all 30 clubs (frontend). Defines three globals:
