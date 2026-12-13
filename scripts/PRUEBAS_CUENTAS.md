@@ -37,3 +37,18 @@ Abrir [Mi cuenta local](http://127.0.0.1:3031/cuenta.html). La carpeta de destin
 - Verificar que la base permita una formación antes del inicio y puntajes completos después del cierre deportivo. Repetir como invitado y como cuenta. Sincronizar horarios, pasajes a finalizado, cambios de plantel y prórrogas. La muestra actual contiene partidos terminados. Para las pruebas de transición usar partidos ficticios en el entorno aislado.
 - Validar el dominio y la marca en [Google](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification), la lista de retornos exactos, los datos del responsable y los textos de privacidad, condiciones y baja. Definir tiempos de conservación y probar el canal de contacto.
 - Antes de cualquier pase a producción, comparar esquema, índices y políticas reales, revisar duplicados sin exponer filas, respaldar configuración y probar la reversión. El frontend nuevo necesita 002 y la columna de dispositivo de 003. El frontend viejo no envía esa columna en puntajes. Evitar que quede activo un trigger incompatible durante un despliegue o una vuelta atrás. Coordinar el cambio y revisar el preview con Fede.
+
+## Ensayo local del 13/12/2026
+
+Se cargaron las migraciones de esta rama en PostgreSQL 17.12 y se consultaron a través de PostgREST 16.8 en la misma compu. El calendario tenía 514 combinaciones de club y fecha. Se usaron cuentas ficticias y un partido de prueba con horarios controlados. Google y el servicio de autenticación de Supabase fueron simulados. El navegador usó el cliente de Supabase y el simulador comprobó que el código de vuelta correspondiera al inicio del flujo PKCE.
+
+Para repetir la revisión en una base aislada, probar estas situaciones con dos sesiones de prueba.
+
+1. Cancelar el acceso. La pantalla debe ofrecer seguir como invitado. Volver a entrar con una cuenta sin perfil y completar el alias y el club.
+2. Elegir un alias ocupado cambiando solo las mayúsculas. Debe rechazarse. Simular un error de conexión al verificar otro alias. Debe informar el problema de conexión y permitir reintentar.
+3. Probar un perfil histórico que ya tenga club, sin alias y con visibilidad pública heredada. Conservar el ID y el club al completar el perfil. Pedir una elección explícita antes de hacerlo público.
+4. Cargar una formación y un puntaje con la primera cuenta. Confirmar que la segunda no vea esos votos en su actividad ni pueda leer el plantel de la primera. Volver a entrar y comprobar que cada cuenta conserve su alias.
+5. Publicar el perfil y abrir su enlace sin sesión. Deben verse únicamente el alias, club y total de votos. Volver a privado y abrir el mismo enlace desde fuera. Debe quedar oculto.
+6. Repetir votos como invitado y como usuario, probar el ida y vuelta de los likes y comprobar que un borrado desde una pestaña vieja no elimine una edición posterior del plantel.
+
+Las pruebas locales pasaron. Queda pendiente probar las credenciales de un cliente OAuth independiente, el consentimiento de Google y los retornos reales de Supabase. El esquema de prueba no comprueba las políticas ni los datos históricos de producción.

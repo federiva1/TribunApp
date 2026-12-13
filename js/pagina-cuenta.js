@@ -32,6 +32,7 @@
   }
 
   // ---------- bloque de perfil (usuario + club + público), repetido en 2 formularios ----------
+  const sinConsulta = 'No se pudo verificar el nombre de usuario. Revisá tu conexión y reintentá.';
   function armarBloques() {
     document.querySelectorAll('.bloque-perfil').forEach(b => {
       b.appendChild($('#tpl-perfil').content.cloneNode(true));
@@ -54,7 +55,7 @@
           if (inp.value.trim() !== u) return;
           inp.dataset.ok = libre ? '1' : '';
           ay.className = 'ayuda ' + (libre ? 'ok' : 'mal');
-          ay.textContent = libre ? '¡Disponible!' : 'Ya está tomado, probá otro.';
+          ay.textContent = libre === null ? sinConsulta : libre ? '¡Disponible!' : 'Ya está tomado, probá otro.';
         }, 350);
       });
     });
@@ -77,13 +78,19 @@
     if (p.username) inp.dispatchEvent(new Event('input'));
   }
   async function disponible(u) {
-    const { data, error } = await C().client.rpc('username_disponible', { u });
-    return !error && data === true;
+    try {
+      const { data, error } = await C().client.rpc('username_disponible', { u });
+      return error || typeof data !== 'boolean' ? null : data;
+    } catch { return null; }
   }
   async function validarPerfil(p, propio) {
     if (!U_RE.test(p.username)) return 'El nombre de usuario tiene que tener de 3 a 20 caracteres: letras, números, punto o guion bajo.';
     if (!EQUIPOS.some(e => e.slug === p.equipo_hincha)) return 'Elegí de qué club sos hincha.';
-    if (!(propio && propio.toLowerCase() === p.username.toLowerCase()) && !(await disponible(p.username))) return 'Ese nombre de usuario ya está tomado.';
+    if (!propio || propio.toLowerCase() !== p.username.toLowerCase()) {
+      const libre = await disponible(p.username);
+      if (libre === null) return sinConsulta;
+      if (!libre) return 'Ese nombre de usuario ya está tomado.';
+    }
     return '';
   }
   const C = () => window.TA_CUENTA;
@@ -136,35 +143,33 @@
     };
   }
 
-  // ---------- completar perfil ----------
-  $('#f-completar').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const f = ev.target, p = leerBloque(f);
-    ocupado(f, true);
-    const err = await validarPerfil(p);
-    if (err) { ocupado(f, false); return msg('#m-completar', 'mal', err); }
-    const { error } = await C().client.from('perfiles').insert({ id: C().user.id, ...p });
-    ocupado(f, false);
-    if (error) return msg('#m-completar', 'mal', traducir(error));
-    await recargarPerfil();
-  });
-
-  // ---------- editar perfil ----------
-  $('#f-editar').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const f = ev.target, p = leerBloque(f);
-    ocupado(f, true);
-    const err = await validarPerfil(p, C().perfil.username);
-    if (err) { ocupado(f, false); return msg('#m-editar', 'mal', err); }
-    const { error } = await C().client.from('perfiles').update({ ...p, actualizado_at: new Date().toISOString() }).eq('id', C().user.id);
-    ocupado(f, false);
-    if (error) return msg('#m-editar', 'mal', traducir(error));
-    await recargarPerfil();
-    msg('#m-editar', 'ok', 'Cambios guardados.');
-  });
-
-  async function recargarPerfil() {
-    await C().recargar();   // vuelve a leer el perfil y repinta el header y la vista (onCambio)
+  // Los perfiles anteriores al login pueden tener club y ningún alias.
+  // Conservar el ID de Supabase y actualizar esa fila sin crear otra.
+  for (const modo of ['completar', 'editar']) {
+    $('#f-' + modo).addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const f = ev.target, p = leerBloque(f), c = C();
+      const aviso = '#m-' + modo, id = c.user?.id;
+      if (!c.estadoListo || !id) return msg(aviso, 'mal', 'Revisá tu sesión y recargá la página.');
+      ocupado(f, true);
+      try {
+        const err = await validarPerfil(p, c.perfil?.username);
+        if (err) return msg(aviso, 'mal', err);
+        if (!c.estadoListo || c.user?.id !== id) return;
+        const tabla = c.client.from('perfiles');
+        const op = c.perfil
+          ? tabla.update({ ...p, actualizado_at: new Date().toISOString() }).eq('id', id)
+          : tabla.insert({ id, ...p });
+        const { data, error } = await op.select('id').maybeSingle();
+        if (error) return msg(aviso, 'mal', traducir(error));
+        if (!data || data.id !== id || c.user?.id !== id) throw new Error();
+        await c.recargar();
+        if (c.user?.id !== id || !c.perfilCompleto()) throw new Error();
+        if (modo === 'editar') msg(aviso, 'ok', 'Cambios guardados.');
+      } catch {
+        msg(aviso, 'mal', 'No se pudo confirmar el perfil. Recargá la página antes de reintentar.');
+      } finally { ocupado(f, false); }
+    });
   }
 
   document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => {
@@ -210,16 +215,19 @@
       ver('v-ingreso');
       $('#b-google').disabled = false;
       avisoAppInterna();
-      if (params.get('ingreso') === 'error') {
+      if (params.get('ingreso') === 'cancelado') {
+        sessionStorage.removeItem('ta_volver');
+        msg('#m-ingreso', 'ok', 'Cancelaste el ingreso con Google. Podés seguir como invitado.');
+      } else if (params.get('ingreso') === 'error') {
         msg('#m-ingreso', 'mal', 'No se pudo ingresar con Google. Probá de nuevo.');
       }
       return;
     }
-    if (!c.perfil) {
+    if (!c.perfilCompleto()) {
       ver('v-completar');
       const f = $('#f-completar');
       if (!f.dataset.lleno) {
-        llenarBloque(f, { username: '', equipo_hincha: '', publico: false });
+        llenarBloque(f, { username: c.perfil?.username || '', equipo_hincha: c.perfil?.equipo_hincha || '', publico: false });
         f.dataset.lleno = '1';
       }
       return;

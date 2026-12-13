@@ -76,7 +76,18 @@ try {
     assert.equal(await one("select * from perfil_publico('uno')"),undefined);
     await run("reset role; set role authenticated; set test.uid='"+uid+"'; update perfiles set publicacion_confirmada=true; reset role; reset test.uid; set role anon");
     assert.deepEqual(await one("select * from perfil_publico('uno')"),{username:'uno',equipo_hincha:'riverplate',votos:1});
-    console.log('OK · actividad privada, visibilidad, cuentas A y B');
+    // Una cuenta histórica con club puede no haber elegido alias todavía.
+    // Este cambio simula el esquema antiguo únicamente en la base en memoria.
+    await run(`reset role; alter table perfiles alter column username drop not null;
+      insert into perfiles(id,equipo_hincha,publico) values ('${uidB}','riverplate',true);
+      set role authenticated; set test.uid='${uidB}'`);
+    assert.equal((await one("select username_disponible('UNO') libre")).libre,false);
+    const completado = await one(`update perfiles set username='dos',publico=false,publicacion_confirmada=false
+      where id='${uidB}' returning id,equipo_hincha`);
+    assert.deepEqual(completado,{id:uidB,equipo_hincha:'riverplate'});
+    await run('reset role; reset test.uid; set role anon');
+    assert.equal(await one("select * from perfil_publico('dos')"),undefined);
+    console.log('OK · perfil sin alias, identidad y club conservados, visibilidad, cuentas A y B');
   }
   if (existsSync('db/003_validacion_partidos.sql')) {
     const sql = execFileSync('python', ['-X','utf8','-c',
@@ -118,7 +129,7 @@ try {
         cierre=inicio where partido='prueba'; set role anon`);
     await denied(guest.replace(today,today+'-2'),'23514');
     await run(`reset role; delete from auth.users where id='${uid}'`);
-    assert.equal(await one('select id from perfiles'),undefined);
+    assert.deepEqual(await one('select id from perfiles'),{id:uidB});
     assert.equal(await one('select user_id from planteles_usuario'),undefined);
     assert.equal(await one("select user_id from puntajes where user_id='"+uid+"'"),undefined);
     console.log('OK · baja de cuenta ficticia en el esquema de pruebas');

@@ -17,7 +17,7 @@ async function browser(session, opts = {}) {
   };
   const client = {
     auth, from(){ return this; }, select(){ return this; }, eq(){ return this; },
-    async maybeSingle(){ return {data:opts.noProfile ? null : {id:session.user.id}}; }
+    async maybeSingle(){ return {data:opts.noProfile ? null : {id:session.user.id,username:opts.incompleto ? null : 'Prueba',equipo_hincha:'riverplate',publico:true,publicacion_confirmada:opts.publicar}}; }
   };
   const window = {
     TA_ORIGEN_PRUEBAS:opts.autorizado, addEventListener(){},
@@ -30,7 +30,7 @@ async function browser(session, opts = {}) {
   const location = {
     origin:opts.origin || 'https://www.tribunapp.com.ar',
     pathname:opts.callback ? '/auth-retorno.html' : '/club.html',
-    search:'?code=prueba', reload(){ctx.reload=true;}, replace(url){ctx.steps.push(url);}
+    search:opts.cancelado?'?error=access_denied':'?code=prueba', reload(){ctx.reload=true;}, replace(url){ctx.steps.push(url);}
   };
   vm.runInNewContext(login, {window,document,location,URLSearchParams,setTimeout,clearTimeout,
     SUPABASE_URL:opts.url || 'https://ieujdkthaoujtnndkiqo.supabase.co',SUPABASE_KEY:opts.key || 'test',history:{replaceState(){ctx.steps.push('limpio');}}});
@@ -53,7 +53,15 @@ for (const settings of [{url:undefined}, {autorizado:undefined}, {origin:'https:
   const {c} = await browser(A,{...staging, ...settings});
   await assert.rejects(c.firmaVoto());
 }
+const anterior = await browser(A,{incompleto:true});
+assert.equal(anterior.c.perfilCompleto(),false);
+assert.equal(anterior.c.perfil.publico,false);
+await assert.rejects(anterior.c.firmaVoto());
+assert.equal((await browser(B,{publicar:true})).c.perfil.publico,true);
+assert.deepEqual((await browser(null,{callback:true,cancelado:true})).steps,['limpio','/cuenta.html?ingreso=cancelado']);
 const user = await browser(A);
+assert.equal(user.c.perfilCompleto(),true);
+assert.equal(user.c.perfil.publico,false);
 assert.equal((await user.c.firmaVoto()).extra.user_id,'A');
 user.failed=true;
 await assert.rejects(user.c.firmaVoto());
@@ -114,4 +122,4 @@ assert.equal(b.ctx.ST.jugadores.length,0);
 assert.equal(b.ops.some(([k])=>k==='insert'),false);
 assert.equal((await plantel(null,null)).ctx.ST.jugadores[0].name,'invitado');
 await assert.rejects(plantel(A.user,{datos:saved,actualizado_at:'v1'},true));
-console.log('OK · invitado, cuentas A/B, PKCE, sesión vencida, versión y borrado');
+console.log('OK · invitado, cuentas A/B, PKCE, cancelación, perfil antiguo, sesión vencida, versión y borrado');

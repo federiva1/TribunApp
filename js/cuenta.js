@@ -27,7 +27,12 @@
     listo: new Promise(r => { resolver = r; }),
     client: null, estadoListo: false, habilitado,
     user: null,       // auth user (null = invitado)
-    perfil: null,     // fila de perfiles (null = sin perfil todavía)
+    perfil: null,     // una fila antigua puede existir sin alias o club
+    perfilCompleto() {
+      return !!(C.user && C.perfil?.id === C.user.id &&
+        /^[A-Za-z0-9_.]{3,20}$/.test(C.perfil.username || '') &&
+        /^[a-z0-9]{2,48}$/.test(C.perfil.equipo_hincha || ''));
+    },
     onCambio(fn) { subs.push(fn); },
     url: SB_URL,
     key: SB_KEY,
@@ -96,7 +101,7 @@
       throw authError(reintentar);
     }
     if (!actual) return { headers: C.cabecerasPublicas(), extra: {} };
-    if (!actual.access_token || !C.perfil || C.perfil.id !== identidad) {
+    if (!actual.access_token || !C.perfilCompleto() || C.perfil.id !== identidad) {
       throw authError('Completá o revisá tu perfil antes de votar.');
     }
     return { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + actual.access_token },
@@ -130,8 +135,8 @@
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.href = '/cuenta.html';
-    btn.classList.toggle('falta', !!(C.user && !C.perfil));
-    if (C.user && C.perfil) {
+    btn.classList.toggle('falta', !!C.user && !C.perfilCompleto());
+    if (C.perfilCompleto()) {
       btn.innerHTML = `<img src="/escudos/${esc(C.perfil.equipo_hincha)}.png" alt=""><span class="cb-txt">${esc(C.perfil.username || 'Mi cuenta')}</span>`;
       btn.title = 'Mi cuenta';
     } else if (C.user) {
@@ -145,9 +150,12 @@
   }
 
   async function init() {
-    let codigo = null;
+    let codigo = null, cancelado = false;
     if (retorno) {
-      codigo = new URLSearchParams(location.search).get('code');
+      const consulta = new URLSearchParams(location.search);
+      const fragmento = new URLSearchParams((location.hash || '').slice(1));
+      cancelado = (consulta.get('error') || fragmento.get('error')) === 'access_denied';
+      codigo = cancelado ? null : consulta.get('code');
       history.replaceState(null, '', location.pathname);
     } else pintarBoton();
     try {
@@ -185,7 +193,7 @@
       window.addEventListener('pageshow', e => { if (e.persisted) cambiarIdentidad(); });
     } catch {
       C.estadoListo = false;
-      if (retorno) location.replace('/cuenta.html?ingreso=error');
+      if (retorno) location.replace(cancelado ? '/cuenta.html?ingreso=cancelado' : '/cuenta.html?ingreso=error');
     } finally {
       resolver(C);
     }
