@@ -1,14 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DN9D9L127"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-0DN9D9L127');
-</script>
+<meta name="referrer" content="no-referrer">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Ícono (solo el emblema de la cancha) y app instalable -->
@@ -28,10 +21,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
-<script>
-  // Antes de que supabase-js consuma el hash: ¿Google o Supabase devolvieron un error?
-  window.__TA_ERROR = ((location.hash + '&' + location.search).match(/error_description=([^&#]+)/) || [])[1] || '';
-</script>
 <style>
 :root{--dark:#0d0d1a;--dark2:#13131f;--dark3:#1a1a2e;--acento:#1565c0;--acento-light:#42a5f5;--gold:#f5c518;--rojo:#e53935;--verde:#43a047;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -179,11 +168,11 @@ input:focus,select:focus{border-color:var(--acento-light);}
     <div class="sub">Opcional · votá con tu usuario y tu club</div>
     <div class="card">
       <div id="app-interna" class="app-interna" hidden></div>
-      <button type="button" class="btn btn-google" id="b-google">
+      <button type="button" class="btn btn-google" id="b-google" disabled>
         <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         Ingresar con Google
       </button>
-      <div class="nota">Entrás con tu cuenta de Google, sin crear una contraseña. La primera vez elegís tu nombre de usuario y tu club: en TribunApp te ven por ese usuario, nunca por tu mail.</div>
+      <div class="nota">Usamos Google para identificar tu cuenta. Elegí un alias y tu club. Tu perfil empieza privado. La comunidad ve las formaciones y los puntajes sin tu correo ni tu identificador de cuenta. Cerrá sesión al terminar si compartís el equipo.</div>
       <div id="m-ingreso"></div>
     </div>
   </section>
@@ -248,8 +237,8 @@ input:focus,select:focus{border-color:var(--acento-light);}
     <div class="ayuda" data-u-ayuda>3 a 20 caracteres: letras, números, punto o guion bajo.</div></label>
   <label class="campo"><span>¿De qué club sos hincha?</span>
     <div class="equipo-sel"><select name="equipo" required><option value="">Elegí tu club</option></select><img data-esc alt="" hidden></div></label>
-  <label class="toggle"><input type="checkbox" name="publico" checked>
-    <span><b>Perfil público</b><small>Otros hinchas pueden ver tu usuario, tu club y cuántos votos hiciste. Si lo desactivás, solo lo ves vos.</small></span></label>
+  <label class="toggle"><input type="checkbox" name="publico">
+    <span><b>Perfil público</b><small>Si lo activás, otros hinchas verán tu alias, tu club y la cantidad total de votos. Tus planteles y el detalle por club son privados.</small></span></label>
 </template>
 
 <script src="js/config.js"></script>
@@ -262,17 +251,17 @@ input:focus,select:focus{border-color:var(--acento-light);}
   const VISTAS = ['v-cargando', 'v-ingreso', 'v-completar', 'v-perfil', 'v-publico'];
   const ver = id => VISTAS.forEach(v => { $('#' + v).hidden = v !== id; });
   const params = new URLSearchParams(location.search);
-  const AQUI = location.origin + location.pathname;
+  const AQUI = location.origin + '/auth-retorno.html';
   // ?volver=: adónde ir después de ingresar. Solo páginas del sitio (nada de otros dominios).
   const VOLVER_RE = /^[a-z0-9-]+\.html(\?[^#\s]*)?(#[\w-]*)?$/i;
   try {
     const v = params.get('volver');
-    if (v && VOLVER_RE.test(v)) localStorage.setItem('ta_volver', JSON.stringify({ url: v, t: Date.now() }));
+    if (v && VOLVER_RE.test(v)) sessionStorage.setItem('ta_volver', JSON.stringify({ url: v, t: Date.now() }));
   } catch (e) {}
   function irAVolver() {
     try {
-      const v = JSON.parse(localStorage.getItem('ta_volver') || 'null');
-      localStorage.removeItem('ta_volver');
+      const v = JSON.parse(sessionStorage.getItem('ta_volver') || 'null');
+      sessionStorage.removeItem('ta_volver');
       if (v && VOLVER_RE.test(v.url) && Date.now() - v.t < 3600e3) { location.replace(v.url); return true; }
     } catch (e) {}
     return false;
@@ -285,7 +274,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
     const m = (e && (e.message || e.error_description || e)) + '';
     if (/rate limit|too many|security purposes/i.test(m)) return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.';
     if (/perfiles_username_unico|duplicate key/i.test(m)) return 'Ese nombre de usuario ya está tomado.';
-    return 'No se pudo: ' + esc(m);
+    return 'No se pudo completar la operación. Reintentá.';
   }
 
   // ---------- bloque de perfil (usuario + club + público), repetido en 2 formularios ----------
@@ -329,7 +318,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
     const inp = b.querySelector('[name=username]');
     inp.value = p.username || ''; inp.dataset.propio = p.username || '';
     const sel = b.querySelector('[name=equipo]'); sel.value = p.equipo_hincha || ''; sel.dispatchEvent(new Event('change'));
-    b.querySelector('[name=publico]').checked = p.publico !== false;
+    b.querySelector('[name=publico]').checked = p.publico === true;
     if (p.username) inp.dispatchEvent(new Event('input'));
   }
   async function disponible(u) {
@@ -347,8 +336,16 @@ input:focus,select:focus{border-color:var(--acento-light);}
 
   // ---------- ingresar con Google ----------
   $('#b-google').addEventListener('click', async () => {
-    const { error } = await C().client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: AQUI } });
-    if (error) msg('#m-ingreso', 'mal', traducir(error));
+    const btn = $('#b-google');
+    if (!C().estadoListo || !C().habilitado) return;
+    btn.disabled = true;
+    try {
+      const { error } = await C().client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: AQUI } });
+      if (error) throw error;
+    } catch (error) {
+      btn.disabled = false;
+      msg('#m-ingreso', 'mal', traducir(error));
+    }
   });
 
   // Google no deja ingresar desde el navegador que traen adentro Instagram, Facebook, TikTok, etc.
@@ -392,7 +389,6 @@ input:focus,select:focus{border-color:var(--acento-light);}
     const err = await validarPerfil(p);
     if (err) { ocupado(f, false); return msg('#m-completar', 'mal', err); }
     const { error } = await C().client.from('perfiles').insert({ id: C().user.id, ...p });
-    if (!error) await C().client.auth.updateUser({ data: p }).catch(() => {});
     ocupado(f, false);
     if (error) return msg('#m-completar', 'mal', traducir(error));
     await recargarPerfil();
@@ -417,20 +413,28 @@ input:focus,select:focus{border-color:var(--acento-light);}
   }
 
   document.querySelectorAll('[data-salir]').forEach(b => b.addEventListener('click', async () => {
-    await C().client.auth.signOut();
+    b.disabled = true;
+    try {
+      const { error } = await C().client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      sessionStorage.removeItem('ta_volver');
+      location.replace('/cuenta.html');
+    } catch {
+      b.disabled = false;
+      alert('No se pudo cerrar la sesión. Reintentá antes de dejar el dispositivo.');
+    }
   }));
 
   // ---------- actividad (votos por club) ----------
-  async function actividad(userId, propioClub) {
-    const cl = C().client;
-    const [f, p] = await Promise.all([
-      cl.from('formaciones').select('club,match_date').eq('user_id', userId),
-      cl.from('puntajes').select('club,match_date').eq('user_id', userId),
-    ]);
-    const porClub = {};
-    (f.data || []).forEach(r => { (porClub[r.club] = porClub[r.club] || { f: 0, p: 0 }).f++; });
-    (p.data || []).forEach(r => { (porClub[r.club] = porClub[r.club] || { f: 0, p: 0 }).p++; });
-    const nf = (f.data || []).length, np = (p.data || []).length;
+  async function actividad(propioClub) {
+    const { data, error } = await C().client.rpc('mi_actividad');
+    if (error) return '<div class="vacio">No se pudo cargar tu actividad.</div>';
+    const porClub = Object.create(null);
+    let nf = 0, np = 0;
+    for (const fila of data || []) {
+      porClub[fila.club] = { f: fila.formaciones, p: fila.puntajes };
+      nf += fila.formaciones; np += fila.puntajes;
+    }
     if (!nf && !np) return '<div class="vacio">Todavía no hay votos. Armá una formación o puntuá a los jugadores después de un partido.</div>';
     const filas = Object.entries(porClub).sort((a, b) => (b[1].f + b[1].p) - (a[1].f + a[1].p)).map(([club, n]) => {
       const partes = [];
@@ -449,16 +453,20 @@ input:focus,select:focus{border-color:var(--acento-light);}
     if (params.get('u')) return pintarPublico(params.get('u'));
     if (!c.user) {
       ver('v-ingreso');
+      $('#b-google').disabled = false;
       avisoAppInterna();
-      if (window.__TA_ERROR) { msg('#m-ingreso', 'mal', 'No se pudo ingresar con Google. Probá de nuevo.<br><small>' + esc(decodeURIComponent(window.__TA_ERROR.replace(/\+/g, ' '))) + '</small>'); window.__TA_ERROR = ''; }
+      if (params.get('ingreso') === 'error') {
+        msg('#m-ingreso', 'mal', 'No se pudo ingresar con Google. Probá de nuevo.');
+      }
       return;
     }
     if (!c.perfil) {
       ver('v-completar');
-      const m = c.user.user_metadata || {};
-      const sug = (m.username || (m.full_name || m.name || (c.user.email || '').split('@')[0]) || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_.]/g, '').slice(0, 20);
       const f = $('#f-completar');
-      if (!f.dataset.lleno) { llenarBloque(f, { username: sug, equipo_hincha: m.equipo_hincha || '', publico: m.publico !== false }); f.querySelector('[name=username]').dataset.propio = ''; f.querySelector('[name=username]').dispatchEvent(new Event('input')); f.dataset.lleno = '1'; }
+      if (!f.dataset.lleno) {
+        llenarBloque(f, { username: '', equipo_hincha: '', publico: false });
+        f.dataset.lleno = '1';
+      }
       return;
     }
     if (irAVolver()) return;      // entró desde otra página (ej. Armá tu plantel): vuelve ahí
@@ -472,7 +480,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
     $('#p-vis').textContent = p.publico ? 'Perfil público' : 'Perfil privado';
     const lp = $('#p-link-pub'); lp.hidden = !p.publico; lp.href = `cuenta.html?u=${encodeURIComponent(p.username || '')}`;
     llenarBloque($('#f-editar'), p);
-    $('#p-act').innerHTML = await actividad(c.user.id, p.equipo_hincha);
+    $('#p-act').innerHTML = await actividad(p.equipo_hincha);
     pintarPlanteles();
   }
 
@@ -497,10 +505,12 @@ input:focus,select:focus{border-color:var(--acento-light);}
         <button type="button" class="borrar" data-club="${esc(r.club)}">Borrar</button></div>`;
     }).join('');
     box.querySelectorAll('button.borrar').forEach(b => b.onclick = async () => {
-      if (!confirm(`¿Borrar tu plantel de ${nombreClub(b.dataset.club)} de la cuenta? Si después lo abrís en un dispositivo donde lo armaste, se vuelve a guardar.`)) return;
+      if (!confirm(`¿Borrar tu plantel de ${nombreClub(b.dataset.club)} de la cuenta?`)) return;
       b.disabled = true;
-      const { error: e } = await C().client.from('planteles_usuario').delete().eq('user_id', C().user.id).eq('club', b.dataset.club);
-      if (e) { b.disabled = false; alert('No se pudo borrar. Probá de nuevo.'); return; }
+      const version = data.find(r => r.club === b.dataset.club)?.actualizado_at;
+      const { data: borrado, error: e } = await C().client.from('planteles_usuario').delete()
+        .eq('user_id', C().user.id).eq('club', b.dataset.club).eq('actualizado_at', version).select('club').single();
+      if (e || !borrado) { b.disabled = false; alert('No se pudo borrar. Recargá y revisá la última versión.'); return; }
       pintarPlanteles();
     });
   }
@@ -509,22 +519,28 @@ input:focus,select:focus{border-color:var(--acento-light);}
     ver('v-publico');
     const card = $('#pub-card');
     if (!U_RE.test(u)) { card.innerHTML = '<div class="vacio">Ese usuario no existe.</div>'; return; }
-    const patron = u.replace(/[\\%_]/g, m => '\\' + m);
-    const { data } = await C().client.from('perfiles').select('id,username,equipo_hincha,publico').ilike('username', patron).maybeSingle();
+    const { data, error } = await C().client.rpc('perfil_publico', { alias_buscado: u }).maybeSingle();
+    if (error) { card.textContent = 'No se pudo consultar el perfil.'; return; }
     if (!data) { card.innerHTML = `<div class="vacio">El perfil de <b>${esc(u)}</b> es privado o no existe.</div>`; return; }
     card.innerHTML = `<div class="perfil-top"><img src="escudos/${esc(data.equipo_hincha)}.png" alt="">
       <div style="min-width:0"><div class="perfil-user">${esc(data.username)}</div><div class="perfil-club">Hincha de ${esc(nombreClub(data.equipo_hincha))}</div>
-      ${data.publico ? '' : '<span class="chip priv">Perfil privado · solo lo ves vos</span>'}</div></div>`;
+      </div></div>`;
     $('#pub-act-card').hidden = false;
-    $('#pub-act').innerHTML = await actividad(data.id, data.equipo_hincha);
+    $('#pub-act').textContent = data.votos === 1 ? '1 voto' : data.votos + ' votos';
   }
 
   (async () => {
     try { EQUIPOS = await (await fetch('data/equipos.json')).json(); } catch (e) { EQUIPOS = []; }
     EQUIPOS.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     armarBloques();
-    await C().listo;
-    if (!C().client) { ver('v-ingreso'); msg('#m-ingreso', 'mal', 'No se pudo conectar. Revisá tu conexión y recargá la página.'); return; }
+    await C()?.listo;
+    if (!C()?.estadoListo) {
+      ver('v-ingreso');
+      msg('#m-ingreso', 'mal', C()?.habilitado === false
+        ? 'El acceso a cuentas reales está desactivado en esta vista previa.'
+        : 'No se pudo verificar la sesión. Revisá tu conexión y recargá la página.');
+      return;
+    }
     C().onCambio(pintar);
     pintar();
   })();
