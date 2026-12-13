@@ -502,25 +502,32 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 /* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
 .puntuar-banner[hidden] { display: none; }
 .puntuar-banner {
-  max-width: 780px; margin: 0 auto 26px; padding: 14px 16px 16px; border-radius: 12px;
-  background: rgba(245,197,24,0.07); border: 1px solid rgba(245,197,24,0.4);
+  max-width: 780px; margin: 0 auto 26px; padding: 18px 16px 16px; border-radius: 14px; text-align: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(245,197,24,0.13), transparent 70%), rgba(255,255,255,0.025);
+  border: 1px solid rgba(245,197,24,0.35);
 }
-.ptb-tit { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1.5px; color: var(--gold); line-height: 1; }
-.ptb-sub { font-size: 13px; color: rgba(255,255,255,0.65); margin: 4px 0 12px; }
-.ptb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ptb-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--gold); line-height: 1; padding-left: 3px; }
+.ptb-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin: 6px auto 14px; max-width: 520px; line-height: 1.4; }
+.ptb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 420px)); justify-content: center; gap: 12px; }
 .ptb-card {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 12px; border-radius: 10px; text-decoration: none; color: #fff;
-  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-  transition: background 0.2s, border-color 0.2s;
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 12px; border-radius: 12px;
+  text-decoration: none; color: #fff; background: rgba(8,12,24,0.55); border: 1px solid rgba(255,255,255,0.09);
+  transition: border-color 0.2s, transform 0.15s;
 }
-.ptb-card:hover { background: rgba(245,197,24,0.12); border-color: rgba(245,197,24,0.55); }
-.ptb-match { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ptb-match img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
-.ptb-match .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ptb-match .res { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 1px; color: var(--gold); flex-shrink: 0; }
-.ptb-cta { flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px;
-  letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+.ptb-card:hover { border-color: rgba(245,197,24,0.55); transform: translateY(-1px); }
+.ptb-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.ptb-eq { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.ptb-eq img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
+.ptb-eq .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.1; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,0.88); }
+.ptb-eq.gano .nom { color: #fff; }
+.ptb-eq.gano .nom::after { content: ' 🏆'; }
+.ptb-res { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; }
+.ptb-res .gol { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 2px; line-height: 1; color: #fff; padding-left: 2px; }
+.ptb-res .pen { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.55); white-space: nowrap; }
+.ptb-cta { display: block; padding: 10px 12px 9px; border-radius: 9px; background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
+.ptb-card:hover .ptb-cta { background: #ffd84d; }
 </style>
 </head>
 <body>
@@ -840,15 +847,22 @@ renderGrid(ZONA_B, 'zonaB-grid');
                     'Cuartos de final': 'Puntuá los cuartos de final', 'Octavos de final': 'Puntuá los octavos de final' };
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('ptb-tit').textContent = TITULOS[fase] || `Puntuá ${fase}`;
-  document.getElementById('ptb-sub').textContent = 'Poné tu nota a los jugadores y mirá cómo los puntuó el resto de la gente.';
-  const nom = s => (typeof nombreCorto === 'function' ? nombreCorto(s) : s);
+  document.getElementById('ptb-sub').textContent = 'Poné tu nota a cada jugador y mirá cómo los puntuó el resto de la gente.';
+  // Nombre para mostrar: el corto, salvo que venga abreviado ("Rosario C" → "Rosario Central").
+  const nom = s => {
+    const c = (typeof CLUBES_CONFIG !== 'undefined') ? CLUBES_CONFIG[s] : null;
+    if (!c) return s;
+    const corto = c.nombreCorto || c.nombre;
+    return (/\./.test(corto) || /\s[A-Z]{1,2}$/.test(corto)) ? (c.nombre || corto) : corto;
+  };
+  const CTA = { 'Final': 'Puntuar la final', 'Semifinal': 'Puntuar la semi' };
   document.getElementById('ptb-grid').innerHTML = partidos.map(p => {
-    const pen = p.home_pen != null && p.away_pen != null ? ` <small>(${p.home_pen}-${p.away_pen})</small>` : '';
+    const pen = p.home_pen != null && p.away_pen != null ? `<span class="pen">Penales ${p.home_pen}-${p.away_pen}</span>` : '';
+    const eq = (t) => `<span class="ptb-eq${p.winner === t.slug && fase === 'Final' ? ' gano' : ''}">` +
+      `<img src="escudos/${esc(t.slug)}.png" alt="" onerror="this.style.opacity=0.3"><span class="nom">${esc(nom(t.slug))}</span></span>`;
     return `<a class="ptb-card" href="puntuar.html?p=${esc(p.home.slug)}-${esc(p.away.slug)}&modo=puntuar" data-partido="${esc(p.home.slug)}-${esc(p.away.slug)}">` +
-      `<span class="ptb-match"><img src="escudos/${esc(p.home.slug)}.png" alt="" onerror="this.style.opacity=0.3">` +
-      `<span class="nom">${esc(nom(p.home.slug))}</span><span class="res">${p.home_score}-${p.away_score}${pen}</span>` +
-      `<span class="nom">${esc(nom(p.away.slug))}</span><img src="escudos/${esc(p.away.slug)}.png" alt="" onerror="this.style.opacity=0.3"></span>` +
-      `<span class="ptb-cta">Puntuar →</span></a>`;
+      `<span class="ptb-match">${eq(p.home)}<span class="ptb-res"><span class="gol">${p.home_score} - ${p.away_score}</span>${pen}</span>${eq(p.away)}</span>` +
+      `<span class="ptb-cta">${CTA[fase] || 'Puntuar'} →</span></a>`;
   }).join('');
   box.hidden = false;
   // Google Analytics: cuántos entran a puntuar desde el banner.
