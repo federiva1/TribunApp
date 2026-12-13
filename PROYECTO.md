@@ -461,3 +461,14 @@ Configuración del entorno (ícono de nube → engranaje):
 | **Preview** | Deploy de Vercel de una rama que no es `master` (pide login) |
 | **Worktree** | Copia de trabajo aparte del repo para una rama, en `.claude/worktrees/` |
 | **FT** | *Full time*: partido terminado |
+
+
+## Revisión del login del 13/12/2026 · pendiente de despliegue
+
+- El perfil nace privado. Solo el titular consulta su actividad por club. La consulta pública admite un alias elegido y devuelve alias, club y total si hay consentimiento.
+- Google usa PKCE y el retorno exclusivo en `/auth-retorno.html`. Las vistas previas no pueden iniciar sesión ni enviar votos o likes a la base de producción. Para un entorno aislado usar la dirección y clave pública de pruebas y ajustar las listas de orígenes de la política de contenido.
+- El plantel de invitado se guarda en el navegador. El titular puede elegir importarlo si su cuenta aún no tiene uno para el club. Con cuenta se usa el registro remoto y su versión de servidor. Un conflicto requiere recargar. No se recuperan cambios que no llegaron a guardarse antes de cerrar una pestaña.
+- Cambiar de identidad descarta el estado de la página. Si la sesión falla o el perfil está incompleto, el envío se detiene y conserva el borrador de voto.
+- Correr `node scripts/check_seguridad.mjs`, `node scripts/check_cuentas.mjs` y, en una copia temporal con `@electric-sql/pglite`, `node scripts/check_permisos.mjs`. Se simulan cuentas, SDK y proveedores. Comprobar también la integración real de Google y PostgREST en un proyecto de pruebas.
+- Esta rama incluye las protecciones comunes de la web. Primero desplegar el frontend sin lectura de identificadores y aplicar `db/001_votos.sql` una sola vez. Con respaldo y después de probar, aplicar `db/002_cuentas.sql` antes de activar el login. Evitar ejecutar el SQL histórico de likes después. Revisar los permisos personalizados antes de tocar producción.
+- La Site URL de Supabase ya apunta al dominio oficial. Antes de habilitar cuentas, validar la ruta exacta de retorno en Supabase y separar los destinos de pruebas de la lista de producción. Revisar las reglas SQL también ante cambios de temporada, fixture o planteles.

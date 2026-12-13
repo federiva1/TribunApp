@@ -5,21 +5,26 @@
      .header-pill, así que js/header-menu.js no lo mete en el ☰: queda siempre a la vista.
    - Expone window.TA_CUENTA para que las páginas firmen los votos con el usuario.
 
-   Sin sesión, todo sigue como siempre (invitado por device_id). Con sesión, los votos
-   (formaciones y puntajes) llevan además user_id y van con el token del usuario; el
-   equipo del hincha lo completa la base desde el perfil (trigger voto_equipo_hincha),
-   no se confía en lo que manda el navegador. */
+   Solo se vota como invitado después de comprobar que no hay sesión.
+   El retorno OAuth se procesa exclusivamente en auth-retorno.html. */
 (function () {
   const SB_URL = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://ieujdkthaoujtnndkiqo.supabase.co';
   const SB_KEY = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY
     : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlldWpka3RoYW91anRubmRraXFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMTEwOTYsImV4cCI6MjA5MTc4NzA5Nn0.FDzVx-W3v48Eq9_hSzsghP1Q8ES4e70S7MN2koGT5wY';
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 
-  let resolver;
+  const retorno = location.pathname === '/auth-retorno.html';
+  const produccion = SB_URL === 'https://ieujdkthaoujtnndkiqo.supabase.co';
+  const habilitado = !produccion || location.origin === 'https://www.tribunapp.com.ar';
+  let resolver, version = 0;
+  let identidad;
+  const authError = mensaje => Object.assign(new Error(mensaje), { votoMensaje: mensaje });
+  const reintentar = 'No se pudo verificar tu sesión. Revisala antes de reintentar.';
+
   const subs = [];
   const C = window.TA_CUENTA = {
     listo: new Promise(r => { resolver = r; }),
-    client: null,
+    client: null, estadoListo: false, habilitado,
     user: null,       // auth user (null = invitado)
     perfil: null,     // fila de perfiles (null = sin perfil todavía)
     onCambio(fn) { subs.push(fn); },
@@ -28,52 +33,67 @@
   };
 
   function cargarLib() {
-    if (window.supabase && window.supabase.createClient) return Promise.resolve();
     return new Promise((ok, ko) => {
       const s = document.createElement('script');
       s.src = LIB; s.async = true;
+      s.integrity = 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o';
+      s.crossOrigin = 'anonymous';
       s.onload = () => ok(); s.onerror = () => ko(new Error('supabase-js no cargó'));
       document.head.appendChild(s);
     });
   }
 
-  async function leerPerfil(user) {
-    const { data } = await C.client.from('perfiles').select('*').eq('id', user.id).maybeSingle();
-    if (data) return data;
-    // Recién confirmado el mail: el perfil se crea con lo que dejó en el registro
-    const m = user.user_metadata || {};
-    if (m.username && m.equipo_hincha) {
-      const fila = { id: user.id, username: m.username, equipo_hincha: m.equipo_hincha, publico: m.publico !== false };
-      const { data: nuevo, error } = await C.client.from('perfiles').insert(fila).select().maybeSingle();
-      if (!error && nuevo) return nuevo;
-    }
-    return null;
+  function cambiarIdentidad() {
+    // Descartar también respuestas pendientes, borradores y vistas en memoria.
+    ++version;
+    C.estadoListo = false;
+    C.user = C.perfil = null;
+    document.body.hidden = true;
+    location.reload();
   }
 
   async function refrescar(session) {
-    C.user = session ? session.user : null;
-    C.perfil = C.user ? await leerPerfil(C.user).catch(() => null) : null;
+    const id = session?.user?.id || null;
+    if (identidad !== undefined && identidad !== id) return cambiarIdentidad();
+    identidad = id;
+    const turno = ++version;
+    C.estadoListo = false;
+    C.user = session?.user || null;
+    C.perfil = null;
+    if (id) {
+      const { data, error } = await C.client.from('perfiles')
+        .select('id,username,equipo_hincha,publico').eq('id', id).maybeSingle();
+      if (turno !== version) return;
+      if (error) throw authError(reintentar);
+      C.perfil = data;
+    }
+    C.estadoListo = true;
     pintarBoton();
-    subs.forEach(fn => { try { fn(C); } catch (e) { console.error(e); } });
+    subs.forEach(fn => { try { fn(C); } catch { console.warn('No se pudo actualizar la vista.'); } });
   }
 
-  /* Vuelve a leer sesión + perfil (después de crear o editar el perfil) */
-  C.recargar = async function () {
-    const { data } = await C.client.auth.getSession();
-    await refrescar(data.session);
-  };
+  async function sesion() {
+    const { data, error } = await C.client.auth.getSession();
+    if (error || !data) throw authError(reintentar);
+    return data.session;
+  }
 
-  /* Datos para firmar un voto: { headers, extra }. Sin usuario con perfil → anónimo de siempre. */
+  C.recargar = async () => refrescar(await sesion());
+
   C.firmaVoto = async function () {
-    const anon = { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, extra: {} };
-    try {
-      await Promise.race([C.listo, new Promise(r => setTimeout(r, 4000))]);
-      if (!C.client || !C.user || !C.perfil) return anon;
-      const { data } = await C.client.auth.getSession();   // renueva el token si venció
-      const s = data && data.session;
-      if (!s) return anon;
-      return { headers: { apikey: SB_KEY, Authorization: `Bearer ${s.access_token}` }, extra: { user_id: s.user.id } };
-    } catch (e) { return anon; }
+    if (!habilitado) throw authError('Los votos están desactivados en esta vista previa.');
+    if (!C.estadoListo || !C.client) throw authError(reintentar);
+    const turno = version;
+    const actual = await sesion().catch(() => { throw authError(reintentar); });
+    if (!C.estadoListo || turno !== version || (actual?.user?.id || null) !== identidad) {
+      throw authError(reintentar);
+    }
+    if (!actual) return { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, extra: {} };
+    if (!actual.access_token || !C.perfil || C.perfil.id !== identidad) {
+      throw authError('Completá o revisá tu perfil antes de votar.');
+    }
+    return { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + actual.access_token },
+      extra: { user_id: identidad } };
   };
 
   // ---------- botón del header ----------
@@ -118,24 +138,41 @@
   }
 
   async function init() {
-    pintarBoton();
+    let codigo = null;
+    if (retorno) {
+      codigo = new URLSearchParams(location.search).get('code');
+      history.replaceState(null, '', location.pathname);
+    } else pintarBoton();
     try {
+      if (!habilitado) {
+        if (retorno) location.replace('/cuenta.html?ingreso=error');
+        return;
+      }
       await cargarLib();
       C.client = window.supabase.createClient(SB_URL, SB_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'tribunapp-auth' },
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
+          flowType: 'pkce', storageKey: 'tribunapp-auth' },
       });
-      const { data } = await C.client.auth.getSession();
-      await refrescar(data.session);
+      if (retorno) {
+        if (!codigo) throw authError(reintentar);
+        const { data, error } = await C.client.auth.exchangeCodeForSession(codigo);
+        if (error || !data?.session) throw authError(reintentar);
+        location.replace('/cuenta.html');
+        return;
+      }
+      await C.recargar();
       C.client.auth.onAuthStateChange((ev, session) => {
-        C.ultimoEvento = ev;
-        if (ev === 'INITIAL_SESSION') return;
-        if (ev === 'TOKEN_REFRESHED' && C.user && session && session.user.id === C.user.id) return;
-        refrescar(session);
+        if ((session?.user?.id || null) !== identidad) return cambiarIdentidad();
+        if (ev === 'USER_UPDATED') setTimeout(() => C.recargar().catch(() => { C.estadoListo = false; }), 0);
       });
-    } catch (e) {
-      console.warn('cuenta:', e.message);
+      // Volver desde el historial no debe restaurar datos de otra sesión.
+      window.addEventListener('pageshow', e => { if (e.persisted) cambiarIdentidad(); });
+    } catch {
+      C.estadoListo = false;
+      if (retorno) location.replace('/cuenta.html?ingreso=error');
+    } finally {
+      resolver(C);
     }
-    resolver(C);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -12,6 +12,7 @@ export const config = { runtime: 'edge' };
 
 // slug → fotmob team id. Fuente de verdad: scripts/clubes_map.py (mantener a mano).
 const FOTMOB_IDS = {
+  __proto__: null,
   argentinosjuniors: 10086, velezsarsfield: 10079, estudiantes: 10094,
   bocajuniors: 10077, defensayjusticia: 161730, union: 10096, lanus: 10082,
   talleres: 10101, independiente: 10078, sanlorenzo: 10083,
@@ -27,15 +28,7 @@ const FOTMOB_IDS = {
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
-function originOk(req) {
-  const raw = req.headers.get('origin') || req.headers.get('referer') || '';
-  if (!raw) return true;
-  let host;
-  try { host = new URL(raw).hostname.toLowerCase(); } catch (e) { return false; }
-  return host === 'tribunapp.com.ar' ||
-         host.endsWith('.tribunapp.com.ar') ||
-         host.endsWith('.vercel.app');
-}
+import { checkRequest, matches, problem } from '../lib/edge.js';
 
 function json(body, status, cache) {
   return new Response(JSON.stringify(body), {
@@ -45,10 +38,12 @@ function json(body, status, cache) {
 }
 
 async function nextData(url) {
+  if (new URL(url).origin !== 'https://www.fotmob.com') return null;
   const res = await fetch(url, {
+    redirect: 'error', signal: AbortSignal.timeout(6000),
     headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8' },
   });
-  if (!res.ok) return null;
+  if (!res.ok) throw new Error('FotMob');
   const html = await res.text();
   const i = html.indexOf('id="__NEXT_DATA__"');
   if (i < 0) return null;
@@ -140,12 +135,22 @@ function equipoDe(team) {
 }
 
 export default async function handler(req) {
-  if (!originOk(req)) return json({ error: 'origen no permitido' }, 403, 'no-store');
+  const denied = checkRequest(req);
+  if (denied) return denied;
+  try { return await fixture(req); }
+  catch { return problem(502, 'No se pudo consultar el partido'); }
+}
+
+async function fixture(req) {
   const url = new URL(req.url);
   const home = (url.searchParams.get('home') || '').toLowerCase();
   const away = (url.searchParams.get('away') || '').toLowerCase();
   const date = url.searchParams.get('date') || '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'date inválida' }, 400, 'no-store');
+  const slug = /^[a-z0-9_-]{0,64}$/i;
+  if (!matches(url.searchParams, { home: slug, away: slug, date: /^2026-\d{2}-\d{2}$/ }) ||
+      home === away || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date) {
+    return problem(400, 'Consulta no permitida');
+  }
   if (!FOTMOB_IDS[home] && !FOTMOB_IDS[away]) return json({ error: 'club desconocido' }, 400, 'no-store');
 
   // Se resuelve por el fixture de cualquiera de los dos clubes que esté en el mapa
@@ -172,7 +177,7 @@ export default async function handler(req) {
 
   // Lado FotMob → slug nuestro, matcheando por team id (sin confiar en que el
   // "home" de FotMob coincida con el de api-sports).
-  const out = {};
+  const out = Object.create(null);
   for (const side of ['homeTeam', 'awayTeam']) {
     const t = lu[side] || {};
     let slug = null;
