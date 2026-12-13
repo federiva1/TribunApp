@@ -28,7 +28,7 @@ const FOTMOB_IDS = {
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
-import { checkRequest, matches, problem } from '../lib/edge.js';
+import { checkRequest, matches, problem, providerText } from '../lib/edge.js';
 
 function json(body, status, cache) {
   return new Response(JSON.stringify(body), {
@@ -39,12 +39,9 @@ function json(body, status, cache) {
 
 async function nextData(url) {
   if (new URL(url).origin !== 'https://www.fotmob.com') return null;
-  const res = await fetch(url, {
-    redirect: 'error', signal: AbortSignal.timeout(6000),
-    headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8' },
-  });
-  if (!res.ok) throw new Error('FotMob');
-  const html = await res.text();
+  const html = await providerText(url, {
+    'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'es-AR,es;q=0.9,en;q=0.8'
+  }, 6000);
   const i = html.indexOf('id="__NEXT_DATA__"');
   if (i < 0) return null;
   const j = html.indexOf('>', i), k = html.indexOf('</script>', j);

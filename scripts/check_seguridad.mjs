@@ -44,6 +44,15 @@ for (const [query,cache] of [
   assert.equal(new URL(url).searchParams.has('path'),false);
   assert.ok(opts.signal && opts.redirect==='error');
 }
+// Edge puede no tener el método estático de Node. La consulta sigue teniendo plazo.
+const timeout = AbortSignal.timeout;
+try {
+  AbortSignal.timeout = undefined;
+  const res = await sports(req('apisports/fixtures?path=fixtures&live=all'));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {response:[]});
+  assert.ok(calls.at(-1)[1].signal);
+} finally { AbortSignal.timeout = timeout; }
 const count = calls.length;
 assert.equal((await sports(req('apisports/standings?league=128&season=2026&extra=1'))).status,400);
 assert.equal((await sports(req('apisports/fixtures?live=all&path=standings'))).status,400);
