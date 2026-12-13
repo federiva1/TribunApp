@@ -1,6 +1,7 @@
 // Ejecutar con node. PGlite es sólo una dependencia de pruebas, nunca se conecta a Supabase.
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 const db = new PGlite();
 const uid = '11111111-1111-4111-8111-111111111111';
@@ -18,13 +19,13 @@ try {
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid',true),'')::uuid $$;
     grant usage on schema auth to anon, authenticated;
-    create table formaciones(id uuid primary key default gen_random_uuid(), created_at timestamptz, club text,
-      rival text, jugadores jsonb, likes int, dislikes int, device_id text, user_id uuid, equipo_hincha text, match_date date);
-    create table puntajes(id uuid primary key default gen_random_uuid(), created_at timestamptz, club text, rival text,
-      puntajes jsonb, user_id uuid, equipo_hincha text, match_date date);
-    create table formacion_likes(formacion_id uuid, device_id text, primary key(formacion_id,device_id));
-    create table perfiles(id uuid primary key, publico boolean not null default true, username text, equipo_hincha text, actualizado_at timestamptz, created_at timestamptz);
-    create table planteles_usuario(user_id uuid, club text, datos jsonb, actualizado_at timestamptz, primary key(user_id,club));
+    create table auth.users(id uuid primary key);
+    insert into auth.users values ('${uid}'), ('${uidB}');
+  `);
+  await run(readFileSync('scripts/base_pruebas.sql','utf8'));
+  // Simular los permisos y el valor por defecto que tenía la base antes de 001/002.
+  await run(`
+    alter table public.perfiles alter column publico set default true;
     create function username_disponible(u text) returns boolean language sql as $$ select true $$;
     grant all on all tables in schema public to anon, authenticated;
     grant select(device_id) on formaciones to anon;
@@ -72,8 +73,56 @@ try {
     await denied("select * from perfiles");
     assert.equal(await one("select * from perfil_publico('uno')"),undefined);
     await run(`reset role; set role authenticated; set test.uid='${uid}'; update perfiles set publico=true; reset role; reset test.uid; set role anon`);
+    assert.equal(await one("select * from perfil_publico('uno')"),undefined);
+    await run("reset role; set role authenticated; set test.uid='"+uid+"'; update perfiles set publicacion_confirmada=true; reset role; reset test.uid; set role anon");
     assert.deepEqual(await one("select * from perfil_publico('uno')"),{username:'uno',equipo_hincha:'riverplate',votos:1});
     console.log('OK · actividad privada, visibilidad, cuentas A y B');
+  }
+  if (existsSync('db/003_validacion_partidos.sql')) {
+    const sql = execFileSync('python', ['-X','utf8','-c',
+      "import sys; sys.path.insert(0,'scripts'); from calendario_votos import generar; print(generar())"
+    ], {encoding:'utf8', maxBuffer:8e6});
+    await run('reset role; reset test.uid');
+    await run(sql);
+    await run(sql);
+    assert.ok((await one('select count(*)::int as filas from tribunapp_privado.partidos')).filas > 0);
+    const zona = "'America/Argentina/Buenos_Aires'";
+    const fecha = "((now()+interval '1 hour') at time zone " + zona + ")::date";
+    const guest = vote.replace('puntajes(club','puntajes(device_id,club').replace('values(', "values('aparato123',");
+    const form = insert.replace(today,fecha).replace('dispositivo01','dispositivo03');
+    await run(`delete from tribunapp_privado.partidos where club='riverplate' and fecha in (${today},${fecha});
+      insert into tribunapp_privado.partidos values ('riverplate',${fecha},'prueba',
+       now()+interval '1 hour',now()+interval '49 hours',false,
+       array(select x::text from generate_series(100,110) x),array['j','dt']);
+      set role anon`);
+    await denied('select * from tribunapp_privado.partidos');
+    await denied('select device_id from puntajes');
+    await denied(form.replace('"fid":100','"fid":999'),'23514');
+    await run(form);
+    await denied(guest,'23514');
+    await run(`reset role; update tribunapp_privado.partidos set terminado=true,
+      fecha=${today},inicio=${today}::timestamp at time zone ${zona} where partido='prueba'; set role anon`);
+    await denied(insert,'23514');
+    await denied(vote,'23514');
+    await denied(guest.replace('"j"', '"otro"'),'23514');
+    await denied(guest.replace(',"dt":null',''),'23514');
+    await run(guest);
+    await denied(guest,'23505');
+    await run(`reset role; set role authenticated; set test.uid='${uidB}'`);
+    await run(own.replace(uid,uidB));
+    await denied(own.replace(uid,uidB),'23505');
+    await denied(guest,'23514');
+    await run(`reset role; reset test.uid;
+      delete from tribunapp_privado.partidos where club='riverplate' and fecha=${today}-2;
+      update tribunapp_privado.partidos set inicio=inicio-interval '2 days', fecha=fecha-2,
+        cierre=inicio where partido='prueba'; set role anon`);
+    await denied(guest.replace(today,today+'-2'),'23514');
+    await run(`reset role; delete from auth.users where id='${uid}'`);
+    assert.equal(await one('select id from perfiles'),undefined);
+    assert.equal(await one('select user_id from planteles_usuario'),undefined);
+    assert.equal(await one("select user_id from puntajes where user_id='"+uid+"'"),undefined);
+    console.log('OK · baja de cuenta ficticia en el esquema de pruebas');
+    console.log('OK · calendario, planteles, plazos, puntajes completos y duplicados');
   }
 } catch(e) {
   console.error(e.message,e.code,e.detail,e.position,e.stack?.split('\n').filter(l=>l.includes('.mjs')).slice(-2));

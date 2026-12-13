@@ -167,6 +167,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script>
 // Nombres (slug -> nombre) y lista de los 30 clubes de Liga. Se cargan de
 // data/equipos.json en init() — sin rastro de selecciones del Mundial.
@@ -193,8 +194,8 @@ async function init() {
     try {
       // Un solo query agrupado para saber qué clubs tienen filas
       const [rF, rP] = await Promise.all([
-        fetch(`${_SUPABASE_URL}/rest/v1/formaciones?select=club&limit=500`, { headers: { 'apikey': _SUPABASE_KEY, 'Authorization': `Bearer ${_SUPABASE_KEY}` } }),
-        fetch(`${_SUPABASE_URL}/rest/v1/puntajes?select=club&limit=500`,    { headers: { 'apikey': _SUPABASE_KEY, 'Authorization': `Bearer ${_SUPABASE_KEY}` } }),
+        fetch(`${_SUPABASE_URL}/rest/v1/formaciones?select=club&limit=500`, { headers: TA_CUENTA.cabecerasPublicas() }),
+        fetch(`${_SUPABASE_URL}/rest/v1/puntajes?select=club&limit=500`,    { headers: TA_CUENTA.cabecerasPublicas() }),
       ]);
       const [fRows, pRows] = await Promise.all([rF.json(), rP.json()]);
       [...fRows, ...pRows].forEach(r => { if (r.club) equiposConDatos.add(r.club); });

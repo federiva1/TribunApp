@@ -212,6 +212,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/votos-locales.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
@@ -254,7 +255,7 @@ if (!slug) location.href = 'estadisticas-tribunapp.html';
 
 var SB_URL = typeof _SUPABASE_URL !== 'undefined' ? _SUPABASE_URL : '';
 var SB_KEY = typeof _SUPABASE_KEY !== 'undefined' ? _SUPABASE_KEY : '';
-var SB_H   = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+var SB_H   = TA_CUENTA.cabecerasPublicas();
 
 document.getElementById('h-escudo').src = 'escudos/' + slug + '.png';
 document.getElementById('h-nombre').textContent = (NAMES_ES[slug] || slug).toUpperCase();
@@ -499,12 +500,13 @@ function renderPodio(players, container, squad) {
 
 // ── Equipos de la gente (formaciones individuales con likes) ─────────────────
 function getDeviceId() {
-  var id = localStorage.getItem('tribunapp_device_id');
-  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('tribunapp_device_id', id); }
+  if (!window.TA_CUENTA?.estadoListo) throw new Error('Sesión pendiente');
+  var id = localStorage.getItem(TA_VOTOS.clave('tribunapp_device_id'));
+  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem(TA_VOTOS.clave('tribunapp_device_id'), id); }
   return id;
 }
-function getFeedLikes() { try { return JSON.parse(localStorage.getItem('tribunapp_feed_likes') || '{}'); } catch(e) { return {}; } }
-function saveFeedLikes(o) { try { localStorage.setItem('tribunapp_feed_likes', JSON.stringify(o)); } catch(e) {} }
+function getFeedLikes() { try { return JSON.parse(localStorage.getItem(TA_VOTOS.clave('tribunapp_feed_likes')) || '{}'); } catch(e) { return {}; } }
+function saveFeedLikes(o) { try { localStorage.setItem(TA_VOTOS.clave('tribunapp_feed_likes'), JSON.stringify(o)); } catch(e) {} }
 function eqMiniPitch(jugadores) {
   var pitch = document.createElement('div'); pitch.className = 'eq-pitch';
   for (var i = 0; i < 8; i++) { var s = document.createElement('div'); s.className = 'eq-stripe' + (i % 2 ? ' odd' : ''); s.style.left = (i * 12.5) + '%'; pitch.appendChild(s); }
@@ -615,6 +617,7 @@ function renderContent(formaciones, puntajes, squad, contentEl, rivalName) {
 }
 
 async function init() {
+  await window.TA_CUENTA?.listo;
   var mainEl = document.getElementById('main-content');
 
   var squad = [];

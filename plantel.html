@@ -44,10 +44,8 @@
   Cada jugador cae en su línea según `position` del plantel (keepers/defenders/
   midfielders/attackers → ARQ/DEF/MED/DEL); arrastrarlo a otra línea le cambia el puesto.
   Pestaña "Tu 11": con ese plantel arma su equipo (11 en la cancha, el resto en el banco) y
-  baja la imagen. El estado vive en localStorage (plantel_v2_{slug}: jugadores + xi + t, la hora
-  del último cambio). Con sesión iniciada (js/cuenta.js, solo en la rama login) se guarda
-  también en la cuenta (Supabase, tabla planteles_usuario, uno por club): al entrar gana el
-  más nuevo de los dos. Sin js/cuenta.js (master, hoy) no hay aviso de cuenta: vive en el navegador.
+  baja la imagen. Los invitados guardan su borrador en el navegador. Una cuenta
+  usa su propio plantel remoto y decide si quiere importar el borrador local.
   Sin ?c= o con un club que no existe, muestra los 30 escudos para elegir.
 -->
 <style>
@@ -428,6 +426,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 <script src="js/club-colors.js"></script>
 <script src="js/kits.js"></script>
 <script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const SLUG = (params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
@@ -564,7 +563,9 @@ function guardar() {
   if (!ST) return;
   const f = firma(ST);
   if (f !== FIRMA) { FIRMA = f; ST.t = Date.now(); nubeAgendar(); }
-  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+  if (NUBE.estado === 'local' && !NUBE.user) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+  }
 }
 function cargarGuardado() {
   try { return normalizar(JSON.parse(localStorage.getItem(LS_KEY) || 'null')); } catch (e) { return null; }
@@ -1462,84 +1463,110 @@ function imagenEquipo(rec) {
 }
 
 // ---------- Guardado en la cuenta (login opcional, js/cuenta.js) ----------
-// Sin sesión, el plantel vive solo en este navegador. Con sesión, cada cambio se sube a la cuenta
-// (planteles_usuario, uno por club) al ratito, sin botón de guardar. Al entrar (o al iniciar sesión con
-// la página abierta) se trae el de la cuenta y gana el más nuevo de los dos (ST.t).
-const NUBE = { user: null, listo: false, timer: null, subiendo: false, pendiente: false, estado: '', fallo: '' };
+// El navegador conserva el borrador del invitado. Las cuentas usan la versión del servidor.
+// Editar una versión desactualizada nunca vuelve a crear ni reemplaza un registro.
+const NUBE = { user: null, listo: false, timer: null, subiendo: false, pendiente: false,
+  estado: '', version: null, importar: false };
 const cuenta = () => window.TA_CUENTA;
-const plantelDefault = () => ({ jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] });
+const plantelDefault = () => ({ v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] });
 function nubePintar() {
   const el = document.getElementById('nube');
   const volver = encodeURIComponent(`plantel.html?c=${SLUG}` + (VISTA === 'equipo' ? '#mi11' : ''));
   const e = NUBE.estado;
   el.className = 'nube' + (e === 'ok' ? ' ok' : e === 'error' ? ' mal' : '');
   el.innerHTML = !e ? ''
-    : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para tenerlo en tu cuenta y verlo desde cualquier lado.</span>`
+    : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para elegir si querés copiarlo a tu cuenta.</span>`
     : e === 'cargando' ? '<span class="ico">☁️</span><span>Buscando tu plantel en la cuenta…</span>'
     : e === 'guardando' ? '<span class="ico">☁️</span><span>Guardando en tu cuenta…</span>'
-    : e === 'ok' ? '<span class="ico">☁️</span><span>Guardado en tu cuenta. Lo ves igual desde cualquier dispositivo.</span>'
-    : '<span class="ico">⚠️</span><span>No se pudo ' + (NUBE.fallo === 'traer' ? 'leer tu cuenta' : 'guardar en tu cuenta')
-      + ': queda en este dispositivo. <button type="button" id="nube-reintentar">Reintentar</button></span>';
+    : e === 'ok' ? (NUBE.version ? 'Guardado en tu cuenta.' : 'Tus cambios se guardarán en esta cuenta.')
+    : e === 'conflicto' ? 'El plantel cambió en otro dispositivo. Recargá para ver la versión actual.'
+    : 'No se pudo guardar. Mantené esta pestaña abierta. <button type="button" id="nube-reintentar">Reintentar</button>';
+  if (e === 'ok' && NUBE.importar) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Importar mi borrador de invitado';
+    b.onclick = () => {
+      if (!vigente() || NUBE.version || !NUBE.importar) return;
+      const local = cargarGuardado();
+      if (!local || !confirm('¿Este borrador de invitado es tuyo? Se copiará a tu cuenta.')) return;
+      ST = local;
+      render();
+    };
+    el.appendChild(b);
+  }
   const r = document.getElementById('nube-reintentar');
-  if (r) r.onclick = () => (NUBE.fallo === 'traer' ? nubeTraer() : nubeSubir());
+  if (r) r.onclick = nubeSubir;
+}
+function vigente() {
+  const c = cuenta();
+  return !!(NUBE.user && c?.estadoListo && NUBE.user.id === c.user?.id);
 }
 function nubeAgendar() {
-  if (!NUBE.user || !NUBE.listo) return;        // sin sesión, o todavía no se leyó la cuenta (no pisarla)
+  if (!vigente() || !NUBE.listo) return;
+  NUBE.importar = false;
   clearTimeout(NUBE.timer);
   NUBE.estado = 'guardando'; nubePintar();
   NUBE.timer = setTimeout(nubeSubir, 1200);
 }
+
 async function nubeSubir() {
   clearTimeout(NUBE.timer); NUBE.timer = null;
-  if (!NUBE.user || !NUBE.listo) return;
+  if (!vigente() || !NUBE.listo) return;
   if (NUBE.subiendo) { NUBE.pendiente = true; return; }
-  NUBE.subiendo = true; NUBE.estado = 'guardando'; nubePintar();
-  let error = null;
+  NUBE.subiendo = true;
+  NUBE.estado = 'guardando'; nubePintar();
+  const id = NUBE.user.id;
   try {
-    ({ error } = await cuenta().client.from('planteles_usuario').upsert(
-      { user_id: NUBE.user.id, club: SLUG, datos: ST, actualizado_at: new Date().toISOString() }, { onConflict: 'user_id,club' }));
-  } catch (e) { error = e; }
-  NUBE.subiendo = false;
-  if (NUBE.pendiente) { NUBE.pendiente = false; return nubeSubir(); }
-  if (error) console.warn('plantel en la cuenta:', error.message || error);
-  NUBE.estado = error ? 'error' : 'ok'; NUBE.fallo = error ? 'subir' : ''; nubePintar();
-}
-async function nubeTraer() {
-  if (!NUBE.user) return;
-  NUBE.listo = false; NUBE.estado = 'cargando'; nubePintar();
-  let data = null, error = null;
-  try {
-    ({ data, error } = await cuenta().client.from('planteles_usuario').select('datos')
-      .eq('user_id', NUBE.user.id).eq('club', SLUG).maybeSingle());
-  } catch (e) { error = e; }
-  if (error) { console.warn('plantel en la cuenta:', error.message || error); NUBE.estado = 'error'; NUBE.fallo = 'traer'; nubePintar(); return; }
-  NUBE.listo = true;
-  const remoto = data && normalizar(data.datos);
-  if (remoto && (remoto.t || 0) >= (ST.t || 0)) {             // el de la cuenta es el más nuevo
-    if (firma(remoto) !== firma(ST)) {
-      ST = remoto; FIRMA = firma(ST); render();
-      toast('Trajimos el plantel que tenías guardado en tu cuenta');
+    const tabla = cuenta().client.from('planteles_usuario');
+    // Evitar upsert. Una edición no puede recrear una fila borrada ni pisar otra versión.
+    const op = NUBE.version
+      ? tabla.update({ datos: ST }).eq('user_id', id).eq('club', SLUG).eq('actualizado_at', NUBE.version)
+      : tabla.insert({ user_id: id, club: SLUG, datos: ST });
+    const { data, error } = await op.select('actualizado_at').maybeSingle();
+    if (!vigente()) return;
+    if (error && error.code !== '23505') throw error;
+    if (!data?.actualizado_at) {
+      NUBE.listo = false; NUBE.estado = 'conflicto';
+    } else {
+      NUBE.version = data.actualizado_at;
+      NUBE.estado = 'ok';
     }
-    NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar();
-  } else if (remoto || firma(ST) !== firma(plantelDefault())) {
-    nubeSubir();                                               // el de este dispositivo es más nuevo (o la cuenta no tiene)
-  } else { NUBE.estado = 'ok'; NUBE.fallo = ''; nubePintar(); }   // nada que guardar todavía
+  } catch {
+    if (vigente()) NUBE.estado = 'error';
+  } finally {
+    NUBE.subiendo = false;
+    if (vigente()) {
+      nubePintar();
+      if (NUBE.pendiente && NUBE.listo) { NUBE.pendiente = false; nubeAgendar(); }
+    }
+  }
 }
+
 async function nubeIniciar() {
-  const C = cuenta();
-  if (!C) { NUBE.estado = ''; nubePintar(); return; }       // sin js/cuenta.js (master): sin aviso de cuenta
-  NUBE.estado = 'local'; nubePintar();
-  await Promise.race([C.listo, new Promise(r => setTimeout(r, 8000))]);
-  if (!C.client) return;
-  const cambio = async () => {
-    const u = C.user || null;
-    if ((u && u.id) === (NUBE.user && NUBE.user.id)) return;
-    NUBE.user = u; NUBE.listo = false; clearTimeout(NUBE.timer);
-    if (!u) { NUBE.estado = 'local'; nubePintar(); return; }
-    await nubeTraer();
-  };
-  C.onCambio(cambio);
-  await cambio();
+  const c = cuenta();
+  NUBE.estado = 'cargando'; nubePintar();
+  await c?.listo;
+  if (c && (c.habilitado === false || (c.estadoListo && !c.user))) {
+    NUBE.estado = 'local';
+    ST = cargarGuardado() || plantelDefault();
+  } else {
+    if (!c?.estadoListo || !c.user) throw new Error('Sesión pendiente');
+    NUBE.user = c.user;
+    const { data, error } = await c.client.from('planteles_usuario').select('datos,actualizado_at')
+      .eq('user_id', c.user.id).eq('club', SLUG).maybeSingle();
+    if (!vigente() || error) throw new Error('Error al leer el plantel');
+    ST = data ? normalizar(data.datos) : plantelDefault();
+    if (!ST || (data && !data.actualizado_at)) throw new Error('Versión inválida');
+    NUBE.version = data?.actualizado_at || null;
+    if (!data) {
+      const invitado = cargarGuardado();
+      NUBE.importar = !!invitado && firma(invitado) !== firma(ST);
+    }
+    NUBE.listo = true;
+    NUBE.estado = 'ok';
+  }
+  FIRMA = firma(ST);
+  nubePintar();
 }
 // Si cierra la pestaña o pasa a otra app con un cambio sin subir, se sube ya.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && NUBE.timer) nubeSubir(); });
@@ -1567,6 +1594,7 @@ function elegirClub() {
 // ---------- Inicio ----------
 (async function init() {
   if (!CLUB) { elegirClub(); return; }
+  document.body.inert = true;
   const cc = (window.CLUB_COLORS || {})[SLUG];
   document.documentElement.style.setProperty('--club-color', (cc && cc.primary) || CLUB.color || '#e53935');
   document.getElementById('club-sub').textContent = `${CLUB.nombre} · temporada ${TEMPORADA}`;
@@ -1576,13 +1604,23 @@ function elegirClub() {
   try { PUESTOS = await (await fetch('data/planteles_puestos.json')).json(); } catch (e) { PUESTOS = {}; }
   try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
   try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
-  ST = cargarGuardado() || { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] };
-  FIRMA = firma(ST);
+  try { await nubeIniciar(); }
+  catch {
+    document.body.inert = false;
+    document.body.replaceChildren();
+    const fallo = document.createElement('p');
+    fallo.textContent = 'No se pudo verificar tu plantel. ';
+    const reintentar = document.createElement('a');
+    reintentar.href = location.href; reintentar.textContent = 'Volver a intentar';
+    fallo.appendChild(reintentar);
+    document.body.appendChild(fallo);
+    return;
+  }
+  document.body.inert = false;
   document.body.classList.add('mostrar-vacias');          // el Enganche vacío se ve 5 s y se pliega
   pintarPaleta();
   if (location.hash === '#mi11') verVista('equipo'); else render();
   setTimeout(() => document.body.classList.remove('mostrar-vacias'), 5000);
-  nubeIniciar();
 })();
 </script>
 </body>

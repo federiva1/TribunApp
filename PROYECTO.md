@@ -693,3 +693,13 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 - Goleadores y asistidores se calculan con las fichas del Clausura 2026, sin copas. El cierre de liga regenera `data/lideres_liga.json`. Si se edita una ficha a mano, correr `python scripts/build_lideres.py` y agregar el resumen al commit. `python scripts/check_datos.py` detecta un resumen viejo. Al cambiar de torneo actualizar la constante de `scripts/build_lideres.py`.
 - La ventana normal de puntajes es de 48 horas desde el inicio del partido. Los likes se muestran tras recibir la confirmación del servidor. Probar con `node scripts/check_web.mjs` y `node scripts/check_seguridad.mjs`.
 - En partidos con alargue se consultan los minutos por jugador y, como respaldo, los cambios sobre 120 minutos. Se corrigieron seis fichas del Clausura y se incorporó el ingreso de Tomás Nosei en cuartos. Los penales directos tras 90 minutos no alargan el tiempo de juego.
+
+## Cuentas opcionales en prueba · 13/12/2026
+
+La rama `codex/integracion-login` reúne el trabajo de cuentas del PR #439 sobre la web actual. No fusionar la rama histórica `login` completa. La producción sigue usando invitados y solo se instaló `001_votos.sql`.
+
+- `js/cuenta.js` y `cuenta.html` usan Google a través de Supabase con PKCE y retorno dedicado en `auth-retorno.html`. El ID de sesión de Supabase identifica la cuenta. El alias lo elige el hincha y el perfil solo se muestra con consentimiento explícito, también para cuentas antiguas.
+- Los recibos y los borradores se separan por cuenta. El voto de invitado lleva identificador de dispositivo. El voto firmado lleva solo el ID de la sesión. Si falla la autenticación se interrumpe el envío. Los planteles privados usan una versión para detectar ediciones concurrentes.
+- En el preview normal las cuentas y el envío de votos están deshabilitados. La copia de pruebas se genera con `scripts/preparar_pruebas.py`. Ver [guía de pruebas](scripts/PRUEBAS_CUENTAS.md).
+- `db/002_cuentas.sql` protege los perfiles, planteles y actividad. `db/003_validacion_partidos.sql` es una plantilla que requiere un calendario generado. Ensayar la actualización antes y después de cada partido, también al cambiar horarios, dorsales o plazos. Si la base no está al día los nuevos votos pueden rechazarse.
+- Antes de publicar se necesita probar el proveedor real en un entorno separado, revisar los permisos y retornos de Google y Supabase, completar los textos públicos y el circuito de baja, verificar el preview y coordinar las migraciones con el despliegue. Ningún script publica ni cambia la base de producción automáticamente.

@@ -1220,6 +1220,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/votos-locales.js"></script>
 <script src="js/clubes.js"></script>
 <script src="js/club-colors.js"></script>
@@ -1360,10 +1361,10 @@ const DEMO_PUNTAJES = !COPA && new URLSearchParams(location.search).get('demo') 
 // se lee ni se escribe nada, para no volver a mezclar un partido con otro.
 // Puntajes → SCORES_MATCH_DATE (el partido que se está puntuando).
 // Formación → FECHA_ACTUAL (el próximo partido).
-function lsScoresKey()     { return SCORES_MATCH_DATE ? `${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes${DEMO_PUNTAJES ? '_demo' : ''}` : null; }
+function lsScoresKey()     { return SCORES_MATCH_DATE ? TA_VOTOS.clave(`${CLUB_SLUG}_${SCORES_MATCH_DATE}_puntajes${DEMO_PUNTAJES ? '_demo' : ''}`) : null; }
 function lsScoresDataKey() { const k = lsScoresKey(); return k && k + '_data'; }   // ojo: null + '_data' es "null_data", truthy
-function lsFormKey()       { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion` : null; }
-function lsFormDataKey()   { return FECHA_ACTUAL ? `${CLUB_SLUG}_${FECHA_ACTUAL}_formacion_data` : null; }
+function lsFormKey()       { return FECHA_ACTUAL ? TA_VOTOS.clave(`${CLUB_SLUG}_${FECHA_ACTUAL}_formacion`) : null; }
+function lsFormDataKey()   { return FECHA_ACTUAL ? TA_VOTOS.clave(`${CLUB_SLUG}_${FECHA_ACTUAL}_formacion_data`) : null; }
 function lsGet(k)          { try { return k ? localStorage.getItem(k) : null; } catch (e) { return null; } }
 function lsSet(k, v)       { if (k) { try { localStorage.setItem(k, v); } catch (e) {} } }
 
@@ -1519,12 +1520,13 @@ function volverClub(section) {
 
 // ---- Utilidades ----
 function getDeviceId() {
-  let id = localStorage.getItem('tribunapp_device_id');
-  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('tribunapp_device_id', id); }
+  if (!window.TA_CUENTA?.estadoListo) throw new Error('Sesión pendiente');
+  let id = localStorage.getItem(TA_VOTOS.clave('tribunapp_device_id'));
+  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem(TA_VOTOS.clave('tribunapp_device_id'), id); }
   return id;
 }
-function getFeedLikes() { try { return JSON.parse(localStorage.getItem(CLUB_SLUG + '_feed_likes') || '{}'); } catch(e) { return {}; } }
-function saveFeedLikes(obj) { try { localStorage.setItem(CLUB_SLUG + '_feed_likes', JSON.stringify(obj)); } catch(e) {} }
+function getFeedLikes() { try { return JSON.parse(localStorage.getItem(TA_VOTOS.clave(CLUB_SLUG + '_feed_likes')) || '{}'); } catch(e) { return {}; } }
+function saveFeedLikes(obj) { try { localStorage.setItem(TA_VOTOS.clave(CLUB_SLUG + '_feed_likes'), JSON.stringify(obj)); } catch(e) {} }
 
 // ============================================================
 // KIT CHIPS — círculo con la identidad (camiseta) del club + número.
@@ -2570,7 +2572,7 @@ document.getElementById('confirm-btn').addEventListener('click', async () => {
   if (gk && gk.yPct < 50) jugadores = jugadores.map(p => ({ ...p, x: Math.round(100 - p.x), y: Math.round(100 - p.y) }));
   try {
     const firma = await _firmaVoto();
-    const payload = { jugadores, rival: RIVAL, club: CLUB_SLUG, device_id: getDeviceId(), ...firma.extra };
+    const payload = { jugadores, rival: RIVAL, club: CLUB_SLUG, device_id: firma.extra.user_id ? null : getDeviceId(), ...firma.extra };
     if (FECHA_ACTUAL) payload.match_date = FECHA_ACTUAL;
     const res = await TA_VOTOS.enviar(`${SUPABASE_URL}/rest/v1/formaciones?select=id`, {
       method: 'POST',
@@ -2630,7 +2632,7 @@ async function showResults() {
     // Una sola consulta alimenta las barras de % y los equipos de la gente de abajo.
     let url = `${SUPABASE_URL}/rest/v1/formaciones?select=id,jugadores,likes,created_at&order=likes.desc,created_at.desc&rival=eq.${encodeURIComponent(RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (FECHA_ACTUAL) url += `&match_date=eq.${FECHA_ACTUAL}`;
-    const res = await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
+    const res = await fetch(url, { headers: TA_CUENTA.cabecerasPublicas() });
     const data = await res.json();
     const total = data.length;
     if (total === 0) { list.innerHTML = '<div style="text-align:center;color:#666;padding:20px;font-size:13px;">Todavía no hay formaciones enviadas.</div>'; return; }
@@ -2933,8 +2935,10 @@ function addGrid(container, players, cols, startRank, avatarSize, noMedal = fals
 // Firma de un voto: con cuenta (js/cuenta.js) va con user_id + el token del usuario y la base
 // completa equipo_hincha desde el perfil; sin cuenta, el anónimo de siempre.
 async function _firmaVoto() {
-  if (window.TA_CUENTA && TA_CUENTA.firmaVoto) return TA_CUENTA.firmaVoto();
-  return { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, extra: {} };
+  if (!window.TA_CUENTA?.firmaVoto) {
+    throw Object.assign(new Error('Sesión pendiente'), { votoMensaje: 'No se verificó la sesión. Reintentá.' });
+  }
+  return TA_CUENTA.firmaVoto();
 }
 
 document.getElementById('scores-confirm-btn').addEventListener('click', async () => {
@@ -2949,7 +2953,7 @@ document.getElementById('scores-confirm-btn').addEventListener('click', async ()
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
     const firma = await _firmaVoto();
-    const scoresPayload = { rival: SCORES_RIVAL, club: CLUB_SLUG, puntajes: userScores, ...firma.extra };
+    const scoresPayload = { rival: SCORES_RIVAL, club: CLUB_SLUG, puntajes: userScores, device_id: firma.extra.user_id ? null : getDeviceId(), ...firma.extra };
     if (SCORES_MATCH_DATE) scoresPayload.match_date = SCORES_MATCH_DATE;
     const res = await TA_VOTOS.enviar(`${SUPABASE_URL}/rest/v1/puntajes`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...firma.headers, 'Prefer': 'return=minimal' }, body: JSON.stringify(scoresPayload) });
     if (res.ok || await TA_VOTOS.duplicado(res, 'puntajes')) {
@@ -3059,7 +3063,7 @@ async function showScoresResults() {
     let url = `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(SCORES_RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (SCORES_MATCH_DATE) url += `&match_date=eq.${SCORES_MATCH_DATE}`;
     const data = DEMO_PUNTAJES ? _puntajesFicticios()
-      : await (await fetch(url, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })).json();
+      : await (await fetch(url, { headers: TA_CUENTA.cabecerasPublicas() })).json();
     if (!data.length) { list.innerHTML = '<div style="color:#555;text-align:center;padding:20px;">Sin resultados aún. ¡Sé el primero!</div>'; totalEl.textContent = ''; return; }
     totalEl.textContent = `${data.length} hincha${data.length !== 1 ? 's' : ''} puntu${data.length !== 1 ? 'aron' : 'ó'}`;
     const sum = {}, cnt = {};
@@ -3242,8 +3246,8 @@ async function renderCurrentFechaGuest() {
   `;
   try {
     const [fRes, sRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=5&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=5&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() })
     ]);
     const fData = await fRes.json();
     const sData = await sRes.json();
@@ -3499,8 +3503,8 @@ async function renderStats() {
       return;
     }
     const [formRes, puntRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
     ]);
     _stats.data = await statsRes.json();
     _stats.formaciones = formRes.ok ? await formRes.json() : [];
@@ -4254,8 +4258,8 @@ async function openPrevFecha(f) {
   try {
     const dateFilter = f.fecha ? `&match_date=eq.${f.fecha}` : '';
     const [fRes, sRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=20&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=20&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() })
     ]);
     const fData = await fRes.json(); const sData = await sRes.json();
     // Formaciones
@@ -4530,7 +4534,9 @@ function acomodarMenuClub(compitiendo) {
 }
 // Deep-link ?s=puntajes (desde "Puntuar jugadores" en fixture.html): abre la
 // sección de puntajes recién cuando el contexto está resuelto (gate + plantel).
-resolveMatchContext().then(() => {
+resolveMatchContext().then(async () => {
+  if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, {once:true}));
+  await window.TA_CUENTA?.listo;
   if (params.get('s') === 'puntajes') openSection('scores');
   if (params.get('s') === 'formacion') openSection('formation');   // desde /armar/… (puntuar.html en modo pre)
 });
@@ -4718,8 +4724,8 @@ async function cargarPuntajesHasta() {
 }
 function applyGating() {
   const qs = new URLSearchParams(location.search);
-  const override  = qs.get('testpuntajes')  === '1';
-  const fOverride = qs.get('testformacion') === '1';
+  const override  = window.TA_CUENTA?.habilitado === false && qs.get('testpuntajes') === '1';
+  const fOverride = window.TA_CUENTA?.habilitado === false && qs.get('testformacion') === '1';
   const hasData = scoresSquad.length > 0;
   const dentroVentana = SCORES_FT ? (Date.now() - SCORES_FT.getTime()) < PUNTAJES_VENTANA_H * 3600 * 1000 : false;
   const hasta = scoresMatchId && PUNTAJES_HASTA[scoresMatchId];
@@ -4732,6 +4738,7 @@ function applyGating() {
 }
 // ?testpuntajes=1 / ?testformacion=1 siguen abriendo todo para probar, aunque la copa haya terminado.
 function _copaFinOverride() {
+  if (window.TA_CUENTA?.habilitado !== false) return false;
   const qs = new URLSearchParams(location.search);
   return qs.get('testpuntajes') === '1' || qs.get('testformacion') === '1';
 }
@@ -4986,8 +4993,8 @@ async function renderTribunApp() {
   cont.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div>';
   try {
     const [fr, pr] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date&club=eq.${CLUB_SLUG}&order=likes.desc,created_at.desc`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,match_date&club=eq.${CLUB_SLUG}`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date&club=eq.${CLUB_SLUG}&order=likes.desc,created_at.desc`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
     ]);
     _ta.forms = fr.ok ? await fr.json() : [];
     _ta.punts = pr.ok ? await pr.json() : [];
@@ -5091,7 +5098,7 @@ function _taRenderEquipos(fechas) {
 }
 </script>
 <script>
-// Sin login: la app corre en modo invitado (device_id). Nav secundaria fija.
+// La navegación es compartida para invitados y cuentas.
 renderSecondaryRow();
 </script>
 <script src="js/ui-help.js"></script>
