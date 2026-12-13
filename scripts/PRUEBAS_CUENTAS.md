@@ -14,6 +14,15 @@ python scripts/check_calendario.py
 
 Para probar SQL, instalar `@electric-sql/pglite` solo en una carpeta temporal y copiar allí `scripts/check_permisos.mjs`. Desde la raíz del repo, ejecutar con Node la copia temporal del archivo. Crea PostgreSQL en memoria con dos usuarios ficticios y las tablas de prueba. Repite las migraciones y comprueba las políticas, la baja, la validación del calendario y los duplicados. Nunca requiere credenciales.
 
+## Supabase en la computadora
+
+La copia admite la API local en `http://127.0.0.1:54321` exclusivamente si el sitio usa `http://127.0.0.1:3031`. Elegir una carpeta nueva fuera del repo, sin vínculo a un proyecto remoto. Usar Docker con contenedores Linux y la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started). El ensayo usa la CLI 3.6.0, PostgreSQL 17 y `supabase/config.jsonc`.
+
+1. Desde esa carpeta iniciar la configuración local con `supabase init`. Fijar `auth.site_url` al origen local del sitio. En `auth.additional_redirect_urls` permitir solo `http://127.0.0.1:3031/auth-retorno.html`. Dejar Google inactivo hasta preparar un cliente independiente. Omitir los servicios que no se necesiten.
+2. En Docker Desktop para Windows, configurar los puertos para acceso local por defecto antes de arrancar la instancia. La red por sí sola puede dejar puertos abiertos a otras interfaces. Crear una red de Docker con `docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 tribunapp-local-loopback`. Usar `supabase start --network-id tribunapp-local-loopback` y comprobar con `docker ps` que los puertos publicados estén vinculados únicamente a `127.0.0.1` o `::1`. Confirmar también desde el sistema operativo. Si aparecen `0.0.0.0` o `::`, detener la instancia antes de cargar cualquier dato. No compartir la salida de la CLI, que incluye claves privadas.
+3. En una base local vacía seguir los dos primeros pasos del ensayo separado. Para Google, usar un [proyecto de prueba independiente](https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance). El retorno registrado en Google es `http://127.0.0.1:54321/auth/v1/callback`. Configurar el cliente solo en `auth.external.google` mediante variables de entorno locales y reiniciar el entorno de prueba. Nunca incluir el secreto en la web ni en Git.
+4. Usar `http://127.0.0.1:54321` como `TRIBUNAPP_PRUEBAS_URL`, la clave pública de la instancia local como `TRIBUNAPP_PRUEBAS_CLAVE` y el mismo origen local del sitio que se usa abajo. Ejecutar el generador desde el repo y servir únicamente la carpeta de salida. Al terminar, detener el servidor web y ejecutar `supabase stop` desde la carpeta aislada para conservar los datos de prueba.
+
 ## Proyecto de pruebas separado
 
 1. Usar un proyecto Supabase vacío exclusivo para pruebas, sin datos ni credenciales de la app real. En el editor SQL de ese proyecto ejecutar `scripts/base_pruebas.sql`, luego `db/001_votos.sql` y `db/002_cuentas.sql`. El esquema inicial simula las tablas necesarias. No sirve como migración de producción.

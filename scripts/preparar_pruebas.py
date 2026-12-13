@@ -13,7 +13,10 @@ ANALYTICS = re.compile(
 
 
 def validar(url, clave, origen):
-    if url == PRODUCCION or not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co', url):
+    if url == 'http://127.0.0.1:54321':
+        if origen != 'http://127.0.0.1:3031':
+            raise ValueError('La base local solo se usa con la web de prueba en http://127.0.0.1:3031')
+    elif url == PRODUCCION or not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co', url):
         raise ValueError('Se necesita la URL de un proyecto de pruebas distinto del de producción')
     if not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]{16,128}', clave):
         raise ValueError('Usá solamente una clave pública sb_publishable_ del proyecto de pruebas')
