@@ -555,7 +555,7 @@ Configuración del entorno (ícono de nube → engranaje):
 - **La key de api-sports nunca va a un commit** ni a la web: `scripts/.apikey` (gitignored), variable
   de entorno de Vercel para el proxy, *API credential* en la nube. El repo es **público**.
 - **`.vercelignore`** mantiene fuera de la web los archivos internos (verificado: dan 404).
-- El proxy `api/apisports.js` solo permite `fixtures`, `standings`, `teams`, `players`, con control de origen.
+- El proxy `api/apisports.js` acepta las consultas de fixture, detalle y posiciones usadas por el sitio. Al cambiar de temporada revisar también las validaciones de año en ambos proxies.
 - **Confirmaciones**: lo que Fede pide (datos, cambios de código chicos o medianos) se publica
   directo sin volver a preguntar. Con su OK explícito: cambios muy grandes (por PR), tocar
   Actions o la config de Vercel, borrar ramas o datos.
@@ -652,3 +652,12 @@ Configuración del entorno (ícono de nube → engranaje):
 | **Preview** | Deploy de Vercel de una rama que no es `master` (pide login) |
 | **Worktree** | Copia de trabajo aparte del repo para una rama, en `.claude/worktrees/` |
 | **FT** | *Full time*: partido terminado |
+
+
+## Revisión de seguridad del 13/12/2026 · pendiente de despliegue
+
+- Supabase usa la web oficial como Site URL. El feed marca como propia una formación por el recibo del envío en ese navegador. Los votos históricos sin recibo se siguen contando pero no llevan marca personal.
+- Las vistas previas no envían votos ni likes a producción. Los proxies de Vercel limitan ráfagas por instancia. Verificar el firewall por separado.
+- Probar con `node scripts/check_seguridad.mjs`. Para SQL, ejecutar `node scripts/check_permisos.mjs` en una copia temporal con `@electric-sql/pglite` instalado. Solo usa datos inventados.
+- Publicar primero el frontend compatible. Verificar en pruebas los privilegios efectivos y el contrato de inserción de PostgREST. Después aplicar una sola vez `db/001_votos.sql` desde una sesión del dueño, con respaldo de las políticas previas. Reemplaza el SQL histórico de likes. Un rollback del frontend antiguo requiere restaurar primero los permisos anteriores.
+- La validación SQL limita el día, formato y tamaño. El horario exacto de cierre y la pertenencia al plantel se siguen resolviendo con el fixture de la web. Para imponerlos en la base hace falta sincronizar allí el calendario y los jugadores elegibles.

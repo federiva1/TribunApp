@@ -212,6 +212,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/votos-locales.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
 <script src="js/barra-club.js"></script>
@@ -499,7 +500,7 @@ function renderPodio(players, container, squad) {
 // ── Equipos de la gente (formaciones individuales con likes) ─────────────────
 function getDeviceId() {
   var id = localStorage.getItem('tribunapp_device_id');
-  if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 14) + Date.now().toString(36); localStorage.setItem('tribunapp_device_id', id); }
+  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('tribunapp_device_id', id); }
   return id;
 }
 function getFeedLikes() { try { return JSON.parse(localStorage.getItem('tribunapp_feed_likes') || '{}'); } catch(e) { return {}; } }
@@ -512,7 +513,7 @@ async function toggleLike(rowId, curLikes) {
   if (was) delete liked[rowId]; else liked[rowId] = true;
   saveFeedLikes(liked);
   try {
-    var res = await fetch(SB_URL + '/rest/v1/rpc/toggle_formacion_like', {
+    var res = await TA_VOTOS.enviar(SB_URL + '/rest/v1/rpc/toggle_formacion_like', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
       body: JSON.stringify({ p_formacion_id: rowId, p_device_id: getDeviceId() })
@@ -560,10 +561,9 @@ function renderEquiposGente(formaciones, container) {
   var valid = formaciones.filter(function(f) { return f.jugadores && f.jugadores.length >= 10; })
     .sort(function(a, b) { return (b.likes || 0) - (a.likes || 0) || (b.created_at || '').localeCompare(a.created_at || ''); });
   if (!valid.length) return;
-  var deviceId = getDeviceId();
   var likedMap = getFeedLikes();
   valid.forEach(function(row, idx) {
-    var isMine = row.device_id === deviceId;
+    var isMine = TA_VOTOS.esMia(row);
     var isTop = idx === 0 && (row.likes || 0) > 0;
     var card = document.createElement('div'); card.className = 'eq-card' + (isTop ? ' top' : '');
     if (isTop || isMine) {
@@ -664,7 +664,7 @@ async function init() {
 
   var allForms = [], allPunts = [];
   try {
-    var fUrl = SB_URL + '/rest/v1/formaciones?select=id,jugadores,likes,device_id,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
+    var fUrl = SB_URL + '/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
     var pUrl = SB_URL + '/rest/v1/puntajes?select=puntajes,match_date,rival&club=eq.'    + slug + '&order=match_date.desc';
     var results = await Promise.all([fetch(fUrl, {headers: SB_H}), fetch(pUrl, {headers: SB_H})]);
     allForms = await results[0].json() || [];
