@@ -52,6 +52,17 @@ try {
   assert.deepEqual(await one(like), {likes:0,liked:false});
   const vote = `insert into puntajes(club,rival,match_date,puntajes) values('riverplate','Rival',${today},'{"j":10,"dt":null}')`;
   await run(vote);
+  const pasarVoto = (consulta, dispositivo) => consulta
+    .replace('puntajes(club', 'puntajes(device_id,club')
+    .replace('values(', "values('" + dispositivo + "',");
+  if (existsSync('db/002_cuentas.sql')) {
+    const actualizado = pasarVoto(vote, 'temporal01');
+    await run(actualizado);
+    await denied(actualizado, '23505');
+    await denied('select device_id from puntajes');
+    await denied(pasarVoto(vote, 'abc'));
+    console.log('OK · 002 acepta la web actual y la nueva sin exponer dispositivos');
+  }
   await denied(vote.replace(':10',':11'),'23514');
   await run(`reset role; set role authenticated; set test.uid='${uid}'`);
   await denied(vote);
@@ -97,9 +108,29 @@ try {
     await run(sql);
     await run(sql);
     assert.ok((await one('select count(*)::int as filas from tribunapp_privado.partidos')).filas > 0);
+    const volver = readFileSync('db/003_volver_a_compatibilidad.sql', 'utf8');
+    const renovar = execFileSync('python', ['-X','utf8','-c',
+      "import sys; sys.path.insert(0,'scripts'); from calendario_votos import generar; print(generar(solo_calendario=True))"
+    ], {encoding:'utf8', maxBuffer:8e6});
+    assert.doesNotMatch(renovar, /create trigger|drop trigger|grant |revoke |alter table|public\./i);
+    const cantidad = async () => (await one('select count(*)::int as n from puntajes')).n;
+    const tabla = 'tribunapp_privado.partidos';
+    const firma = async () => (await one("select md5(string_agg(t::text,'|' order by club,fecha)) as firma from " + tabla + ' t')).firma;
+    const fallar = async sql => {
+      await denied(sql, 'P0001');
+      await run('rollback');
+    };
+    const antes = await firma();
+    await run(renovar);
+    assert.equal(await firma(),antes);
+    // Con el calendario ya cargado tampoco debe poder ejecutarse la plantilla en crudo.
+    await fallar(readFileSync('db/003_validacion_partidos.sql', 'utf8'));
+    const sustituir = datos => renovar.replace(/\$datos\$[\s\S]*?\$datos\$/, () => '$datos$'+JSON.stringify(datos)+'$datos$');
+    await fallar(sustituir([]));
+    assert.equal(await firma(),antes);
     const zona = "'America/Argentina/Buenos_Aires'";
     const fecha = "((now()+interval '1 hour') at time zone " + zona + ")::date";
-    const guest = vote.replace('puntajes(club','puntajes(device_id,club').replace('values(', "values('aparato123',");
+    const guest = pasarVoto(vote, 'aparato123');
     const form = insert.replace(today,fecha).replace('dispositivo01','dispositivo03');
     await run(`delete from tribunapp_privado.partidos where club='riverplate' and fecha in (${today},${fecha});
       insert into tribunapp_privado.partidos values ('riverplate',${fecha},'prueba',
@@ -128,6 +159,45 @@ try {
       update tribunapp_privado.partidos set inicio=inicio-interval '2 days', fecha=fecha-2,
         cierre=inicio where partido='prueba'; set role anon`);
     await denied(guest.replace(today,today+'-2'),'23514');
+    // Extensión manual más allá del tope de dos días del cliente anterior.
+    await run(`reset role;
+      delete from tribunapp_privado.partidos where club='riverplate' and fecha=${today}-4;
+      update tribunapp_privado.partidos set fecha=${today}-4,
+        inicio=(${today}-4)::timestamp at time zone ${zona}, cierre=now()+interval '1 hour'
+        where partido='prueba'; set role anon`);
+    const extendido = pasarVoto(vote.replace(today,today+'-4'), 'extension01');
+    for (const otro of [':11',':0',':-1',':1.1',':"8"',':true',':{}']) {
+      await denied(extendido.replace(':10',otro),'23514');
+    }
+    await denied(extendido.replace('Rival',' '),'23514');
+    await run(extendido);
+    await run('reset role');
+    const activa = await firma();
+    await fallar(renovar);
+    assert.equal(await firma(),activa, 'Una carga incompleta debe dejar vigente el calendario anterior');
+    const n = await cantidad();
+    await run(volver);
+    await run(volver);
+    assert.equal(await cantidad(),n);
+    await run('set role anon');
+    await run(vote);
+    await denied(vote.replace(':10',':11'),'23514');
+    await denied(extendido,'23514');
+    await denied('select device_id from puntajes');
+    await denied(guest,'23505');
+    await run('reset role');
+    await run("update tribunapp_privado.partidos set cierre=now()-interval '1 second' where partido='prueba'");
+    await run(renovar);
+    assert.equal(await firma(),antes);
+    await run('set role anon');
+    await run(vote); // Actualizar el calendario no vuelve a activar el control estricto.
+    await run('reset role');
+    await run(sql);
+    await run('set role anon');
+    await denied(vote,'23514');
+    await run('reset role');
+    assert.equal(await cantidad(),n+2);
+    console.log('OK · extensión, carga incompleta, reversión y reactivación sin pérdida de votos');
     await run(`reset role; delete from auth.users where id='${uid}'`);
     assert.deepEqual(await one('select id from perfiles'),{id:uidB});
     assert.equal(await one('select user_id from planteles_usuario'),undefined);

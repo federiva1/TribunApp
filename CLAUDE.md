@@ -174,15 +174,22 @@ Sections are overlay `div`s toggled via `display:none/block` (`openSection('form
 - **Armá tu formación**: arriba de la cancha la barra `.fm-bar` (contador N/11, **LIMPIAR** = saca a todos, Enviar a encuesta en dorado), debajo **⬇ DESCARGAR / COMPARTIR / 👥 EQUIPOS DE LA GENTE** (`#gente-btn` → Est. TribunApp vista equipos) y el **banco en una caja por puesto** (`renderGrid` arma `.fm-sbox` por `position` + "¿Falta alguno?" con el Crear; el chip muestra el apellido).
 - **Poné tu puntaje**: barra sin título; **tarjeta del partido** (`_renderScoresMatch`: escudos + resultado visto desde el club + fecha/instancia, `#sc-match` y `#sc-match-res`) en lugar de los banners con emoji; cada jugador en una tarjeta con la escala 1-10 a todo el ancho, minutos jugados, contador `#sc-bar` y la nota elegida en dorado. **Modo demo** con `?demo=1` (`DEMO_PUNTAJES`, solo liga): abre los puntajes del último partido con ficha aunque haya vencido la ventana, el envío no va a Supabase ni a localStorage (clave `_demo`) y "Resultados globales" usa `_puntajesFicticios()` (37 hinchas inventados con nota base fija por jugador + lo del usuario), con aviso dorado `#demo-puntajes-aviso`.
 - **`js/barra-club.js`** (`barraClub()`): la misma barra "← escudo CLUB | título | emblema" en `equipo.html` (s=estadisticas) y `tribunapp-equipo.html` cuando se llega desde el club (`from=club`).
-- `_firmaVoto()` arma los headers del voto: hoy siempre anónimo; si algún día se carga `js/cuenta.js` (login, rama `login`), firma con el usuario.
+- En producción se vota como invitado. En el PR #440, `_firmaVoto()` delega en `TA_CUENTA.firmaVoto()` y detiene el envío si la sesión no se pudo verificar.
 Con URL amigable (`/river`, `/boca/sudamericana`) el `?c=` del rewrite no llega al navegador: el slug se resuelve del path con `URL_ALIAS` (en `js/clubes.js`) y un `<base href="/">` condicional (solo en el dominio/localhost) mantiene las rutas relativas; `puntuar.html` usa el mismo truco.
 
-### Sin login — modo invitado (`device_id`)
+### Producción sin login · modo invitado (`device_id`)
 `js/votos-locales.js` centraliza el envío de votos y likes. Las vistas previas bloquean las escrituras a la base de producción. El feed pide campos públicos y reconoce «Tu formación» con el id del comprobante que devuelve el envío (`select=id`, `return=representation`). No pedir identificadores de dispositivos de terceros. Las formaciones anteriores sin recibo siguen contando.
 
 `lib/edge.js` valida el método y el origen, y limita ráfagas por instancia. Al cambiar de año revisar la temporada y los parámetros aceptados en `api/apisports.js` y `api/fotmob.js`. Verificar con `node scripts/check_seguridad.mjs`. La migración `db/001_votos.sql` se aplica por separado después de probar permisos y respaldar la configuración previa. Subir código a GitHub no ejecuta SQL.
 
-Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). La app corre entera como invitado: la identidad es `getDeviceId()` (identificador aleatorio en localStorage) que se guarda en `device_id` al enviar la formación. La combinación de club, fecha y dispositivo evita formaciones repetidas. Para mostrar «ya votaste», comprobar el código de duplicado y el índice esperado con `TA_VOTOS.duplicado`. `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por si vuelve el login).
+Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). La versión de `master` corre entera como invitado y la identidad es `getDeviceId()` (identificador aleatorio en localStorage) que se guarda en `device_id` al enviar la formación. La combinación de club, fecha y dispositivo evita formaciones repetidas. Para mostrar «ya votaste», comprobar el código de duplicado y el índice esperado con `TA_VOTOS.duplicado`. `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por si vuelve el login).
+
+### Cuentas opcionales en pruebas · PR #440
+
+- `js/cuenta.js` y `auth-retorno.html` usan Google con PKCE. La clave estable es `session.user.id`, que coincide con `perfiles.id`. El alias y el club se completan en `cuenta.html` y la publicación del perfil requiere consentimiento. La actividad y los planteles son privados. El preview normal bloquea el acceso y las escrituras. Para probar, ver [el procedimiento aislado](scripts/PRUEBAS_CUENTAS.md).
+- En el borrador, `002_cuentas.sql` prepara `puntajes.device_id` para escritura sin lectura pública. Se acepta transitoriamente el formato anterior sin ID de invitado en puntajes. Una cuenta envía `user_id` y `device_id` nulo. Los índices separan cuenta y dispositivo por club y día argentino. Un voto sin identificador de versiones anteriores queda fuera de esa deduplicación.
+- Tras verificar el formato nuevo, `scripts/calendario_votos.py` genera 003 en una sola transacción. Conserva el control de 001 para formaciones y reemplaza el de puntajes para respetar el plazo exacto, incluidas las extensiones. El calendario usa `PUNTAJES_VENTANA_H`, `data/puntajes_abiertos.json` y los participantes de la ficha, incluidos el DT y los suplentes con minutos. Un partido terminado sin participantes no admite notas.
+- Generar con `--solo-calendario` y revisar al cambiar fixtures, horarios, planteles, fichas o plazos. No activa las reglas por sí solo. Si hay que restaurar la web anterior, ensayar primero `db/003_volver_a_compatibilidad.sql`. Recupera el control de puntajes de 001 y conserva datos y permisos de 002. No aplicar estas etapas a producción sin revisión.
 
 ### Central config: `js/clubes.js`
 The single source of truth for all 30 clubs (frontend). Defines three globals:
@@ -354,7 +361,7 @@ El proxy pone `Cache-Control: no-store` a las queries de **fixtures en vivo** (`
 
 ### Supabase tables
 - `formaciones(id, club, rival, match_date, jugadores, likes, dislikes, device_id, user_id, equipo_hincha)` — `jugadores` is a JSON array of player objects placed on pitch. Logged-in users populate `user_id` + `equipo_hincha`; guests use `device_id` (localStorage UUID).
-- `puntajes(id, club, rival, match_date, puntajes, user_id, equipo_hincha)` — `puntajes` is a JSON object mapping player num → score 1-10.
+- `puntajes(id, club, rival, match_date, puntajes, user_id, equipo_hincha)` — `puntajes` maps participation IDs to scores 1–10 or `null` (S/P). The optional account draft adds `device_id` in migration 002.
 - `perfiles(id, equipo_hincha)` — one row per Supabase user, `id` matches `auth.users.id`.
 
 `match_date` (type `date`) was added via:

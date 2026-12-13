@@ -9,6 +9,7 @@ node scripts/check_cuentas.mjs
 node scripts/check_seguridad.mjs
 node scripts/check_web.mjs
 python scripts/check_datos.py
+python scripts/check_calendario.py
 ```
 
 Para probar SQL, instalar `@electric-sql/pglite` solo en una carpeta temporal y copiar allí `scripts/check_permisos.mjs`. Desde la raíz del repo, ejecutar con Node la copia temporal del archivo. Crea PostgreSQL en memoria con dos usuarios ficticios y las tablas de prueba. Repite las migraciones y comprueba las políticas, la baja, la validación del calendario y los duplicados. Nunca requiere credenciales.
@@ -16,7 +17,7 @@ Para probar SQL, instalar `@electric-sql/pglite` solo en una carpeta temporal y 
 ## Proyecto de pruebas separado
 
 1. Usar un proyecto Supabase vacío exclusivo para pruebas, sin datos ni credenciales de la app real. En el editor SQL de ese proyecto ejecutar `scripts/base_pruebas.sql`, luego `db/001_votos.sql` y `db/002_cuentas.sql`. El esquema inicial simula las tablas necesarias. No sirve como migración de producción.
-2. Ejecutar `python scripts/calendario_votos.py "$env:TEMP\calendario-ensayo.sql"` con un nombre de salida nuevo. Revisar el SQL generado y probarlo solo en esa base. Incluye `003` y reemplaza únicamente el calendario privado en una transacción. Al repetirlo usar otra ruta. Los índices únicos abortan la operación si hay duplicados. No borrar votos para resolverlos.
+2. Ensayar la transición que se describe más abajo. El generador escribe un archivo SQL nuevo fuera del repo. No se conecta a Supabase. Usar otro nombre para cada ensayo y revisar el contenido antes de ejecutarlo.
 3. Registrar un cliente OAuth web de prueba en Google. Usar exactamente la URL de callback que muestra el proyecto de Supabase de pruebas, con ruta `/auth/v1/callback`. El ID del cliente y su secreto se configuran en el proveedor Google de Supabase. El secreto nunca se escribe en el sitio. Limitar las cuentas de Google a las de prueba.
 4. En Supabase de pruebas fijar como Site URL el origen elegido y autorizar solo su retorno exacto, por ejemplo `http://127.0.0.1:3031/auth-retorno.html`. Diferenciar el retorno de Google a Supabase del retorno de Supabase a la aplicación. No habilitar comodines. Revisar la [guía de Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 5. Definir en la sesión local las variables `TRIBUNAPP_PRUEBAS_URL` (URL HTTPS del proyecto de pruebas), `TRIBUNAPP_PRUEBAS_CLAVE` (únicamente la [clave pública](https://supabase.com/docs/guides/getting-started/api-keys) que empieza con `sb_publishable_`) y `TRIBUNAPP_PRUEBAS_ORIGEN` (el mismo origen, sin barra final). No usar archivos .env en la web ni claves de servidor.
@@ -30,13 +31,23 @@ if ($LASTEXITCODE -eq 0) { python -m http.server 3031 --bind 127.0.0.1 --directo
 
 Abrir [Mi cuenta local](http://127.0.0.1:3031/cuenta.html). La carpeta de destino tiene que ser nueva. La copia solo incluye recursos de la web registrados en Git. Excluye analítica, scripts internos, claves de producción y proxies deportivos. Las rutas amigables y el vivo requieren Vercel.
 
+## Ensayo del cambio y la vuelta atrás
+
+Usar solo la base aislada. Subir el código a GitHub no ejecuta SQL.
+
+1. **Compatibilidad.** Con 001 y 002 aplicadas, comprobar que la web anterior pueda enviar puntajes sin `device_id` y la nueva pueda enviar votos con dispositivo o con cuenta. El campo de dispositivo queda oculto en las lecturas. Los índices de 002 evitan repetir un voto identificado por club, día argentino y cuenta o dispositivo. No se pueden deduplicar los puntajes anónimos anteriores sin identificador. Si hay conflictos al crear índices, detener el ensayo y revisar duplicados sin borrar votos.
+2. **Web nueva.** Probar ambos tipos de voto. Una cuenta y un invitado en la misma compu tienen historiales distintos y pueden votar por separado. Confirmar que los clientes activos ya manden el formato nuevo. Una pestaña anterior que siga abierta puede necesitar una recarga al pasar a 003.
+3. **Reglas por partido.** Generar el SQL con `python scripts/calendario_votos.py "$env:TEMP\activar-ensayo.sql"`. Probarlo en la base aislada. Incluye calendario y reglas en una misma transacción. No ejecutar las plantillas de `db/` a mano. Comprobar que se rechacen los puntajes sin identificador, fuera de plazo o sin todos los participantes y que tampoco se acepten formaciones después del inicio.
+4. **Cada actualización.** Usar `python scripts/calendario_votos.py --solo-calendario "$env:TEMP\partidos-ensayo.sql"` y aplicar el archivo revisado en el ensayo. Refrescar antes de cada partido, ante cambios de horario o plantel, al finalizar con la ficha cargada y al extender los plazos. Confirmar las fechas en hora argentina y probar un voto válido. El modo de actualización solo modifica el calendario privado y no reinstala las reglas. Una carga vacía, un retroceso a pendiente o la pérdida de una ficha todavía abierta deben dejar el calendario anterior vigente.
+5. **Vuelta atrás.** Antes de volver a la web anterior, probar `db/003_volver_a_compatibilidad.sql`. Se conservan los votos, las cuentas, las políticas de 002 y el calendario. Verificar que se acepten ambos formatos. Se recupera el control de fechas de 001, limitado al día argentino actual y los dos anteriores. Las extensiones más largas requieren 003. Para reactivarla, repetir los pasos 2 y 3 con datos recientes.
+
 ## Antes de considerar la salida
 
 - Probar cuenta nueva, volver con la misma cuenta, cancelar el acceso, cambiar de usuario en otra pestaña, cerrar sesión y usar Atrás. El ID debe mantenerse estable para la misma cuenta. El alias y el club se completan una sola vez. No se debe sugerir el nombre de Google ni mostrar correos.
 - Probar visibilidad de perfiles nuevos y antiguos, un alias repetido, cambiarlo y revocar la visibilidad. Verificar que en la sesión ajena no aparezcan planteles ni actividad privada. Comprobar edición en dos dispositivos y la baja completa de una cuenta ficticia.
 - Verificar que la base permita una formación antes del inicio y puntajes completos después del cierre deportivo. Repetir como invitado y como cuenta. Sincronizar horarios, pasajes a finalizado, cambios de plantel y prórrogas. La muestra actual contiene partidos terminados. Para las pruebas de transición usar partidos ficticios en el entorno aislado.
 - Validar el dominio y la marca en [Google](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification), la lista de retornos exactos, los datos del responsable y los textos de privacidad, condiciones y baja. Definir tiempos de conservación y probar el canal de contacto.
-- Antes de cualquier pase a producción, comparar esquema, índices y políticas reales, revisar duplicados sin exponer filas, respaldar configuración y probar la reversión. El frontend nuevo necesita 002 y la columna de dispositivo de 003. El frontend viejo no envía esa columna en puntajes. Evitar que quede activo un trigger incompatible durante un despliegue o una vuelta atrás. Coordinar el cambio y revisar el preview con Fede.
+- Antes de cualquier pase a producción, comparar esquema, índices y políticas reales, revisar duplicados sin exponer filas, respaldar configuración y probar la reversión. Coordinar el cambio con Fede y revisar el preview antes de fusionar. La actualización del calendario requiere un procedimiento operativo verificado para cada fecha.
 
 ## Ensayo local del 13/12/2026
 
@@ -50,5 +61,6 @@ Para repetir la revisión en una base aislada, probar estas situaciones con dos 
 4. Cargar una formación y un puntaje con la primera cuenta. Confirmar que la segunda no vea esos votos en su actividad ni pueda leer el plantel de la primera. Volver a entrar y comprobar que cada cuenta conserve su alias.
 5. Publicar el perfil y abrir su enlace sin sesión. Deben verse únicamente el alias, club y total de votos. Volver a privado y abrir el mismo enlace desde fuera. Debe quedar oculto.
 6. Repetir votos como invitado y como usuario, probar el ida y vuelta de los likes y comprobar que un borrado desde una pestaña vieja no elimine una edición posterior del plantel.
+7. En una copia local de la final, puntuar como invitado con 7 y un S/P y luego con 9 desde una cuenta. Verificar que el promedio sea 8 para quienes tienen dos notas y 9 para quien recibió S/P. La cuenta debe mostrar un solo puntaje y al salir deben volver las notas del invitado.
 
-Las pruebas locales pasaron. Queda pendiente probar las credenciales de un cliente OAuth independiente, el consentimiento de Google y los retornos reales de Supabase. El esquema de prueba no comprueba las políticas ni los datos históricos de producción.
+Las pruebas locales pasaron. Durante la transición, el regreso a compatibilidad y la reactivación se conservaron los cuatro votos ficticios del ensayo con PostgREST. Queda pendiente probar las credenciales de un cliente OAuth independiente, el consentimiento de Google y los retornos reales de Supabase. El esquema de prueba no comprueba las políticas ni los datos históricos de producción.

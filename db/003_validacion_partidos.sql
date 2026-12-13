@@ -2,6 +2,13 @@
 -- 001 y 002 deben estar aplicadas. Preparar el calendario ANTES de activar la regla.
 begin;
 set local lock_timeout = '3s';
+-- El cliente ya debe enviar device_id para todos los puntajes de invitado.
+do $$ begin
+  if not exists (select from pg_policies where schemaname='public'
+                 and tablename='puntajes' and policyname='identidad_puntajes') then
+    raise exception 'Preparar la compatibilidad con 002_cuentas.sql antes de activar 003';
+  end if;
+end $$;
 create schema if not exists tribunapp_privado;
 revoke all on schema tribunapp_privado from public, anon, authenticated;
 create table if not exists tribunapp_privado.partidos (
@@ -13,25 +20,16 @@ create table if not exists tribunapp_privado.partidos (
 );
 revoke all on tribunapp_privado.partidos from public, anon, authenticated;
 alter table tribunapp_privado.partidos enable row level security;
-alter table public.puntajes add column if not exists device_id text;
-revoke select (device_id) on public.puntajes from public,anon,authenticated;
-grant insert (device_id) on public.puntajes to anon,authenticated;
--- Si hay duplicados previos se aborta la transacción. No se borran votos.
-create unique index if not exists formaciones_unique_device_idx
-  on public.formaciones(club,match_date,device_id) where device_id is not null;
-create unique index if not exists formaciones_unique_user_idx
-  on public.formaciones(club,match_date,user_id) where user_id is not null;
-create unique index if not exists puntajes_unique_user_idx
-  on public.puntajes(club,match_date,user_id) where user_id is not null;
-create unique index if not exists puntajes_unique_device_idx
-  on public.puntajes(club,match_date,device_id) where device_id is not null;
-
 create or replace function tribunapp_privado.habilitar_voto()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   p tribunapp_privado.partidos%rowtype;
   ahora timestamptz := statement_timestamp();
 begin
+  if new.match_date is null or new.club is null or new.club !~ '^[a-z0-9]{2,48}$'
+     or length(trim(coalesce(new.rival, ''))) not between 1 and 96 then
+    raise exception 'Partido incompleto' using errcode='23514';
+  end if;
   if new.user_id is distinct from (select auth.uid())
      or (new.user_id is null and (new.device_id is null or length(new.device_id) not between 6 and 64))
      or (new.user_id is not null and new.device_id is not null) then
@@ -47,6 +45,16 @@ begin
         where not (j->>'fid' = any(p.plantel))
     ) then raise exception 'Formación fuera de plazo o plantel' using errcode='23514'; end if;
   else
+    -- Conservar los límites de formato de 001. Para la fecha se usa el cierre
+    -- exacto del calendario, incluidas las extensiones que pasan del tercer día.
+    if new.puntajes is null or jsonb_typeof(new.puntajes) <> 'object'
+       or octet_length(new.puntajes::text) > 4096 then
+      raise exception 'Puntaje inválido' using errcode='23514';
+    end if;
+    if cardinality(p.participantes) > 32 or exists (
+        select from jsonb_each(new.puntajes) j where length(j.key) not between 1 and 96
+          or j.value::text not in ('null','1','2','3','4','5','6','7','8','9','10')
+    ) then raise exception 'Puntaje inválido' using errcode='23514'; end if;
     if not p.terminado or ahora < p.inicio or ahora >= p.cierre or cardinality(p.participantes)=0
        or (select count(*) from jsonb_object_keys(new.puntajes)) <> cardinality(p.participantes)
        or not (new.puntajes ?& p.participantes) then
@@ -60,13 +68,15 @@ revoke all on function tribunapp_privado.habilitar_voto() from public,anon,authe
 -- No activar los controles sobre un calendario vacío. La carga se hace en la misma transacción.
 -- CALENDARIO_GENERADO
 do $$ begin
-  if not exists (select from tribunapp_privado.partidos) then
-    raise exception 'Generá el SQL con scripts/calendario_votos.py antes de aplicar';
-  end if;
+  raise exception 'Generá el SQL con scripts/calendario_votos.py antes de aplicar';
 end $$;
+-- FIN_CALENDARIO
 drop trigger if exists verificar_partido_tribunapp on public.formaciones;
 create trigger verificar_partido_tribunapp before insert on public.formaciones
   for each row execute function tribunapp_privado.habilitar_voto();
+-- La validación de formaciones de 001 sigue vigente. En puntajes se sustituye
+-- dentro de esta transacción para no aplicar dos ventanas horarias distintas.
+drop trigger if exists validar_voto_tribunapp on public.puntajes;
 drop trigger if exists verificar_partido_tribunapp on public.puntajes;
 create trigger verificar_partido_tribunapp before insert on public.puntajes
   for each row execute function tribunapp_privado.habilitar_voto();

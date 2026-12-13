@@ -1,5 +1,31 @@
 -- Requiere 001_votos.sql. En producción aplicar sólo después de verificar la rama de cuentas.
 begin;
+set local lock_timeout = '3s';
+-- Preparar primero el formato de votos nuevo. Las pestañas antiguas no envían
+-- device_id en puntajes y deben poder seguir votando hasta la fase 003.
+alter table public.puntajes add column if not exists device_id text;
+revoke select (device_id) on public.puntajes from public,anon,authenticated;
+grant insert (device_id) on public.puntajes to anon,authenticated;
+-- Si hay duplicados previos se aborta la transacción. No se borran votos.
+create unique index if not exists formaciones_unique_device_idx
+  on public.formaciones(club,match_date,device_id) where device_id is not null;
+create unique index if not exists formaciones_unique_user_idx
+  on public.formaciones(club,match_date,user_id) where user_id is not null;
+create unique index if not exists puntajes_unique_user_idx
+  on public.puntajes(club,match_date,user_id) where user_id is not null;
+create unique index if not exists puntajes_unique_device_idx
+  on public.puntajes(club,match_date,device_id) where device_id is not null;
+
+drop policy if exists identidad_puntajes on public.puntajes;
+create policy identidad_puntajes on public.puntajes as restrictive for insert to anon, authenticated
+  with check (user_id is not distinct from (select auth.uid()) and
+    (device_id is null or (user_id is null and length(device_id) between 6 and 64)));
+drop policy if exists identidad_formaciones on public.formaciones;
+create policy identidad_formaciones on public.formaciones as restrictive for insert to anon, authenticated
+  with check (user_id is not distinct from (select auth.uid()) and
+    ((user_id is not null and device_id is null) or
+     (user_id is null and device_id is not null and length(device_id) between 6 and 64)));
+
 create unique index if not exists perfiles_username_unico on public.perfiles(lower(username))
   where username is not null;
 alter table public.perfiles enable row level security;
@@ -83,4 +109,5 @@ revoke all on function public.username_disponible(text), public.perfil_publico(t
   from public, anon, authenticated;
 grant execute on function public.perfil_publico(text) to anon, authenticated;
 grant execute on function public.username_disponible(text), public.mi_actividad() to authenticated;
+notify pgrst, 'reload schema';
 commit;
