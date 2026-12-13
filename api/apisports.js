@@ -2,7 +2,7 @@ export const config = { runtime: 'edge' };
 
 // La API key vive solo en la env var API_SPORTS_KEY de Vercel — nunca en el repo.
 
-import { checkRequest, matches, problem, providerText } from '../lib/edge.js';
+import { checkRequest, matches, problem } from '../lib/edge.js';
 
 const UPSTREAM = 'https://v3.football.api-sports.io';
 const id = /^[1-9]\d{0,8}$/;
@@ -56,10 +56,22 @@ export default async function handler(req) {
   const qs = url.searchParams.toString();
   const upstream = UPSTREAM + normPath + (qs ? '?' + qs : '');
 
+  // El destino se construye con host fijo y rutas exactas. Conservar el cuerpo
+  // original de API-Sports sin volver a codificarlo en el runtime de Vercel.
+  let res;
   try {
-    const body = await providerText(upstream, { 'x-apisports-key': key }, 8000);
-    return Response.json(JSON.parse(body), { headers: { 'Cache-Control': cacheControl } });
+    res = await fetch(upstream, { headers: { 'x-apisports-key': key } });
   } catch {
-    return problem(502, 'No se pudo consultar el partido');
+    return problem(502, 'Proveedor inaccesible');
+  }
+  if (!res.ok) return problem(res.status === 429 ? 429 : 502, 'Proveedor no disponible');
+  try {
+    const body = await res.arrayBuffer();
+    return new Response(body, {
+      status: res.status,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheControl },
+    });
+  } catch {
+    return problem(502, 'Respuesta incompleta del proveedor');
   }
 }

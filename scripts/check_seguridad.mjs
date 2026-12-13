@@ -42,16 +42,25 @@ for (const [query,cache] of [
   const [url, opts] = calls.at(-1);
   assert.equal(new URL(url).hostname,'v3.football.api-sports.io');
   assert.equal(new URL(url).searchParams.has('path'),false);
-  assert.ok(opts.signal && opts.redirect==='error');
+  assert.equal(opts.headers['x-apisports-key'],'test');
 }
-// Edge puede no tener el método estático de Node. La consulta sigue teniendo plazo.
+// El proxy debe funcionar también en runtimes sin AbortSignal.timeout.
 const timeout = AbortSignal.timeout;
 try {
   AbortSignal.timeout = undefined;
   const res = await sports(req('apisports/fixtures?path=fixtures&live=all'));
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {response:[]});
-  assert.ok(calls.at(-1)[1].signal);
+  const fm = await fotmob(req('fotmob?home=riverplate&away=tigre&date=2026-12-01'));
+  assert.equal(fm.status,200);
+  assert.ok(calls.at(-1)[1].signal && calls.at(-1)[1].redirect === 'error');
+  const fetchOK = global.fetch;
+  try {
+    global.fetch = async () => new Response('sin servicio',{status:503});
+    const unavailable = await sports(req('apisports/fixtures?live=all'));
+    assert.equal(unavailable.status,502);
+    assert.equal(unavailable.headers.get('cache-control'),'no-store');
+  } finally { global.fetch = fetchOK; }
 } finally { AbortSignal.timeout = timeout; }
 const count = calls.length;
 assert.equal((await sports(req('apisports/standings?league=128&season=2026&extra=1'))).status,400);
