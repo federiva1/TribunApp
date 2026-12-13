@@ -25,6 +25,10 @@ global.fetch = async (url, opts) => {
 process.env.API_SPORTS_KEY = 'test';
 const req = (path,opts) => new Request('https://prueba.invalid/api/'+path,opts);
 for (const [query,cache] of [
+  ['standings?league=128&season=2026&path=standings','max-age=60'],
+  ['fixtures?path=fixtures&live=all','no-store'],
+  ['fixtures/events?fixture=234&path=fixtures%2Fevents','s-maxage=30'],
+  ['?path=fixtures&path=lineups&fixture=234','s-maxage=30'],
   ['fixtures?live=all','no-store'], ['fixtures?id=123','no-store'],
   ['fixtures/players?fixture=234','s-maxage=30'], ['fixtures/events?fixture=234','s-maxage=30'],
   ['fixtures/statistics?fixture=345','s-maxage=30'], ['fixtures/lineups?fixture=345','s-maxage=30'],
@@ -37,9 +41,12 @@ for (const [query,cache] of [
   assert.ok(res.headers.get('cache-control').includes(cache));
   const [url, opts] = calls.at(-1);
   assert.equal(new URL(url).hostname,'v3.football.api-sports.io');
+  assert.equal(new URL(url).searchParams.has('path'),false);
   assert.ok(opts.signal && opts.redirect==='error');
 }
 const count = calls.length;
+assert.equal((await sports(req('apisports/standings?league=128&season=2026&extra=1'))).status,400);
+assert.equal((await sports(req('apisports/fixtures?live=all&path=standings'))).status,400);
 assert.equal((await sports(req('apisports/fixtures?id=1&id=2'))).status,400);
 assert.equal((await sports(req('apisports/players?id=1'))).status,400);
 assert.equal((await sports(req('apisports/fixtures?id=1',{method:'POST'}))).status,405);

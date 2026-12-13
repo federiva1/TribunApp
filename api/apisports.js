@@ -28,12 +28,13 @@ export default async function handler(req) {
   const denied = checkRequest(req);
   if (denied) return denied;
   const url = new URL(req.url);
-  let normPath = url.pathname.slice('/api/apisports'.length);
-  // Vercel puede entregar el segmento en path o mantenerlo en la URL.
-  if (!normPath && url.searchParams.getAll('path').length === 1) {
-    normPath = '/' + url.searchParams.get('path');
-    url.searchParams.delete('path');
-  }
+  // Vercel puede conservar la ruta original y agregar la captura del rewrite
+  // como parámetro path. Esa captura no forma parte de los filtros de API-Sports.
+  const route = url.pathname.slice('/api/apisports'.length).replace(/^\/+/, '');
+  const captured = url.searchParams.getAll('path').join('/').replace(/^\/+/, '');
+  url.searchParams.delete('path');
+  if (route && captured && route !== captured) return problem(400, 'Ruta inconsistente');
+  const normPath = '/' + (route || captured);
   if (!allowed(normPath, url.searchParams)) return problem(400, 'Consulta no permitida');
   const key = process.env.API_SPORTS_KEY;
   if (!key) return problem(503, 'Servicio no disponible');
