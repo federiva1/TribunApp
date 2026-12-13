@@ -160,8 +160,21 @@ def to_int(v):
 
 # ── Extraccion desde api-sports ───────────────────────────────────────────────
 
+def duracion_partido(fixture: dict) -> int:
+    estado = fixture.get('status') or {}
+    # Hay copas que van directo a penales, sin alargue.
+    return 120 if (to_int(estado.get('elapsed')) or 0) > 90 or estado.get('short') == 'AET' else 90
+
+
+def minutos_jugados(duracion, entrada=0, salida=None):
+    if entrada is None:
+        return None
+    fin = min(salida, duracion) if salida is not None else duracion
+    return max(1, fin - entrada)
+
+
 def fetch_match_data(fixture_id: int) -> dict:
-    """Llama a los 3 endpoints y retorna datos combinados."""
+    """Carga la ficha y consulta los minutos individuales si hubo alargue."""
     print(f'  Fetching fixture {fixture_id}...')
     fix_data = api_get(f'fixtures?id={fixture_id}')
     if not fix_data.get('response'):
@@ -177,7 +190,22 @@ def fetch_match_data(fixture_id: int) -> dict:
     print(f'  Fetching stats...')
     st_data = api_get(f'fixtures/statistics?fixture={fixture_id}')
 
+    minutos = {}
+    if duracion_partido(fix['fixture']) == 120:
+        try:
+            detalle = api_get(f'fixtures/players?fixture={fixture_id}')
+            for equipo in detalle.get('response') or []:
+                for jugador in equipo.get('players') or []:
+                    juegos = jugador.get('statistics') or []
+                    valor = to_int((juegos[0].get('games') or {}).get('minutes')) if juegos else None
+                    pid = (jugador.get('player') or {}).get('id')
+                    if pid and valor and 0 < valor <= 120:
+                        minutos[pid] = valor
+        except (OSError, ValueError, TypeError, RuntimeError):
+            print('Sin minutos individuales. Se usarán las sustituciones del partido.')
+
     return {
+        'minutos': minutos,
         'fixture':  fix,
         'lineups':  lu_data.get('response', []),
         'events':   ev_data.get('response', []),
@@ -256,6 +284,8 @@ def build_partidos_json(raw: dict, local_slug: str, visitante_slug: str,
     fix      = raw['fixture']
     teams    = fix['teams']
     fixture  = fix['fixture']
+    duracion = duracion_partido(fixture)
+    minutos = raw.get('minutos') or {}
     goals    = fix['goals']
     score    = fix.get('score', {})
 
@@ -395,7 +425,7 @@ def build_partidos_json(raw: dict, local_slug: str, visitante_slug: str,
             is_gk = pos == 'G'
             ev   = ev_info.get(pid, {})
             min_sale = ev.get('min_sale')
-            min_ = min_sale if min_sale else 90
+            min_ = minutos.get(pid) or minutos_jugados(duracion, salida=min_sale)
 
             entry = {
                 'nombre':  name,
@@ -424,7 +454,7 @@ def build_partidos_json(raw: dict, local_slug: str, visitante_slug: str,
                 'portero': False,
                 'mvp':     False,
                 'num':     num_by_id.get(s['id'], ''),
-                'min':     90 - s['min_in'] if s['min_in'] else None,
+                'min':     minutos.get(s['id']) or minutos_jugados(duracion, s['min_in'], ev_info.get(s['id'], {}).get('min_sale')),
                 'goles':   ev_info.get(s['id'], {}).get('goles', 0),
                 'asist':   ev_info.get(s['id'], {}).get('asist', 0),
                 'amarilla': ev_info.get(s['id'], {}).get('amarilla', False),

@@ -36,6 +36,7 @@ for (const [field,top] of [['goles',ranking.goles],['asist',ranking.asists]]) {
   for (const m of matches) {
     const jugadores = json('data/partidos/'+m.id+'.json').jugadores;
     for (const [team,items] of Object.entries(jugadores)) for (const j of items) {
+      assert.ok(j.min == null || (j.min >= 0 && j.min <= 120), m.id + ' · ' + j.nombre);
       if (!(j[field]>0)) continue;
       const id = j.id != null ? 'id'+j.id : team+':'+j.nombre;
       totals.set(id, (totals.get(id)||0)+Number(j[field]));
