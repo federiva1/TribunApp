@@ -9,8 +9,10 @@
 > - **`CLAUDE.md`**: la guía técnica detallada (esquemas, funciones, convenciones de código) que
 >   Claude lee en cada sesión. Si algo acá y allá no coincide, manda el código y se corrigen los dos.
 > - **`FLUJO.md`**: histórico (describe la etapa con GitHub Actions automáticos). No es el flujo actual.
+> - **`AGENTS.md`**: las reglas de trabajo para otros agentes de IA (ChatGPT / Codex), que lo leen como
+>   Claude lee `CLAUDE.md`. Ver §9, "Varias IAs".
 >
-> Ninguno de los tres se publica en la web (`.vercelignore`).
+> Ninguno se publica en la web (`.vercelignore`).
 
 ---
 
@@ -391,7 +393,7 @@ Mundial 2026 (terminado, se conserva): `fixtures/mundial.json`, `estado_mundial.
 ### Supabase
 | Tabla | Campos clave | Notas |
 |---|---|---|
-| `formaciones` | `club, rival, match_date, jugadores, likes, dislikes, device_id` | Un voto por dispositivo y partido (409 = ya votó) |
+| `formaciones` | `club, rival, match_date, jugadores, likes, dislikes, device_id` | Una formación por dispositivo y partido. La web reconoce el conflicto por el índice de duplicados |
 | `puntajes` | `club, rival, match_date, puntajes` | `puntajes` = `{id_jugador: 1-10 o null (S/P)}`. No tiene `device_id` |
 
 El rol anónimo puede leer, insertar y actualizar (likes), **no borrar**. Datos de prueba se borran
@@ -512,7 +514,9 @@ Viven en `.claude/skills/` del repo y se invocan con `/nombre` o pidiéndolo en 
 ## 9. Entornos de trabajo
 
 ### Compu de Fede (Windows)
-- Repo: `C:\Users\feder\OneDrive\Escritorio\TribunApp` (`master` alineado con GitHub).
+- Repo: `C:\Users\feder\OneDrive\Escritorio\TribunApp` (`master` alineado con GitHub). **Está dentro de
+  OneDrive**, que lo sincroniza por su cuenta y choca con git (archivos tomados, copias duplicadas con el
+  nombre de la compu): conviene moverlo, ver §14. Al moverlo, actualizar esta línea.
 - Key de api-sports: `scripts/.apikey` (en `.gitignore`, nunca se commitea).
 - `gh` (GitHub CLI) logueado como `federiva1`.
 - Preview local: config `sitio` de `.claude/launch.json` (puerto 3031). El proxy `/api/apisports`
@@ -528,6 +532,21 @@ Configuración del entorno (ícono de nube → engranaje):
   `v3.football.api-sports.io`) + variable `API_SPORTS_VIA_PROXY=1`: la key nunca entra a la sesión.
   Alternativa: variable `API_SPORTS_KEY`.
 - Publicar desde la nube = PR + squash-merge (no puede pushear a `master`).
+
+### Varias IAs y la compu: GitHub como punto de encuentro (desde el 2026-12-13)
+Fede trabaja con **Claude en la nube**, **ChatGPT** y **su compu**. No comparten carpeta: los tres se
+sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
+- **Regla única**: antes de empezar, traer lo último de `master`; al terminar, que el cambio llegue a
+  `master`. Lo que queda solo en un lugar (o en un PR sin mergear) no lo ven los otros dos.
+- **ChatGPT** lee sus reglas de `AGENTS.md` (las mismas de este documento y de `CLAUDE.md`, resumidas).
+  Tiene que estar conectado al repo `federiva1/TribunApp`; sus cambios llegan como PR y hay que mergearlos.
+- **En la compu**: "Pull" antes de tocar algo y "Commit" + "Push" al terminar (con Claude Code lo
+  hace él; con botones, GitHub Desktop).
+- No trabajar el mismo archivo en dos lugares a la vez sin subir el primero. Si igual hay un conflicto,
+  se integra (no se pisa) y, si no está claro qué vale, decide Fede.
+- Para que Claude en la nube vea la carpeta de la compu (lo que todavía no se subió) existe Remote Control
+  en la app de escritorio (Configuración → Claude Code → Remote Control); el 2026-12-13 no ofrecía
+  ninguna carpeta. Con la regla de subir todo a `master`, no hace falta.
 
 ### Vercel
 - Producción: `www.tribunapp.com.ar` (cada commit de `master`).
@@ -584,6 +603,7 @@ Configuración del entorno (ícono de nube → engranaje):
 | **8/12** | **Previa de la final** (`/previa`): cinco River–Central (2007, 2009, final de la Copa Argentina 2016, 2022 y la semi de la Copa de la Liga 2023) con la ropa de cada partido; campaña de River o de Central (cada una con el 11 de su club), con "Jugar todo" o de a uno. El banner del inicio pasa a anunciar la final. En el partido: con el rival a la vista, las dos canchas a todo el ancho y la barra debajo; los nombres largos ya no se cortan. En la campaña abierta, "Jugar todo" como opción principal y los partidos de a uno en un carrusel |
 | **11/12** | **Armá tu plantel** pasa a producción para los 30 clubes, sin cuenta (el guardado en la cuenta queda en la rama `login`). En el menú del club va segundo, donde estaba "Poné tu puntaje", y al final en River y Central mientras juegan la final; se acomoda solo. El mismo día, a pedido de Fede, el tile de puntajes sale del menú de los clubes que ya no juegan (vuelve solo con el torneo siguiente) |
 | **12/12** | El día de la final, a pedido de Fede, salen del inicio el banner de la previa y la tarjeta de la final con "Armá tu formación" (la página `/previa` sigue en pie por link directo) |
+| **13/12** | Fede trabaja también con ChatGPT: los tres lugares (Claude en la nube, ChatGPT y la compu) se sincronizan solo por GitHub `master`, y se suma `AGENTS.md` con las reglas para otros agentes. Queda pendiente sacar el repo de la compu de OneDrive |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
 - **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
@@ -612,11 +632,16 @@ Configuración del entorno (ícono de nube → engranaje):
 | Preview de Vercel da 302 | Deployment Protection (login) | Abrirlo con la sesión de Vercel |
 | `check_datos.py` u otro script falla con `UnicodeEncodeError` en Windows | Consola en cp1252 | Ya corregido en `check_datos`; en otros, `PYTHONIOENCODING=utf-8` |
 | No se puede borrar la carpeta de un worktree | OneDrive la tiene tomada | Borrarla a mano más tarde |
+| git dice que no puede escribir un archivo (`index.lock`, "Permission denied") o aparecen copias tipo `archivo-NOMBREPC.json` | El repo está dentro de OneDrive, que lo sincroniza al mismo tiempo que git | Reintentar; la solución de fondo es mover el repo fuera de OneDrive (§14) |
 
 ---
 
 ## 14. Pendientes
 
+- **Sacar el repo de la compu de OneDrive** (pedido del 2026-12-13): subir todo a GitHub, clonarlo en una
+  carpeta fuera de OneDrive (por ejemplo `C:\Users\feder\TribunApp`), copiar a mano lo que no está en
+  GitHub (`scripts\.apikey`, y `.claude\settings.local.json` si existe), trabajar desde ahí y renombrar la
+  vieja (`TribunApp-viejo-no-usar`) hasta comprobar que no falta nada. Después, actualizar §9.
 - **Supabase**: evitar la auto-pausa (keep-alive liviano o plan Pro).
 - **Automatización**: si se quiere volver a automatizar cierres o placas, con intervalos largos y fuera
   de GitHub Actions (por ejemplo rutinas de Claude en la nube). Decisión de Fede.
@@ -654,10 +679,10 @@ Configuración del entorno (ícono de nube → engranaje):
 | **FT** | *Full time*: partido terminado |
 
 
-## Revisión de seguridad del 13/12/2026 · pendiente de despliegue
+## Seguridad de la web · 13/12/2026
 
 - Supabase usa la web oficial como Site URL. El feed marca como propia una formación por el recibo del envío en ese navegador. Los votos históricos sin recibo se siguen contando pero no llevan marca personal.
 - Las vistas previas no envían votos ni likes a producción. Los proxies de Vercel limitan ráfagas por instancia. Verificar el firewall por separado.
 - Probar con `node scripts/check_seguridad.mjs`. Para SQL, ejecutar `node scripts/check_permisos.mjs` en una copia temporal con `@electric-sql/pglite` instalado. Solo usa datos inventados.
-- Publicar primero el frontend compatible. Verificar en pruebas los privilegios efectivos y el contrato de inserción de PostgREST. Después aplicar una sola vez `db/001_votos.sql` desde una sesión del dueño, con respaldo de las políticas previas. Reemplaza el SQL histórico de likes. Un rollback del frontend antiguo requiere restaurar primero los permisos anteriores.
+- El despliegue de la web no cambia la base. Antes de aplicar la migración de votos, verificar en pruebas los privilegios efectivos y el contrato de inserción de PostgREST. Después aplicar una sola vez `db/001_votos.sql` desde una sesión del dueño, con respaldo de las políticas previas. Reemplaza el SQL histórico de likes. Un rollback del frontend antiguo requiere restaurar primero los permisos anteriores.
 - La validación SQL limita el día, formato y tamaño. El horario exacto de cierre y la pertenencia al plantel se siguen resolviendo con el fixture de la web. Para imponerlos en la base hace falta sincronizar allí el calendario y los jugadores elegibles.
