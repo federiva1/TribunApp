@@ -1020,14 +1020,6 @@ const _LEAGUE = 128;
 const TZ_PLAYOFFS = 8;   // los 8 primeros de cada zona clasifican (igual que tablas.html)
 let _tzZonas = null;
 function _slugDeId(id) { return (typeof ESCUDO_MAP !== 'undefined' && ESCUDO_MAP[id]) || null; }
-function _parseGrupo(name) {
-  const low = (name || '').toLowerCase();
-  const tm = low.match(/apertura|clausura/);
-  let z = null;
-  if (/(group|zona|grupo)\s*b\b/.test(low)) z = 'B';
-  else if (/(group|zona|grupo)\s*a\b/.test(low)) z = 'A';
-  return { tour: tm ? tm[0] : '', zona: z };
-}
 async function fetchPosiciones() {
   try {
     let groups = [];
@@ -1038,18 +1030,14 @@ async function fetchPosiciones() {
       groups = (resp && resp.league && resp.league.standings) || [];
     } catch (e) { groups = []; }
     // sin respuesta de la API: la copia guardada (data/fixtures/standings.json)
-    if (!groups.length && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
+    if (!sfZonasTemporada(groups) && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
     if (!groups.length) return null;
     // /standings se actualiza con lag (tras IndRiv-Racing F7 seguía dando la
     // tabla vieja): se completa con los FT que ya están en liga.json.
     if (typeof sfCorregirConLiga === 'function') groups = await sfCorregirConLiga(groups);
-    const parsed = groups.map(g => ({ meta: _parseGrupo(g[0] && g[0].group), teams: g }));
-    const tours = [];
-    parsed.forEach(x => { if (x.meta.tour && !tours.includes(x.meta.tour)) tours.push(x.meta.tour); });
-    const current = tours[tours.length - 1] || '';
-    const cur = current ? parsed.filter(x => x.meta.tour === current) : parsed;
-    const zA = (cur.find(x => x.meta.zona === 'A') || cur[0] || {}).teams || [];
-    const zB = (cur.find(x => x.meta.zona === 'B') || cur[1] || {}).teams || [];
+    const zonas = sfZonasTemporada(groups);
+    if (!zonas) return null;
+    const { zonaA: zA, zonaB: zB } = zonas;
     const map = {};
     const add = teams => teams.forEach((t, i) => {
       const s = _slugDeId(t.team.id);

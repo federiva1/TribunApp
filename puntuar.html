@@ -263,7 +263,7 @@ function partidosCruce(liga, copas) {
     const h = p.home.slug, a = p.away.slug;
     if (!((h === A && a === B) || (h === B && a === A))) return;
     out.push({ home: h, away: a, homeName: p.home.name, awayName: p.away.name, utc: p.status.utcTime, short: p.status.short,
-               finished: !!p.status.finished, round: p.round || '', fecha_num: p.fecha, copa: '', hs: p.home_score, as: p.away_score, logos: {} });
+               finished: !!p.status.finished, round: p.round || '', fecha_num: p.fecha, copa: '', hs: p.home_score, as: p.away_score, penL: p.home_pen, penV: p.away_pen, logos: {} });
   });
   for (const k of COPAS_KEYS) {
     const lista = (((copas || {})[k] || {}).partidos || []);
@@ -276,18 +276,18 @@ function partidosCruce(liga, copas) {
       const h = norm(p.home), a = norm(p.away);
       if (!((h === A && a === B) || (h === B && a === A))) continue;
       out.push({ home: h, away: a, homeName: p.home.name, awayName: p.away.name, utc: p.utcTime, short: p.short, finished: FIN.has(p.short),
-                 round: '', fecha_num: null, ronda: p.ronda, leg, copa: k, hs: p.home_score, as: p.away_score, logos: { [h]: p.home.logo, [a]: p.away.logo } });
+                 round: '', fecha_num: null, ronda: p.ronda, leg, copa: k, hs: p.home_score, as: p.away_score, penL: p.home_pen, penV: p.away_pen, logos: { [h]: p.home.logo, [a]: p.away.logo } });
     }
   }
   return out.sort((x, y) => x.utc.localeCompare(y.utc));
 }
-// Partido relevante del cruce: el último jugado si fue hace menos de 30 h (ventana de
-// puntajes); si no, el próximo; si no hay próximo, el último (ida/vuelta de copa).
+// Partido relevante del cruce: el último jugado si sigue dentro de la ventana de
+// puntajes. Si no, el próximo; si no hay próximo, el último (ida/vuelta de copa).
 function elegir(ms) {
   const now = Date.now();
   const pasados = ms.filter(m => Date.parse(m.utc) <= now), futuros = ms.filter(m => Date.parse(m.utc) > now);
   const ult = pasados[pasados.length - 1];
-  if (ult && now - Date.parse(ult.utc) < 30 * 3600e3) return ult;
+  if (ult && now - Date.parse(ult.utc) < PUNTAJES_VENTANA_H * 3600e3) return ult;
   return futuros[0] || ult || null;
 }
 // 'pre' | 'vivo' | 'post'. En juego = api-sports lo marca en curso, o pasó el kickoff
@@ -380,7 +380,7 @@ async function init() {
   } else if (estado === 'vivo') {
     subHdr = 'En juego';
     pregunta = 'El partido se está jugando';
-    sub = `Al terminar se abren los puntajes por ${PUNTAJES_VENTANA_H} horas.<br>Mientras tanto, seguilo en la ficha en vivo.`;
+    sub = `Al terminar vas a poder puntuar hasta ${PUNTAJES_VENTANA_H} horas después del inicio.<br>Mientras tanto, seguilo en la ficha en vivo.`;
     links = `<a class="link-sec" href="fixture.html">${ICO.live} Ver la ficha en vivo</a>`;
     title = `${nomL} ${resultado} ${nomV} — En juego`;
     shareText = `${nomL} vs ${nomV} en vivo en TribunApp`;
@@ -391,9 +391,10 @@ async function init() {
     const vence = new Date(Math.max(ko.getTime() + PUNTAJES_VENTANA_H * 3600e3, hasta || 0));
     const abierto = !!entry && Date.now() < vence.getTime();
     subHdr = 'Final del partido';
+    if (m.penL != null && m.penV != null) subHdr += ' · Penales ' + m.penL + '-' + m.penV;
     if (!entry) {
       pregunta = 'Terminó el partido';
-      sub = `Estamos procesando la ficha del partido.<br>En unos minutos se abren los puntajes por ${PUNTAJES_VENTANA_H} horas.`;
+      sub = `Estamos procesando la ficha del partido.<br>Vas a poder puntuar apenas esté lista.`;
       opts = equipos.map(s => `<a class="opt cerrado" href="${hrefClub(s, 'puntajes')}"><img src="escudos/${s}.png" alt=""><span class="nom">${ESC(nomCorto(s))}</span><span class="cta">Ir al club →</span></a>`).join('');
       estadoHtml = `<div class="estado cerrado"><span class="dot"></span>Puntajes en preparación</div>`;
       links = `<a class="link-sec" href="fixture.html">${ICO.cal} Ver el fixture</a>`;

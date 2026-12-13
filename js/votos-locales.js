@@ -6,6 +6,7 @@
     if (c && !c.estadoListo) return null;
     return 'ta:formacion:' + (c?.user?.id || 'invitado') + ':' + id;
   }
+  const pendientes = new Set();
   window.TA_VOTOS = {
     enviar(url, opciones) {
       // Las vistas previas pueden leer resultados públicos, nunca escribir en la base real.
@@ -14,6 +15,46 @@
         throw Object.assign(new Error('Vista previa'), { votoMensaje: 'Los votos están desactivados en esta vista previa.' });
       }
       return fetch(url, opciones);
+    },
+    conectarLike({ boton, fila, url, clave, dispositivo, leer, guardar, pintar }) {
+      const id = fila.id;
+      boton.type = 'button';
+      boton.setAttribute('aria-label', 'Me gusta esta formación');
+      boton.setAttribute('aria-pressed', String(!!leer()[id]));
+      let aviso;
+      boton.addEventListener('click', async () => {
+        if (boton.disabled || pendientes.has(id)) return;
+        pendientes.add(id);
+        boton.disabled = true;
+        if (aviso) aviso.remove();
+        try {
+          const res = await window.TA_VOTOS.enviar(url + '/rest/v1/rpc/toggle_formacion_like', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: clave, Authorization: 'Bearer ' + clave },
+            body: JSON.stringify({ p_formacion_id: id, p_device_id: dispositivo() })
+          });
+          if (!res.ok) throw new Error('Error de envío');
+          const [r] = await res.json();
+          if (!Number.isSafeInteger(r?.likes) || r.likes < 0 || typeof r.liked !== 'boolean') {
+            throw new Error('Respuesta incompleta');
+          }
+          // Leer de nuevo tras el envío para conservar likes de otras tarjetas.
+          const mapa = leer();
+          if (r.liked) mapa[id] = true; else delete mapa[id];
+          guardar(mapa);
+          fila.likes = r.likes;
+          boton.setAttribute('aria-pressed', String(r.liked));
+          pintar(r.likes, r.liked);
+        } catch (e) {
+          aviso = document.createElement('small');
+          aviso.setAttribute('role', 'status');
+          aviso.textContent = e?.votoMensaje || 'No se pudo confirmar el like. Actualizá la página para comprobarlo.';
+          boton.after(aviso);
+        } finally {
+          pendientes.delete(id);
+          boton.disabled = false;
+        }
+      });
     },
     recordar(id) {
       const k = key(id);

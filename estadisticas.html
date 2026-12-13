@@ -611,6 +611,8 @@ async function refreshLiveStatus(apiId){
     if(st==='NS')        txt='Por comenzar';
     else if(st==='HT')   txt='Entretiempo';
     else if(st==='SUSP') txt='Suspendido';
+    else if(st==='PEN' && r.score?.penalty?.home != null && r.score.penalty.away != null)
+      txt = 'Penales ' + r.score.penalty.home + '-' + r.score.penalty.away;
     else if(enCurso)     txt = (el!=null?`${el}' `:'') + 'EN VIVO';
     const ms = document.getElementById('match-status');
     ms.textContent = txt;

@@ -523,6 +523,9 @@ def main() -> int:
             print(f'   ERROR: {e}')
         time.sleep(1.5)
 
+    if ok:
+        from build_lideres import generar
+        generar()
     print(f'\nOK {ok} · skip {skip} · sin-URL {nourl} · error {err}')
     return 0
 

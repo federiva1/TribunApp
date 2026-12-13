@@ -2736,32 +2736,6 @@ function _renderEleccionBars(list, players) {
   });
 }
 
-// El like va por RPC (toggle_formacion_like): el conteo lo lleva el server, uno
-// por dispositivo. La anon key ya no puede escribir `likes` con un valor libre.
-// localStorage queda solo como pista de UI, sincronizada con lo que devuelve el server.
-async function toggleLike(rowId, curLikes) {
-  const liked = getFeedLikes(); const wasLiked = !!liked[rowId];
-  let nl = wasLiked ? Math.max(0, curLikes - 1) : curLikes + 1;   // optimista
-  if (wasLiked) delete liked[rowId]; else liked[rowId] = true;
-  saveFeedLikes(liked);
-  try {
-    const res = await TA_VOTOS.enviar(`${SUPABASE_URL}/rest/v1/rpc/toggle_formacion_like`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
-      body: JSON.stringify({ p_formacion_id: rowId, p_device_id: getDeviceId() })
-    });
-    if (res.ok) {
-      const r = (await res.json())[0];
-      if (r && typeof r.likes === 'number') {
-        nl = r.likes;
-        if (r.liked) liked[rowId] = true; else delete liked[rowId];
-        saveFeedLikes(liked);
-      }
-    }
-  } catch(e) {}
-  return { likes: nl, isLiked: !!liked[rowId] };
-}
-
 // Líneas de cancha (idénticas a la de "armá tu formación") para reusar en el mini-pitch.
 function _pitchLinesHTML() {
   return `<div class="stripe" style="left:0%"></div><div class="stripe" style="left:12.5%"></div><div class="stripe" style="left:25%"></div><div class="stripe" style="left:37.5%"></div><div class="stripe" style="left:50%"></div><div class="stripe" style="left:62.5%"></div><div class="stripe" style="left:75%"></div><div class="stripe" style="left:87.5%"></div>`
@@ -2817,7 +2791,16 @@ function buildFeedCard(row, isMine, isTop) {
     likeBtn.style.cssText = `display:flex;align-items:center;gap:6px;background:${isLiked ? 'rgba(229,57,53,0.2)' : 'rgba(255,255,255,0.05)'};border:1px solid ${isLiked ? 'var(--club-color)' : 'rgba(255,255,255,0.1)'};border-radius:20px;padding:5px 14px;cursor:pointer;font-size:13px;color:${isLiked ? 'var(--club-color)' : '#aaa'};transition:all 0.15s;`;
     const likeCount = document.createElement('span'); likeCount.style.cssText = 'font-family:"Bebas Neue",sans-serif;font-size:14px;'; likeCount.textContent = likes;
     likeBtn.appendChild(document.createTextNode('❤️ ')); likeBtn.appendChild(likeCount);
-    likeBtn.addEventListener('click', async () => { const res = await toggleLike(row.id, likes); likes = res.likes; likeBtn.style.borderColor = res.isLiked ? 'var(--club-color)' : 'rgba(255,255,255,0.1)'; likeCount.textContent = res.likes; });
+    TA_VOTOS.conectarLike({
+      boton: likeBtn, fila: row, url: SUPABASE_URL, clave: SUPABASE_KEY,
+      dispositivo: getDeviceId, leer: getFeedLikes, guardar: saveFeedLikes,
+      pintar(n, activo) {
+        likeCount.textContent = n;
+        likeBtn.style.borderColor = activo ? 'var(--club-color)' : 'rgba(255,255,255,0.1)';
+        likeBtn.style.background = activo ? 'rgba(229,57,53,0.2)' : 'rgba(255,255,255,0.05)';
+        likeBtn.style.color = activo ? 'var(--club-color)' : '#aaa';
+      }
+    });
     footer.appendChild(likeBtn);
   }
   card.appendChild(footer);

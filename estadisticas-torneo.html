@@ -322,7 +322,7 @@ const NOMBRES_ES = {
 const GRUPOS = {A:'A',B:'B',C:'C',D:'D',E:'E',F:'F',G:'G',H:'H',I:'I',J:'J',K:'K',L:'L'};
 
 let todosEquipos = [];
-let partidosIndex = [];
+let lideresLiga;
 
 function esc(slug){ return `escudos/${slug}.png`; }
 function escapeHtml(s) {
@@ -351,42 +351,7 @@ function nbSlug(s){
 // slug -> nombre de club, poblado en init() desde equipos.json (para líderes/etc)
 let nomBySlug = {};
 
-// Cuáles equipos tienen al menos 1 partido en el índice
-function equiposConStats(index){
-  const set = new Set();
-  index.forEach(p=>{ set.add(p.local); set.add(p.visitante); });
-  return set;
-}
-
-// Computar goleadores y asistidores de todos los JSONs de partidos cargados
-async function computarLideres(index){
-  const goles={}, asists={}, info={};
-  for(const p of index){
-    let data;
-    try{
-      const res = await fetch(`data/partidos/${p.id}.json?v=${Date.now()}`);
-      if(!res.ok) continue;
-      data = await res.json();
-    }catch(e){ continue; }
-    if(!data || !data.partido || !data.jugadores) continue;   // JSON incompleto: saltar ese partido, no abortar todo
-
-    for(const team of [data.partido.local, data.partido.visitante]){
-      const jugs = data.jugadores[team]||[];
-      jugs.forEach(j=>{
-        // Agrupar por player ID (estable entre partidos). El nombre puede variar
-        // entre archivos ("Lionel Messi" vs "L. Messi"); agrupar por nombre partía
-        // al jugador en dos y lo dejaba fuera del top. Mostrar el nombre más completo.
-        const key = (j.id!=null) ? ('id'+j.id) : ('n'+(j.nombre||''));
-        if(!info[key]) info[key]={equipo:team,nombre:j.nombre||''};
-        if((j.nombre||'').length > (info[key].nombre||'').length) info[key].nombre=j.nombre;
-        if(j.goles>0) goles[key]=(goles[key]||0)+j.goles;
-        if(j.asist>0) asists[key]=(asists[key]||0)+j.asist;
-      });
-    }
-  }
-  return {goles, asists, info};
-}
-
+// El resumen contiene solamente el torneo de liga seleccionado.
 function buildLiderBloque(titulo, mapa, info, top=5){
   const sorted = Object.entries(mapa).sort((a,b)=>b[1]-a[1]).slice(0,top);
   if(!sorted.length){
@@ -400,7 +365,7 @@ function buildLiderBloque(titulo, mapa, info, top=5){
     const nombre = info[key]?.nombre||'';
     return `<div class="lider-item">
       <span class="lider-pos">${i+1}</span>
-      <img class="lider-flag" src="escudos/${eq}.png" alt="" onerror="this.style.opacity='.1'">
+      <img class="lider-flag" src="escudos/${escapeHtml(eq)}.png" alt="" onerror="this.style.opacity='.1'">
       <div class="lider-info">
         <div class="lider-nombre">${escapeHtml(nombre)}</div>
         <div class="lider-equipo">${nbSlug(eq)}</div>
@@ -461,19 +426,20 @@ function renderEquipos(equipos, conStats, filtro=''){
 
 async function init(){
   try{
-    const [resEq, resIdx] = await Promise.all([
+    const [resEq, resLideres] = await Promise.all([
       fetch(`data/equipos.json?v=${Date.now()}`),
-      fetch(`data/partidos/index.json?v=${Date.now()}`),
+      fetch('data/lideres_liga.json', { cache: 'no-cache' }).catch(() => null),
     ]);
     todosEquipos = await resEq.json();
-    partidosIndex = await resIdx.json();
+    lideresLiga = resLideres?.ok ? await resLideres.json().catch(() => null) : null;
     (Array.isArray(todosEquipos)?todosEquipos:[]).forEach(e=>{ if(e.slug&&e.nombre) nomBySlug[e.slug]=e.nombre; });
   }catch(e){
-    document.getElementById('equipos-grid').innerHTML='<div class="loading-msg">Error cargando datos</div>';
+    document.getElementById('equipos-grid').textContent = 'No se pudieron cargar los equipos.';
+    document.getElementById('lideres-grid').textContent = 'No se pudieron cargar los destacados.';
     return;
   }
 
-  const conStats = equiposConStats(partidosIndex);
+  const conStats = new Set(lideresLiga?.clubes || todosEquipos.map(e => e.slug));
 
   // Render equipos — todos los clubes con slug (equipos.json ya lista los 30)
   const clubes = (Array.isArray(todosEquipos) ? todosEquipos : []).filter(e=>e.slug);
@@ -488,16 +454,21 @@ async function init(){
 
   // Líderes
   try {
-    const {goles, asists, info} = await computarLideres(partidosIndex);
+    const {goles, asists, info, torneo, partidos, ultimaFecha} = lideresLiga;
     const grid = document.getElementById('lideres-grid');
     if(Object.keys(goles).length===0 && Object.keys(asists).length===0){
       grid.innerHTML='<div class="lider-pronto" style="grid-column:1/-1;">Los destacados aparecerán cuando se jueguen los primeros partidos.</div>';
     } else {
       grid.innerHTML = buildLiderBloque('⚽ Goleadores', goles, info)
                      + buildLiderBloque('🎯 Asistidores', asists, info);
+      const pie = document.createElement('div');
+      pie.className = 'lider-pronto';
+      pie.style.gridColumn = '1 / -1';
+      pie.textContent = [torneo, partidos + ' partidos', 'Hasta el ' + ultimaFecha.split('-').reverse().join('/')].join(' · ');
+      grid.appendChild(pie);
     }
   } catch(e) {
-    document.getElementById('lideres-grid').innerHTML='';
+    document.getElementById('lideres-grid').textContent='No se pudieron cargar los destacados. Podés consultar los equipos.';
   }
 }
 
