@@ -207,9 +207,9 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   2023 River con la 2023-24 y Armani de naranja, Belgrano con la Erreà y el arquero de negro y rosa
   (api-sports daba a Belgrano de negro: era el arquero); 2026 River con la 2025-26 (banda roja, cuello bordó
   y tres rayas rojas alrededor de la manga, los hombros lisos) y Belgrano con la Umbro. Segunda pasada el
-  14/12 (pedido de Fede): Barovero en 2013 con el buzo gris de tiras verde lima y pantalón y medias negras
-  (de Unión–River y River–Tigre del mismo torneo y la foto del equipo; lo confirmó Fede). Sin cuadros queda
-  Armani en 2018 (el amarillo de esa temporada).
+  14/12 (pedido de Fede): Barovero en 2013 con buzo gris de tiras grises y pantalón y medias negras, como lo
+  vio Fede en el video del partido (no el de tiras verde lima de Unión–River). Sin cuadros queda Armani en
+  2018 (el amarillo de esa temporada).
 - Datos: `data/campanas/previa-trofeo-2026.json`, generado por `scripts/previa-trofeo.py` (ESPN para los
   cuatro con ficha; la Promoción 2011, a mano en el script). El Trofeo no está en `liga.json`: la hora sale
   del `kickoff` del archivo. Sin banner en el inicio (se sacó el 12/12; se puede recuperar del historial).
