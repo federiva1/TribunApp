@@ -22,8 +22,9 @@
 //   puños:    "#hex" | { color, ribetes:["#hex", ...], paso?, grosor? }  ribetes paralelos al borde de la
 //            manga (paso y grosor en fracción del largo de la manga; default 0.05 y 0.025)
 //   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"solapa"|"boton"|"mao", color, ribetes:["#hex", ...], ancho?,
-//            triangulo?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` = triangulito
-//            en el fondo de la V (Central 2022 amarillo, 2023 blanco)
+//            triangulo?: "#hex", frente?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` =
+//            triangulito en el fondo de la V (Central 2022 amarillo, 2023 blanco); `frente` = con "redondo", el cuello más
+//            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
@@ -205,8 +206,11 @@
     var rib = (cu && cu.ribetes) || [];
     var interior = '<path d="M25,5 Q32,11.5 39,5 Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
     var enV = tipo === 'v' || tipo === 'solapa';
-    var linea = enV ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : 'M25,5 Q32,11.5 39,5';
-    if (enV || tipo === 'cruzado') interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    // `frente`: pieza de otro color adentro de un cuello redondo más hondo (Belgrano 2013: blanca debajo del cuello negro).
+    var hondo = tipo === 'redondo' && cu && cu.frente;
+    var linea = enV ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : hondo ? 'M25,5 C25.6,13.2 38.4,13.2 39,5' : 'M25,5 Q32,11.5 39,5';
+    if (enV || tipo === 'cruzado' || hondo) interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    if (hondo) interior += '<path d="' + linea + ' C38.2,9 25.8,9 25,5 Z" fill="' + color(cu.frente, '#ffffff') + '"/>';
     // Triangulito en el fondo de la V: los costados quedan debajo del trazo del cuello.
     if (cu && cu.triangulo) interior += '<polygon points="29.4,8.4 34.6,8.4 32,12.2" fill="' + color(cu.triangulo, c) + '"/>';
     var out = interior + '<path d="' + linea + '" fill="none" stroke="' + c + '" stroke-width="' + ((cu && cu.ancho) || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
