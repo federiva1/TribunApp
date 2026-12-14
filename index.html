@@ -610,7 +610,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       </div>
     </div>
 
-    <!-- COPAS: Copa Argentina (arriba, a todo el ancho) + Libertadores | Sudamericana -->
+    <!-- COPAS: Libertadores | Sudamericana (clasificados de data/copas_clasificados.json; sin él, copas.json con la Copa Argentina arriba) -->
     <div id="vista-copas" style="display:none;">
       <section class="copa-arg" id="arg-sec" hidden>
         <div class="sec-header arg">
@@ -804,7 +804,37 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
 // Render inicial (alfabético hasta que lleguen las posiciones)
 renderGrid(ZONA_A, 'zonaA-grid');
 renderGrid(ZONA_B, 'zonaB-grid');
+// Clasificados a las copas de la temporada que viene (data/copas_clasificados.json, a mano): con el
+// archivo, COPAS muestra solo Libertadores y Sudamericana con esos clubes y cada uno lleva a su
+// club.html de la liga (pedido de Fede del 14/12: por ahora solo visual, sin formación ni puntajes
+// de copa). Sin el archivo, la vista vuelve a armarse desde copas.json como siempre.
+function renderClasificados(lista, cls, gridId, rondaId, temporada) {
+  const grid = document.getElementById(gridId);
+  document.getElementById(rondaId).textContent = 'Clasificados';
+  const fEl = document.getElementById(gridId.replace('-grid', '-fecha'));
+  if (fEl) { fEl.innerHTML = ''; fEl.hidden = true; }
+  const badge = grid.parentElement.querySelector('.sec-badge');
+  if (badge && temporada) badge.textContent = temporada;
+  grid.innerHTML = '';
+  (lista || []).forEach(c => {
+    if (!c || !c.slug) return;
+    const a = document.createElement('a');
+    a.className = `copa-card ${cls}`;
+    a.href = `club.html?c=${encodeURIComponent(c.slug)}`;
+    const nombre = nombreCorto(c.slug);
+    a.innerHTML = `<img class="escudo-img" src="escudos/${c.slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
+      `<div class="equipo-nombre">${nombre}</div>` + (c.motivo ? `<div class="copa-rival">${c.motivo}</div>` : '');
+    grid.appendChild(a);
+  });
+}
 (async () => {
+  let clasif = null;
+  try { const r = await fetch(`data/copas_clasificados.json?t=${Date.now()}`); if (r.ok) clasif = await r.json(); } catch (e) {}
+  if (clasif && (clasif.libertadores || clasif.sudamericana)) {
+    renderClasificados(clasif.libertadores, 'lib', 'lib-grid', 'lib-ronda', clasif.temporada);
+    renderClasificados(clasif.sudamericana, 'sud', 'sud-grid', 'sud-ronda', clasif.temporada);
+    return;   // sin Copa Argentina ni tarjetas de campeón 2026
+  }
   let copas = {};
   try { copas = await (await fetch(`data/fixtures/copas.json?t=${Date.now()}`)).json(); } catch (e) {}
   renderCopaGrid(copas.libertadores, 'lib', 'lib-grid', 'lib-ronda');
@@ -837,7 +867,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
     if (!p.fase || !p.status || !p.status.finished || !p.status.utcTime || !p.home.slug || !p.away.slug) return false;
     const ko = Date.parse(p.status.utcTime);
     const hasta = Math.max(ko + H, Date.parse((ext || {})[`${p.home.slug}-${p.away.slug}`] || '') || 0);
-    return ahora < hasta && conFicha(p);
+    return ahora < hasta && conFicha(p) && !puntajesCerrados(`${p.home.slug}-${p.away.slug}`);
   });
   if (!abiertos.length) return;
   const fecha = Math.max(...abiertos.map(p => p.fecha || 0));

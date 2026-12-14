@@ -389,7 +389,7 @@ async function init() {
     // data/puntajes_abiertos.json si es posterior.
     const hasta = entry && hastaMap && hastaMap[entry.id] ? Date.parse(hastaMap[entry.id]) : 0;
     const vence = new Date(Math.max(ko.getTime() + PUNTAJES_VENTANA_H * 3600e3, hasta || 0));
-    const abierto = !!entry && Date.now() < vence.getTime();
+    const abierto = !!entry && Date.now() < vence.getTime() && !puntajesCerrados(entry.id);
     subHdr = 'Final del partido';
     if (m.penL != null && m.penV != null) subHdr += ' · Penales ' + m.penL + '-' + m.penV;
     if (!entry) {
