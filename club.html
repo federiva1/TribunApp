@@ -4724,7 +4724,7 @@ function applyGating() {
   const dentroVentana = SCORES_FT ? (Date.now() - SCORES_FT.getTime()) < PUNTAJES_VENTANA_H * 3600 * 1000 : false;
   const hasta = scoresMatchId && PUNTAJES_HASTA[scoresMatchId];
   const extendido = !!hasta && Date.now() < Date.parse(hasta);
-  _ventanaUltimo = dentroVentana || extendido;
+  _ventanaUltimo = (dentroVentana || extendido) && !puntajesCerrados(scoresMatchId);   // cierre anticipado (js/clubes.js)
   PUNTAJES_OPEN = override || (hasData && _ventanaUltimo);
   FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
   if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
