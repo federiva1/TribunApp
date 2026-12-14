@@ -725,8 +725,6 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 
 ## Información legal antes del login
 
-La portada pública incluye enlaces estáticos a `/privacidad.html` y `/condiciones.html`. La ruta `/baja.html` redirige a `/privacidad.html#baja`. Estas páginas no cargan Analytics ni el SDK de cuentas. La sección `/privacidad.html#responsable` muestra el titular y domicilio. Términos y condiciones sólo consulta el correo. Con JavaScript desactivado se usa el enlace directo de texto.
+La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
 
-`api/contacto.js` lee `TRIBUNAPP_CONTACTO` como JSON con tres cadenas, `nombre`, `domicilio` y `correo`. Configurarlo únicamente para Production en Vercel con aprobación expresa. No copiar valores al código, PR, historial de comandos, capturas, registros o variables de preview. Se requieren `VERCEL_ENV=production` y el origen canónico. El contenido de este aviso queda público en ese dominio cuando esté habilitado. La directiva de no indexación no impide que terceros lo copien.
-
-Ejecutar `node scripts/check_contacto.mjs` con datos ficticios. Antes de publicar, confirmar la configuración de producción. Un HTTP 503 implica datos ausentes o inválidos. Revisar también los retornos y la marca de Google antes de habilitar el login. Al integrar #440 conservar estas salvaguardas y actualizar las referencias al acceso futuro.
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.

@@ -696,8 +696,6 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 
 ## Portada y privacidad · etapa previa al ingreso con Google
 
-La portada enlaza Política de privacidad y Términos y condiciones. La baja se explica dentro de Privacidad. Las páginas se leen sin iniciar sesión. El ingreso con Google sigue en pruebas en el PR #440. Esta etapa mantiene el voto de invitado y no modifica Supabase.
+La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
 
-La política de privacidad concentra el nombre y domicilio del responsable. Términos y condiciones enlaza a esa sección y sólo solicita el correo. En los previews los datos se omiten. Configurar el contacto exclusivamente en producción, con autorización del responsable antes de publicar. El dato publicado será visible en la web. No agregar datos personales al repositorio.
-
-La verificación de propiedad del dominio y la aprobación de marca en Google son pasos separados. Antes de integrar las cuentas hay que revisar los textos en función de las prestaciones que realmente se habiliten.
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.
