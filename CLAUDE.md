@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 TribunApp is a static fan engagement SPA for all 30 clubs of the Argentine Liga Profesional. No build system, no framework — pure HTML + CSS + JS. Production: **www.tribunapp.com.ar** on Vercel.
 
-**Objetivo**: que el hincha arme su formación antes de cada partido, lo siga en vivo y puntúe a los jugadores después, con estadísticas FotMob, tablas y placas para compartir. Sin login (voto por dispositivo), sitio estático, operado a mano con las skills de `.claude/skills/`.
+**Objetivo**: que el hincha arme su formación antes de cada partido, lo siga en vivo y puntúe a los jugadores después, con estadísticas FotMob, tablas y placas para compartir. Ingreso opcional con Google y voto de invitado por dispositivo, sitio estático, operado a mano con las skills de `.claude/skills/`.
 
 **Documentos:**
 - **`PROYECTO.md`** — la foto completa del proyecto: objetivos, arquitectura, mapa del sitio, funcionamiento para el hincha, datos, procesos (publicar, ciclo de una fecha, cambios de código, correcciones), skills, entornos (compu / nube / Vercel), ramas, seguridad, historia y decisiones, problemas conocidos, pendientes y glosario. **Leerlo para entender el proyecto; mantenerlo al día cuando cambie algo de eso.**
@@ -174,15 +174,24 @@ Sections are overlay `div`s toggled via `display:none/block` (`openSection('form
 - **Armá tu formación**: arriba de la cancha la barra `.fm-bar` (contador N/11, **LIMPIAR** = saca a todos, Enviar a encuesta en dorado), debajo **⬇ DESCARGAR / COMPARTIR / 👥 EQUIPOS DE LA GENTE** (`#gente-btn` → Est. TribunApp vista equipos) y el **banco en una caja por puesto** (`renderGrid` arma `.fm-sbox` por `position` + "¿Falta alguno?" con el Crear; el chip muestra el apellido).
 - **Poné tu puntaje**: barra sin título; **tarjeta del partido** (`_renderScoresMatch`: escudos + resultado visto desde el club + fecha/instancia, `#sc-match` y `#sc-match-res`) en lugar de los banners con emoji; cada jugador en una tarjeta con la escala 1-10 a todo el ancho, minutos jugados, contador `#sc-bar` y la nota elegida en dorado. **Modo demo** con `?demo=1` (`DEMO_PUNTAJES`, solo liga): abre los puntajes del último partido con ficha aunque haya vencido la ventana, el envío no va a Supabase ni a localStorage (clave `_demo`) y "Resultados globales" usa `_puntajesFicticios()` (37 hinchas inventados con nota base fija por jugador + lo del usuario), con aviso dorado `#demo-puntajes-aviso`.
 - **`js/barra-club.js`** (`barraClub()`): la misma barra "← escudo CLUB | título | emblema" en `equipo.html` (s=estadisticas) y `tribunapp-equipo.html` cuando se llega desde el club (`from=club`).
-- `_firmaVoto()` arma los headers del voto: hoy siempre anónimo; si algún día se carga `js/cuenta.js` (login, rama `login`), firma con el usuario.
+- `_firmaVoto()` delega en `TA_CUENTA.firmaVoto()` y detiene el envío si la sesión no se pudo verificar.
 Con URL amigable (`/river`, `/boca/sudamericana`) el `?c=` del rewrite no llega al navegador: el slug se resuelve del path con `URL_ALIAS` (en `js/clubes.js`) y un `<base href="/">` condicional (solo en el dominio/localhost) mantiene las rutas relativas; `puntuar.html` usa el mismo truco.
 
-### Sin login — modo invitado (`device_id`)
+### Modo invitado (`device_id`)
 `js/votos-locales.js` centraliza el envío de votos y likes. Las vistas previas bloquean las escrituras a la base de producción. El feed pide campos públicos y reconoce «Tu formación» con el id del comprobante que devuelve el envío (`select=id`, `return=representation`). No pedir identificadores de dispositivos de terceros. Las formaciones anteriores sin recibo siguen contando.
 
 `lib/edge.js` valida el método y el origen, y limita ráfagas por instancia. Al cambiar de año revisar la temporada y los parámetros aceptados en `api/apisports.js` y `api/fotmob.js`. Verificar con `node scripts/check_seguridad.mjs`. La migración `db/001_votos.sql` se aplica por separado después de probar permisos y respaldar la configuración previa. Subir código a GitHub no ejecuta SQL.
 
-Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). La app corre entera como invitado: la identidad es `getDeviceId()` (identificador aleatorio en localStorage) que se guarda en `device_id` al enviar la formación. La combinación de club, fecha y dispositivo evita formaciones repetidas. Para mostrar «ya votaste», comprobar el código de duplicado y el índice esperado con `TA_VOTOS.duplicado`. `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por si vuelve el login).
+Ninguna página carga `js/auth.js` / `js/auth-ui.js` hoy (quedan en `js/` sin uso). Para invitados, la identidad es `getDeviceId()` (identificador aleatorio en localStorage) que se guarda en `device_id` al enviar la formación. La combinación de club, fecha y dispositivo evita formaciones repetidas. Para mostrar «ya votaste», comprobar el código de duplicado y el índice esperado con `TA_VOTOS.duplicado`. `js/config.js` sigue definiendo `SUPABASE_URL`/`SUPABASE_KEY` (y `var currentUser = null`, que debe seguir siendo `var` por compatibilidad).
+
+### Cuentas opcionales con Google · PR #440
+
+- `js/cuenta.js` y `auth-retorno.html` usan Google con PKCE. La clave estable es `session.user.id`, que coincide con `perfiles.id`. El alias y el club se completan en `cuenta.html` y la publicación del perfil requiere consentimiento. El detalle de votos y planteles es privado salvo que el titular active el perfil público. El preview normal bloquea el acceso y las escrituras. Para probar, ver [el procedimiento aislado](scripts/PRUEBAS_CUENTAS.md). `scripts/preparar_pruebas.py` admite `http://127.0.0.1:54321` solo con origen `http://127.0.0.1:3031` y clave pública. La configuración de Docker y las credenciales locales quedan fuera del repositorio.
+- En producción, `002_cuentas.sql` habilita `puntajes.device_id` para escritura sin lectura pública. Se acepta transitoriamente el formato anterior sin ID de invitado en puntajes. Una cuenta envía `user_id` y `device_id` nulo. Los índices separan cuenta y dispositivo por club y día argentino. Un voto sin identificador de versiones anteriores queda fuera de esa deduplicación.
+- La 002 revisa las referencias de perfiles y votos a `auth.users`. Al eliminar la cuenta, el perfil y el plantel caen en cascada. El disparador privado de votos limpia también dispositivo y club de pertenencia cuando se ejecuta la acción de la clave foránea. Los cambios manuales de autoría siguen prohibidos. Ensayar con `scripts/check_permisos.mjs`.
+- Google usa `prompt=select_account` y la marca verificada. Mantener solo el retorno exacto `https://www.tribunapp.com.ar/auth-retorno.html` en Supabase. El piloto privado finalizó. No incluir excepciones para pruebas en el código de producción.
+- Tras verificar el formato nuevo, `scripts/calendario_votos.py` genera 003 en una sola transacción. Conserva el control de 001 para formaciones y reemplaza el de puntajes para respetar el plazo exacto, incluidas las extensiones. El calendario usa `PUNTAJES_VENTANA_H`, `data/puntajes_abiertos.json` y los participantes de la ficha, incluidos el DT y los suplentes con minutos. Un partido terminado sin participantes no admite notas.
+- Generar con `--solo-calendario` y revisar al cambiar fixtures, horarios, planteles, fichas o plazos. No activa las reglas por sí solo. Si hay que restaurar la web anterior, ensayar primero `db/003_volver_a_compatibilidad.sql`. Recupera el control de puntajes de 001 y conserva datos y permisos de 002. No aplicar estas etapas a producción sin revisión.
 
 ### Central config: `js/clubes.js`
 The single source of truth for all 30 clubs (frontend). Defines three globals:
@@ -354,7 +363,7 @@ El proxy pone `Cache-Control: no-store` a las queries de **fixtures en vivo** (`
 
 ### Supabase tables
 - `formaciones(id, club, rival, match_date, jugadores, likes, dislikes, device_id, user_id, equipo_hincha)` — `jugadores` is a JSON array of player objects placed on pitch. Logged-in users populate `user_id` + `equipo_hincha`; guests use `device_id` (localStorage UUID).
-- `puntajes(id, club, rival, match_date, puntajes, user_id, equipo_hincha)` — `puntajes` is a JSON object mapping player num → score 1-10.
+- `puntajes(id, club, rival, match_date, puntajes, user_id, equipo_hincha)` — `puntajes` maps participation IDs to scores 1–10 or `null` (S/P). The optional account draft adds `device_id` in migration 002.
 - `perfiles(id, equipo_hincha)` — one row per Supabase user, `id` matches `auth.users.id`.
 
 `match_date` (type `date`) was added via:
@@ -723,8 +732,12 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 - `Cape Verde Islands` → `capeverdeislands`
 - `USA` / `United States` → `usa`
 
-## Información legal antes del login
+## Información legal y privacidad
 
 La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
 
-El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.
+El perfil confirmado deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Pendiente revisar las obligaciones informativas.
+
+## Validación y privacidad · 14/12/2026
+
+js/entradas.js valida refuerzos al guardar. Probar con node scripts/check_entradas.mjs. En 002, avatar nulo excluye cuentas anteriores de resumen_perfil. Los clubes admitidos en las dos reglas deben coincidir con data/equipos.json. actividad_visible pagina por alias de a 15 filas y exige avatar y doble indicador de publicación. No devolver el estado completo del plantel. En 002 el disparador version_perfil asigna actualizado_at en el servidor. Para editar, filtrar por id y la versión leída sin redondearla. Si no vuelve una fila, pedir recarga sin reintentar la edición anterior.
