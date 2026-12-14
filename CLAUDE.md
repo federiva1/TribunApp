@@ -724,7 +724,7 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 
 ## Información legal antes del login
 
-La portada pública incluye enlaces estáticos a `/privacidad.html`, `/condiciones.html` y `/baja.html`. Estas páginas no cargan Analytics ni el SDK de cuentas. La sección `/privacidad.html#responsable` muestra el titular y domicilio. Las otras dos páginas sólo consultan el correo. Con JavaScript desactivado se usa el enlace directo de texto.
+La portada pública incluye enlaces estáticos a `/privacidad.html` y `/condiciones.html`. La ruta `/baja.html` redirige a `/privacidad.html#baja`. Estas páginas no cargan Analytics ni el SDK de cuentas. La sección `/privacidad.html#responsable` muestra el titular y domicilio. Términos y condiciones sólo consulta el correo. Con JavaScript desactivado se usa el enlace directo de texto.
 
 `api/contacto.js` lee `TRIBUNAPP_CONTACTO` como JSON con tres cadenas, `nombre`, `domicilio` y `correo`. Configurarlo únicamente para Production en Vercel con aprobación expresa. No copiar valores al código, PR, historial de comandos, capturas, registros o variables de preview. Se requieren `VERCEL_ENV=production` y el origen canónico. El contenido de este aviso queda público en ese dominio cuando esté habilitado. La directiva de no indexación no impide que terceros lo copien.
 

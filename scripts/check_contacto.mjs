@@ -75,7 +75,10 @@ async function pagina(conTitular,origin=origen,problema=false) {
   assert.equal(domicilio.textContent,mostrar?falso.domicilio:undefined);
 }
 const portada=leer('index.html');
-for (const p of ['privacidad','condiciones','baja']) {
+assert.doesNotMatch(portada, /href="\/baja.html"/);
+assert.ok(leer('baja.html').includes('url=privacidad.html#baja'));
+assert.ok(leer('privacidad.html').includes('id="baja"'));
+for (const p of ['privacidad','condiciones']) {
   const doc=leer(p+'.html'), titular=p==='privacidad';
   assert.ok(portada.includes('href="/'+p+'.html"'));
   assert.ok(doc.includes('src="/js/contacto.js" defer'));
