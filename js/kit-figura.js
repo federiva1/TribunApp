@@ -8,6 +8,8 @@
 //   dibujo:   { tipo, ... },       opcional (ver abajo)
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
 //   costados: ["#hex", ...],       líneas finas a los costados del torso, de la axila al ruedo (Adidas)
+//   costura:  "#hex",              vivo sobre la costura de la manga (con corte raglan, del cuello a la axila: Belgrano 2013)
+//   ruedo:    "#hex",              borde de abajo de la camiseta (Belgrano 2013)
 //   mangas:   "#hex",              default = camiseta
 //   mangasLisas: true,             mangas lisas (del color de `mangas`) aunque sean del color de la camiseta: el dibujo
 //                                  queda solo en el torso (Central 2007, bastones adelante y mangas azules)
@@ -49,6 +51,7 @@
   // Bordes de la manga izquierda (vista de frente): arriba S→C, abajo A→D.
   var S = [12.5, 8], C = [1.5, 18.5], A = [14, 20.5], D = [8, 25.5];
   var SLEEVE = { normal: 'M12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Z', raglan: 'M25,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Q18,12 26.5,6.2 Z' };
+  var COSTURA = { normal: 'M12.5,8 L14,20.5', raglan: 'M14,20.5 Q18,12 26.5,6.2' };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function color(v, fallback) { return /^#[0-9a-fA-F]{3,8}$/.test(v || '') ? v : fallback; }
@@ -279,6 +282,9 @@
         return '<rect x="' + cx.toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/><rect x="' + (W - cx - 0.75).toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/>';
       }).join('') +
       mangas(kit, base, id) +
+      (kit.costura ? '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' +
+        '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' : '') +
+      (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
       '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) +
