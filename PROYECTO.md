@@ -632,6 +632,7 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 | Preview de Vercel da 302 | Deployment Protection (login) | Abrirlo con la sesión de Vercel |
 | `check_datos.py` u otro script falla con `UnicodeEncodeError` en Windows | Consola en cp1252 | Ya corregido en `check_datos`; en otros, `PYTHONIOENCODING=utf-8` |
 | No se puede borrar la carpeta de un worktree | OneDrive la tiene tomada | Borrarla a mano más tarde |
+| Nadie puede votar ("No se pudo verificar tu sesión…") o Armá tu plantel dice "No se pudo verificar tu plantel" | No cargó supabase-js desde jsDelivr (CDN caído o bloqueado); con sesión, también si Supabase está pausado | Recargar; si persiste, ver si jsDelivr anda. Arreglo de fondo pendiente (revisión del 14/12/2026, hallazgo 1) |
 | git dice que no puede escribir un archivo (`index.lock`, "Permission denied") o aparecen copias tipo `archivo-NOMBREPC.json` | El repo está dentro de OneDrive, que lo sincroniza al mismo tiempo que git | Reintentar; la solución de fondo es mover el repo fuera de OneDrive (§14) |
 
 ---
@@ -659,6 +660,7 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
   personalizadas en GA (lo hace Fede: ninguna sesión tiene acceso a GA).
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
   TikTok, y publicar con el OK de Fede (el link `/previa` ya funciona en producción).
+- **Revisión del 14/12/2026**: los hallazgos y lo que necesita OK están en "Revisión completa del sitio · 14/12/2026", al final de este documento. Lo más importante: que votar y Armá tu plantel no dependan de jsDelivr, y desactivar el ingreso por email en Supabase.
 - **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
@@ -716,3 +718,59 @@ Pendiente revisar el aviso previo sobre el responsable del tratamiento. Mantener
 ### Perfiles y planteles
 
 Hay ocho avatares. Al confirmar el perfil se muestran el alias, el avatar y el total de votos. La opción pública agrega club, planteles de solo lectura, formaciones y puntajes anteriores. Para evitar sobrescribir cambios de privacidad desde otra pestaña, se requiere recargar si cambió la versión del perfil.
+
+## Revisión completa del sitio · 14/12/2026
+
+Fede la pidió después del ingreso con Google (#440, hecho con Codex): todas las secciones, la seguridad de la web, el código y Supabase. La hizo Claude desde una sesión en la nube, sobre `master` e943393. Esa sesión no puede usar el Chrome de la compu de Fede, así que el ingreso real con Google no se completó (ver "Qué falta probar").
+
+### Cómo se probó
+
+- Pruebas del repo, todas OK: `check_seguridad.mjs`, `check_cuentas.mjs`, `check_entradas.mjs`, `check_contacto.mjs`, `check_calendario.py` (7 casos) y `check_permisos.mjs` sobre PGlite.
+- Supabase de producción **solo lectura**: conteos, permisos, políticas, funciones, disparadores y los avisos de seguridad del panel. No se escribió nada ni se leyeron datos personales.
+- La API de Supabase como visitante anónimo (solo lecturas), para ver qué expone.
+- Navegador (Chromium sin ventana) en producción: 23 páginas en compu (1366×900) y en celular (iPhone 13), más el ingreso hasta la pantalla de Google. No se mandó ningún voto real.
+
+### Lo que está bien
+
+- **Ingreso con Google**: usa PKCE (`code_challenge_method=s256`), `prompt=select_account` y el retorno exacto `https://www.tribunapp.com.ar/auth-retorno.html`. Un código inventado vuelve a `/cuenta.html?ingreso=error`. En los previews no se puede ingresar ni votar.
+- **Datos privados**: un visitante anónimo solo lee las columnas públicas de los votos. `device_id`, `user_id` y `equipo_hincha` dan error de permiso (42501), igual que `perfiles`, `planteles_usuario` y `mi_actividad`. Cada perfil y cada plantel los ve solo su dueño.
+- **Votos**: 293 formaciones, 113 puntajes y 33 likes, los mismos que guarda el respaldo `resguardo_antes_002`. La migración no perdió nada.
+- **Controles en la base**: la formación tiene que tener 11 jugadores con formato y tamaño válidos y un partido que no haya pasado. Los puntajes van de 1 a 10 o S/P y solo de los últimos días.
+- **La web**: todas las páginas responden, sin errores de JavaScript propios y sin desborde horizontal en compu ni en celular. Los archivos internos dan 404 (`/db/…`, `/scripts/…`, `/CLAUDE.md`, `/AGENTS.md`, `/PROYECTO.md`, `/package.json`) y `tribunapp.com.ar` redirige a www. Están activas las cabeceras de seguridad (HSTS, CSP con `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`), y supabase-js se carga con control de integridad (SRI).
+- Lo que escriben los hinchas (alias, jugadores inventados) se muestra escapado.
+
+### Hallazgos, de más a menos importante
+
+1. **Votar y Armá tu plantel dependen de jsDelivr** (importancia media). `js/cuenta.js` baja supabase-js de `cdn.jsdelivr.net`. Si en 10 s no carga (el CDN caído, una red o un bloqueador que lo corta), `TA_CUENTA.estadoListo` queda en falso:
+   - `firmaVoto()` frena el envío **también para los invitados**, con "No se pudo verificar tu sesión…".
+   - `plantel.html` reemplaza toda la página por "No se pudo verificar tu plantel".
+   
+   Antes del #440 el invitado votaba sin esa librería y el plantel era solo local. Se reprodujo en el navegador bloqueando el CDN. Con sesión pasa lo mismo si Supabase está pausado. Arreglo propuesto: servir supabase-js desde el sitio (`js/vendor/`, con el mismo SRI) y, si igual falla, dejar votar como invitado y armar el plantel en el navegador, con un aviso de que la nube no está disponible.
+2. **Supabase tiene habilitado el ingreso por email** (media, es configuración). `/auth/v1/settings` muestra `email: true` con las altas abiertas. La web solo ofrece Google, pero cualquiera puede crear cuentas de email y contraseña llamando directo a la API. Hoy hay 4 cuentas de email (una sin perfil) y 1 de Google. El riesgo son altas basura y el abuso de los correos de confirmación. Recomendación: desactivar Email en *Authentication → Providers* y antes revisar de quién son esas cuentas. Si se deja activo, prender la protección de contraseñas filtradas, que el panel marca como apagada.
+3. **No hay tope de envíos para los invitados** (baja, ya pasaba antes del #440). El `device_id` es aleatorio: si alguien borra los datos del navegador, puede volver a votar. La base controla formato, tamaño y fecha, pero no la cantidad. Si alguna vez hace falta, se puede poner un límite por IP (función en Vercel o Supabase) o un captcha liviano. Lo decide Fede.
+4. **Restos en la base** (baja, ninguno expone datos hoy):
+   - La vista `votos_cruzados` tiene todos los permisos para `anon` y `authenticated`, que son los que Supabase pone por defecto. Leerla da 42501; igual conviene revocarlos.
+   - Quedan políticas viejas que repiten a las nuevas (`formaciones_delete_own`, `puntajes_delete_own`, varias `perfiles_*`, "insert propio"/"select propio") y el disparador viejo `trg_validate_puntajes`. No tienen efecto porque no hay permiso de borrar ni de editar, pero confunden al revisar.
+   - El respaldo `resguardo_antes_002` (6 tablas, sin acceso desde la API) incluye una copia de `perfiles`. Mientras exista, una baja de cuenta no borra esa copia. Hay que definir cuándo se elimina.
+5. **La CSP permite scripts dentro del HTML** (`'unsafe-inline'`, baja). Hoy hace falta, porque cada página trae su código adentro. Con la sesión guardada en el navegador, un dato de usuario sin escapar podría robar el acceso, así que hay que mantener la regla: escapar todo y nunca usar `innerHTML` con texto de los hinchas.
+6. **La 003 no está aplicada** (aviso). Si se activa, cada partido necesita su calendario cargado en la base antes de que empiece, o nadie puede votar. Antes de activarla hay que sumar ese paso a `/actualizar-fecha`.
+7. **Los proxies dejan pasar pedidos sin origen** (`curl` y similares; baja). Los frenan el límite por instancia y la caché del CDN. Si alguien gastara la cuota de api-sports, el paso siguiente es una regla de límite en el firewall de Vercel, que es configuración de Vercel.
+8. Detalles menores:
+   - En `/puntuar/…` y `/armar/…` el navegador pide primero `/puntuar/js/config.js`, `…/clubes.js`, `…/cuenta.js` y otros, y recibe 404. Lee las rutas antes de que el script ponga `<base href="/">`. La página anda igual, pero son 7 pedidos de más por visita. Se arregla con rutas absolutas (`/js/…`).
+   - `equipo.html` pide `data/estado_mundial.json`, que ya no existe: un 404 en cada visita.
+   - html2canvas viene de `cdnjs`: si no carga, no se pueden descargar las placas.
+   - Con los puntajes cerrados antes de tiempo (la final, `PUNTAJES_CERRADOS`) o con la ventana vencida, `?s=puntajes` dice "Los puntajes se abren cuando termina el partido". Debería decir que ya cerraron.
+
+### Qué falta probar (lo hace Fede con su cuenta)
+
+1. Ingresar con Google desde la portada (botón Ingresar), elegir alias, club y avatar, y confirmar.
+2. En Armá tu plantel, guardar un plantel y abrirlo en otro navegador o en el celular con la misma cuenta.
+3. Cerrar sesión y ver que la página vuelve a modo invitado.
+4. Con el próximo partido abierto, votar una vez con la cuenta y otra como invitado en otro navegador, y ver que cuentan las dos.
+
+### Qué necesita el OK de Fede
+
+- Desactivar el ingreso por email en Supabase (y, si queda, la protección de contraseñas filtradas).
+- Revocar los permisos de `votos_cruzados`, limpiar las políticas y el disparador viejos y decidir cuándo se borra `resguardo_antes_002`. Va todo en un SQL revisado y ensayado antes con `check_permisos.mjs`.
+- Servir supabase-js desde el sitio y desacoplar de esa librería el voto de invitado y el plantel local.
+- Los arreglos menores: los 404 de `/puntuar` y `/armar`, `estado_mundial.json`, html2canvas local y el texto de puntajes cerrados.

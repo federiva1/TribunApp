@@ -741,3 +741,12 @@ El perfil confirmado deja visibles alias, avatar y total de votos. La visibilida
 ## Validación y privacidad · 14/12/2026
 
 js/entradas.js valida refuerzos al guardar. Probar con node scripts/check_entradas.mjs. En 002, avatar nulo excluye cuentas anteriores de resumen_perfil. Los clubes admitidos en las dos reglas deben coincidir con data/equipos.json. actividad_visible pagina por alias de a 15 filas y exige avatar y doble indicador de publicación. No devolver el estado completo del plantel. En 002 el disparador version_perfil asigna actualizado_at en el servidor. Para editar, filtrar por id y la versión leída sin redondearla. Si no vuelve una fila, pedir recarga sin reintentar la edición anterior.
+
+## Revisión completa · 14/12/2026
+
+Revisión de todo el sitio después del #440, sobre `master` e943393. El informe completo está en `PROYECTO.md` ("Revisión completa del sitio · 14/12/2026") y los pendientes, también en `AGENTS.md`. En resumen:
+- **Bien**: PKCE con `prompt=select_account` y retorno exacto; previews sin ingreso ni votos; un visitante anónimo no lee `device_id`/`user_id`/`equipo_hincha`, `perfiles`, `planteles_usuario` ni `mi_actividad` (42501); votos intactos (293/113/33, iguales al respaldo); los `check_*` del repo OK; 23 páginas sin errores en compu y celular; los archivos internos dan 404.
+- **Dependencia de jsDelivr**: si supabase-js no carga, `estadoListo` queda en falso, `firmaVoto()` frena también al invitado y `nubeIniciar()` de `plantel.html` deja la página en "No se pudo verificar tu plantel". Pendiente: `js/vendor/` y un modo invitado o local que no dependa de la librería.
+- **Supabase**: el proveedor Email está habilitado con las altas abiertas (desactivarlo, con OK); `votos_cruzados` tiene permisos de más; quedan políticas viejas, `trg_validate_puntajes` y `resguardo_antes_002` (copia de `perfiles`).
+- **Menores**: los 404 de `/puntuar/js/…` y `/armar/js/…` (el preescaneo lee las rutas antes del `<base>`), `equipo.html` pide `estado_mundial.json`, html2canvas desde cdnjs, y el `closedMsg` de `club.html` dice "se abren cuando termina" también con la ventana vencida o un cierre anticipado.
+- Para probar sin tocar producción: no mandar votos reales. En Playwright desde la nube, jsDelivr y cdnjs pueden estar bloqueados por la red de la sesión: servir supabase-js con `ctx.route` desde la copia de npm (`@supabase/supabase-js@2.45.4`, el SRI coincide).
