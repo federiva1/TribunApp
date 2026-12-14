@@ -201,9 +201,9 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   Belgrano. Links por club para redes: `/previa?equipo=river` y `/previa?equipo=belgrano`.
 - Camisetas (14/12, con cuadros de los resúmenes de YouTube como en la de la final; las de Wikipedia no se
   pueden bajar desde la nube): 2011 River con el pantalón blanco y Carrizo de rojo con mangas negras, Belgrano
-  celeste pálido con los costados y una franja en los hombros azules, pantalón negro y Olave de blanco con
-  mangas grises; 2013 River con tiras negras y pantalón negro, Belgrano con la Lotto de los 108 años (foto de Fede: celeste con
-  cuello negro con una pieza blanca adentro, puños y vivos negros) y pantalón blanco, y Olave de gris muy clarito con pantalón y medias negras; 2018 River con la 2017-18 y Belgrano con la Kappa (franja blanca en los hombros, pantalón negro);
+  celeste pálido con los hombros y el cuello negros y pantalón negro (foto del equipo que mandó Fede) y Olave con buzo
+  gris muy clarito, mangas grises y cuello negro, el mismo que en 2013; 2013 River con tiras negras y pantalón negro, Belgrano con la Lotto de los 108 años (foto de Fede: celeste con
+  cuello negro con una pieza blanca adentro, puños y vivos negros) y pantalón blanco, y Olave con el buzo de 2011 y pantalón y medias negras; 2018 River con la 2017-18 y Belgrano celeste con cuello en V y puños blancos (cuadro que mandó Fede) y pantalón negro;
   2023 River con la 2023-24 y Armani de naranja, Belgrano con la Erreà y el arquero de negro y rosa
   (api-sports daba a Belgrano de negro: era el arquero); 2026 River con la 2025-26 (banda roja, cuello bordó
   y tres rayas rojas alrededor de la manga, los hombros lisos) y Belgrano con la Umbro. Segunda pasada el

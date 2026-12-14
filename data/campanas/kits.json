@@ -1123,16 +1123,15 @@
     "belgrano-1011-titular": {
       "equipo": "Belgrano",
       "temporada": "2010-11",
-      "nombre": "Titular 2010-11 (Tersuave): celeste con costados azul oscuro",
-      "camiseta": "#a9c7e5",
-      "laterales": "#1d2940",
-      "cuello": {"tipo": "redondo", "color": "#1d2940"},
+      "nombre": "Titular Lotto 2010-11 (Tersuave): celeste claro con hombros negros",
+      "camiseta": "#b0c4ec",
+      "cuello": {"tipo": "redondo", "color": "#17191f"},
       "short": "#17191f",
-      "medias": "#a9c7e5",
-      "mediasDetalle": "#1d2940",
-      "arquero": {"camiseta": "#f4f4f4", "mangas": "#c9ccd1", "cuello": {"tipo": "redondo", "color": "#1d2940"}, "short": "#16181d", "medias": "#f4f4f4", "mediasDetalle": "#1d2940"},
-      "fuente": "Cuadros de los resúmenes de la ida de la Promoción 2011 (TV Pública) y la foto del equipo: celeste claro con costados y una franja azul oscuro por arriba de los hombros, pantalón negro y medias celestes con una banda azul. El arquero (Olave) de blanco con mangas grises, pantalón negro y medias blancas",
-      "tiras": {"color": "#1d2940", "n": 1, "grosor": 2.6, "hasta": "hombro"}
+      "medias": "#b0c4ec",
+      "mediasDetalle": "#17191f",
+      "arquero": {"camiseta": "#eceef1", "mangas": "#c3c6cc", "cuello": {"tipo": "redondo", "color": "#1b1b1f"}, "short": "#16181d", "medias": "#f4f4f4", "mediasDetalle": "#17191f"},
+      "fuente": "Foto del equipo en la ida de la Promoción 2011 que mandó Fede (14/12) y cuadros de los resúmenes (TV Pública): celeste claro Lotto con los hombros y la parte de arriba de las mangas negros, cuello negro y pantalón negro (de frente, sin los costados oscuros que parecían en la tele). El arquero (Olave) con el mismo buzo que en 2013: gris muy clarito con mangas grises y cuello negro; en la foto, pantalón negro y medias blancas",
+      "tiras": {"color": "#17191f", "n": 1, "grosor": 3.2, "hasta": "hombro"}
     },
     "belgrano-1213-titular": {
       "equipo": "Belgrano",
@@ -1147,20 +1146,20 @@
       "puños": "#15171c",
       "short": "#ffffff",
       "medias": "#5c9ade",
-      "arquero": {"camiseta": "#d6d9dd", "cuello": {"tipo": "redondo", "color": "#c0c4c9"}, "short": "#16181d", "medias": "#16181d"},
-      "fuente": "Foto de la camiseta que mandó Fede (14/12): celeste Lotto de los 108 años, cuello negro con una pieza blanca adentro, puños negros, vivos negros en la costura de las mangas (raglan) y a los costados, y el borde de abajo negro; pantalón blanco y medias celestes en los resúmenes del partido (TV Pública). El arquero (Olave) con buzo gris muy clarito (parece blanco), pantalón y medias negras, como lo vio Fede en el video del partido"
+      "arquero": {"camiseta": "#eceef1", "mangas": "#c3c6cc", "cuello": {"tipo": "redondo", "color": "#1b1b1f"}, "short": "#16181d", "medias": "#16181d"},
+      "fuente": "Foto de la camiseta que mandó Fede (14/12): celeste Lotto de los 108 años, cuello negro con una pieza blanca adentro, puños negros, vivos negros en la costura de las mangas (raglan) y a los costados, y el borde de abajo negro; pantalón blanco y medias celestes en los resúmenes del partido (TV Pública). El arquero (Olave) con el mismo buzo que en la Promoción 2011 (foto del equipo que mandó Fede): gris muy clarito (parece blanco) con mangas grises y cuello negro; pantalón y medias negras, como lo vio Fede en el video del partido"
     },
     "belgrano-1718-titular": {
       "equipo": "Belgrano",
       "temporada": "2017-18",
-      "nombre": "Titular Kappa 2017-18 (Piamontesa)",
+      "nombre": "Titular 2017-18 (Tersuave, Bancor): celeste con cuello en V y puños blancos",
       "camiseta": "#3ea2dc",
-      "cuello": {"tipo": "redondo", "color": "#3ea2dc", "ribetes": ["#ffffff"]},
-      "tiras": {"color": "#ffffff", "n": 1, "grosor": 1.4, "hasta": "hombro"},
+      "cuello": {"tipo": "v", "color": "#ffffff"},
+      "puños": "#ffffff",
       "short": "#16181d",
       "medias": "#3ea2dc",
       "arquero": {"camiseta": "#1b1b1f", "cuello": "#111111", "short": "#111111", "medias": "#1b1b1f"},
-      "fuente": "Cuadros de los resúmenes del partido (TNT Sports, Fox Sports): celeste Kappa con la banda blanca en los hombros, números blancos, pantalón negro y medias celestes; el arquero (Acosta) de oscuro"
+      "fuente": "Cuadro del partido que mandó Fede (14/12): celeste con cuello en V blanco y puños blancos, Tersuave y Bancor; pantalón negro y medias celestes en los resúmenes (TNT Sports, Fox Sports); el arquero (Acosta) de oscuro"
     },
     "belgrano-2023-titular": {
       "equipo": "Belgrano",
@@ -1277,9 +1276,9 @@
     "previa-trofeo-2026": {
       "porDefecto": {"riverplate": "river-2526-titular", "belgrano": "belgrano-2026-titular"},
       "partidos": {
-        "promocion-2011-ida": {"belgrano": {"kit": "belgrano-1011-titular", "estado": "confirmado", "fuente": "Video del partido: Belgrano de celeste claro con costados y franja en los hombros azul oscuro, pantalón negro y medias celestes; Olave de blanco con mangas grises"}, "riverplate": {"kit": "river-1011-pantalon-blanco", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja, cuello rojo en V y tiras rojas; pantalón y medias blancas; Carrizo de rojo con mangas negras"}},
-        "espn-361040": {"belgrano": {"kit": "belgrano-1213-titular", "estado": "confirmado", "fuente": "Foto de la camiseta (Fede) y video del partido: Belgrano de celeste Lotto con cuello, puños y vivos negros, pantalón blanco y medias celestes; Olave de gris muy claro con pantalón y medias negras"}, "riverplate": {"kit": "river-1213-titular", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja y tiras negras, pantalón negro y medias blancas; Barovero de gris (lo vio Fede)"}},
-        "espn-493216": {"riverplate": {"kit": "river-1718-titular", "estado": "confirmado", "fuente": "Video del partido: River con la titular 2017-18 (BBVA) y pantalón negro; Armani no se ve en los resúmenes (el arquero va con el amarillo de esa temporada)"}, "belgrano": {"kit": "belgrano-1718-titular", "estado": "confirmado", "fuente": "Video del partido: Belgrano de celeste Kappa (Piamontesa) con pantalón negro; el arquero de oscuro"}},
+        "promocion-2011-ida": {"belgrano": {"kit": "belgrano-1011-titular", "estado": "confirmado", "fuente": "Foto del equipo (Fede) y video del partido: Belgrano de celeste claro con hombros y cuello negros, pantalón negro y medias celestes; Olave de gris muy clarito con mangas grises, cuello negro y medias blancas"}, "riverplate": {"kit": "river-1011-pantalon-blanco", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja, cuello rojo en V y tiras rojas; pantalón y medias blancas; Carrizo de rojo con mangas negras"}},
+        "espn-361040": {"belgrano": {"kit": "belgrano-1213-titular", "estado": "confirmado", "fuente": "Foto de la camiseta (Fede) y video del partido: Belgrano de celeste Lotto con cuello, puños y vivos negros, pantalón blanco y medias celestes; Olave con el buzo de 2011 (gris muy claro, mangas grises), pantalón y medias negras"}, "riverplate": {"kit": "river-1213-titular", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja y tiras negras, pantalón negro y medias blancas; Barovero de gris (lo vio Fede)"}},
+        "espn-493216": {"riverplate": {"kit": "river-1718-titular", "estado": "confirmado", "fuente": "Video del partido: River con la titular 2017-18 (BBVA) y pantalón negro; Armani no se ve en los resúmenes (el arquero va con el amarillo de esa temporada)"}, "belgrano": {"kit": "belgrano-1718-titular", "estado": "confirmado", "fuente": "Cuadro del partido (Fede) y resúmenes: Belgrano de celeste con cuello en V y puños blancos, pantalón negro; el arquero de oscuro"}},
         "espn-690425": {"riverplate": {"kit": "river-2324-titular", "estado": "confirmado", "arquero": {"camiseta": "#f26a1b", "cuello": "#c4520f", "short": "#f26a1b", "medias": "#f26a1b"}, "fuente": "Video del partido: River con la 2023-24 (cuello rojo) y pantalón negro; Armani de naranja"}, "belgrano": {"kit": "belgrano-2023-titular", "estado": "confirmado", "fuente": "Video del partido: Belgrano de celeste Erreà con pantalón oscuro; Losada de negro con números rosa"}},
         "espn-401873392": {"riverplate": {"kit": "river-2526-titular", "estado": "confirmado", "fuente": "Video del partido: River de blanco con banda roja y tres rayas rojas en las mangas, pantalón negro"}, "belgrano": {"kit": "belgrano-2026-titular", "estado": "confirmado", "fuente": "Video del partido: Belgrano de celeste Umbro (Sanos) con pantalón negro"}}
       }
