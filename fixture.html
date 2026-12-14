@@ -528,7 +528,7 @@ function poblarFiltro() {
     if (s === teamFilter) o.selected = true;
     sel.appendChild(o);
   });
-  sel.onchange = () => { teamFilter = sel.value; render(); };
+  sel.onchange = () => { teamFilter = slugs.includes(sel.value) ? sel.value : ''; render(); };
 }
 
 function renderTabs() {
@@ -1011,6 +1011,8 @@ function cardCopa(p, copaCls, leg) {
 cargar();
 </script>
 <script src="js/ui-help.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/header-menu.js" defer></script>
 </body>
 </html>

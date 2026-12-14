@@ -38,7 +38,7 @@ Lo que puede hacer un hincha:
 3. **Datos de calidad**: estadísticas individuales tipo FotMob por partido y acumuladas.
 4. **Operación barata y simple**: sitio estático, sin servidores propios. El único costo fijo
    es api-sports (plan Pro). Se opera "a mano" con skills de Claude, desde la compu o desde la nube.
-5. **Sin fricción**: no hay login. Cada dispositivo vota como invitado.
+5. **Cuenta opcional**. Se puede votar como invitado o ingresar con Google y guardar los planteles en la cuenta.
 
 ### Público y canales
 
@@ -442,7 +442,7 @@ desde el SQL Editor del dashboard.
 | `partido-card.js` | Widget viejo de partido en vivo — **sin uso** (ninguna página lo carga) |
 | `ui-help.js` | Tooltips de ayuda y aviso de traducción |
 | `config.js` | URL y key pública (anon) de Supabase |
-| `auth.js`, `auth-ui.js` | Login viejo, **sin uso** (la app es solo invitado) |
+| `js/cuenta.js`, `js/pagina-cuenta.js` | Ingreso con Google, perfil y sesión. Los anteriores `auth.js` y `auth-ui.js` siguen sin uso. |
 
 ### Scripts (`scripts/`)
 | Grupo | Scripts |
@@ -634,8 +634,8 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 | **14/12** | **Previa del Trofeo de Campeones** (`/previa`, River vs Belgrano del 19/12): cinco River–Belgrano (Promoción 2011, Torneo Final 2013, 2018, cuartos de la Copa de la Liga 2023 y la final del Apertura 2026) con la ropa de cada partido; mismo formato que la de la final. Va por PR para que Fede la revise en el preview |
 
 **Decisiones de diseño que conviene no revertir sin pensarlo:**
-- **Sin login**: la identidad es un UUID por dispositivo. Menos fricción; el costo es que no hay
-  deduplicación fuerte de puntajes.
+- **Ingreso opcional**. Los invitados se identifican por dispositivo. Las cuentas conservan sus
+  planteles entre dispositivos. Los historiales del invitado y de la cuenta son independientes.
 - **Traductor del navegador** en vez de i18n propio: mantener cientos de textos en varios idiomas no
   pagaba. Si se pide traducción "de marca", se encara página por página.
 - **FotMob para estadísticas, api-sports para estados y en vivo**: FotMob trae stats individuales mucho
@@ -722,8 +722,25 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 - La ventana normal de puntajes es de 48 horas desde el inicio del partido. Los likes se muestran tras recibir la confirmación del servidor. Probar con `node scripts/check_web.mjs` y `node scripts/check_seguridad.mjs`.
 - En partidos con alargue se consultan los minutos por jugador y, como respaldo, los cambios sobre 120 minutos. Se corrigieron seis fichas del Clausura y se incorporó el ingreso de Tomás Nosei en cuartos. Los penales directos tras 90 minutos no alargan el tiempo de juego.
 
-## Portada y privacidad · etapa previa al ingreso con Google
+## Cuentas opcionales con Google · 14/12/2026
 
+El PR #440 integra las cuentas en la web actual. La rama histórica `login` sigue separada. Supabase tiene 001 y 002 aplicadas. La 003 queda pendiente para una etapa posterior.
+
+- `js/cuenta.js` y `cuenta.html` usan Google a través de Supabase con PKCE y retorno dedicado en `auth-retorno.html`. El ID de usuario de Supabase identifica la cuenta y se conserva entre sesiones. El alias lo elige el hincha y el perfil solo se muestra con consentimiento explícito, también para cuentas antiguas.
+- Los recibos y los borradores se separan por cuenta. El voto de invitado lleva identificador de dispositivo. El voto con cuenta lleva el ID del usuario y omite el identificador del dispositivo. Si falla la autenticación se interrumpe el envío. Los planteles privados usan una versión para detectar ediciones concurrentes.
+- En el preview normal las cuentas y el envío de votos están deshabilitados. La copia de pruebas se genera con `scripts/preparar_pruebas.py`. Puede usar Supabase en Docker sin ocupar otro proyecto en la nube. La conexión local solo se admite con la web de prueba en `http://127.0.0.1:3031`. Ver [guía de pruebas](scripts/PRUEBAS_CUENTAS.md).
+- `db/002_cuentas.sql` protege perfiles, planteles y actividad. Admite puntajes del sitio actual y del nuevo durante el cambio. La fase 003 exige el formato nuevo y un calendario generado. Activarla únicamente cuando los clientes ya manden el identificador correspondiente y se haya probado la actualización del calendario antes y después de cada partido. Una ficha ausente o desactualizada puede impedir votar.
+- Para actualizar fechas, planteles o prórrogas sin cambiar reglas, generar el SQL con `scripts/calendario_votos.py --solo-calendario`. La vuelta atrás con `db/003_volver_a_compatibilidad.sql` recupera ambos formatos antes de restaurar la web anterior y conserva los votos.
+- Se verificó la marca en Google y se probó el ingreso real en un piloto privado. Se retiró el retorno temporal. Solo se permite `https://www.tribunapp.com.ar/auth-retorno.html` en producción.
+- Ensayo local del 13/12/2026 con PostgreSQL y PostgREST, dos identidades ficticias y autenticación simulada. Si existe un perfil antiguo sin alias, el primer ingreso lo completa conservando el ID y el club. El formulario diferencia cancelación, alias en uso y error de conexión. En la prueba de la final, la cuenta y el invitado mantuvieron sus notas separadas y los S/P quedaron fuera del promedio. La vuelta atrás y la reactivación conservaron los votos de prueba.
+- Al reingresar con Google en el entorno local se conservaron el identificador, el alias y el club. El cierre de sesión se reflejó en dos pestañas.
+- La 002 contempla la restricción antigua de cambios en formaciones. Ante una baja administrativa, quita el perfil y conserva los votos sin cuenta, dispositivo ni club de pertenencia. Se ensayó con datos ficticios y reversión completa.
+## Portada y privacidad · etapa previa al ingreso con Google
+## Privacidad y visibilidad de los perfiles
 La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
 
-El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.
+Pendiente revisar el aviso previo sobre el responsable del tratamiento. Mantener los datos personales fuera del repositorio.
+
+### Perfiles y planteles
+
+Hay ocho avatares. Al confirmar el perfil se muestran el alias, el avatar y el total de votos. La opción pública agrega club, planteles de solo lectura, formaciones y puntajes anteriores. Para evitar sobrescribir cambios de privacidad desde otra pestaña, se requiere recargar si cambió la versión del perfil.

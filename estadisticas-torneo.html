@@ -293,7 +293,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
   </div>
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
-    <input class="search-input" id="search-input" type="text" placeholder="Buscar equipo…">
+    <input class="search-input" id="search-input" maxlength="80" type="text" placeholder="Buscar equipo…">
   </div>
   <div class="equipos-grid" id="equipos-grid">
     <div class="loading-msg">Cargando equipos…</div>
@@ -506,6 +506,8 @@ function obInit() {
 }
 </script>
 <script src="js/ui-help.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/header-menu.js" defer></script>
 </body>
 </html>
