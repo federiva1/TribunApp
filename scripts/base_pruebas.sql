@@ -4,21 +4,21 @@ begin;
 create table public.formaciones(
   id uuid primary key default gen_random_uuid(), created_at timestamptz not null default now(),
   club text not null, rival text not null, jugadores jsonb not null, likes int default 0, dislikes int default 0,
-  device_id text, user_id uuid references auth.users(id) on delete set null,
+  device_id text, user_id uuid references auth.users(id),
   equipo_hincha text, match_date date not null
 );
 create table public.puntajes(
   id uuid primary key default gen_random_uuid(), created_at timestamptz not null default now(),
   club text not null, rival text not null, puntajes jsonb not null,
-  user_id uuid references auth.users(id) on delete set null, equipo_hincha text, match_date date not null
+  user_id uuid references auth.users(id), equipo_hincha text, match_date date not null
 );
 create table public.formacion_likes(
   formacion_id uuid references public.formaciones(id) on delete cascade, device_id text,
   primary key(formacion_id,device_id)
 );
 create table public.perfiles(
-  id uuid primary key references auth.users(id) on delete cascade, publico boolean not null default false,
-  username text not null, equipo_hincha text not null, actualizado_at timestamptz default now(),
+  id uuid primary key references auth.users(id), publico boolean not null default true,
+  username text, equipo_hincha text not null, actualizado_at timestamptz not null default now(),
   created_at timestamptz default now()
 );
 create table public.planteles_usuario(

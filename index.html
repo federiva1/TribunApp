@@ -528,6 +528,11 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .ptb-cta { display: block; padding: 10px 12px 9px; border-radius: 9px; background: var(--gold); color: #0d0d1a;
   font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
 .ptb-card:hover .ptb-cta { background: #ffd84d; }
+.pie-sitio{max-width:1280px;margin:auto;padding:24px 16px 36px;border-top:1px solid rgba(255,255,255,.13);color:#bec0d4;font-size:14px;line-height:1.55}
+.pie-sitio strong{color:#fff}
+.pie-sitio nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.pie-sitio a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
+.pie-sitio a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -650,6 +655,15 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
     </div>
   </div>
 </main>
+
+<footer class="pie-sitio">
+  <p><strong>TribunApp</strong> · Armá la formación de tu club, seguí el partido en vivo y puntuá a los jugadores cuando termine.</p>
+  <nav aria-label="Información de TribunApp">
+    <a href="/privacidad.html">Política de privacidad</a>
+    <a href="/condiciones.html">Condiciones de uso</a>
+    <a href="/baja.html">Baja de cuenta</a>
+  </nav>
+</footer>
 
 <!-- selector de equipo para el cuadro de playoffs -->
 <div class="pl-modal" id="pl-modal" hidden>

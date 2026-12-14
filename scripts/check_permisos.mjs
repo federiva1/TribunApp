@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const db = new PGlite();
 const uid = '11111111-1111-4111-8111-111111111111';
 const uidB = '22222222-2222-4222-8222-222222222222';
+const anterior = '33333333-3333-4333-8333-333333333333';
 const today = "(now() at time zone 'America/Argentina/Buenos_Aires')::date";
 const one = async q => (await db.query(q)).rows[0];
 const run = s => db.exec(s);
@@ -23,9 +24,26 @@ try {
     insert into auth.users values ('${uid}'), ('${uidB}');
   `);
   await run(readFileSync('scripts/base_pruebas.sql','utf8'));
-  // Simular los permisos y el valor por defecto que tenía la base antes de 001/002.
+  // Reproducir las referencias sin borrado automático y la regla antigua de formaciones.
   await run(`
-    alter table public.perfiles alter column publico set default true;
+    create role servicio_cuentas_prueba;
+    grant usage on schema auth to servicio_cuentas_prueba;
+    grant select(id), delete on auth.users to servicio_cuentas_prueba;
+    create function solo_likes_anterior() returns trigger language plpgsql as $$
+    begin
+      if (to_jsonb(new)-'likes'-'dislikes') is distinct from (to_jsonb(old)-'likes'-'dislikes')
+        then raise exception 'solo likes'; end if;
+      return new;
+    end $$;
+    create trigger trg_formaciones_solo_likes before update on formaciones
+      for each row execute function solo_likes_anterior();
+    insert into auth.users(id) values ('${anterior}');
+    insert into perfiles(id,username,equipo_hincha) values ('${anterior}','historico','riverplate');
+    insert into planteles_usuario(user_id,club,datos) values ('${anterior}','riverplate','{}');
+    insert into formaciones(club,rival,match_date,jugadores,user_id,device_id,equipo_hincha)
+      values ('riverplate','Anterior',${today}-10,'${JSON.stringify(fixture)}','${anterior}','dispositivoViejo','riverplate');
+    insert into puntajes(club,rival,match_date,puntajes,user_id,equipo_hincha)
+      values ('riverplate','Anterior',${today}-10,'{"j":7}','${anterior}','riverplate');
     create function username_disponible(u text) returns boolean language sql as $$ select true $$;
     grant all on all tables in schema public to anon, authenticated;
     grant select(device_id) on formaciones to anon;
@@ -36,6 +54,33 @@ try {
     const sql = readFileSync(file,'utf8');
     await run(sql);
     await run(sql);
+  }
+  if (existsSync('db/002_cuentas.sql')) {
+    const historica = "where rival='Anterior'";
+    await run('set role anon');
+    assert.equal(await one("select * from perfil_publico('historico')"),undefined);
+    await run('reset role');
+    await denied('update formaciones set user_id=null '+historica,'23514');
+    await denied("update formaciones set rival='Cambio' "+historica,'23514');
+    await denied("update puntajes set user_id='"+uid+"' "+historica,'23514');
+    await run('update formaciones set likes=2 '+historica);
+    assert.equal((await one('select count(*)::int as n from formaciones '+historica+
+      ' and user_id is not null and device_id is not null and equipo_hincha is not null')).n,1);
+    // El servicio puede borrar la cuenta y carece de permisos sobre los votos.
+    await run('set role servicio_cuentas_prueba');
+    await denied('select * from public.formaciones');
+    await run("delete from auth.users where id='"+anterior+"'");
+    await run('reset role');
+    assert.equal(await one("select id from perfiles where id='"+anterior+"'"),undefined);
+    assert.equal(await one("select user_id from planteles_usuario where user_id='"+anterior+"'"),undefined);
+    for (const tabla of ['formaciones','puntajes']) {
+      assert.deepEqual(await one('select user_id,device_id,equipo_hincha from '+tabla+' '+historica),
+        {user_id:null,device_id:null,equipo_hincha:null});
+    }
+    assert.deepEqual(await one('select likes,jugadores from formaciones '+historica),{likes:2,jugadores:fixture});
+    assert.deepEqual(await one('select puntajes from puntajes '+historica),{puntajes:{j:7}});
+    assert.equal((await one('select count(*)::int n from auth.users')).n,2);
+    console.log('OK · baja histórica sin perder la formación, sus likes ni el puntaje');
   }
   await run('set role anon');
   const insert = `insert into formaciones(club,rival,match_date,device_id,jugadores) values
@@ -88,8 +133,7 @@ try {
     await run("reset role; set role authenticated; set test.uid='"+uid+"'; update perfiles set publicacion_confirmada=true; reset role; reset test.uid; set role anon");
     assert.deepEqual(await one("select * from perfil_publico('uno')"),{username:'uno',equipo_hincha:'riverplate',votos:1});
     // Una cuenta histórica con club puede no haber elegido alias todavía.
-    // Este cambio simula el esquema antiguo únicamente en la base en memoria.
-    await run(`reset role; alter table perfiles alter column username drop not null;
+    await run(`reset role;
       insert into perfiles(id,equipo_hincha,publico) values ('${uidB}','riverplate',true);
       set role authenticated; set test.uid='${uidB}'`);
     assert.equal((await one("select username_disponible('UNO') libre")).libre,false);

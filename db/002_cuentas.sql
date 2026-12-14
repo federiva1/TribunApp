@@ -1,6 +1,7 @@
 -- Requiere 001_votos.sql. En producción aplicar sólo después de verificar la rama de cuentas.
 begin;
 set local lock_timeout = '3s';
+set local statement_timeout = '30s';
 -- Preparar primero el formato de votos nuevo. Las pestañas antiguas no envían
 -- device_id en puntajes y deben poder seguir votando hasta la fase 003.
 alter table public.puntajes add column if not exists device_id text;
@@ -15,6 +16,50 @@ create unique index if not exists puntajes_unique_user_idx
   on public.puntajes(club,match_date,user_id) where user_id is not null;
 create unique index if not exists puntajes_unique_device_idx
   on public.puntajes(club,match_date,device_id) where device_id is not null;
+
+-- La base anterior impedía borrar un usuario con perfil o votos. No se borra
+-- ninguna fila al migrar. La baja administrativa quita el perfil y el plantel,
+-- y mantiene la contribución deportiva sin identificar al titular.
+create index if not exists formaciones_por_cuenta on public.formaciones(user_id) where user_id is not null;
+create index if not exists puntajes_por_cuenta on public.puntajes(user_id) where user_id is not null;
+alter table public.perfiles drop constraint perfiles_id_fkey,
+  add constraint perfiles_id_fkey foreign key (id) references auth.users(id) on delete cascade;
+alter table public.formaciones drop constraint formaciones_user_id_fkey,
+  add constraint formaciones_user_id_fkey foreign key (user_id) references auth.users(id) on delete set null;
+alter table public.puntajes drop constraint puntajes_user_id_fkey,
+  add constraint puntajes_user_id_fkey foreign key (user_id) references auth.users(id) on delete set null;
+
+-- Una formación histórica puede tener a la vez user_id y device_id.
+-- Solo el borrado del titular por la clave foránea puede desligar el voto.
+-- Se ejecuta con los permisos de la operación, sin dar acceso a auth.users.
+create schema if not exists tribunapp_privado;
+revoke all on schema tribunapp_privado from public, anon, authenticated;
+create or replace function tribunapp_privado.proteger_voto()
+returns trigger language plpgsql security invoker set search_path = '' as $$
+begin
+  if old.user_id is distinct from new.user_id then
+    if old.user_id is null or new.user_id is not null or pg_trigger_depth() < 2
+       or (to_jsonb(new) - 'user_id') is distinct from (to_jsonb(old) - 'user_id')
+       or exists (select from auth.users where id = old.user_id) then
+      raise exception 'No se puede cambiar la autoría del voto' using errcode='23514';
+    end if;
+    new.device_id := null;
+    new.equipo_hincha := null;
+  elsif tg_table_name = 'formaciones'
+    and (to_jsonb(new) - 'likes' - 'dislikes') is distinct from
+        (to_jsonb(old) - 'likes' - 'dislikes') then
+    raise exception 'Solo se pueden modificar los Me gusta' using errcode='23514';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function tribunapp_privado.proteger_voto() from public, anon, authenticated;
+drop trigger if exists trg_formaciones_solo_likes on public.formaciones;
+create trigger trg_formaciones_solo_likes before update on public.formaciones
+  for each row execute function tribunapp_privado.proteger_voto();
+drop trigger if exists proteger_autoria_puntajes on public.puntajes;
+create trigger proteger_autoria_puntajes before update of user_id on public.puntajes
+  for each row execute function tribunapp_privado.proteger_voto();
 
 drop policy if exists identidad_puntajes on public.puntajes;
 create policy identidad_puntajes on public.puntajes as restrictive for insert to anon, authenticated

@@ -79,7 +79,16 @@ for (const opts of [{fail:true},{noProfile:true},{origin:'https://preview.invali
 assert.deepEqual((await browser(B,{callback:true})).steps,['limpio','prueba','/cuenta.html']);
 assert.deepEqual((await browser(null,{callback:true})).steps,['limpio','prueba','/cuenta.html?ingreso=error']);
 assert.doesNotMatch(read('auth-retorno.html'), /analytics|gtag|googletagmanager/);
-assert.doesNotMatch(read('cuenta.html')+read('js/pagina-cuenta.js'), /name="publico" checked|user_metadata|\.from\('(puntajes|formaciones)'\)/);
+assert.doesNotMatch(read('cuenta.html')+read('js/pagina-cuenta.js'), /name="publico" checked|user_metadata|\.from\('(puntajes|formaciones)'\)|p-mail|user\??\.email/);
+assert.match(read('js/pagina-cuenta.js'), /prompt:\s*'select_account'/);
+const pie = read('index.html').match(/<footer class="pie-sitio">([\s\S]*?)<\/footer>/)?.[1];
+assert.ok(pie?.includes('TribunApp'));
+for (const pagina of ['privacidad','condiciones','baja']) {
+  assert.ok(pie.includes('href="/'+pagina+'.html"'));
+  const contenido = read(pagina+'.html');
+  assert.match(contenido, /<h1>[^<]+<\/h1>/);
+  assert.doesNotMatch(contenido, /<script\b|googletagmanager/);
+}
 
 const extract = (a,b) => {
   const start = html.indexOf(a), end = html.indexOf(b,start);

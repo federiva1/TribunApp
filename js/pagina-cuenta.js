@@ -102,7 +102,10 @@
     if (!C().estadoListo || !C().habilitado) return;
     btn.disabled = true;
     try {
-      const { error } = await C().client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: AQUI } });
+      const { error } = await C().client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: AQUI, queryParams: { prompt: 'select_account' } }
+      });
       if (error) throw error;
     } catch (error) {
       btn.disabled = false;
@@ -238,7 +241,6 @@
     $('#p-escudo').src = `escudos/${p.equipo_hincha}.png`;
     $('#p-user').textContent = p.username || 'Sin usuario';
     $('#p-club').textContent = 'Hincha de ' + nombreClub(p.equipo_hincha);
-    $('#p-mail').textContent = c.user.email || '';
     $('#p-vis').className = 'chip ' + (p.publico ? 'pub' : 'priv');
     $('#p-vis').textContent = p.publico ? 'Perfil público' : 'Perfil privado';
     const lp = $('#p-link-pub'); lp.hidden = !p.publico; lp.href = `cuenta.html?u=${encodeURIComponent(p.username || '')}`;

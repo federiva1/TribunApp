@@ -72,4 +72,18 @@ Para repetir la revisión en una base aislada, probar estas situaciones con dos 
 6. Repetir votos como invitado y como usuario, probar el ida y vuelta de los likes y comprobar que un borrado desde una pestaña vieja no elimine una edición posterior del plantel.
 7. En una copia local de la final, puntuar como invitado con 7 y un S/P y luego con 9 desde una cuenta. Verificar que el promedio sea 8 para quienes tienen dos notas y 9 para quien recibió S/P. La cuenta debe mostrar un solo puntaje y al salir deben volver las notas del invitado.
 
-Las pruebas locales pasaron. Durante la transición, el regreso a compatibilidad y la reactivación se conservaron los cuatro votos ficticios del ensayo con PostgREST. Queda pendiente probar las credenciales de un cliente OAuth independiente, el consentimiento de Google y los retornos reales de Supabase. El esquema de prueba no comprueba las políticas ni los datos históricos de producción.
+Las pruebas locales pasaron. Durante la transición, el regreso a compatibilidad y la reactivación se conservaron los cuatro votos ficticios del ensayo con PostgREST.
+## Google real y Supabase local · 13/12/2026
+
+En Chrome para Windows se probó el cliente independiente. Al salir en una pestaña, ambas quedaron sin acceso al perfil. Atrás no recuperó la actividad privada. El segundo ingreso creó otra sesión, conservó la identidad, el alias, el club y la privacidad y dejó una sola cuenta. La consulta pública del alias privado devolvió cero filas. Los votos y bajas se ensayaron con cuentas ficticias.
+
+La copia inicial usaba reglas de baja distintas de las de producción. La base de prueba ahora parte de las referencias anteriores. El control en memoria reproduce la restricción que solo dejaba cambiar los «Me gusta». La 002 reemplaza esa regla. La baja administrativa debe conservar los votos sin cuenta, dispositivo ni equipo de pertenencia, incluso en los registros antiguos con dos identificadores. Una edición manual de la autoría debe fallar.
+
+## Orden de la salida
+
+1. Confirmar la propiedad del dominio en Search Console desde una cuenta con acceso al proyecto de Google. Revisar el correo de asistencia visible para los usuarios.
+2. Completar responsable, domicilio y canal de atención. Publicar primero la portada con vínculos a privacidad, condiciones y baja, sin habilitar el login. Revisar en ventana privada que las páginas sean accesibles sin cuenta.
+3. En la marca de Google configurar TribunApp, su dominio y vínculos públicos. Revisar los permisos de identidad, correo y perfil. Verificar y publicar la marca siguiendo la [guía de Google](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification). El nombre interno del cliente OAuth no cambia la marca. Conservar el retorno de Google al proveedor con ruta `/auth/v1/callback`.
+4. Añadir en Supabase el retorno exacto `https://www.tribunapp.com.ar/auth-retorno.html`. Comprobar otros usos antes de retirar comodines. Mantener las vistas previas separadas de producción.
+5. Respaldar y revisar claves foráneas, disparadores, permisos, perfiles y duplicados antes de 002. Para una baja, verificar la solicitud, eliminar administrativamente la cuenta de Auth y comprobar la desvinculación de los votos y el vencimiento de las sesiones.
+6. Probar selector y cancelación con Google, retorno desde el plantel y sincronización en dos dispositivos. Confirmar la marca real en la pantalla de Google y revisar el preview con Fede antes de habilitar cuentas.
