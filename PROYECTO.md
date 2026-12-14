@@ -200,12 +200,15 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
 - Formato, pantallas y GA: los mismos de la previa de la final (abajo), con la campaña de River o la de
   Belgrano. Links por club para redes: `/previa?equipo=river` y `/previa?equipo=belgrano`.
 - Camisetas (14/12, con cuadros de los resúmenes de YouTube como en la de la final; las de Wikipedia no se
-  pueden bajar desde la nube): 2011 River con el pantalón blanco y Belgrano celeste pálido con los costados
-  azules y pantalón negro; 2013 River con tiras negras y pantalón negro, Belgrano celeste con pantalón blanco;
-  2018 River con la 2017-18 y Belgrano con la Kappa (franja blanca en los hombros, pantalón negro); 2023 River
-  con la 2023-24 y Armani de naranja, Belgrano con la Erreà y el arquero de negro y rosa (api-sports daba a
-  Belgrano de negro: era el arquero); 2026 River con la 2025-26 (banda y tiras rojas) y Belgrano con la Umbro.
-  Los arqueros de 2011 y 2013 son aproximados. Fede las revisa en el preview, como con River–Central.
+  pueden bajar desde la nube): 2011 River con el pantalón blanco y Carrizo de rojo con mangas negras, Belgrano
+  celeste pálido con los costados y una franja en los hombros azules, pantalón negro y Olave de blanco con
+  mangas grises; 2013 River con tiras negras y pantalón negro, Belgrano celeste con pantalón blanco y Olave de
+  blanco; 2018 River con la 2017-18 y Belgrano con la Kappa (franja blanca en los hombros, pantalón negro);
+  2023 River con la 2023-24 y Armani de naranja, Belgrano con la Erreà y el arquero de negro y rosa
+  (api-sports daba a Belgrano de negro: era el arquero); 2026 River con la 2025-26 (banda roja, cuello bordó
+  y tres rayas rojas alrededor de la manga, los hombros lisos) y Belgrano con la Umbro. Segunda pasada el
+  14/12 (pedido de Fede). Sin cuadros: Barovero en 2013 (de negro con tiras verde lima, como en River–Tigre
+  del mismo torneo) y Armani en 2018 (el amarillo de esa temporada).
 - Datos: `data/campanas/previa-trofeo-2026.json`, generado por `scripts/previa-trofeo.py` (ESPN para los
   cuatro con ficha; la Promoción 2011, a mano en el script). El Trofeo no está en `liga.json`: la hora sale
   del `kickoff` del archivo. Sin banner en el inicio (se sacó el 12/12; se puede recuperar del historial).
