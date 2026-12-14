@@ -722,3 +722,9 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 - `Ivory Coast` → `ivorycoast`
 - `Cape Verde Islands` → `capeverdeislands`
 - `USA` / `United States` → `usa`
+
+## Información legal antes del login
+
+La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
+
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.

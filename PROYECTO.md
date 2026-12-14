@@ -693,3 +693,9 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 - Goleadores y asistidores se calculan con las fichas del Clausura 2026, sin copas. El cierre de liga regenera `data/lideres_liga.json`. Si se edita una ficha a mano, correr `python scripts/build_lideres.py` y agregar el resumen al commit. `python scripts/check_datos.py` detecta un resumen viejo. Al cambiar de torneo actualizar la constante de `scripts/build_lideres.py`.
 - La ventana normal de puntajes es de 48 horas desde el inicio del partido. Los likes se muestran tras recibir la confirmación del servidor. Probar con `node scripts/check_web.mjs` y `node scripts/check_seguridad.mjs`.
 - En partidos con alargue se consultan los minutos por jugador y, como respaldo, los cambios sobre 120 minutos. Se corrigieron seis fichas del Clausura y se incorporó el ingreso de Tomás Nosei en cuartos. Los penales directos tras 90 minutos no alargan el tiempo de juego.
+
+## Portada y privacidad · etapa previa al ingreso con Google
+
+La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
+
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.
