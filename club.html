@@ -203,7 +203,11 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   #home-app  { max-width: 920px; }
   .club-grid { max-width: 920px; grid-template-columns: 1fr 1fr; gap: 14px; }
   /* Con 5 secciones (Armá tu plantel) la que queda sola abajo va centrada, del mismo tamaño */
-  .club-grid > .club-tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+  .club-grid:not(.sin-formacion) > .club-tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
+  /* Club que ya no juega (acomodarMenuClub): sin formación ni puntajes, Armá tu plantel ocupa la fila de
+     arriba (las dos columnas, mismo alto que un cuadro) y abajo Estadísticas y Est. TribunApp. */
+  .club-grid.sin-formacion > .tile-plantel { grid-column: 1 / -1; aspect-ratio: 3.62; }
+  .club-grid.sin-formacion > .tile-plantel .club-tile-photo { background-position: center 40%; }
 }
 .club-tile {
   position: relative; cursor: pointer; overflow: hidden;
@@ -4504,12 +4508,20 @@ async function resolveMatchContext() {
 //   en su lugar. Al arrancar el torneo siguiente todos vuelven a tener próximo partido y el tile
 //   de puntajes vuelve solo; al vencer la ventana de la final, River y Central lo pierden solos.
 // La sección de puntajes sigue existiendo (?s=puntajes la abre, cerrada); solo se saca el tile.
-let _tilePuntajes = null;
+let _tilePuntajes = null, _tileFormacion = null;
 function acomodarMenuClub(compitiendo) {
   if (COPA || !CLUB) return;
   const grid = document.querySelector('.club-grid');
   if (!grid) return;
-  const form = grid.querySelector('.tile-formacion');
+  // Sin próximo partido (pedido de Fede del 14/12) también sale "Armá tu formación": en Armá tu plantel
+  // se arma el plantel y el 11. Se guarda la referencia para volver a ponerlo con el torneo siguiente.
+  _tileFormacion = _tileFormacion || grid.querySelector('.tile-formacion');
+  if (_tileFormacion) {
+    if (!compitiendo) _tileFormacion.remove();
+    else if (!_tileFormacion.isConnected) grid.prepend(_tileFormacion);
+  }
+  grid.classList.toggle('sin-formacion', !compitiendo);
+  const form = compitiendo ? _tileFormacion : null;
   _tilePuntajes = _tilePuntajes || grid.querySelector('.tile-puntajes');
   if (_tilePuntajes) {
     if (!compitiendo) _tilePuntajes.remove();
@@ -4525,8 +4537,8 @@ function acomodarMenuClub(compitiendo) {
       + '<div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>'
       + '<div class="club-tile-desc">El plantel que querés para el año que viene, y tu 11</div></div>';
   }
-  if (compitiendo || !form) grid.appendChild(t);
-  else form.after(t);
+  if (compitiendo) grid.appendChild(t);
+  else grid.prepend(t);   // sin formación ni puntajes: Armá tu plantel primero (en la compu, a lo ancho)
 }
 // Deep-link ?s=puntajes (desde "Puntuar jugadores" en fixture.html): abre la
 // sección de puntajes recién cuando el contexto está resuelto (gate + plantel).
