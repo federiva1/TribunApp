@@ -369,7 +369,7 @@
         <div class="previa-campana-foot"><button class="back" data-action="previa-inicio">← Volver al inicio</button>${otro ? `<button class="secondary" data-previa-hincha="${escape(otro.slug)}">Jugar la campaña de ${escape(otro.nombre)} →</button>` : ""}</div>
       </section>`;
     }
-    return `<section class="previa-pick" aria-labelledby="previa-pick-title"><span class="eyebrow">ELEGÍ UNA CAMPAÑA</span><h2 id="previa-pick-title">¿Con qué equipo jugás?</h2><p class="muted">Cada campaña son los mismos ${previaMatches(clubes[0].slug).length} River–Central, con el 11 de ese equipo.</p><div class="previa-pick-clubes">${escudos}</div></section>${lista}`;
+    return `<section class="previa-pick" aria-labelledby="previa-pick-title"><span class="eyebrow">ELEGÍ UNA CAMPAÑA</span><h2 id="previa-pick-title">¿Con qué equipo jugás?</h2><p class="muted">Cada campaña son los mismos ${previaMatches(clubes[0].slug).length} ${escape(clubes.map(c => c.nombre).join("–"))}, con el 11 de ese equipo.</p><div class="previa-pick-clubes">${escudos}</div></section>${lista}`;
   }
   // El carrusel: cada partido ocupa todo el ancho de la pista (scroll-snap), así que el que está a la vista sale
   // de cuánto se scrolleó. Las flechas y los años siguen al scroll (también al deslizar con el dedo).

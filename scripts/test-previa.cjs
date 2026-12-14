@@ -5,6 +5,7 @@ const core = require('../js/campanas-core.js');
 const previa = require('../data/campanas/previa-semis-2026.json');
 const kits = require('../data/campanas/kits.json');
 const final = require('../data/campanas/previa-final-2026.json');
+const trofeo = require('../data/campanas/previa-trofeo-2026.json');
 
 test('cuatro partidos, uno por semifinalista, en la cancha de su semi', () => {
   assert.equal(previa.matches.length, 4);
@@ -166,4 +167,82 @@ test('final: la ropa de cada partido va por el id común y lleva su fuente', () 
   }
   assert.equal(camp.partidos['espn-468782'].riverplate.estado, 'confirmado', 'la final de 2016, de en.wikipedia');
   assert.equal(camp.partidos['espn-468782'].riverplate.kit, 'river-1617-titular');
+});
+
+// ---------- Previa del Trofeo de Campeones (River vs Belgrano): cada partido una vez por club ----------
+const TROFEO = ['promocion-2011-ida', 'espn-361040', 'espn-493216', 'espn-690425', 'espn-401873392'];
+test('trofeo: los cinco River–Belgrano que eligió Fede, una vez con cada 11', () => {
+  assert.deepEqual(trofeo.previa.clubes.map(c => c.slug), ['riverplate', 'belgrano']);
+  assert.equal(trofeo.previa.cruces.length, 1);
+  const cruce = trofeo.previa.cruces[0];
+  assert.equal(cruce.fase, 'Trofeo de Campeones');
+  assert.equal(cruce.kickoff, '2026-12-19T22:00:00Z');
+  assert.equal(trofeo.matches.length, 10);
+  assert.equal(new Set(trofeo.matches.map(m => m.id)).size, 10, 'ids únicos');
+  for (const club of ['riverplate', 'belgrano']) {
+    const mios = trofeo.matches.filter(m => m.previa.club === club);
+    assert.deepEqual(mios.map(m => m.previa.partido), TROFEO, `${club}: los cinco, en orden cronológico`);
+    const fechas = mios.map(m => Date.parse(m.dateISO));
+    assert.deepEqual(fechas, [...fechas].sort((a, b) => a - b));
+  }
+  for (const m of trofeo.matches) {
+    assert.deepEqual([m.homeSlug, m.awaySlug].sort(), ['belgrano', 'riverplate'], m.id);
+    assert.deepEqual([m.home, m.away].sort(), ['Belgrano', 'River Plate'], `${m.id}: nombres para mostrar`);
+    assert.equal(m.previa.cruce, cruce.id);
+    assert.ok(m.previa.historia, `${m.id}: sin la frase del partido`);
+    assert.equal(m.id, `${m.previa.partido}-${m.previa.club === 'riverplate' ? 'river' : 'belgrano'}`);
+  }
+});
+
+test('trofeo: resultados y goleadores', () => {
+  const de = id => trofeo.matches.find(m => m.id === id + '-river');
+  const res = id => { const m = de(id); return `${m.homeSlug} ${m.homeGoals}-${m.awayGoals} ${m.awaySlug}`; };
+  assert.equal(res('promocion-2011-ida'), 'belgrano 2-0 riverplate');
+  assert.equal(res('espn-361040'), 'belgrano 1-2 riverplate');
+  assert.equal(res('espn-493216'), 'riverplate 3-1 belgrano');
+  assert.equal(res('espn-690425'), 'riverplate 2-1 belgrano');
+  assert.equal(res('espn-401873392'), 'riverplate 2-3 belgrano');
+  assert.equal(de('espn-493216').scorers.filter(n => n === 'Scocco').length, 2, 'doblete de Scocco');
+  assert.equal(de('espn-690425').scorers.at(-1), 'Colidio', 'el gol del final');
+  assert.equal(de('espn-401873392').scorers.filter(n => n === 'Fernández').length, 2, 'doblete de Nico Fernández');
+  for (const m of trofeo.matches) {
+    assert.equal(m.scorers.length, m.homeGoals + m.awayGoals, m.id);
+    assert.ok(m.scorerTeams.every(t => t === m.home || t === m.away), `${m.id}: equipo de cada gol`);
+    assert.equal(core.actualScorers(m).length, m.scorers.length, m.id);
+    assert.equal(core.eligible([m], 'all', 'scorers').length, 1, `${m.id}: ronda de goleadores`);
+    assert.ok(!core.scorerCandidates(m).some(p => p.rosterUnknown), `${m.id}: sin "otros de la ficha"`);
+  }
+});
+
+test('trofeo: onces de 11 que se dibujan, sin apellidos repetidos', () => {
+  for (const m of trofeo.matches) for (const side of ['home', 'away']) {
+    const xi = m[side + 'XI'];
+    assert.equal(xi.length, 11, `${m.id} ${side}`);
+    assert.equal(xi.filter(p => core.positionRank(p.slot || p.pos) === 0).length, 1, `${m.id} ${side}: un arquero`);
+    assert.notEqual(core.pitchLayout(xi).mode, 'unknown', `${m.id} ${side}: puestos`);
+    assert.equal(new Set(xi.map(p => core.normalize(p.name))).size, 11, `${m.id} ${side}: apellidos repetidos`);
+    for (const p of xi) assert.ok(core.acceptedAnswer(p.name, p) && core.acceptedAnswer(p.fullName, p), `${m.id}: ${p.name}`);
+  }
+  // 2011 (cargado a mano, de la crónica) y 2013 (ESPN da solo G/D/M/F): puestos aproximados en todos.
+  for (const id of ['promocion-2011-ida', 'espn-361040']) {
+    const m = trofeo.matches.find(x => x.id === id + '-belgrano');
+    assert.ok([...m.homeXI, ...m.awayXI].every(p => p.slot), `${id}: slots`);
+    assert.equal(core.pitchLayout(m.homeXI).mode, 'approx');
+  }
+  // Paulo y Enzo Díaz (River 2023): con nombre y apellido.
+  const r23 = trofeo.matches.find(m => m.id === 'espn-690425-river').homeXI.map(p => p.name);
+  assert.ok(r23.includes('Paulo Díaz') && r23.includes('Enzo Díaz'));
+});
+
+test('trofeo: la ropa de cada partido va por el id común y lleva su fuente', () => {
+  const camp = kits.campanas['previa-trofeo-2026'];
+  assert.ok(camp, 'falta la campaña en kits.json');
+  for (const slug of ['riverplate', 'belgrano']) assert.ok(kits.kits[camp.porDefecto[slug]], `porDefecto ${slug}`);
+  for (const m of trofeo.matches) for (const side of ['home', 'away']) {
+    const slug = m[side + 'Slug'], over = camp.partidos?.[m.previa.partido]?.[slug];
+    assert.ok(over, `${m.id} ${slug}: sin camiseta del partido`);
+    assert.ok(kits.kits[over.kit], `${m.id} ${slug}: kit ${over.kit}`);
+    assert.ok(over.fuente && ['confirmado', 'aproximado'].includes(over.estado), `${m.id} ${slug}: fuente y estado`);
+  }
+  assert.equal(camp.partidos['promocion-2011-ida'].riverplate.kit, 'river-1011-pantalon-blanco', '2011: pantalón blanco');
 });
