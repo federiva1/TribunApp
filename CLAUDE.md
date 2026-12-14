@@ -736,8 +736,8 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 
 La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
 
-El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendientes la verificación de marca y la revisión de las obligaciones informativas.
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Marca de Google confirmada en el selector y el consentimiento. Pendiente la revisión de las obligaciones informativas.
 
 ## Login en pruebas · 14/12/2026
 
-js/entradas.js valida refuerzos al guardar. Probar con node scripts/check_entradas.mjs. En 002, avatar nulo excluye cuentas anteriores de resumen_perfil. Los clubes admitidos en las dos reglas deben coincidir con data/equipos.json. actividad_visible pagina por alias de a 15 filas y exige avatar y doble indicador de publicación. No devolver el estado completo del plantel.
+js/entradas.js valida refuerzos al guardar. Probar con node scripts/check_entradas.mjs. En 002, avatar nulo excluye cuentas anteriores de resumen_perfil. Los clubes admitidos en las dos reglas deben coincidir con data/equipos.json. actividad_visible pagina por alias de a 15 filas y exige avatar y doble indicador de publicación. No devolver el estado completo del plantel. En 002 el disparador version_perfil asigna actualizado_at en el servidor. Para editar, filtrar por id y la versión leída sin redondearla. Si no vuelve una fila, pedir recarga sin reintentar la edición anterior.

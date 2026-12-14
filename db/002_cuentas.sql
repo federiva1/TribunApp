@@ -87,7 +87,7 @@ revoke all (id, equipo_hincha, created_at, username, avatar, publico, publicacio
 revoke all (user_id, club, datos, actualizado_at)
   on public.planteles_usuario from public, anon, authenticated;
 grant select, insert(id,username,avatar,equipo_hincha,publico,publicacion_confirmada),
-  update(username,avatar,equipo_hincha,publico,publicacion_confirmada,actualizado_at)
+  update(username,avatar,equipo_hincha,publico,publicacion_confirmada)
   on public.perfiles to authenticated;
 grant select, insert(user_id,club,datos), update(datos), delete on public.planteles_usuario to authenticated;
 
@@ -127,6 +127,11 @@ $$;
 revoke all on function public.version_plantel() from public, anon, authenticated;
 drop trigger if exists version_plantel on public.planteles_usuario;
 create trigger version_plantel before insert or update on public.planteles_usuario
+  for each row execute function public.version_plantel();
+
+-- La misma marca de tiempo del servidor protege los cambios de privacidad.
+drop trigger if exists version_perfil on public.perfiles;
+create trigger version_perfil before insert or update on public.perfiles
   for each row execute function public.version_plantel();
 
 -- Solo se devuelven el alias y los datos consentidos. Sin identificador de cuenta.

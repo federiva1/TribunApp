@@ -5,6 +5,7 @@
 Desde la raíz de la rama, con Node y Python, ejecutar los controles.
 
 ```powershell
+node scripts/check_entradas.mjs
 node scripts/check_cuentas.mjs
 node scripts/check_seguridad.mjs
 node scripts/check_web.mjs
@@ -68,7 +69,7 @@ Para repetir la revisión en una base aislada, probar estas situaciones con dos 
 2. Elegir un alias ocupado cambiando solo las mayúsculas. Debe rechazarse. Simular un error de conexión al verificar otro alias. Debe informar el problema de conexión y permitir reintentar.
 3. Probar un perfil histórico que ya tenga club, sin alias y con visibilidad pública heredada. Conservar el ID y el club al completar el perfil. Pedir una elección explícita antes de hacerlo público.
 4. Cargar una formación y un puntaje con la primera cuenta. Confirmar que la segunda no vea esos votos en su actividad ni pueda leer el plantel de la primera. Volver a entrar y comprobar que cada cuenta conserve su alias.
-5. Publicar el perfil y abrir su enlace sin sesión. Deben verse únicamente el alias, club y total de votos. Volver a privado y abrir el mismo enlace desde fuera. Debe quedar oculto.
+5. Publicar el perfil y abrir su enlace sin sesión. Comprobar alias, avatar, total, club y detalle de planteles y votos de solo lectura. Volver a privado desde otro dispositivo y abrir el enlace desde fuera. Solo deben quedar alias, avatar y total. Intentar guardar desde la primera pestaña sin recargar. La edición debe rechazarse y el club seguir oculto.
 6. Repetir votos como invitado y como usuario, probar el ida y vuelta de los likes y comprobar que un borrado desde una pestaña vieja no elimine una edición posterior del plantel.
 7. En una copia local de la final, puntuar como invitado con 7 y un S/P y luego con 9 desde una cuenta. Verificar que el promedio sea 8 para quienes tienen dos notas y 9 para quien recibió S/P. La cuenta debe mostrar un solo puntaje y al salir deben volver las notas del invitado.
 

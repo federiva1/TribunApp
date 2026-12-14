@@ -161,6 +161,7 @@
       ev.preventDefault();
       const f = ev.target, p = leerBloque(f), c = C();
       const aviso = '#m-' + modo, id = c.user?.id;
+      const perfilLeido = c.perfil;
       if (!c.estadoListo || !id) return msg(aviso, 'mal', 'Revisá tu sesión y recargá la página.');
       ocupado(f, true);
       try {
@@ -168,11 +169,21 @@
         if (err) return msg(aviso, 'mal', err);
         if (!c.estadoListo || c.user?.id !== id) return;
         const tabla = c.client.from('perfiles');
-        const op = c.perfil
-          ? tabla.update({ ...p, actualizado_at: new Date().toISOString() }).eq('id', id)
-          : tabla.insert({ id, ...p });
+        // Usar la versión original, incluso si otra pestaña cambió la visibilidad.
+        let op;
+        if (perfilLeido) {
+          op = tabla.update(p).eq('id', id);
+          op = perfilLeido.actualizado_at == null
+            ? op.is('actualizado_at', null)
+            : op.eq('actualizado_at', perfilLeido.actualizado_at);
+        } else {
+          op = tabla.insert({ id, ...p });
+        }
         const { data, error } = await op.select('id').maybeSingle();
         if (error) return msg(aviso, 'mal', traducir(error));
+        if (!data && perfilLeido) {
+          return msg(aviso, 'mal', 'El perfil cambió en otra pestaña o dispositivo. No guardamos esta edición. Recargá para ver la última versión.');
+        }
         if (!data || data.id !== id || c.user?.id !== id) throw new Error();
         await c.recargar();
         if (c.user?.id !== id || !c.perfilCompleto()) throw new Error();

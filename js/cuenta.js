@@ -84,7 +84,7 @@
     C.perfil = null;
     if (id) {
       const { data, error } = await C.client.from('perfiles')
-        .select('id,username,equipo_hincha,publico,publicacion_confirmada,avatar').eq('id', id).maybeSingle();
+        .select('id,username,equipo_hincha,publico,publicacion_confirmada,avatar,actualizado_at').eq('id', id).maybeSingle();
       if (turno !== version) return;
       if (error) throw authError(reintentar);
       C.perfil = data && { ...data, publico: data.publico === true && data.publicacion_confirmada === true };

@@ -156,9 +156,18 @@ try {
     assert.deepEqual(filas.map(f=>f.tipo),['Plantel','Puntajes']);
     assert.deepEqual(filas[0].detalle,[{nombre:'Prueba',titular:true}]);
     assert.deepEqual(await one("select * from actividad_visible('uno',1)"),undefined);
-    await run(`reset role; set role authenticated; set test.uid='${uid}';
-      update perfiles set publico=false, publicacion_confirmada=false;
-      reset role; reset test.uid; set role anon`);
+    await run(`reset role; set role authenticated; set test.uid='${uid}'`);
+    const anterior = await one('select actualizado_at::text as version from perfiles');
+    const privada = await one(`update perfiles set publico=false, publicacion_confirmada=false
+      where actualizado_at='${anterior.version}' returning actualizado_at::text as version`);
+    assert.notEqual(privada.version,anterior.version);
+    const vieja = await one(`update perfiles set avatar='Rojo', publico=true, publicacion_confirmada=true
+      where actualizado_at='${anterior.version}' returning id`);
+    assert.equal(vieja,undefined);
+    await denied("update perfiles set actualizado_at=now()");
+    await run('reset role; reset test.uid; set role anon');
+    assert.deepEqual(await resumen(),{username:'uno',avatar:'Dorado',equipo_hincha:null,votos:1});
+    console.log('OK · una edición desactualizada no vuelve a publicar el perfil');
     assert.deepEqual(await visible(),[]);
     console.log('OK · consentimiento, plantel de lectura y vuelta a privado');
     // Una cuenta histórica con club puede no haber elegido alias todavía.

@@ -715,4 +715,4 @@ El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad
 
 ## Login en pruebas · 14/12/2026
 
-Borrador #440 actualizado con las páginas legales de master, controles de nombres y ocho avatares. Al confirmar, se muestran alias, avatar y total. El perfil público optativo incluye club, planteles de lectura, formaciones y puntajes anteriores. La marca de Google fue publicada. Falta verificar el texto del selector real. No aplicar 002 ni 003 ni habilitar el ingreso sin aprobación.
+Borrador #440 actualizado con las páginas legales de master, controles de nombres y ocho avatares. Al confirmar, se muestran alias, avatar y total. El perfil público optativo incluye club, planteles de lectura, formaciones y puntajes anteriores. La marca de Google fue publicada. Se comprobó la marca TribunApp en el selector y el consentimiento de Google. Si se cambia la privacidad en otro dispositivo, la pestaña anterior debe recargar antes de guardar para no sobrescribir el cambio. No aplicar 002 ni 003 ni habilitar el ingreso sin aprobación.
