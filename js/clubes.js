@@ -279,6 +279,12 @@ var SLUG_ALIAS = Object.fromEntries(Object.entries(URL_ALIAS).map(([a, s]) => [s
 // número estaba escrito a mano en los tres y podían quedar desfasados.
 // Extensión puntual de un partido: data/puntajes_abiertos.json.
 var PUNTAJES_VENTANA_H = 48;
+// Cierre anticipado: partidos (id de la ficha, "{local}-{visitante}" como en data/partidos) cuyos
+// puntajes se cierran antes de que venza la ventana. Lo respetan club.html (applyGating y el menú
+// del club), fixture.html, puntuar.html y el banner del inicio. Se puede sacar cuando la ventana
+// ya venció. Caso: la final del Clausura 2026, cerrada el 14/12 a pedido de Fede.
+var PUNTAJES_CERRADOS = ['rosariocentral-riverplate'];
+function puntajesCerrados(id) { return !!id && PUNTAJES_CERRADOS.indexOf(id) >= 0; }
 
 // Playoffs del torneo local. En liga.json las instancias siguen la numeración de las
 // fechas (la fase regular tiene 16): 17 = octavos, 18 = cuartos, 19 = semis, 20 = final,
