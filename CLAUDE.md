@@ -721,3 +721,11 @@ Slugs especiales que requieren mapeo manual en `fetch_mundial_match.py → NOMBR
 - `Ivory Coast` → `ivorycoast`
 - `Cape Verde Islands` → `capeverdeislands`
 - `USA` / `United States` → `usa`
+
+## Información legal antes del login
+
+La portada pública incluye enlaces estáticos a `/privacidad.html`, `/condiciones.html` y `/baja.html`. Estas páginas no cargan Analytics ni el SDK de cuentas. La sección `/privacidad.html#responsable` muestra el titular y domicilio. Las otras dos páginas sólo consultan el correo. Con JavaScript desactivado se usa el enlace directo de texto.
+
+`api/contacto.js` lee `TRIBUNAPP_CONTACTO` como JSON con tres cadenas, `nombre`, `domicilio` y `correo`. Configurarlo únicamente para Production en Vercel con aprobación expresa. No copiar valores al código, PR, historial de comandos, capturas, registros o variables de preview. Se requieren `VERCEL_ENV=production` y el origen canónico. El contenido de este aviso queda público en ese dominio cuando esté habilitado. La directiva de no indexación no impide que terceros lo copien.
+
+Ejecutar `node scripts/check_contacto.mjs` con datos ficticios. Antes de publicar, confirmar la configuración de producción. Un HTTP 503 implica datos ausentes o inválidos. Revisar también los retornos y la marca de Google antes de habilitar el login. Al integrar #440 conservar estas salvaguardas y actualizar las referencias al acceso futuro.

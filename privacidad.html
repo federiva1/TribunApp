@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Privacidad y datos · TribunApp</title>
+<link rel="stylesheet" href="css/legal.css">
+<script src="/js/contacto.js" defer></script>
+</head>
+<body>
+<header><a href="index.html"><img src="logo-header.png" alt="TribunApp"></a><a href="index.html">Inicio</a></header>
+<main>
+<nav aria-label="Cuenta y derechos">
+<a href="privacidad.html" aria-current="page">Privacidad</a>
+<a href="condiciones.html">Condiciones</a>
+<a href="baja.html">Baja de cuenta</a>
+</nav>
+<h1>Privacidad y datos</h1>
+<p class="intro">Podés seguir los partidos y votar como invitado. Estamos preparando el ingreso opcional con Google para guardar tus planteles y consultar tu actividad desde otro dispositivo.</p>
+<p class="estado" id="aviso-contacto" role="status" hidden></p>
+<p><a href="#responsable">Quién es responsable de tus datos y cómo contactarlo</a></p>
+<h2>Cuando navegás o votás</h2>
+<p>Podés consultar la web sin votar. Si votás, necesitamos registrar tu elección en la base de datos de TribunApp. Sin los datos del voto no podemos contabilizarlo. Si son incorrectos, el voto podría rechazarse o quedar registrado con información equivocada.</p>
+<p>El navegador guarda tus preferencias, un identificador de dispositivo y comprobantes de voto. Usamos esos datos para reconocer tus elecciones y limitar votos repetidos. Al votar se envían a Supabase el club, el rival, la fecha y tu formación o los puntajes. Como invitado, el voto lleva el identificador del dispositivo. Los “Me gusta” también usan un identificador para que puedas retirarlos.</p>
+<p>Las formaciones, los puntajes y los totales de “Me gusta” se pueden consultar públicamente. Esas consultas no muestran tu correo, tu identificador de cuenta ni el de tu dispositivo.</p>
+<h2>Cuando esté disponible el ingreso con Google</h2>
+<p>Google verifica tu identidad. Supabase administra el ingreso y guarda el identificador de Google, el correo y los datos básicos de perfil que autorices, que pueden incluir nombre y foto. TribunApp usa la cuenta para reconocer tu ingreso y recuperar tus votos y planteles. Tu alias lo elegís vos. Tu correo, nombre y foto de Google quedan fuera del perfil público.</p>
+<p>Si preferís seguir como invitado, podés votar sin compartir esos datos de Google. Si entrás con una cuenta, la sesión se guarda en el navegador. Cerrala al terminar si compartís el dispositivo.</p>
+<p>Para completar tu perfil elegís un alias y un club. <strong>Tu perfil empieza privado.</strong> Si lo hacés público, quien conozca tu alias podrá consultar ese alias, tu club y la cantidad total de votos. Podés volver a ponerlo en privado desde tu cuenta. Los planteles que guardás en tu cuenta son privados.</p>
+<h2>Servicios y conservación</h2>
+<p>Vercel aloja la web y procesa datos técnicos de conexión. Supabase aloja la base de datos en Estados Unidos. Las páginas deportivas usan Google Analytics para medir visitas e interacciones y pueden guardar cookies. Estos proveedores pueden procesar información fuera de Argentina.</p>
+<p>Los datos locales persisten hasta que los borres o el navegador los quite. El perfil y los planteles se guardan mientras conserves tu cuenta. Al tramitar la baja eliminamos la cuenta de TribunApp, su perfil y sus planteles. Las formaciones y notas asociadas se conservan para las estadísticas sin el identificador de la cuenta, el del dispositivo ni el dato de qué club sos hincha. Borrar los datos del navegador no borra lo enviado al servidor.</p>
+<h2>Tus derechos</h2>
+<p>Podés pedir acceso, rectificación, actualización o supresión por el correo de contacto. Indicá el pedido y un medio de respuesta. Para cerrar tu cuenta seguí los <a href="baja.html">pasos de baja</a>. No compartas contraseñas ni códigos.</p>
+<p>Podés acceder gratis a tus datos cada seis meses, o antes si acreditás un interés legítimo. El plazo general para responder un pedido de acceso es de diez días corridos. Para rectificar, actualizar o suprimir datos es de cinco días hábiles.</p>
+<p>La <a href="https://www.argentina.gob.ar/aaip/datospersonales/derechos">Agencia de Acceso a la Información Pública</a> controla el cumplimiento de la Ley 25.326. Si considerás que se vulneraron tus derechos sobre tus datos personales, podés presentar una denuncia o un reclamo ante la Agencia. Consultá el <a href="https://www.argentina.gob.ar/normativa/nacional/norma-307621/texto">aviso oficial del artículo 3 de la Resolución 14/2018</a>.</p>
+</main>
+<footer>
+<section id="responsable" aria-labelledby="titular">
+<h2 id="titular">Responsable del tratamiento de datos personales</h2>
+<div id="datos-responsable" hidden>
+<p><strong data-campo="nombre"></strong>, persona física y creador de TribunApp, es responsable del tratamiento de tus datos personales.</p>
+<p><strong>Domicilio</strong><br><span data-campo="domicilio"></span></p>
+<p>Para consultar sobre tus datos o ejercer tus derechos, escribí a</p>
+</div>
+<p><a id="contacto" href="/api/contacto?responsable=1">Ver nombre, domicilio y correo del responsable</a></p>
+</section>
+<p>Versión del 14 de diciembre de 2026</p>
+</footer>
+</body>
+</html>

@@ -693,3 +693,11 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 - Goleadores y asistidores se calculan con las fichas del Clausura 2026, sin copas. El cierre de liga regenera `data/lideres_liga.json`. Si se edita una ficha a mano, correr `python scripts/build_lideres.py` y agregar el resumen al commit. `python scripts/check_datos.py` detecta un resumen viejo. Al cambiar de torneo actualizar la constante de `scripts/build_lideres.py`.
 - La ventana normal de puntajes es de 48 horas desde el inicio del partido. Los likes se muestran tras recibir la confirmación del servidor. Probar con `node scripts/check_web.mjs` y `node scripts/check_seguridad.mjs`.
 - En partidos con alargue se consultan los minutos por jugador y, como respaldo, los cambios sobre 120 minutos. Se corrigieron seis fichas del Clausura y se incorporó el ingreso de Tomás Nosei en cuartos. Los penales directos tras 90 minutos no alargan el tiempo de juego.
+
+## Portada y privacidad · etapa previa al ingreso con Google
+
+La portada enlaza privacidad, condiciones de uso y baja de cuenta. Las páginas se leen sin iniciar sesión. El ingreso con Google sigue en pruebas en el PR #440. Esta etapa mantiene el voto de invitado y no modifica Supabase.
+
+La política de privacidad concentra el nombre y domicilio del responsable. Condiciones y baja enlazan a esa sección y sólo solicitan el correo. En los previews los datos se omiten. Configurar el contacto exclusivamente en producción, con autorización del responsable antes de publicar. El dato publicado será visible en la web. No agregar datos personales al repositorio.
+
+La verificación de propiedad del dominio y la aprobación de marca en Google son pasos separados. Antes de integrar las cuentas hay que revisar los textos en función de las prestaciones que realmente se habiliten.
