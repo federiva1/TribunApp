@@ -76,15 +76,18 @@ create unique index if not exists perfiles_username_unico on public.perfiles(low
 alter table public.perfiles enable row level security;
 alter table public.perfiles alter column publico set default false;
 -- No publicar automáticamente una elección heredada del valor por defecto anterior.
+-- Un avatar nulo conserva la privacidad de cuentas anteriores al resumen.
+alter table public.perfiles add column if not exists avatar text
+  check (avatar in ('Original','Rojo','Dorado','Verde','Violeta','Rosa','Negro','Naranja'));
 alter table public.perfiles add column if not exists publicacion_confirmada boolean not null default false;
 alter table public.planteles_usuario enable row level security;
 revoke all on public.perfiles, public.planteles_usuario from public, anon, authenticated;
-revoke all (id, equipo_hincha, created_at, username, publico, publicacion_confirmada, actualizado_at)
+revoke all (id, equipo_hincha, created_at, username, avatar, publico, publicacion_confirmada, actualizado_at)
   on public.perfiles from public, anon, authenticated;
 revoke all (user_id, club, datos, actualizado_at)
   on public.planteles_usuario from public, anon, authenticated;
-grant select, insert(id,username,equipo_hincha,publico,publicacion_confirmada),
-  update(username,equipo_hincha,publico,publicacion_confirmada,actualizado_at)
+grant select, insert(id,username,avatar,equipo_hincha,publico,publicacion_confirmada),
+  update(username,avatar,equipo_hincha,publico,publicacion_confirmada,actualizado_at)
   on public.perfiles to authenticated;
 grant select, insert(user_id,club,datos), update(datos), delete on public.planteles_usuario to authenticated;
 
@@ -97,15 +100,21 @@ drop policy if exists limitar_cuenta on public.perfiles;
 create policy limitar_cuenta on public.perfiles as restrictive for all to authenticated
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()) and username is not null and username ~ '^[a-zA-Z0-9_.]{3,20}$'
-             and equipo_hincha ~ '^[a-z0-9]{2,48}$');
+             and equipo_hincha in ('aldosivi', 'argentinosjuniors', 'atleticotucuman', 'banfield', 'barracascentral', 'belgrano', 'bocajuniors', 'centralcordobadesantiago', 'defensayjusticia', 'deportivoriestra', 'estudiantesderiocuarto', 'estudiantes', 'gimnasialp', 'gimnasiamendoza', 'huracan', 'independiente', 'independienterivadavia', 'instituto', 'lanus', 'newellsoldboys', 'clubatleticoplatense', 'racingclub', 'riverplate', 'rosariocentral', 'sanlorenzo', 'sarmiento', 'talleres', 'tigre', 'union', 'velezsarsfield'));
 drop policy if exists plantel_propio on public.planteles_usuario;
 create policy plantel_propio on public.planteles_usuario for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 drop policy if exists limitar_plantel on public.planteles_usuario;
 create policy limitar_plantel on public.planteles_usuario as restrictive for all to authenticated
   using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()) and club ~ '^[a-z0-9]{2,48}$'
-              and datos is not null and octet_length(datos::text) <= 262144);
+  with check (user_id = (select auth.uid()) and club in ('aldosivi', 'argentinosjuniors', 'atleticotucuman', 'banfield', 'barracascentral', 'belgrano', 'bocajuniors', 'centralcordobadesantiago', 'defensayjusticia', 'deportivoriestra', 'estudiantesderiocuarto', 'estudiantes', 'gimnasialp', 'gimnasiamendoza', 'huracan', 'independiente', 'independienterivadavia', 'instituto', 'lanus', 'newellsoldboys', 'clubatleticoplatense', 'racingclub', 'riverplate', 'rosariocentral', 'sanlorenzo', 'sarmiento', 'talleres', 'tigre', 'union', 'velezsarsfield')
+              and datos is not null and jsonb_typeof(datos::jsonb) = 'object'
+              and case when datos::jsonb ? 'xi' then
+                case when jsonb_typeof(datos::jsonb->'xi')='array'
+                  then jsonb_array_length(datos::jsonb->'xi') <= 11 else false end
+                else true end
+              and (not (datos::jsonb ? 'jugadores') or jsonb_typeof(datos::jsonb->'jugadores')='array')
+              and octet_length(datos::text) <= 262144);
 
 -- Al editar se exige la versión que leyó el navegador para no revivir borrados.
 create or replace function public.version_plantel()
@@ -131,6 +140,64 @@ language sql stable security definer set search_path = '' as $$
   where p.publico is true and p.publicacion_confirmada is true and alias_buscado ~ '^[A-Za-z0-9_.]{3,20}$'
     and lower(p.username) = lower(alias_buscado) limit 1
 $$;
+
+-- El resumen nunca devuelve los identificadores ni el club privado.
+create or replace function public.resumen_perfil(alias_buscado text)
+returns table(username text, avatar text, equipo_hincha text, votos integer)
+language sql stable security definer set search_path = '' as $$
+  select p.username, p.avatar,
+         case when p.publico and p.publicacion_confirmada then p.equipo_hincha end,
+         ((select count(*) from public.formaciones f where f.user_id = p.id) +
+          (select count(*) from public.puntajes s where s.user_id = p.id))::integer
+  from public.perfiles p
+  where p.avatar is not null and alias_buscado ~ '^[A-Za-z0-9_.]{3,20}$'
+    and lower(p.username) = lower(alias_buscado) limit 1
+$$;
+revoke all on function public.resumen_perfil(text) from public;
+grant execute on function public.resumen_perfil(text) to anon, authenticated;
+
+-- Vista de lectura por alias. Seleccionar sólo campos deportivos, nunca el estado completo.
+create or replace function public.actividad_visible(alias_buscado text, pagina integer default 0)
+returns table(tipo text, club text, fecha date, detalle jsonb)
+language sql stable security definer set search_path = '' as $$
+  with titular as (
+    select p.id from public.perfiles p where p.avatar is not null
+      and p.publico is true and p.publicacion_confirmada is true
+      and alias_buscado ~ '^[A-Za-z0-9_.]{3,20}$'
+      and lower(p.username) = lower(alias_buscado) limit 1
+  ), actividad as (
+    select 'Plantel' as tipo, u.club, null::date as fecha, u.datos::jsonb as datos
+    from public.planteles_usuario u join titular t on u.user_id=t.id
+    union all
+    select 'Formación', f.club, f.match_date, f.jugadores
+    from public.formaciones f join titular t on f.user_id=t.id
+    union all
+    select 'Puntajes', s.club, s.match_date, s.puntajes
+    from public.puntajes s join titular t on s.user_id=t.id
+    order by fecha desc nulls first, club, tipo
+    limit 15 offset 15 * least(greatest(pagina,0),10000)
+  )
+  select a.tipo, a.club, a.fecha,
+    case when a.tipo='Puntajes' then (
+      select jsonb_object_agg(k,v) from jsonb_each(case when jsonb_typeof(a.datos)='object'
+        then a.datos else '{}'::jsonb end) as n(k,v)
+      where k ~ '^([0-9]{1,12}|dt)$' and jsonb_typeof(v) in ('number','null')
+    ) else (
+      select jsonb_agg(jsonb_build_object('nombre',left(j->>'name',96),
+        'titular', a.tipo='Formación' or exists (
+          select from jsonb_array_elements(case when jsonb_typeof(a.datos->'xi')='array'
+            then a.datos->'xi' else '[]'::jsonb end) x where x->>'key'=j->>'key'
+        )) order by ord)
+      from jsonb_array_elements(case
+        when a.tipo='Plantel' and jsonb_typeof(a.datos->'jugadores')='array' then a.datos->'jugadores'
+        when a.tipo='Formación' and jsonb_typeof(a.datos)='array' then a.datos
+        else '[]'::jsonb end) with ordinality as lista(j,ord)
+      where (a.tipo='Formación' or j->>'estado'='cancha') and jsonb_typeof(j->'name')='string'
+    ) end
+  from actividad a order by a.fecha desc nulls first, a.club, a.tipo
+$$;
+revoke all on function public.actividad_visible(text,integer) from public;
+grant execute on function public.actividad_visible(text,integer) to anon, authenticated;
 
 -- El titular se deriva de su sesión y nunca de un parámetro controlado por la pantalla.
 create or replace function public.mi_actividad()

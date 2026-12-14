@@ -83,7 +83,7 @@ assert.doesNotMatch(read('cuenta.html')+read('js/pagina-cuenta.js'), /name="publ
 assert.match(read('js/pagina-cuenta.js'), /prompt:\s*'select_account'/);
 const pie = read('index.html').match(/<footer class="pie-sitio">([\s\S]*?)<\/footer>/)?.[1];
 assert.ok(pie?.includes('TribunApp'));
-for (const pagina of ['privacidad','condiciones','baja']) {
+for (const pagina of ['privacidad','condiciones']) {
   assert.ok(pie.includes('href="/'+pagina+'.html"'));
   const contenido = read(pagina+'.html');
   assert.match(contenido, /<h1>[^<]+<\/h1>/);

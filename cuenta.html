@@ -109,7 +109,17 @@ input:focus,select:focus{border-color:var(--acento-light);}
 .msg button{background:none;border:0;color:var(--acento-light);text-decoration:underline;cursor:pointer;font:inherit;padding:0;}
 .link{background:none;border:0;color:var(--acento-light);cursor:pointer;font-size:13px;margin-top:10px;padding:0;text-decoration:underline;}
 .perfil-top{display:flex;gap:14px;align-items:center;}
-.perfil-top img{width:64px;height:64px;object-fit:contain;}
+#pub-detalle details{border-top:1px solid #8885;padding:12px 0;overflow-wrap:anywhere}
+#pub-detalle summary{cursor:pointer;font-weight:600}
+#pub-detalle p{line-height:1.6;font-size:.94rem}
+#pub-detalle{margin-top:14px}
+[data-avatares]{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:8px 0;margin:0 0 12px}
+[data-avatares] label{position:relative;cursor:pointer;padding:6px;border-radius:12px;background:#eee}
+[data-avatares] input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+[data-avatares] label:has(:checked){outline:3px solid #e6a506}
+[data-avatares] label:focus-within{box-shadow:0 0 0 5px #4886ee}
+[data-avatares] img,[data-avatares] .ta-avatar{width:34px;height:34px;vertical-align:middle}
+.perfil-top img,.perfil-top .ta-avatar{width:64px;height:64px;object-fit:contain;}
 .perfil-user{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;line-height:1;word-break:break-all;}
 .perfil-club{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:rgba(255,255,255,.7);margin-top:3px;}
 .chip{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-top:6px;}
@@ -173,11 +183,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
         <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         Ingresar con Google
       </button>
-      <div class="nota">La primera vez elegís un alias y tu club. Tu perfil empieza privado. Si compartís el equipo, cerrá sesión al terminar.</div>
-      <details class="nota">
-        <summary>¿Por qué puede aparecer Supabase en Google?</summary>
-        <p>TribunApp usa Supabase para iniciar sesión. Google puede mostrar el dominio de ese servicio al pedirte permiso. Tu correo y tu identificador de cuenta quedan fuera del perfil público.</p>
-      </details>
+      <div class="nota">Tu alias, avatar y total de votos se verán al completar el perfil. Tu club empieza privado. Si compartís el equipo, cerrá sesión al terminar.</div>
       <p class="nota">Antes de ingresar, leé cómo cuidamos tus <a href="/privacidad.html">datos</a> y las <a href="/condiciones.html">condiciones de uso</a>.</p>
       <div id="m-ingreso"></div>
     </div>
@@ -199,7 +205,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
   <section id="v-perfil" hidden>
     <div class="card">
       <div class="perfil-top">
-        <img id="p-escudo" alt="">
+        <div id="p-avatar"></div>
         <div style="min-width:0">
           <div class="perfil-user" id="p-user"></div>
           <div class="perfil-club" id="p-club"></div>
@@ -222,7 +228,7 @@ input:focus,select:focus{border-color:var(--acento-light);}
       <div id="m-editar"></div>
     </form>
     <div class="acciones">
-      <a class="btn btn-sec" id="p-link-pub" hidden>Ver mi perfil público</a>
+      <a class="btn btn-sec" id="p-link-pub" hidden>Ver cómo me ven</a>
       <button type="button" class="btn btn-peligro" data-salir>Cerrar sesión</button>
     </div>
   </section>
@@ -233,12 +239,12 @@ input:focus,select:focus{border-color:var(--acento-light);}
     <div class="card" id="pub-act-card" hidden>
       <div class="sec-t">Votos</div>
       <div id="pub-act"></div>
+      <div id="pub-detalle"></div>
     </div>
   </section>
   <nav class="cuenta-legal" aria-label="Datos y condiciones">
     <a href="/privacidad.html">Privacidad</a>
-    <a href="/condiciones.html">Condiciones</a>
-    <a href="/baja.html">Baja de cuenta</a>
+    <a href="/condiciones.html">Términos y condiciones</a>
   </nav>
 </main>
 
@@ -247,8 +253,11 @@ input:focus,select:focus{border-color:var(--acento-light);}
     <div class="ayuda" data-u-ayuda>3 a 20 caracteres: letras, números, punto o guion bajo.</div></label>
   <label class="campo"><span>¿De qué club sos hincha?</span>
     <div class="equipo-sel"><select name="equipo" required><option value="">Elegí tu club</option></select><img data-esc alt="" hidden></div></label>
+  <fieldset data-avatares><legend>Elegí tu avatar</legend></fieldset>
+  <label class="toggle"><input type="checkbox" name="resumen" required>
+    <span>Entiendo que mi alias, avatar y total de votos serán visibles para todos al guardar.</span></label>
   <label class="toggle"><input type="checkbox" name="publico">
-    <span><b>Perfil público</b><small>Si lo activás, otros hinchas verán tu alias, tu club y la cantidad total de votos. Tus planteles y el detalle por club son privados.</small></span></label>
+    <span><b>Perfil público</b><small>Si lo activás, cualquiera podrá ver también tu club, tus formaciones, tus puntajes y tus planteles guardados, incluidos los anteriores. Solo vos podés editarlos.</small></span></label>
 </template>
 
 <script src="js/config.js"></script>

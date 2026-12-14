@@ -310,6 +310,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 #elegir img { width: 40px; height: 40px; object-fit: contain; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2233; border: 1px solid rgba(255,255,255,0.15); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; padding: 9px 16px; border-radius: 10px; z-index: 1100; display: none; }
 </style>
+<script src="/js/entradas.js"></script>
 </head>
 <body>
 <div id="app">
@@ -335,7 +336,7 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 
   <div class="buscar">
     <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
-    <input id="q" type="search" placeholder="Buscá un jugador o un club para sumar" autocomplete="off">
+    <input id="q" maxlength="80" type="search" placeholder="Buscá un jugador o un club para sumar" autocomplete="off">
   </div>
   <div id="resultados"></div>
 
@@ -925,8 +926,7 @@ function pintarCrPos() {
 }
 document.getElementById('cr-cancel').onclick = cerrarHoja;
 document.getElementById('cr-ok').onclick = () => {
-  const name = document.getElementById('cr-nombre').value.trim().replace(/\s+/g, ' ')
-    .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const name = window.nombreRefuerzo(document.getElementById('cr-nombre'), false, true);
   const num = document.getElementById('cr-num').value.replace(/\D/g, '').slice(0, 2);
   if (!name) { document.getElementById('cr-nombre').focus(); return; }
   ST.jugadores.push({ key: 'c' + Date.now(), fid: null, num, name, pos: crPos, club: null, origen: 'creado', estado: 'cancha' });
@@ -968,8 +968,8 @@ document.getElementById('nu-nombre').addEventListener('keydown', e => { if (e.ke
 document.getElementById('nu-ok').onclick = () => {
   if (!nuJ) return;
   if (conNombre(nuJ)) {
-    const nom = document.getElementById('nu-nombre').value.trim().replace(/\s+/g, ' ')
-      .replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+    const nom = window.nombreRefuerzo(document.getElementById('nu-nombre'), true, true);
+    if (nom === null) return;
     nuJ.name = nom || 'Refuerzo';
   }
   const viejo = nuJ.num || '', nuevo = limpiarNum(document.getElementById('nu-num').value);

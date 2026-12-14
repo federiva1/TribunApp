@@ -36,6 +36,10 @@
   function armarBloques() {
     document.querySelectorAll('.bloque-perfil').forEach(b => {
       b.appendChild($('#tpl-perfil').content.cloneNode(true));
+      for (const nombre of Object.keys(C().avatares)) {
+        b.querySelector('[data-avatares]').insertAdjacentHTML('beforeend',
+          `<label title="${nombre}"><input type="radio" name="avatar" aria-label="${nombre}" value="${nombre}" ${nombre === 'Original' ? 'checked' : ''}>${C().avatar(nombre)}</label>`);
+      }
       const sel = b.querySelector('select');
       EQUIPOS.forEach(e => sel.insertAdjacentHTML('beforeend', `<option value="${esc(e.slug)}">${esc(e.nombre)}</option>`));
       const img = b.querySelector('[data-esc]');
@@ -63,6 +67,7 @@
   function leerBloque(form) {
     const b = form.querySelector('.bloque-perfil');
     return {
+      avatar: b.querySelector('[name=resumen]').checked ? b.querySelector('[name=avatar]:checked')?.value : null,
       username: b.querySelector('[name=username]').value.trim(),
       equipo_hincha: b.querySelector('[name=equipo]').value,
       publico: b.querySelector('[name=publico]').checked,
@@ -74,7 +79,9 @@
     const inp = b.querySelector('[name=username]');
     inp.value = p.username || ''; inp.dataset.propio = p.username || '';
     const sel = b.querySelector('[name=equipo]'); sel.value = p.equipo_hincha || ''; sel.dispatchEvent(new Event('change'));
-    b.querySelector('[name=publico]').checked = p.publico === true;
+    b.querySelector('[name=resumen]').checked = !!p.avatar;
+    for (const radio of b.querySelectorAll('[name=avatar]')) radio.checked = radio.value === (p.avatar || 'Original');
+    b.querySelector('[name=publico]').checked = !!p.avatar && p.publico === true;
     if (p.username) inp.dispatchEvent(new Event('input'));
   }
   async function disponible(u) {
@@ -84,6 +91,7 @@
     } catch { return null; }
   }
   async function validarPerfil(p, propio) {
+    if (!Object.hasOwn(C().avatares, p.avatar)) return 'Elegí un avatar y confirmá los datos visibles.';
     if (!U_RE.test(p.username)) return 'El nombre de usuario tiene que tener de 3 a 20 caracteres: letras, números, punto o guion bajo.';
     if (!EQUIPOS.some(e => e.slug === p.equipo_hincha)) return 'Elegí de qué club sos hincha.';
     if (!propio || propio.toLowerCase() !== p.username.toLowerCase()) {
@@ -238,12 +246,12 @@
     if (irAVolver()) return;      // entró desde otra página (ej. Armá tu plantel): vuelve ahí
     const p = c.perfil;
     ver('v-perfil');
-    $('#p-escudo').src = `escudos/${p.equipo_hincha}.png`;
+    $('#p-avatar').innerHTML = c.avatar(p.avatar);
     $('#p-user').textContent = p.username || 'Sin usuario';
     $('#p-club').textContent = 'Hincha de ' + nombreClub(p.equipo_hincha);
     $('#p-vis').className = 'chip ' + (p.publico ? 'pub' : 'priv');
     $('#p-vis').textContent = p.publico ? 'Perfil público' : 'Perfil privado';
-    const lp = $('#p-link-pub'); lp.hidden = !p.publico; lp.href = `cuenta.html?u=${encodeURIComponent(p.username || '')}`;
+    const lp = $('#p-link-pub'); lp.hidden = !p.avatar; lp.href = `cuenta.html?u=${encodeURIComponent(p.username || '')}`;
     llenarBloque($('#f-editar'), p);
     $('#p-act').innerHTML = await actividad(p.equipo_hincha);
     pintarPlanteles();
@@ -262,7 +270,9 @@
     }
     box.className = '';
     box.innerHTML = data.map(r => {
-      const d = r.datos || {}, js = (d.jugadores || []).filter(j => j.estado === 'cancha').length, xi = (d.xi || []).length;
+      const d = r.datos || {};
+      const js = Array.isArray(d.jugadores) ? d.jugadores.filter(j => j?.estado === 'cancha').length : 0;
+      const xi = Array.isArray(d.xi) ? d.xi.length : 0;
       const fecha = new Date(r.actualizado_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
       return `<div class="act-row"><img src="escudos/${esc(r.club)}.png" alt="">
         <span class="n">${esc(nombreClub(r.club))}<small>${js} jugadores${xi ? ' · 11 ' + (xi === 11 ? 'armado' : `con ${xi}`) : ''} · guardado el ${fecha}</small></span>
@@ -280,16 +290,79 @@
     });
   }
 
+  let indicePartidos;
+  async function notasVisibles(fila) {
+    const notas = Object.entries(fila.detalle || {});
+    try {
+      indicePartidos ||= await (await fetch('data/partidos/index.json')).json();
+      const partido = indicePartidos.find(p => p.fecha === fila.fecha && [p.local,p.visitante].includes(fila.club));
+      if (partido && /^[a-z0-9_-]+$/i.test(partido.id)) {
+        const ficha = await (await fetch('data/partidos/' + partido.id + '.json')).json();
+        const jugadores = ficha.jugadores[fila.club];
+        const porId = new Map(jugadores.map(j => [String(j.id), j.nombre]));
+        return notas.map(([id,nota]) => (porId.get(id) || (id === 'dt' ? 'DT' : 'Jugador')) + ' · ' + (nota ?? 'S/P')).join(' / ');
+      }
+    } catch { /* La ficha histórica puede dejar de estar disponible. */ }
+    return 'Notas del partido · ' + notas.map(([,nota]) => nota ?? 'S/P').join(', ');
+  }
+
+  async function mostrarActividad(alias, pagina, destino) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'btn btn-sec';
+    boton.textContent = 'Cargando…';
+    boton.disabled = true;
+    destino.append(boton);
+    const {data,error} = await C().client.rpc('actividad_visible', {alias_buscado:alias, pagina});
+    if (!error) {
+      for (const fila of data || []) {
+        const item = document.createElement('details');
+        const titulo = document.createElement('summary');
+        titulo.textContent = [fila.tipo,nombreClub(fila.club),fila.fecha?.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+        const texto = document.createElement('p');
+        item.append(titulo,texto);
+        destino.insertBefore(item,boton);
+        item.addEventListener('toggle', async () => {
+          if (!item.open || texto.textContent) return;
+          if (fila.tipo === 'Puntajes') {
+            texto.textContent = 'Cargando…';
+            texto.textContent = await notasVisibles(fila);
+          } else {
+            const jugadores = fila.detalle || [];
+            const grupo = titular => jugadores.filter(j => j.titular === titular).map(j => j.nombre).join(', ');
+            const banco = grupo(false);
+            texto.textContent = 'Titulares · ' + (grupo(true) || 'Sin elegir') + (banco ? ' / Banco · ' + banco : '');
+          }
+        });
+      }
+      if (data?.length !== 15) {
+        if (!data?.length) boton.replaceWith(pagina ? 'Fin de la actividad.' : 'Sin actividad pública.');
+        else boton.remove();
+        return;
+      }
+    }
+    boton.textContent = error ? 'Reintentar' : 'Ver más';
+    boton.disabled = false;
+    boton.onclick = () => {
+      boton.remove();
+      mostrarActividad(alias, error ? pagina : pagina + 1, destino);
+    };
+  }
+
   async function pintarPublico(u) {
     ver('v-publico');
     const card = $('#pub-card');
+    $('#pub-act-card').hidden = true;
+    const destino = document.createElement('div');
+    $('#pub-detalle').replaceChildren(destino);
     if (!U_RE.test(u)) { card.innerHTML = '<div class="vacio">Ese usuario no existe.</div>'; return; }
-    const { data, error } = await C().client.rpc('perfil_publico', { alias_buscado: u }).maybeSingle();
+    const { data, error } = await C().client.rpc('resumen_perfil', { alias_buscado: u }).maybeSingle();
     if (error) { card.textContent = 'No se pudo consultar el perfil.'; return; }
     if (!data) { card.innerHTML = `<div class="vacio">El perfil de <b>${esc(u)}</b> es privado o no existe.</div>`; return; }
-    card.innerHTML = `<div class="perfil-top"><img src="escudos/${esc(data.equipo_hincha)}.png" alt="">
-      <div style="min-width:0"><div class="perfil-user">${esc(data.username)}</div><div class="perfil-club">Hincha de ${esc(nombreClub(data.equipo_hincha))}</div>
+    card.innerHTML = `<div class="perfil-top">${C().avatar(data.avatar)}
+      <div style="min-width:0"><div class="perfil-user">${esc(data.username)}</div><div class="perfil-club">${data.equipo_hincha ? 'Hincha de ' + esc(nombreClub(data.equipo_hincha)) : 'Perfil privado'}</div>
       </div></div>`;
+    if (data.equipo_hincha) mostrarActividad(u, 0, destino);
     $('#pub-act-card').hidden = false;
     $('#pub-act').textContent = data.votos === 1 ? '1 voto' : data.votos + ' votos';
   }

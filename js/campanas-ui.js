@@ -613,7 +613,7 @@
 
   // ---------- Cancha ----------
   const labelRow = (player, name) => `<span class="fig-label">${showNumbers && player.n != null && player.n !== "" ? `<b class="fig-num">${escape(player.n)}</b>` : ""}${name}</span>`;
-  const guessFormHTML = (placeholder, extraClass = "", after = "", label = "Apellido de un jugador del once") => `<form id="guess-form" class="guess-form${extraClass}" autocomplete="off"><label class="sr-only" for="guess-input">${escape(label)}</label><input id="guess-input" name="answer" placeholder="${placeholder}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button>${after}</form>`;
+  const guessFormHTML = (placeholder, extraClass = "", after = "", label = "Apellido de un jugador del once") => `<form id="guess-form" class="guess-form${extraClass}" autocomplete="off"><label class="sr-only" for="guess-input">${escape(label)}</label><input id="guess-input" maxlength="80" name="answer" placeholder="${placeholder}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="primary" aria-label="Probar">✓</button>${after}</form>`;
   // Caja para escribir pegada al jugador elegido: abajo de la figura, o arriba si está cerca del arco propio.
   // La pista se ve en la misma caja donde se escribe (las letras y si todavía suma), no en un aviso aparte.
   function guessPop(spot, key) {

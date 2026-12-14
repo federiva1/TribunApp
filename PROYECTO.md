@@ -707,3 +707,12 @@ La rama `codex/integracion-login` (borrador #440) reúne el trabajo de cuentas d
 - Ensayo local del 13/12/2026 con PostgreSQL y PostgREST, dos identidades ficticias y autenticación simulada. Si existe un perfil antiguo sin alias, el primer ingreso lo completa conservando el ID y el club. El formulario diferencia cancelación, alias en uso y error de conexión. En la prueba de la final, la cuenta y el invitado mantuvieron sus notas separadas y los S/P quedaron fuera del promedio. La vuelta atrás y la reactivación conservaron los votos de prueba.
 - Google real con Supabase local en Windows conservó el ID, alias y club al reingresar. El cierre se reflejó en dos pestañas. El borrador pide elegir la cuenta, evita mostrar el correo en Mi cuenta y explica por qué puede aparecer Supabase. La portada enlaza privacidad, condiciones y baja. Falta la verificación de la marca de Google.
 - La 002 en borrador contempla la restricción antigua de cambios en formaciones. Ante una baja administrativa, quita el perfil y conserva los votos sin cuenta, dispositivo ni club de pertenencia. Se ensayó con datos ficticios y reversión completa.
+## Portada y privacidad · etapa previa al ingreso con Google
+
+La portada enlaza a Privacidad y Términos. La baja está en privacidad.html#baja. Los avisos son estáticos y solo llevan el correo de soporte confirmado. No se configura ni se consulta ningún dato personal del titular en Vercel. Ejecutar `node scripts/check_contacto.mjs --publicar` antes de publicar.
+
+El perfil propuesto deja visibles alias, avatar y total de votos. La visibilidad ampliada requiere elección expresa. Revisar los avisos contra las funciones reales del PR #440 antes de activar las cuentas. Pendiente la revisión de las obligaciones informativas.
+
+## Login en pruebas · 14/12/2026
+
+Borrador #440 actualizado con las páginas legales de master, controles de nombres y ocho avatares. Al confirmar, se muestran alias, avatar y total. El perfil público optativo incluye club, planteles de lectura, formaciones y puntajes anteriores. La marca de Google fue publicada. Falta verificar el texto del selector real. No aplicar 002 ni 003 ni habilitar el ingreso sin aprobación.

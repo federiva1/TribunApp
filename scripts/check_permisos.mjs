@@ -117,8 +117,12 @@ try {
   console.log('OK · permisos de votos, validación, likes, autoría e idempotencia');
   if (existsSync('db/002_cuentas.sql')) {
     await run(`insert into perfiles(id,username,equipo_hincha) values ('${uid}','uno','riverplate')`);
+    await denied("update perfiles set avatar='Azul'",'23514');
+    await denied("update perfiles set equipo_hincha='otroclub'");
+    await denied("update perfiles set username='ab'");
     assert.equal((await one('select publico from perfiles')).publico,false);
     assert.equal((await one('select * from mi_actividad()')).puntajes,1);
+    await denied(`insert into planteles_usuario(user_id,club,datos) values ('${uid}','riverplate','{"xi":{}}')`);
     await run(`insert into planteles_usuario(user_id,club,datos) values ('${uid}','riverplate','{}')`);
     await run(`set test.uid='${uidB}'`);
     assert.equal(await one('select * from planteles_usuario'),undefined);
@@ -132,6 +136,31 @@ try {
     assert.equal(await one("select * from perfil_publico('uno')"),undefined);
     await run("reset role; set role authenticated; set test.uid='"+uid+"'; update perfiles set publicacion_confirmada=true; reset role; reset test.uid; set role anon");
     assert.deepEqual(await one("select * from perfil_publico('uno')"),{username:'uno',equipo_hincha:'riverplate',votos:1});
+    const visible = () => db.query("select * from actividad_visible('uno',0)").then(r=>r.rows);
+    assert.deepEqual(await visible(),[]);
+    const resumen = () => one("select * from resumen_perfil('UNO')");
+    assert.equal(await resumen(),undefined);
+    await run(`reset role; set role authenticated; set test.uid='${uid}';
+      update perfiles set avatar='Dorado', publico=false, publicacion_confirmada=false;
+      reset role; reset test.uid; set role anon`);
+    assert.deepEqual(await visible(),[]);
+    assert.deepEqual(await resumen(),{username:'uno',avatar:'Dorado',equipo_hincha:null,votos:1});
+    await run(`reset role; set role authenticated; set test.uid='${uid}';
+      update perfiles set publico=true, publicacion_confirmada=true;
+      reset role; reset test.uid; set role anon`);
+    assert.deepEqual(await resumen(),{username:'uno',avatar:'Dorado',equipo_hincha:'riverplate',votos:1});
+    await run(`reset role; set role authenticated; set test.uid='${uid}';
+      update planteles_usuario set datos='{"jugadores":[{"name":"Prueba","estado":"cancha","key":"local"},{"name":"Fuera","estado":"baja"}],"xi":[{"key":"local"}]}';
+      reset role; reset test.uid; set role anon`);
+    const filas = await visible();
+    assert.deepEqual(filas.map(f=>f.tipo),['Plantel','Puntajes']);
+    assert.deepEqual(filas[0].detalle,[{nombre:'Prueba',titular:true}]);
+    assert.deepEqual(await one("select * from actividad_visible('uno',1)"),undefined);
+    await run(`reset role; set role authenticated; set test.uid='${uid}';
+      update perfiles set publico=false, publicacion_confirmada=false;
+      reset role; reset test.uid; set role anon`);
+    assert.deepEqual(await visible(),[]);
+    console.log('OK · consentimiento, plantel de lectura y vuelta a privado');
     // Una cuenta histórica con club puede no haber elegido alias todavía.
     await run(`reset role;
       insert into perfiles(id,equipo_hincha,publico) values ('${uidB}','riverplate',true);

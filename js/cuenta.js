@@ -1,7 +1,7 @@
 /* Cuenta de usuario (login opcional) — la cargan todas las páginas con #site-header.
 
    - Carga supabase-js y crea un cliente con la sesión guardada (localStorage del navegador).
-   - Pone el botón de cuenta en el header ("Ingresar" o el escudo + usuario). No es una
+   - Pone el botón de cuenta en el header ("Ingresar" o el avatar + usuario). No es una
      .header-pill, así que js/header-menu.js no lo mete en el ☰: queda siempre a la vista.
    - Expone window.TA_CUENTA para que las páginas firmen los votos con el usuario.
 
@@ -24,6 +24,16 @@
 
   const subs = [];
   const C = window.TA_CUENTA = {
+    avatares: Object.freeze({
+      Original: '', Rojo: '#931f35,#ff555c', Dorado: '#fff195,#e6a506',
+      Verde: '#075b46,#25e392', Violeta: '#512a8c,#cb8cff',
+      Rosa: '#f585b5,#ffcee5', Negro: '#545461,#03040b', Naranja: '#943b14,#ff9138'
+    }),
+    avatar(nombre) {
+      const color = Object.hasOwn(C.avatares, nombre) && C.avatares[nombre];
+      if (!color) return '<img src="/favicon-192.png" alt="">';
+      return `<span aria-hidden="true" class="ta-avatar" style="display:inline-block;background:linear-gradient(150deg,${color});mask:url(/favicon-192.png) center/contain no-repeat"></span>`;
+    },
     listo: new Promise(r => { resolver = r; }),
     client: null, estadoListo: false, habilitado,
     user: null,       // auth user (null = invitado)
@@ -74,7 +84,7 @@
     C.perfil = null;
     if (id) {
       const { data, error } = await C.client.from('perfiles')
-        .select('id,username,equipo_hincha,publico,publicacion_confirmada').eq('id', id).maybeSingle();
+        .select('id,username,equipo_hincha,publico,publicacion_confirmada,avatar').eq('id', id).maybeSingle();
       if (turno !== version) return;
       if (error) throw authError(reintentar);
       C.perfil = data && { ...data, publico: data.publico === true && data.publicacion_confirmada === true };
@@ -122,7 +132,7 @@
           font-size: 13px; letter-spacing: .5px; background: rgba(245,197,24,.12); border: 1px solid rgba(245,197,24,.35); }
         .cuenta-btn:hover { background: rgba(245,197,24,.22); }
         .cuenta-btn svg { width: 16px; height: 16px; color: #f5c518; flex: 0 0 auto; }
-        .cuenta-btn img { width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
+        .cuenta-btn img, .cuenta-btn .ta-avatar { width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
         .cuenta-btn .cb-txt { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .cuenta-btn.falta { border-color: #f5c518; box-shadow: 0 0 0 2px rgba(245,197,24,.25); }
         @media (max-width: 560px) { .cuenta-btn { width: 36px; padding: 0; justify-content: center; } .cuenta-btn .cb-txt { display: none; } }`;
@@ -137,7 +147,7 @@
     btn.href = '/cuenta.html';
     btn.classList.toggle('falta', !!C.user && !C.perfilCompleto());
     if (C.perfilCompleto()) {
-      btn.innerHTML = `<img src="/escudos/${esc(C.perfil.equipo_hincha)}.png" alt=""><span class="cb-txt">${esc(C.perfil.username || 'Mi cuenta')}</span>`;
+      btn.innerHTML = `${C.avatar(C.perfil.avatar)}<span class="cb-txt">${esc(C.perfil.username || 'Mi cuenta')}</span>`;
       btn.title = 'Mi cuenta';
     } else if (C.user) {
       btn.innerHTML = `${ICO}<span class="cb-txt">Completar perfil</span>`;
