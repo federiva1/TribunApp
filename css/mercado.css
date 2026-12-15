@@ -1,0 +1,41 @@
+#ta-secciones:not([hidden]){display:flex;max-width:680px;margin:16px auto 0;padding:5px;background:#191a2d;border-radius:16px}
+#ta-secciones a{flex:1;color:#bec2dc;text-align:center;text-decoration:none;padding:12px 1px;font:bold clamp(13px,3vw,17px) 'DM Sans',sans-serif;border-radius:12px;align-content:center}
+#ta-secciones [aria-current=page],#ta-mercado [aria-pressed=true]{background:#4fc3f7;color:#081326}
+#ta-mercado{max-width:1170px;margin:32px auto;padding:0 16px 40px}
+#ta-mercado small{color:#ffce67;letter-spacing:1.4px;font-size:11px}
+#ta-mercado h1{font:clamp(44px,8vw,70px)/1 'Bebas Neue',sans-serif;margin:9px 0}
+#ta-mercado h2{font-size:18px;margin-bottom:14px}
+.ta-barra,.ta-nombres,.ta-ficha header,.ta-ruta{display:flex;align-items:center;gap:9px}
+.ta-barra{flex-wrap:wrap;margin:18px 0 26px}
+#ta-mercado :is(button,select){padding:11px;border:1px solid #343850;border-radius:12px;cursor:pointer;font:inherit}
+#ta-mercado :is(button:not([aria-pressed=true]),select){background:#191b30;color:white}
+.ta-barra a{color:#64d2ff;text-decoration:none;margin-left:auto}
+.ta-bolsa,.ta-cols,.ta-lista{display:grid;gap:14px;align-items:start}
+.ta-bolsa{grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr))}
+.ta-cols{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
+.ta-cols article{margin-bottom:12px}
+.ta-ficha{background:linear-gradient(125deg,#1c2138,#141425);border:1px solid #30334a;padding:19px;border-radius:18px}
+.ta-ficha header{font-size:12px;color:#bec2da;flex-wrap:wrap}
+.ta-ficha b{text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.ta-ficha time{margin-left:auto}
+.ta-ficha .ok{color:#56dfb1}.ta-ficha .pendiente{color:#ffce67}.ta-ficha .baja{color:#ff939c}
+.ta-ficha h3{font-size:22px;margin:10px 0 6px}
+.ta-ficha p,#ta-mercado>p{font-size:14px;color:#bfc6df;margin-top:10px;line-height:1.5}
+.ta-nombres{font-size:14px;flex-wrap:wrap;color:#e5ecff}
+.ta-nombres img{width:24px;height:24px;object-fit:contain}
+.ta-ruta{margin:18px 0 8px}
+.ta-ruta img{width:52px;height:52px;object-fit:contain}
+.ta-bolsa .ta-nombres{justify-content:space-between;flex-wrap:nowrap}
+.ta-bolsa .ta-nombres span:last-child{text-align:right}
+.ta-pista{flex:1;position:relative;height:42px}
+.ta-pista:before{content:"";position:absolute;top:50%;width:100%;border-top:2px dashed #586684}
+.ta-pieza{position:absolute;width:42px;height:42px;display:grid;place-items:center;background:#162039;border-radius:50%;font-weight:bold;animation:ta-viaje 6s ease-in-out infinite}
+.ta-pieza.espera{animation-name:ta-espera;left:calc(50% - 21px)}
+.ta-pieza i{position:absolute;inset:0;clip-path:polygon(0 23%,32% 4%,42% 15%,58% 15%,68% 4%,100% 23%,87% 44%,78% 39%,78% 96%,22% 96%,22% 39%,13% 44%)}
+.ta-pieza i+i{opacity:0}.llega i+i{animation:ta-cambio 6s infinite}
+.pausa .ta-pieza,.pausa .ta-pieza i+i{animation-play-state:paused}
+@keyframes ta-viaje{0%,10%{left:0;opacity:1}75%,92%{left:calc(100% - 42px);opacity:1}97%{left:calc(100% - 42px);opacity:0}98%,100%{left:0;opacity:0}}
+@keyframes ta-cambio{0%,40%,100%{opacity:0}50%,97%{opacity:1}}
+@keyframes ta-espera{50%{transform:translateY(-5px)}}
+@media(min-width:760px){.ta-lista .ta-ficha{display:grid;grid-template-columns:1fr 1.2fr;gap:6px 24px;align-items:center}.ta-lista header{grid-column:1/-1}.ta-lista .ta-nombres{grid-row:3}.ta-lista p{grid-column:2;grid-row:2/4}}
+@media(max-width:600px){#ta-secciones{margin:10px 10px 0}.ta-barra select{width:100%}.ta-barra a{margin-left:0}}

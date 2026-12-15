@@ -825,3 +825,6 @@ Claude volvió a revisar la web completa sobre `master` `9591966` (el arreglo de
 - **CSP en producción**: la web ya no permite cdnjs ni html2canvas.hertzen.com, y `cuenta.html` y `auth-retorno.html` solo cargan scripts propios. jsDelivr queda para el Excel.
 - **Recorrido**: 27 páginas en compu y celular (54 cargas), sin errores, pedidos fallidos, bloqueos de la CSP ni desborde, y sin ningún intento de escribir en la base. La única que falla sigue siendo `equipo.html?c={selección}` (Mundial, sin datos desde `e4ab432`, no la enlaza nadie).
 - **Pendiente**: borrar el respaldo desde el 21/12 (confirmando con Fede antes de ejecutarlo), la 003 (sumar antes la carga del calendario a `/actualizar-fecha`) y el tope de votos de invitado, que se puede repetir borrando los datos del navegador.
+
+## Piloto de Noticias y Mercado · rama noticias
+La portada abre en Clubes. #noticias ofrece lista y columnas por club. #mercado comparte el filtro y muestra el recorrido con las camisetas. Las negociaciones quedan a mitad de camino, los pases caídos solo aparecen en Noticias. Prueba con personas ficticias, sin alterar los planteles reales. El relevamiento editorial y n8n siguen en Manager TribunApp. No activar en producción hasta validar los datos y el diseño.

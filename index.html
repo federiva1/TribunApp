@@ -534,6 +534,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .pie-sitio a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
 .pie-sitio a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
+<link rel="stylesheet" href="css/mercado.css">
+<script defer src="js/mercado.js"></script>
 </head>
 <body>
 
@@ -563,6 +565,10 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 </header>
 
 <!-- MAIN -->
+<nav id="ta-secciones" aria-label="Secciones principales" hidden>
+  <a href="#noticias">Noticias</a><a href="#clubes">Clubes</a><a href="#mercado">Mercado de pases</a>
+</nav>
+<section id="ta-mercado" hidden></section>
 <main id="main">
   <div id="loading-state"><div class="loading-msg">CARGANDO...</div></div>
 
