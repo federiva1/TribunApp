@@ -86,8 +86,11 @@ La revisión de Claude sobre #440 y las correcciones posteriores están al final
 Ya se sirven las bibliotecas locales, se corrigieron las rutas y los avisos y se desactivó Email
 en producción. Google sigue habilitado.
 
-- La limpieza de permisos de db/limpieza_post_002.sql quedó ensayada en local. Aplicarla y retirar
-  el respaldo resguardo_antes_002 son dos decisiones separadas que requieren el OK de Fede.
+- La limpieza de permisos de db/limpieza_post_002.sql quedó ensayada en local, y el 15/12 Claude
+  comprobó que sus controles previos coinciden con producción. Aplicarla y retirar el respaldo
+  resguardo_antes_002 son dos decisiones separadas que requieren el OK de Fede.
+- Chicos que quedan: el aviso de puntajes con el partido en juego, el plantel con cuenta cuando
+  Supabase está pausado y los dominios de la CSP que ya no se usan (detalle al final de PROYECTO.md).
 - Antes de activar la 003, sumar la carga del calendario a /actualizar-fecha.
 
 ## Cómo hablarle a Fede
