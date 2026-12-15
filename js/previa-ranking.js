@@ -102,21 +102,20 @@ window.PreviaRanking = (() => {
     tabs.className='ranking-tabs';
     for (const [slug,label] of Object.entries(teams)) {
       const tab=add(tabs,'button',label);
+      tab.className=slug;
       tab.setAttribute('aria-pressed',String(slug===team));
       tab.onclick=()=>render(slug);
     }
-    add(box,'p','Top 100 · Hasta 91 puntos. Cuenta tu mejor marca por etapa. Los empates comparten puesto.');
+    add(box,'p','Top 100 · Máximo 91 puntos');
     if (isOwner() && Array.isArray(participation)) {
       const visible=participation.includes(team);
-      add(box,'p',visible?'Participás con tu alias y tus puntos al terminar una etapa. Salir no borra tus marcas.'
-        :'Tus puntos son privados. Si te sumás, cualquiera podrá ver tu alias y puntos de esta campaña.');
       const button=add(box,'button',changing?'Actualizando…':(visible?'Salir del ranking de ':'Sumarme al ranking de ')+name);
       button.className=visible?'secondary':'primary';
       button.disabled=changing;
       button.onclick=()=>consent(team,!visible);
     } else if (isOwner()) {
       add(box,'p','No se pudo confirmar tu participación. Recargá para revisarla.');
-    } else add(box,'p','Para sumarte, ingresá y completá tu perfil. Participar es opcional.');
+    }
     const list=add(box,'ol','');
     list.setAttribute('aria-label','Ranking de '+name);
     if (!rows[team]?.length) {

@@ -865,6 +865,7 @@ Se conservan los enlaces directos por club y partido.
 - Se guarda cada etapa terminada. Invitados en el navegador, cuentas completas en Supabase con copia
   local por identidad y reintento al recargar. Sin importación del invitado. No se guarda un once a medio armar.
 - Una tabla por campaña, voluntarias e independientes. Top 100 por puntos, empates con igual puesto.
+  El ranking se ve directamente bajo el juego, con pestañas de colores sin escudos y el máximo de 91 puntos.
   Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
   Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
 - `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado

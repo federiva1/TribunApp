@@ -331,7 +331,7 @@
  <h2>5 cruces para jugar de memoria</h2>
  <p>Elegí tu equipo y escribí los apellidos de los titulares.<br>Sumás un punto por acierto y extras por el resultado y los goleadores.</p>
  <div class="years">2011 <b></b> 2013 <b></b> 2018 <b></b> 2023 <b></b> 2026</div>
- <a class="ver-tabla" href="#ranking">Ver rankings ↓</a></section>`;
+ </section>`;
  const st=previaStatus(), matches=previaMatches(), entries=previaEntries(), next=st.remaining[0];
  return `<section class="previa-campana run" id="previa-campana"><button class="back" data-action="previa-inicio">← Cambiar equipo</button>
  <div class="clubtop ${hincha}">${crest(hincha,"")}<div><div class="ribbon">Trofeo de Campeones</div><h1>El 11 de ${escape(nombreClub(hincha))}</h1><p>${st.done} de 5 formaciones · ${st.score} pts</p></div>

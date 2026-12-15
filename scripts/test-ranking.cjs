@@ -117,8 +117,11 @@ async function run(){
  await page.click('[data-action=confirm-scorers]');
  await page.waitForFunction(()=>document.querySelector('#previa-sync').textContent.includes('guardado en tu cuenta'));
  await visit(0);await score(9);assert.deepEqual(await ranking(),[]);
+ assert.deepEqual(await page.locator('.trofeo-tabla p').allTextContents(),['Top 100 · Máximo 91 puntos','Todavía no hay participantes.']);
+ assert.equal(await page.locator('.ranking-tabs img, a[href="#ranking"]').count(),0);
  await page.locator('.trofeo-tabla .primary').click();
  await page.waitForSelector('.soy-yo');
+ assert.deepEqual(await page.locator('.trofeo-tabla p').allTextContents(),['Top 100 · Máximo 91 puntos']);
  assert.match(await page.innerText('.soy-yo'),/9 pts/);
  await page.click('.ranking-tabs button:last-child');
  assert.equal(await page.locator('.soy-yo').count(),0);
