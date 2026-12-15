@@ -13,6 +13,7 @@
   let club = '', vista = 'Lista', pausa = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let datos, equipos, carga;
   function escudo(padre, slug) {
+    if (datos.externos[slug]) return crear(padre,'span',datos.externos[slug][1],'ta-sigla');
     const img = crear(padre,'img');
     img.src = 'escudos/' + slug + '.png';
     img.alt = equipos.get(slug);
@@ -26,10 +27,19 @@
     return b;
   }
   const confirmado = m => m.estado === 'confirmado';
-  const fecha = (m, opciones) => new Date(m.fecha).toLocaleString('es-AR',{
+  const fecha = (m, opciones) => new Date(m.fecha+'T12:00:00-03:00').toLocaleString('es-AR',{
     timeZone:'America/Argentina/Buenos_Aires', ...opciones
   });
-  const hora = m => fecha(m,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function fuentes(padre,m) {
+    const links=crear(padre,'span',null,'ta-fuentes');
+    for (const f of m.fuentes) {
+      if (!/^https:\/\//.test(f.url)) continue;
+      const a=crear(links,'a',f.medio+' ↗');
+      a.href=f.url;
+      a.target='_blank';
+      a.rel='noopener noreferrer';
+    }
+  }
   const dia = m => fecha(m,{weekday:'long',day:'numeric',month:'long'});
   function kit(slug, persona, size) {
     const ficha = document.createElement('span');
@@ -39,18 +49,30 @@
     ficha.style.textShadow = NUM_OUTLINE;
     ficha.style.width = ficha.style.height = size + 'px';
     ficha.style.fontSize = Math.round(size*.51)+'px';
-    ficha.textContent = persona.rol==='DT'?'DT':persona.dorsal || '';
+    ficha.textContent = persona.rol==='DT'?'DT':(persona.dorsal || persona.nombre.split(' ').map(s=>s[0]).slice(0,2).join(''));
     return ficha;
   }
   function filtro(padre) {
     const select = crear(padre,'select');
     select.setAttribute('aria-label','Filtrar por club');
     select.add(new Option('Todos los clubes',''));
-    for (const [id,nombre] of equipos) select.add(new Option(nombre,id));
+    for (const [id,nombre] of equipos) {
+      if (!datos.externos[id]) select.add(new Option(nombre,id));
+    }
     select.value = club;
     select.onchange = () => { club = select.value; pintar(); };
   }
   function equipo(padre,slug,clase) {
+    if (!slug) {
+      crear(padre,'span','Nuevo DT',clase+' ta-sin-origen');
+      return;
+    }
+    if (datos.externos[slug]) {
+      const externo=crear(padre,'div',null,clase);
+      escudo(externo,slug);
+      crear(externo,'span',equipos.get(slug));
+      return;
+    }
     const b = boton(padre,'',()=>{club = club===slug?'':slug; pintar();});
     b.className = clase;
     b.title = club===slug?'Ver todos los clubes':'Filtrar por '+equipos.get(slug);
@@ -60,20 +82,24 @@
   function noticia(padre,m,tipo) {
     const p = datos.personas[m.persona];
     const sale = tipo==='sale' || (!tipo && club===m.origen && confirmado(m));
-    const estilo = !confirmado(m)?'trata':sale?'sale':'entra';
+    const estilo = m.estado==='seguimiento'?'informe':!confirmado(m)?'trata':sale?'sale':'entra';
     const fila = crear(padre,'article',null,'ta-nota '+estilo);
-    const tiempo = crear(fila,'time',tipo?fecha(m,{day:'2-digit',month:'2-digit'})+' · '+hora(m):hora(m));
+    const tiempo = crear(fila,'time',fecha(m,{day:'2-digit',month:'2-digit'}));
     tiempo.dateTime=m.fecha;
-    fila.append(kit(sale||!confirmado(m)?m.origen:m.destino,p,40));
+    const afiliacion=(sale||!confirmado(m)?m.origen:m.destino)||m.destino;
+    fila.append(kit(afiliacion,{...p,dorsal:afiliacion===m.origen?m.dorsalOrigen:null},40));
     const texto = crear(fila,'div',null,'ta-texto');
     crear(texto,'h3',p.nombre);
     crear(texto,'small',p.rol);
     const ruta = crear(fila,'div',null,'ta-nombres');
-    equipo(ruta,m.origen,'ta-club');
-    crear(ruta,'strong','→');
+    if (m.origen) {
+      equipo(ruta,m.origen,'ta-club');
+      crear(ruta,'strong',m.estado==='seguimiento'?'·':'→');
+    }
     equipo(ruta,m.destino,'ta-club');
-    crear(fila,'p',m.detalle);
-    if (!tipo) crear(fila,'b',!confirmado(m)?'En negociación':sale?'Salida':club?'Llegada':'Confirmado','ta-estado');
+    const nota=crear(fila,'p',m.detalle);
+    fuentes(nota,m);
+    if (!tipo) crear(fila,'b',m.etiqueta,'ta-estado');
   }
   function noticias(lista) {
     if (vista==='Lista') {
@@ -90,8 +116,8 @@
     }
     const grid=crear(panel,'div',null,'ta-cols');
     for (const [tipo,label,icono] of [['entra','Llegaron','↘'],['trata','En negociación','⇄'],['sale','Se fueron','↗']]) {
-      const items=lista.filter(m=>tipo==='trata'?!confirmado(m):
-        confirmado(m)&&(!club||club===(tipo==='entra'?m.destino:m.origen)));
+      const items=lista.filter(m=>tipo==='trata'?m.estado==='negociación':
+        confirmado(m)&&(tipo==='entra'||m.origen)&&(!club||club===(tipo==='entra'?m.destino:m.origen)));
       const col=crear(grid,'div',null,'ta-col '+tipo);
       const titulo=crear(col,'h2');
       crear(titulo,'span',icono);
@@ -118,33 +144,36 @@
     const bolsa=crear(panel,'div',null,'ta-bolsa');
     const cab=crear(bolsa,'div',null,'ta-fila ta-cab');
     for (const h of ['Protagonista','Origen','Recorrido','Destino','Estado']) crear(cab,'span',h);
-    lista.forEach((m,i)=>{
+    // Destacar los movimientos firmados sin alterar el orden de la lista de noticias.
+    [...lista].sort((a,b)=>Number(confirmado(b))-Number(confirmado(a))).forEach((m,i)=>{
       const p=datos.personas[m.persona];
       const fila=crear(bolsa,'article',null,'ta-fila '+(confirmado(m)?'entra':'trata'));
       fila.style.setProperty('--adelanto',(-i*1.37)+'s');
       const ficha=crear(fila,'div',null,'ta-texto');
       crear(ficha,'h3',p.nombre);
       crear(ficha,'small',p.rol+' · '+fecha(m,{day:'2-digit',month:'2-digit'}));
+      fuentes(ficha,m);
       equipo(fila,m.origen,'ta-origen');
       const pista=crear(fila,'div',null,'ta-pista');
       pista.setAttribute('aria-hidden','true');
       crear(pista,'div',null,'ta-linea');
       const pieza=crear(pista,'div',null,'ta-pieza');
-      pieza.append(kit(m.origen,p,42));
-      if (confirmado(m)) pieza.append(kit(m.destino,p,42));
+      pieza.append(kit(m.origen||m.destino,{...p,dorsal:m.dorsalOrigen},42));
+      if (confirmado(m)&&m.origen) pieza.append(kit(m.destino,p,42));
       equipo(fila,m.destino,'ta-destino');
-      crear(fila,'b',confirmado(m)?'Confirmado':'En negociación','ta-estado');
+      crear(fila,'b',m.etiqueta,'ta-estado');
     });
   }
   function pintar() {
     const animada=location.hash==='#mercado';
     panel.replaceChildren();
     panel.classList.toggle('pausa',pausa);
-    const lista=datos.movimientos.filter(m=>['confirmado','negociación'].includes(m.estado)
-      && (!club||m.destino===club||m.origen===club));
+    const lista=datos.movimientos.filter(m=>
+      (['confirmado','negociación'].includes(m.estado)||(!animada&&vista==='Lista'&&m.estado==='seguimiento'))
+      && (!club||m.destino===club||m.origen===club||m.relacionados?.includes(club)));
     const cab=crear(panel,'div',null,'ta-barra');
     const tit=crear(cab,'div');
-    crear(tit,'small','DEMO · DATOS FICTICIOS');
+    crear(tit,'small','RELEVAMIENTO · '+datos.corte.split('-').reverse().join('/'));
     crear(tit,'h1',animada?'Mercado de pases':'Últimas noticias');
     const opciones=crear(cab,'div',null,'ta-opciones');
     filtro(opciones);
@@ -165,7 +194,8 @@
     } else {
       for (const v of ['Lista','Columnas']) boton(modos,v,()=>{vista=v;pintar();},vista===v);
     }
-    if (!lista.length && (animada||vista==='Lista')) crear(panel,'p','Sin movimientos para este club.');
+    if (!animada && vista==='Columnas') crear(panel,'p','Las aclaraciones y los sondeos se ven en Lista.','ta-aviso');
+    if (!lista.length && (animada||vista==='Lista')) crear(panel,'p',animada?'Sin pases confirmados ni negociaciones en este corte. Revisá la lista de Noticias.':'Sin novedades para este club en este corte.');
     if (animada) mercado(lista);
     else noticias(lista);
   }
@@ -178,13 +208,14 @@
     try {
       if (!datos) {
         panel.textContent='Cargando…';
-        carga ||= Promise.all(['equipos','mercado-demo'].map(async nombre=>{
+        carga ||= Promise.all(['equipos','mercado'].map(async nombre=>{
           const r=await fetch('data/'+nombre+'.json');
           if (!r.ok) throw Error(nombre);
           return r.json();
         }));
         const [clubs,base] = await carga;
         equipos = new Map(clubs.map(c=>[c.slug,c.nombre]));
+        for (const [id,[nombre]] of Object.entries(base.externos)) equipos.set(id,nombre);
         base.movimientos.sort((a,b)=>b.fecha.localeCompare(a.fecha));
         datos = base;
       }

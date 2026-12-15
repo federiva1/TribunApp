@@ -108,3 +108,17 @@ article.ta-fila{grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"nombre 
 .ta-col h2{font-size:22px}
 .ta-nota{padding:14px}
 }
+.ta-fuentes{display:flex;gap:3px 10px;flex-wrap:wrap;margin-top:5px}
+.ta-fuentes a{font-size:12px;color:#87d5ff;text-decoration:none}
+.ta-fuentes a:hover,.ta-fuentes a:focus{text-decoration:underline}
+.ta-nota.informe{--tinta:#99c9ff}
+.ta-sigla{display:grid;place-items:center;min-width:30px;height:26px;border-radius:6px;border:1px solid #52637c;color:#c6d8ee;font:bold 11px sans-serif}
+.ta-fila .ta-sigla{width:44px;height:44px;flex:none}
+.ta-sin-origen{color:#a4b1cd;font-size:14px}
+.ta-aviso{font-size:13px;color:#a4b1cd;margin-bottom:16px}
+#ta-mercado .ta-club{display:flex;gap:6px;align-items:center;text-align:left}
+@media(max-width:900px){
+.ta-fila .ta-origen,.ta-fila .ta-destino{flex-direction:column;gap:6px;text-align:center;font-size:13px;align-self:start}
+.ta-fila .ta-sin-origen{padding-top:16px}
+.ta-fila .ta-estado{max-width:100%;overflow-wrap:anywhere}
+}
