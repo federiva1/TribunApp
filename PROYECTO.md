@@ -806,3 +806,9 @@ Claude repasó de punta a punta el arreglo de Codex (32f4298, directo a `master`
   - La CSP de `vercel.json` todavía permite `cdnjs.cloudflare.com` y `html2canvas.hertzen.com`, que ya no se usan, y la de `cuenta.html` y `auth-retorno.html` permite `cdn.jsdelivr.net`, que esas páginas ya no necesitan. jsDelivr sigue haciendo falta en el resto del sitio para el Excel (`xlsx`, con SRI). Achicar la de `vercel.json` es configuración de Vercel: con OK.
   - `equipo.html?c={selección}` da "Equipo no encontrado" porque los planteles del Mundial se borraron con el cambio a fútbol argentino (`e4ab432`). No lo enlaza ninguna página de hoy.
 
+## Seguimiento de la verificación de Claude · 15/12/2026
+
+- Supabase de producción. Fede aprobó la limpieza posterior a la 002. Se ensayó con reversión, se comprobó la restauración y se aplicó con controles dentro de la transacción. Las reglas de las cuatro tablas pasaron de 30 a 16 y los permisos de la vista votos_cruzados para los clientes de 14 a 0. Los conteos permanecieron iguales con 293 formaciones, 113 puntajes, 33 likes, 4 perfiles y 1 plantel. Se conservan las seis tablas de resguardo_antes_002. Su eliminación es una decisión pendiente. La 003 sigue sin activarse.
+- Con un partido en juego y la votación cerrada se informa que los puntajes se abren cuando termine. En la liga se muestra el cruce actual en lugar del marcador anterior.
+- Si una cuenta no puede recuperar su plantel, el hincha puede armar y descargar uno temporal. No se guardan esos cambios ni se reemplaza lo que ya tenía.
+- Se acotaron los permisos para cargar scripts externos en la web y en las páginas de acceso. Se mantiene el servicio de exportación a Excel.

@@ -1475,7 +1475,7 @@ function nubePintar() {
   const e = NUBE.estado;
   el.className = 'nube' + (e === 'ok' ? ' ok' : e === 'error' ? ' mal' : '');
   el.innerHTML = !e ? ''
-    : e === 'temporal' ? 'No pudimos verificar tu sesión. Podés armar y descargar un plantel temporal. Los cambios no se guardan. Recargá para reintentar.'
+    : e === 'temporal' ? 'No pudimos cargar tu cuenta. Podés armar y descargar un plantel temporal. Los cambios no se guardan. Para volver a intentar, recargá la página.'
     : e === 'local' && cuenta()?.sinBiblioteca ? 'Las cuentas no están disponibles. El plantel se guarda solo en este dispositivo.'
     : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para elegir si querés copiarlo a tu cuenta.</span>`
     : e === 'cargando' ? '<span class="ico">☁️</span><span>Buscando tu plantel en la cuenta…</span>'
@@ -1544,23 +1544,43 @@ async function nubeSubir() {
   }
 }
 
+// La lectura no modifica el editor. Si vence el plazo, una respuesta tardía
+// no puede reemplazar el plantel temporal ni activar la sincronización.
+async function leerPlantelInicial(c) {
+  await c?.listo;
+  if (c?.habilitado === false || (c?.estadoListo && !c.user)) return { local: true };
+  if (!c?.estadoListo || !c.user) return null;
+  const user = c.user;
+  const { data, error } = await c.client.from('planteles_usuario').select('datos,actualizado_at')
+    .eq('user_id', user.id).eq('club', SLUG).maybeSingle();
+  return error ? null : { user, data };
+}
+
 async function nubeIniciar() {
   const c = cuenta();
   NUBE.estado = 'cargando'; nubePintar();
-  await c?.listo;
-  if (c?.sinBiblioteca && !c.estadoListo) {
-    // No leer ni reemplazar el borrador del invitado si puede haber una cuenta.
+  let timer, inicio;
+  try {
+    inicio = await Promise.race([
+      leerPlantelInicial(c),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 12000); })
+    ]);
+  } catch {
+    inicio = null;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!inicio) {
+    // Nunca usar el borrador de invitado ni subir cambios si no se pudo leer la cuenta.
     NUBE.estado = 'temporal';
     ST = plantelDefault();
-  } else if (c && (c.habilitado === false || (c.estadoListo && !c.user))) {
+  } else if (inicio.local) {
     NUBE.estado = 'local';
     ST = cargarGuardado() || plantelDefault();
   } else {
-    if (!c?.estadoListo || !c.user) throw new Error('Sesión pendiente');
-    NUBE.user = c.user;
-    const { data, error } = await c.client.from('planteles_usuario').select('datos,actualizado_at')
-      .eq('user_id', c.user.id).eq('club', SLUG).maybeSingle();
-    if (!vigente() || error) throw new Error('Error al leer el plantel');
+    const { user, data } = inicio;
+    NUBE.user = user;
+    if (!vigente()) throw new Error('Cambió la sesión');
     ST = data ? normalizar(data.datos) : plantelDefault();
     if (!ST || (data && !data.actualizado_at)) throw new Error('Versión inválida');
     NUBE.version = data?.actualizado_at || null;

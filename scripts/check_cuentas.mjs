@@ -134,13 +134,16 @@ async function plantel(user, remote, change=false, estado={}) {
   const db = {
     from(){return this;}, select(){return this;},eq(k,v){ops.push([k,v]);return this;},
     update(){ops.push(['update']);return this;}, insert(){ops.push(['insert']);return this;},
-    async maybeSingle(){ if(change) c.user=B.user;return {data:remote}; }
+    async maybeSingle(){
+      if(change) c.user=B.user;
+      return typeof remote === 'function' ? remote() : {data:remote};
+    }
   };
   const c = {estadoListo:true,client:db,user,...estado};
   const ctx = vm.createContext({
     window:{TA_CUENTA:c},SLUG:'club',LS_KEY:'club',ST:null,PLANTEL_ACTUAL:[],
     nubePintar(){},normalizar:s=>s,desdePlantel:s=>s,
-    clearTimeout(){},setTimeout(){},localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)}
+    clearTimeout(){},setTimeout(fn,ms){ if(estado.simularEspera && ms===12000) fn(); },localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)}
   });
   vm.runInContext(sync,ctx);
   await ctx.nubeIniciar();
@@ -156,6 +159,29 @@ temporal.ctx.ST.jugadores.push({name:'solo temporal'});
 temporal.ctx.guardar();
 assert.deepEqual(JSON.parse(shared.get('club')),guestDraft);
 assert.equal(temporal.ops.length,0);
+let responder;
+const demorada = new Promise(resolve=>{responder=resolve;});
+const pausados = [
+  await plantel(A.user,null,false,{estadoListo:false}),
+  await plantel(A.user,()=>({error:{message:'Servicio pausado'}})),
+  await plantel(A.user,()=>{throw new Error('Sin red');}),
+  await plantel(A.user,()=>demorada,false,{simularEspera:true}),
+  await plantel(A.user,null,false,{listo:new Promise(()=>{}),simularEspera:true})
+];
+for (const prueba of pausados) {
+  assert.equal(vm.runInContext('NUBE.estado',prueba.ctx),'temporal');
+  assert.equal(prueba.ctx.ST.jugadores.length,0);
+  prueba.ctx.ST.jugadores.push({name:'borrador temporal'});
+  prueba.ctx.guardar();
+  await prueba.ctx.nubeSubir();
+  assert.equal(prueba.ops.some(([k])=>k==='insert'||k==='update'),false);
+}
+responder({data:{datos:saved,actualizado_at:'v1'}});
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(pausados[3].ctx.ST.jugadores[0].name,'borrador temporal');
+assert.equal(vm.runInContext('NUBE.listo',pausados[3].ctx),false);
+assert.deepEqual(JSON.parse(shared.get('club')),guestDraft);
+console.log('OK · cuenta sin servicio, lectura fallida, espera y respuesta tardía sin sobrescribir planteles');
 console.log('OK · integridad local, caída de biblioteca, invitado, sesión incierta y plantel temporal');
 const a=await plantel(A.user,{datos:saved,actualizado_at:'v1'});
 assert.equal(a.ctx.ST.jugadores[0].name,'cuenta A');
