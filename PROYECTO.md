@@ -632,7 +632,7 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
 | Preview de Vercel da 302 | Deployment Protection (login) | Abrirlo con la sesión de Vercel |
 | `check_datos.py` u otro script falla con `UnicodeEncodeError` en Windows | Consola en cp1252 | Ya corregido en `check_datos`; en otros, `PYTHONIOENCODING=utf-8` |
 | No se puede borrar la carpeta de un worktree | OneDrive la tiene tomada | Borrarla a mano más tarde |
-| Nadie puede votar ("No se pudo verificar tu sesión…") o Armá tu plantel dice "No se pudo verificar tu plantel" | No cargó supabase-js desde jsDelivr (CDN caído o bloqueado); con sesión, también si Supabase está pausado | Recargar; si persiste, ver si jsDelivr anda. Arreglo de fondo pendiente (revisión del 14/12/2026, hallazgo 1) |
+| Con una cuenta iniciada no se puede votar ("No se pudo verificar tu sesión…") o Armá tu plantel queda en "plantel temporal" | No cargó la librería de cuentas (`js/vendor/supabase-2.45.4.js`) o Supabase está pausado. Los invitados sin sesión votan igual | Recargar; si sigue, ver si Supabase está pausado (primera fila) |
 | git dice que no puede escribir un archivo (`index.lock`, "Permission denied") o aparecen copias tipo `archivo-NOMBREPC.json` | El repo está dentro de OneDrive, que lo sincroniza al mismo tiempo que git | Reintentar; la solución de fondo es mover el repo fuera de OneDrive (§14) |
 
 ---
@@ -660,7 +660,7 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
   personalizadas en GA (lo hace Fede: ninguna sesión tiene acceso a GA).
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
   TikTok, y publicar con el OK de Fede (el link `/previa` ya funciona en producción).
-- **Revisión del 14/12/2026**: los hallazgos y lo que necesita OK están en "Revisión completa del sitio · 14/12/2026", al final de este documento. Lo más importante: que votar y Armá tu plantel no dependan de jsDelivr, y desactivar el ingreso por email en Supabase.
+- **Revisión del 14/12/2026**: casi todo quedó resuelto (ver las tres secciones del final). Falta aplicar `db/limpieza_post_002.sql` en Supabase y decidir cuándo se borra `resguardo_antes_002`, las dos cosas con el OK de Fede.
 - **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
@@ -741,6 +741,9 @@ Fede la pidió después del ingreso con Google (#440, hecho con Codex): todas la
 
 ### Hallazgos, de más a menos importante
 
+> Estado al 15/12/2026: resueltos el 1, el 2 y los del 8. El 4 tiene el SQL listo y falta aplicarlo. El 3, el 5, el 6 y el 7 siguen como estaban. Ver "Resultado de la revisión" y "Verificación de Claude", más abajo.
+
+
 1. **Votar y Armá tu plantel dependen de jsDelivr** (importancia media). `js/cuenta.js` baja supabase-js de `cdn.jsdelivr.net`. Si en 10 s no carga (el CDN caído, una red o un bloqueador que lo corta), `TA_CUENTA.estadoListo` queda en falso:
    - `firmaVoto()` frena el envío **también para los invitados**, con "No se pudo verificar tu sesión…".
    - `plantel.html` reemplaza toda la página por "No se pudo verificar tu plantel".
@@ -784,3 +787,22 @@ Estado posterior al informe de Claude sobre e943393. El ingreso con Google, el c
 - Se desactivó el proveedor Email en Supabase con autorización, sin borrar cuentas ni cambiar Google.
 - Limpieza pendiente de autorización de escritura. db/limpieza_post_002.sql se ensayó en memoria, con reversión y segunda ejecución. Revoca permisos de la vista votos_cruzados y quita reglas permisivas redundantes. El control de 001 cubre los puntajes nuevos. La regla anterior sigue protegiendo las ediciones.
 - No se tocó resguardo_antes_002. Decidir aparte su retiro después de verificar la recuperación de datos y atender cualquier baja también sobre la copia mientras exista. La 003 sigue pendiente. El control de votos por dispositivo no impide repetirlos si se borra el almacenamiento del navegador.
+
+## Verificación de Claude · 15/12/2026
+
+Claude repasó de punta a punta el arreglo de Codex (32f4298, directo a `master`), con el mismo método que la revisión del 14/12.
+
+- **Pruebas del repo**: todas OK (`check_seguridad`, `check_cuentas`, `check_entradas`, `check_contacto`, `check_web`, `check_datos`, `check_calendario` y `check_permisos` con PGlite, que incluye la limpieza). Sintaxis de los scripts de las páginas tocadas, OK.
+- **Librerías locales**: `js/vendor/supabase-2.45.4.js` es idéntica a la de npm y las dos copias (también html2canvas) dan la misma huella SRI que pide cada página.
+- **Si falla la librería de cuentas** (probado en producción bloqueándola, sin mandar votos):
+  - Invitado sin sesión: puede votar como invitado y Armá tu plantel funciona con el aviso "Las cuentas no están disponibles. El plantel se guarda solo en este dispositivo".
+  - Con una sesión guardada: no deja votar ("No se pudo verificar tu sesión…") y el plantel se arma como temporal, sin tocar el guardado. Es lo correcto: así un voto de una cuenta nunca se carga como invitado.
+  - `cuenta.html` pide recargar y el botón de Google no hace nada.
+- **Recorrido**: 25 páginas en compu y celular (50 cargas). Salvo la de una selección del Mundial (ver abajo), ninguna da errores de JavaScript, pedidos fallidos ni desborde. Ya no salen los 404 de `/puntuar/js/…` y `/armar/js/…` ni el de `estado_mundial.json`. La final y los clubes que ya no juegan dicen "La votación de este partido ya cerró".
+- **Supabase** (solo lectura): el ingreso por email está apagado y Google sigue activo. La limpieza **todavía no se aplicó** (siguen las políticas viejas y los permisos de `votos_cruzados`), pero sus controles previos coinciden con producción: las políticas de la 002 están, el validador viejo es el esperado y quedan `cuenta_propia` y `plantel_propio` para que cada uno siga viendo lo suyo. Se puede aplicar tal cual. Los votos siguen intactos (293 formaciones, 113 puntajes, 33 likes).
+- **Detalles que quedan** (chicos):
+  - Durante un partido en juego, `?s=puntajes` dice "Estamos preparando los puntajes de este partido" en vez de "se abren cuando termina".
+  - Con cuenta y Supabase pausado, Armá tu plantel sigue mostrando solo "No se pudo verificar tu plantel" (para los invitados ya no pasa).
+  - La CSP de `vercel.json` todavía permite `cdnjs.cloudflare.com` y `html2canvas.hertzen.com`, que ya no se usan, y la de `cuenta.html` y `auth-retorno.html` permite `cdn.jsdelivr.net`, que esas páginas ya no necesitan. jsDelivr sigue haciendo falta en el resto del sitio para el Excel (`xlsx`, con SRI). Achicar la de `vercel.json` es configuración de Vercel: con OK.
+  - `equipo.html?c={selección}` da "Equipo no encontrado" porque los planteles del Mundial se borraron con el cambio a fútbol argentino (`e4ab432`). No lo enlaza ninguna página de hoy.
+
