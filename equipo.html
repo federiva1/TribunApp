@@ -753,7 +753,7 @@ html.deep-stats #estadisticas-screen { display: block; }
       <div class="hero-bg" id="bg-puntajes" style="background-image:url('fotos/bg-puntajes.png')"></div>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <div class="hero-badge abierto" id="badge-puntajes">ABIERTO</div>
+        <div class="hero-badge cerrado" id="badge-puntajes">CERRADO</div>
       </div>
     </div>
   </div>
@@ -911,7 +911,7 @@ html.deep-stats #estadisticas-screen { display: block; }
 
 <div id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="/js/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/cuenta.js"></script>
 <script src="js/votos-locales.js"></script>
@@ -2053,6 +2053,7 @@ function checkScoresReady() {
 }
 
 document.getElementById('scores-confirm-btn').addEventListener('click', async () => {
+  if (!estadoMundial.puntajesOpen) return;
   const btn = document.getElementById('scores-confirm-btn');
   if (localStorage.getItem(lsScoresKey())) return; // ya votó
   const sqP = window._squadPuntajes || squad;
@@ -2066,18 +2067,6 @@ document.getElementById('scores-confirm-btn').addEventListener('click', async ()
 
   btn.textContent = 'Enviando...'; btn.disabled = true;
   try {
-    // Re-validar estado real desde el servidor antes de insertar
-    try {
-      const chk = await fetch(`data/estado_mundial.json?v=${Date.now()}`);
-      if (chk.ok) {
-        const chkData = await chk.json();
-        if (!chkData[slug]?.puntajesOpen) {
-          btn.textContent = 'Confirmar puntajes'; btn.disabled = false;
-          return;
-        }
-      }
-    } catch(_) { /* red caída: continuar */ }
-
     if (SUPABASE_URL) {
       const firma = await window.TA_CUENTA.firmaVoto();
       const payload = {
@@ -2265,47 +2254,6 @@ async function init() {
     squad = _jugs
       .map(j => ({ num: (j.numero ?? j.num), name: (j.nombre ?? j.name), fid: j.fid, posicion: (j.posicion || j.position || 'DEL') }))
       .sort((a, b) => ((Number(a.num) || 99) - (Number(b.num) || 99)));
-
-    // Cargar estado_mundial.json para saber si puntajes está abierto y para qué partido
-    try {
-      const er = await fetch(`data/estado_mundial.json?v=${Date.now()}`);
-      if (er.ok) {
-        const estado = await er.json();
-        if (estado[slug]) {
-          estadoMundial = estado[slug];
-          if (estadoMundial.rival || estadoMundial.formacion_rival) {
-            const NAMES_ES_FH = {algeria:'Argelia',argentina:'Argentina',brazil:'Brasil',france:'Francia',germany:'Alemania',spain:'España',england:'Inglaterra',portugal:'Portugal',netherlands:'Países Bajos',uruguay:'Uruguay',colombia:'Colombia',mexico:'México',usa:'Estados Unidos',canada:'Canadá',japan:'Japón',southkorea:'Corea del Sur',morocco:'Marruecos',senegal:'Senegal',australia:'Australia',croatia:'Croacia',switzerland:'Suiza',ecuador:'Ecuador',ghana:'Ghana',panama:'Panamá',southafrica:'Sudáfrica',iran:'Irán',iraq:'Irak',norway:'Noruega',sweden:'Suecia',belgium:'Bélgica',denmark:'Dinamarca',poland:'Polonia',turkey:'Turquía',turkiye:'Turquía',ukraine:'Ucrania',scotland:'Escocia',czechia:'Chequia',saudiarabia:'Arabia Saudita',egypt:'Egipto',nigeria:'Nigeria',ivorycoast:'Costa de Marfil',drcongo:'Rep. D. del Congo',haiti:'Haití',curacao:'Curazao',paraguay:'Paraguay',austria:'Austria',jordan:'Jordania',uzbekistan:'Uzbekistán',capeverde:'Cabo Verde',qatar:'Qatar',newzealand:'Nueva Zelanda',taiwan:'Taiwán',bosniaandherzegovina:'Bosnia y Herz.',tunisia:'Túnez'};
-            // Formación apunta al próximo partido; puntajes al partido jugado
-            const formRival  = estadoMundial.formacion_rival || estadoMundial.rival;
-            const puntRival  = estadoMundial.rival;
-            const vsLabel = document.getElementById('formacion-vs-label');
-            if (vsLabel) { vsLabel.textContent = 'vs ' + (NAMES_ES_FH[formRival] || formRival); vsLabel.style.display = 'block'; }
-            const vsLabelP = document.getElementById('puntajes-vs-label');
-            if (vsLabelP) { vsLabelP.textContent = 'vs ' + (NAMES_ES_FH[puntRival] || puntRival); vsLabelP.style.display = 'block'; }
-          }
-          const badge = document.getElementById('badge-puntajes');
-          const puntPanel = document.querySelector('.hero-panel:last-of-type');
-          if (estadoMundial.puntajesOpen) {
-            badge.textContent = 'ABIERTO';
-            badge.className = 'hero-badge abierto';
-            if (puntPanel) puntPanel.classList.remove('panel-cerrado');
-          } else {
-            badge.textContent = '🔒 CERRADO';
-            badge.className = 'hero-badge cerrado';
-            if (puntPanel) {
-              puntPanel.classList.add('panel-cerrado');
-              const content = puntPanel.querySelector('.hero-content');
-              if (content && !content.querySelector('.lock-icon')) {
-                const lock = document.createElement('span');
-                lock.className = 'lock-icon';
-                lock.textContent = '🔒';
-                content.insertBefore(lock, content.firstChild);
-              }
-            }
-          }
-        }
-      }
-    } catch(e) { /* silencioso */ }
 
     // Deep-link: ?s=estadisticas abre la sección directamente
     if (params.get('s') === 'estadisticas') openSection('estadisticas');

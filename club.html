@@ -1223,7 +1223,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="/js/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/cuenta.js"></script>
 <script src="js/votos-locales.js"></script>
@@ -1345,6 +1345,7 @@ let SCORES_FORMACION = '';
 // después se cierran y se abre la formación
 // de la fecha siguiente. Se calcula client-side en applyGating() (no hay archivo de estado).
 let PUNTAJES_OPEN = false, FORMACION_OPEN = true;
+let estadoPartidoActual = null;  // En la liga, el partido en juego puede ser distinto del último finalizado.
 let _ventanaUltimo = false;   // ventana de puntajes del último partido, haya ficha o no (sin ?testpuntajes ni demo): acomodarMenuClub()
 // Copa terminada (copaCampeon de js/clubes.js): con COPA y la final jugada, la formación de esa
 // copa queda cerrada y el home del club muestra al campeón. Los puntajes de la FINAL siguen la
@@ -1459,6 +1460,21 @@ function _medirHeader() {
 window.addEventListener('resize', () => { if (document.body.classList.contains('ov-abierto')) _medirHeader(); });
 function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
 
+// El aviso usa el estado del partido. La habilitación del voto sigue en applyGating.
+function partidoEnJuego(partido, ahora = Date.now()) {
+  const inicio = Date.parse(partido?.utcTime);
+  const estado = partido?.short;
+  const terminado = partido?.finished || ['FT', 'AET', 'PEN'].includes(estado);
+  return !terminado && inicio <= ahora &&
+    (['1H', 'HT', '2H', 'ET', 'BT', 'P', 'SUSP'].includes(estado) || ahora - inicio < 135 * 60000);
+}
+function avisoPuntajes(partido, ultimo, enVentana, cierreAnticipado, ahora = Date.now()) {
+  if (partidoEnJuego(partido, ahora)) return 'Los puntajes se abren cuando termine el partido.';
+  if (cierreAnticipado || (ultimo && !enVentana)) return 'La votación de este partido ya cerró.';
+  if (ultimo && enVentana) return 'Estamos preparando los puntajes de este partido.';
+  return 'Los puntajes se abren cuando termine el partido.';
+}
+
 // ---- Navegación ----
 function openSection(section) {
   if (COPA_FIN && !_copaFinOverride() && (section === 'formation' || (section === 'scores' && !PUNTAJES_OPEN))) {
@@ -1487,9 +1503,11 @@ function openSection(section) {
     const closedMsg = document.getElementById('scores-closed-msg');
     const btn = document.getElementById('scores-confirm-btn');
     document.getElementById('scores-results-screen').style.display = 'none';
+    document.querySelector('#scores-app .sc-help').hidden = !PUNTAJES_OPEN;
+    document.getElementById('sc-bar').style.display = PUNTAJES_OPEN ? '' : 'none';
     if (!PUNTAJES_OPEN) {
       list.innerHTML = ''; btn.style.display = 'none'; closedMsg.style.display = 'block';
-      closedMsg.textContent = `Los puntajes se abren cuando termina el partido (ventana de ${PUNTAJES_VENTANA_H} hs).`;
+      closedMsg.textContent = avisoPuntajes(estadoPartidoActual, SCORES_FT, _ventanaUltimo, puntajesCerrados(scoresMatchId));
       return;
     }
     closedMsg.style.display = 'none';
@@ -4394,12 +4412,14 @@ async function renderFichaClub() {
   } catch (e) {}
   // --- Últimos 5 (torneo local) ---
   // Solo para los que siguen en competencia: con próximo partido, o que ganaron su último
-  // partido de playoffs (la ronda siguiente puede no estar publicada todavía; incluye al campeón).
-  // Los que no clasificaron o quedaron eliminados no muestran la racha.
+  // partido de playoffs (la ronda siguiente puede no estar publicada todavía).
+  // Los que no clasificaron o quedaron eliminados no muestran la racha, y una vez jugada
+  // la final no la muestra nadie, tampoco el campeón (pedido de Fede, 15/12/2026).
   try {
     if (!COPA) {
       const { mine, proximo, ultimo } = await clubLigaMatches();
-      const sigue = !!proximo || !!(ultimo && ultimo.fase && ultimo.winner === CLUB_SLUG);
+      const finalJugada = !!(ultimo && /^final$/i.test(ultimo.fase || ''));
+      const sigue = !!proximo || !!(ultimo && ultimo.fase && !finalJugada && ultimo.winner === CLUB_SLUG);
       const jugados = sigue ? mine.filter(p => p.status.finished && p.home_score != null).slice(-5) : [];
       const el = document.getElementById('ch-forma');
       if (jugados.length && el) {
@@ -4458,6 +4478,7 @@ async function resolveMatchContext() {
     await cargarPuntajesHasta();
     if (!COPA) {
       const { proximo, ultimo } = await clubLigaMatches();
+      estadoPartidoActual = proximo?.status || null;
       // Formación → próximo partido
       if (proximo) {
         const inf = _matchInfo(proximo);
@@ -4601,6 +4622,7 @@ async function resolveCopaScoresContext() {
     .sort((a, b) => (a.utcTime || '').localeCompare(b.utcTime || ''));
   const u = mios[mios.length - 1];
   if (!u) return;
+  estadoPartidoActual = u;
   const isHome = u.home.slug === CLUB_SLUG;
   const opp = isHome ? u.away : u.home;
   SCORES_RIVAL = opp.name;
@@ -4781,16 +4803,25 @@ async function resolveCopaFin() {
 
 // Tarjeta del partido a puntuar: escudos + resultado visto desde el club (club a la izquierda).
 function _renderScoresMatch() {
-  const html = !SCORES_RIVAL ? '' : (() => {
-    const rivNom = SCORES_RIVAL_SLUG ? ((CLUBES_CONFIG[SCORES_RIVAL_SLUG] || {}).nombreCorto || SCORES_RIVAL)
-                                     : (typeof nombreCopa === 'function' ? nombreCopa(SCORES_RIVAL) : SCORES_RIVAL);
-    const rivEsc = SCORES_RIVAL_SLUG ? `escudos/${SCORES_RIVAL_SLUG}.png` : (SCORES_RIVAL_ESCUDO || '');
-    const cab = SCORES_FECHA_NUM ? etiquetaFecha(SCORES_FECHA_NUM) : (SCORES_INSTANCIA || COPA_LBL);
-    const [gf, gc] = (SCORES_MARCADOR || '').split('-');
+  // Durante el partido de liga, el último resultado corresponde a otro rival.
+  // Sólo cambia la tarjeta. No usar el próximo encuentro para firmar un voto.
+  const enJuego = !PUNTAJES_OPEN && partidoEnJuego(estadoPartidoActual);
+  const ligaEnJuego = enJuego && !COPA;
+  const rival = ligaEnJuego ? RIVAL : SCORES_RIVAL;
+  const slugRival = ligaEnJuego ? RIVAL_SLUG : SCORES_RIVAL_SLUG;
+  const escudoRival = ligaEnJuego ? '' : SCORES_RIVAL_ESCUDO;
+  const fecha = ligaEnJuego ? FECHA_NUM : SCORES_FECHA_NUM;
+  const marcador = enJuego ? '' : SCORES_MARCADOR;
+  const html = !rival ? '' : (() => {
+    const rivNom = slugRival ? ((CLUBES_CONFIG[slugRival] || {}).nombreCorto || rival)
+                                     : (typeof nombreCopa === 'function' ? nombreCopa(rival) : rival);
+    const rivEsc = slugRival ? `escudos/${slugRival}.png` : (escudoRival || '');
+    const cab = fecha ? etiquetaFecha(fecha) : (SCORES_INSTANCIA || COPA_LBL);
+    const [gf, gc] = (marcador || '').split('-');
     return `<div class="cab">Puntajes del partido${cab ? ' · ' + escapeHtml(cab) : ''}</div>`
       + `<div class="eq yo"><img src="escudos/${CLUB_SLUG}.png" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(CLUB.nombreCorto || CLUB.nombre)}</span></div>`
-      + `<div class="res">${SCORES_MARCADOR ? `${gf} - ${gc}` : 'VS'}</div>`
-      + `<div class="eq"><img src="${rivEsc}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(rivNom)}</span></div>`;
+      + `<div class="res">${marcador ? `${gf} - ${gc}` : 'VS'}</div>`
+      + `<div class="eq"><img src="${escapeHtml(rivEsc)}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(rivNom)}</span></div>`;
   })();
   ['sc-match', 'sc-match-res'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = html; });
 }
