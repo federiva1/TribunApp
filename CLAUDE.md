@@ -425,8 +425,7 @@ PUNTAJES_OPEN = override || (hasData && (dentroVentana || extendido));
 - `override` — `?testpuntajes=1` en la URL, para probar fuera de la ventana.
 
 El contexto (rival, `match_date`, plantel que jugó) lo arma `resolveMatchContext()` /
-`resolveScoresContext()` leyendo `liga.json` + `data/partidos/index.json`. El Mundial sí conserva
-su propio gate por archivo (`data/estado_mundial.json`, ver más abajo).
+`resolveScoresContext()` leyendo `liga.json` + `data/partidos/index.json`. En equipo.html los puntajes del Mundial quedaron cerrados. Ya no se solicita el archivo histórico de estado.
 
 Workflows que quedan en `.github/workflows/` — **hoy NO corren**: Actions está deshabilitado en el repo y sus `schedule:` están comentados (ver "GitHub: cuenta recuperada" arriba). Cada uno tiene su equivalente manual en `/actualizar-fecha` y `/placas`. Los intervalos que figuran abajo son los **históricos**, los que tenían antes de la suspensión:
 - **`update-fixtures.yml`** — corre `fetch_fixtures.py` para mantener los JSON de fixtures al día.
@@ -585,7 +584,7 @@ Pages showing community-generated data (formation votes + puntajes) for Mundial 
 - **`estadisticas-tribunapp.html`** — Landing page. Hoy lista los **30 clubes** (de `data/equipos.json`; nació con las 48 selecciones del Mundial). Queries Supabase `formaciones?select=club` and `puntajes?select=club` to detect which teams have data. Teams with data appear first (gold "VER STATS" badge, clickable → `tribunapp-equipo.html?c={slug}`). Teams without data are grayed and non-clickable.
 - **`tribunapp-equipo.html`** — Per-team community stats (hoy la usan los **clubes**: es adonde lleva el tile "Est. TribunApp" de `club.html`). Selector de competición (Liga / Libertadores / Sudamericana) + selector de partido + Acumulado. **Agrupa los votos por PARTIDO REAL**, no por `match_date` crudo: arma `CLUB_MATCHES` con los partidos del club de `liga.json` + `copas.json` (+ `data/partidos/index.json` para rondas viejas de copa) y `matchOf(row)` ancla cada fila al partido más cercano (±2 días; el rival desempata). Hace falta porque el mismo partido tiene votos con `match_date` distintos: la formación guarda el día local AR del fixture por-club, los puntajes de copa guardaban el día UTC del archivo (kickoff 21:30 AR = día siguiente en UTC) y una reprogramación deja votos con la fecha vieja — caso real: Boca-San Pablo aparecía como "Cuartos - Sao Paulo" **tres veces**. Etiquetas: liga `F9 - Cen. Córdoba`; copa `Cuartos · Ida - Sao Paulo` / `Cuartos · Vuelta - …` (Ida/Vuelta = hay otro partido del mismo cruce en la misma ronda). Filas huérfanas caen al agrupado viejo `fecha||rival`. `r._fecha` = fecha canónica (la usa el cutoff del acumulado).
 
-### `data/estado_mundial.json` (Mundial puntajes gate)
+### `data/estado_mundial.json` (histórico, retirado de equipo.html)
 
 ```json
 {
@@ -750,3 +749,9 @@ Revisión de todo el sitio después del #440, sobre `master` e943393. El informe
 - **Supabase**: el proveedor Email está habilitado con las altas abiertas (desactivarlo, con OK); `votos_cruzados` tiene permisos de más; quedan políticas viejas, `trg_validate_puntajes` y `resguardo_antes_002` (copia de `perfiles`).
 - **Menores**: los 404 de `/puntuar/js/…` y `/armar/js/…` (el preescaneo lee las rutas antes del `<base>`), `equipo.html` pide `estado_mundial.json`, html2canvas desde cdnjs, y el `closedMsg` de `club.html` dice "se abren cuando termina" también con la ventana vencida o un cierre anticipado.
 - Para probar sin tocar producción: no mandar votos reales. En Playwright desde la nube, jsDelivr y cdnjs pueden estar bloqueados por la red de la sesión: servir supabase-js con `ctx.route` desde la copia de npm (`@supabase/supabase-js@2.45.4`, el SRI coincide).
+
+## Correcciones posteriores a la revisión del 14/12/2026
+
+- Las versiones npm @supabase/supabase-js 2.45.4 (dist/umd/supabase.js) y html2canvas 1.4.1 (dist/html2canvas.min.js) se sirven desde /js/vendor/ con licencia y SRI. Conservar los bytes originales al actualizar y revisar las huellas en scripts/check_cuentas.mjs. Ya no hace falta interceptar el CDN en las pruebas.
+- Si falta el SDK, js/cuenta.js solo habilita la firma de invitado cuando puede comprobar que no existe sesión ni verificador PKCE. Repite el control al firmar y recarga ante cambios de sesión. Un error al leer una sesión o perfil nunca autoriza un voto como invitado. Los previews siguen sin poder votar. Si la sesión es incierta y falta el SDK, el plantel es temporal en memoria, sin leer ni escribir el borrador local.
+- Email se desactivó en producción, Google sigue habilitado. No aplicar la limpieza ni la 003 de forma automática. Para la limpieza ejecutar scripts/check_permisos.mjs con PGlite, revisar el catálogo, obtener autorización y ensayar con ROLLBACK. El validador anterior de puntajes conserva su cobertura de UPDATE. No se modifica el respaldo.

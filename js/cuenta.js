@@ -10,7 +10,8 @@
 (function () {
   const SB_URL = typeof SUPABASE_URL === 'string' ? SUPABASE_URL : '';
   const SB_KEY = typeof SUPABASE_KEY === 'string' ? SUPABASE_KEY : '';
-  const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+  const LIB = '/js/vendor/supabase-2.45.4.js';
+  const CLAVE_SESION = 'tribunapp-auth';
 
   const retorno = location.pathname === '/auth-retorno.html';
   const produccion = SB_URL === 'https://ieujdkthaoujtnndkiqo.supabase.co';
@@ -35,7 +36,7 @@
       return `<span aria-hidden="true" class="ta-avatar" style="display:inline-block;background:linear-gradient(150deg,${color});mask:url(/favicon-192.png) center/contain no-repeat"></span>`;
     },
     listo: new Promise(r => { resolver = r; }),
-    client: null, estadoListo: false, habilitado,
+    client: null, estadoListo: false, sinBiblioteca: false, habilitado,
     user: null,       // auth user (null = invitado)
     perfil: null,     // una fila antigua puede existir sin alias o club
     perfilCompleto() {
@@ -63,6 +64,15 @@
       s.onerror = () => { clearTimeout(fin); ko(new Error('supabase-js no cargó')); };
       document.head.appendChild(s);
     });
+  }
+
+  // Sin SDK no interpretamos tokens. Incluso una sesión dañada o un ingreso en curso
+  // impiden atribuir el voto a un invitado.
+  function sinSesionGuardada() {
+    try {
+      return localStorage.getItem(CLAVE_SESION) === null &&
+        localStorage.getItem(CLAVE_SESION + '-code-verifier') === null;
+    } catch { return false; }
   }
 
   function cambiarIdentidad() {
@@ -104,7 +114,12 @@
 
   C.firmaVoto = async function () {
     if (!habilitado) throw authError('Los votos están desactivados en esta vista previa.');
-    if (!C.estadoListo || !C.client) throw authError(reintentar);
+    if (!C.estadoListo) throw authError(reintentar);
+    if (C.sinBiblioteca) {
+      if (!sinSesionGuardada()) throw authError(reintentar);
+      return { headers: C.cabecerasPublicas(), extra: {} };
+    }
+    if (!C.client) throw authError(reintentar);
     const turno = version;
     const actual = await sesion().catch(() => { throw authError(reintentar); });
     if (!C.estadoListo || turno !== version || (actual?.user?.id || null) !== identidad) {
@@ -173,7 +188,19 @@
         if (retorno) location.replace('/cuenta.html?ingreso=error');
         return;
       }
-      await cargarLib();
+      try {
+        await cargarLib();
+        if (!window.supabase?.createClient) throw new Error('Biblioteca incompleta');
+      } catch (error) {
+        if (retorno) throw error;
+        C.sinBiblioteca = true;
+        window.addEventListener('storage', e => {
+          if (!e.key || e.key === CLAVE_SESION || e.key === CLAVE_SESION + '-code-verifier') cambiarIdentidad();
+        });
+        window.addEventListener('pageshow', e => { if (e.persisted) cambiarIdentidad(); });
+        if (sinSesionGuardada()) await refrescar(null);
+        return;
+      }
       C.client = window.supabase.createClient(SB_URL, SB_KEY, {
         // El SDK 2.45 también copia la clave pública a Authorization sin sesión.
         // Conservar sólo los tokens de una sesión real en ese encabezado.
@@ -185,7 +212,7 @@
           return fetch(url, { ...init, headers });
         } },
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
-          flowType: 'pkce', storageKey: 'tribunapp-auth' },
+          flowType: 'pkce', storageKey: CLAVE_SESION },
       });
       if (retorno) {
         if (!codigo) throw authError(reintentar);

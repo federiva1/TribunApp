@@ -56,6 +56,37 @@ try {
     await run(sql);
   }
   if (existsSync('db/002_cuentas.sql')) {
+    // Probar la limpieza sobre objetos ficticios y repetirla para verificar idempotencia.
+    await run(`create view public.votos_cruzados as select club from public.formaciones;
+      grant all on public.votos_cruzados to anon, authenticated;
+      create policy formaciones_delete_own on public.formaciones for delete using (false);
+      create policy puntajes_delete_own on public.puntajes for delete using (false);
+      create policy perfiles_select_own on public.perfiles for select using (false);
+      create policy "insert propio" on public.perfiles for insert with check (false);
+      create policy perfil_propio_update on public.perfiles for update using (false);
+      create policy planteles_usuario_delete_own on public.planteles_usuario for delete using (false);
+      create function public.validate_puntajes_scores() returns trigger language plpgsql set search_path='' as $$
+        DECLARE v text; BEGIN FOR v IN SELECT value::text FROM jsonb_each(NEW.puntajes) LOOP
+          IF v NOT IN ('null','1','2','3','4','5','6','7','8','9','10') THEN RAISE EXCEPTION 'score invalido'; END IF;
+        END LOOP; RETURN NEW; END;
+      $$;
+      create trigger trg_validate_puntajes before insert or update on public.puntajes
+        for each row execute function public.validate_puntajes_scores();
+      create policy "select propio" on public.planteles_usuario as restrictive for select using (true);`);
+    const limpiar = readFileSync('db/limpieza_post_002.sql','utf8');
+    await run(limpiar.replace(/commit;\s*$/i,'rollback;'));
+    const vista = "select has_table_privilege('anon','public.votos_cruzados','select') as anon, has_table_privilege('authenticated','public.votos_cruzados','select') as cuenta";
+    assert.deepEqual(await one(vista),{anon:true,cuenta:true});
+    const trigger = "select tgtype from pg_trigger where tgname='trg_validate_puntajes'";
+    assert.equal((await one(trigger)).tgtype,23);
+    await run(limpiar);
+    await run(limpiar);
+    assert.deepEqual(await one(vista),{anon:false,cuenta:false});
+    assert.equal((await one(trigger)).tgtype,19);
+    await denied(`update public.puntajes set puntajes='{"j":12}' where rival='Anterior'`,'P0001');
+    assert.equal(await one("select 1 from pg_policies where policyname in ('formaciones_delete_own','puntajes_delete_own','perfiles_select_own','perfil_propio_update','planteles_usuario_delete_own','insert propio')"),undefined);
+    assert.ok(await one("select 1 from pg_policies where policyname='select propio' and permissive='RESTRICTIVE'"));
+    console.log('OK · limpieza posterior a 002, reversión, permisos de vista y políticas restrictivas');
     const historica = "where rival='Anterior'";
     await run('set role anon');
     assert.equal(await one("select * from perfil_publico('historico')"),undefined);

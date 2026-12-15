@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const read = f => readFileSync(f,'utf8');
 const login = read('js/cuenta.js');
@@ -9,7 +10,13 @@ const html = read('plantel.html');
 const A = {user:{id:'A'},access_token:'test-a'};
 const B = {user:{id:'B'},access_token:'test-b'};
 async function browser(session, opts = {}) {
-  const ctx = {session, steps:[]};
+  const ctx = {session, steps:[], storage: new Map(), eventos:{}};
+  if (session) ctx.storage.set('tribunapp-auth','sesion de prueba');
+  if (opts.pkce) ctx.storage.set('tribunapp-auth-code-verifier','pendiente');
+  const localStorage = {getItem(k){
+    if (opts.bloqueado) throw new Error('Sin almacenamiento');
+    return ctx.storage.get(k) ?? null;
+  }};
   const auth = {
     async getSession() { return {data:{session:ctx.session}, error:ctx.failed}; },
     onAuthStateChange(fn) { ctx.change=fn; },
@@ -20,7 +27,7 @@ async function browser(session, opts = {}) {
     async maybeSingle(){ return {data:opts.noProfile ? null : {id:session.user.id,username:opts.incompleto ? null : 'Prueba',equipo_hincha:'riverplate',publico:true,publicacion_confirmada:opts.publicar}}; }
   };
   const window = {
-    TA_ORIGEN_PRUEBAS:opts.autorizado, addEventListener(){},
+    TA_ORIGEN_PRUEBAS:opts.autorizado, addEventListener(k,fn){ctx.eventos[k]=fn;},
     supabase:{createClient(url,key,options){ ctx.options=options;return client; }}
   };
   const document = {
@@ -32,12 +39,33 @@ async function browser(session, opts = {}) {
     pathname:opts.callback ? '/auth-retorno.html' : '/club.html',
     search:opts.cancelado?'?error=access_denied':'?code=prueba', reload(){ctx.reload=true;}, replace(url){ctx.steps.push(url);}
   };
-  vm.runInNewContext(login, {window,document,location,URLSearchParams,setTimeout,clearTimeout,
+  vm.runInNewContext(login, {window,document,location,localStorage,URLSearchParams,setTimeout,clearTimeout,
     SUPABASE_URL:opts.url || 'https://ieujdkthaoujtnndkiqo.supabase.co',SUPABASE_KEY:opts.key || 'test',history:{replaceState(){ctx.steps.push('limpio');}}});
   const c=window.TA_CUENTA;
   await c.listo;
   return Object.assign(ctx,{c,document});
 }
+for (const [archivo,lib] of [['js/cuenta.js','supabase-2.45.4.js'],['equipo.html','html2canvas-1.4.1.min.js'],['club.html','html2canvas-1.4.1.min.js']]) {
+  const hash = createHash('sha384').update(readFileSync('js/vendor/'+lib)).digest('base64');
+  assert.ok(read(archivo).includes('/js/vendor/'+lib) && read(archivo).includes('sha384-'+hash));
+}
+assert.doesNotMatch(read('equipo.html'),/estado_mundial\.json/);
+assert.doesNotMatch(read('puntuar.html'),/<script src="js\//);
+const sinSDK = await browser(null,{fail:true,key:'sb_publishable_test'});
+assert.equal(sinSDK.c.estadoListo,true);
+assert.equal(sinSDK.c.client,null);
+assert.equal(JSON.stringify(await sinSDK.c.firmaVoto()),'{"headers":{"apikey":"sb_publishable_test"},"extra":{}}');
+sinSDK.storage.set('tribunapp-auth','otra pestaña');
+await assert.rejects(sinSDK.c.firmaVoto());
+sinSDK.eventos.storage({key:'tribunapp-auth'});
+assert.equal(sinSDK.reload,true);
+for (const caso of [{pkce:true},{bloqueado:true},{origin:'https://preview.invalid'}]) {
+  const estado = await browser(null,{fail:true,...caso});
+  await assert.rejects(estado.c.firmaVoto());
+}
+const sinRetorno = await browser(null,{fail:true,callback:true});
+assert.deepEqual(sinRetorno.steps,['limpio','/cuenta.html?ingreso=error']);
+await assert.rejects(sinRetorno.c.firmaVoto());
 const guest = await browser(null);
 assert.equal((await guest.c.firmaVoto()).extra.user_id,undefined);
 assert.equal(guest.options.auth.flowType,'pkce');
@@ -101,14 +129,14 @@ const sync = extract('const firma = s =>','// Un estado guardado') +
 const guestDraft = {jugadores:[{name:'invitado'}],xi:[]};
 const saved = {jugadores:[{name:'cuenta A'}],xi:[]};
 const shared = new Map([['club',JSON.stringify(guestDraft)]]);
-async function plantel(user, remote, change=false) {
+async function plantel(user, remote, change=false, estado={}) {
   const ops=[];
   const db = {
     from(){return this;}, select(){return this;},eq(k,v){ops.push([k,v]);return this;},
     update(){ops.push(['update']);return this;}, insert(){ops.push(['insert']);return this;},
     async maybeSingle(){ if(change) c.user=B.user;return {data:remote}; }
   };
-  const c = {estadoListo:true,client:db,user};
+  const c = {estadoListo:true,client:db,user,...estado};
   const ctx = vm.createContext({
     window:{TA_CUENTA:c},SLUG:'club',LS_KEY:'club',ST:null,PLANTEL_ACTUAL:[],
     nubePintar(){},normalizar:s=>s,desdePlantel:s=>s,
@@ -118,6 +146,17 @@ async function plantel(user, remote, change=false) {
   await ctx.nubeIniciar();
   return {ctx,ops,db,c};
 }
+const local = await plantel(null,null,false,(await browser(null,{fail:true})).c);
+assert.equal(vm.runInContext('NUBE.estado',local.ctx),'local');
+assert.equal(local.ctx.ST.jugadores[0].name,'invitado');
+const temporal = await plantel(null,null,false,(await browser(A,{fail:true})).c);
+assert.equal(vm.runInContext('NUBE.estado',temporal.ctx),'temporal');
+assert.equal(temporal.ctx.ST.jugadores.length,0);
+temporal.ctx.ST.jugadores.push({name:'solo temporal'});
+temporal.ctx.guardar();
+assert.deepEqual(JSON.parse(shared.get('club')),guestDraft);
+assert.equal(temporal.ops.length,0);
+console.log('OK · integridad local, caída de biblioteca, invitado, sesión incierta y plantel temporal');
 const a=await plantel(A.user,{datos:saved,actualizado_at:'v1'});
 assert.equal(a.ctx.ST.jugadores[0].name,'cuenta A');
 a.ctx.guardar();

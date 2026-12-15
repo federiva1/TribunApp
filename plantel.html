@@ -1475,6 +1475,8 @@ function nubePintar() {
   const e = NUBE.estado;
   el.className = 'nube' + (e === 'ok' ? ' ok' : e === 'error' ? ' mal' : '');
   el.innerHTML = !e ? ''
+    : e === 'temporal' ? 'No pudimos verificar tu sesión. Podés armar y descargar un plantel temporal. Los cambios no se guardan. Recargá para reintentar.'
+    : e === 'local' && cuenta()?.sinBiblioteca ? 'Las cuentas no están disponibles. El plantel se guarda solo en este dispositivo.'
     : e === 'local' ? `<span class="ico">💾</span><span>Se guarda en este dispositivo. <a href="cuenta.html?volver=${volver}">Ingresá</a> para elegir si querés copiarlo a tu cuenta.</span>`
     : e === 'cargando' ? '<span class="ico">☁️</span><span>Buscando tu plantel en la cuenta…</span>'
     : e === 'guardando' ? '<span class="ico">☁️</span><span>Guardando en tu cuenta…</span>'
@@ -1546,7 +1548,11 @@ async function nubeIniciar() {
   const c = cuenta();
   NUBE.estado = 'cargando'; nubePintar();
   await c?.listo;
-  if (c && (c.habilitado === false || (c.estadoListo && !c.user))) {
+  if (c?.sinBiblioteca && !c.estadoListo) {
+    // No leer ni reemplazar el borrador del invitado si puede haber una cuenta.
+    NUBE.estado = 'temporal';
+    ST = plantelDefault();
+  } else if (c && (c.habilitado === false || (c.estadoListo && !c.user))) {
     NUBE.estado = 'local';
     ST = cargarGuardado() || plantelDefault();
   } else {

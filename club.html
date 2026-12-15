@@ -1223,7 +1223,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="/js/vendor/html2canvas-1.4.1.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <script src="js/config.js"></script>
 <script src="js/cuenta.js"></script>
 <script src="js/votos-locales.js"></script>
@@ -1489,7 +1489,10 @@ function openSection(section) {
     document.getElementById('scores-results-screen').style.display = 'none';
     if (!PUNTAJES_OPEN) {
       list.innerHTML = ''; btn.style.display = 'none'; closedMsg.style.display = 'block';
-      closedMsg.textContent = `Los puntajes se abren cuando termina el partido (ventana de ${PUNTAJES_VENTANA_H} hs).`;
+      closedMsg.textContent = puntajesCerrados(scoresMatchId) || (SCORES_FT && !_ventanaUltimo)
+        ? 'La votación de este partido ya cerró.'
+        : SCORES_FT && _ventanaUltimo ? 'Estamos preparando los puntajes de este partido.'
+        : `Los puntajes se abren cuando termina el partido (ventana de ${PUNTAJES_VENTANA_H} hs).`;
       return;
     }
     closedMsg.style.display = 'none';

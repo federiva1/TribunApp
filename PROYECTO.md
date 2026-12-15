@@ -774,3 +774,13 @@ Fede la pidió después del ingreso con Google (#440, hecho con Codex): todas la
 - Revocar los permisos de `votos_cruzados`, limpiar las políticas y el disparador viejos y decidir cuándo se borra `resguardo_antes_002`. Va todo en un SQL revisado y ensayado antes con `check_permisos.mjs`.
 - Servir supabase-js desde el sitio y desacoplar de esa librería el voto de invitado y el plantel local.
 - Los arreglos menores: los 404 de `/puntuar` y `/armar`, `estado_mundial.json`, html2canvas local y el texto de puntajes cerrados.
+
+## Resultado de la revisión del 14/12/2026
+
+Estado posterior al informe de Claude sobre e943393. El ingreso con Google, el cierre de sesión y la recuperación del perfil privado y del plantel con su once se comprobaron en producción. No se emitieron votos de prueba en producción.
+
+- La web sirve las bibliotecas de cuentas y descarga de imágenes desde TribunApp. Si falla la de cuentas, los invitados sin sesión pueden seguir votando y armar su plantel en el dispositivo. En caso de duda sobre la identidad se impide el voto y se ofrece un plantel temporal sin guardar.
+- Se corrigieron los siete pedidos de scripts en /puntuar/ y /armar/, la consulta al estado del Mundial en equipo.html y el aviso al abrir puntajes ya cerrados.
+- Se desactivó el proveedor Email en Supabase con autorización, sin borrar cuentas ni cambiar Google.
+- Limpieza pendiente de autorización de escritura. db/limpieza_post_002.sql se ensayó en memoria, con reversión y segunda ejecución. Revoca permisos de la vista votos_cruzados y quita reglas permisivas redundantes. El control de 001 cubre los puntajes nuevos. La regla anterior sigue protegiendo las ediciones.
+- No se tocó resguardo_antes_002. Decidir aparte su retiro después de verificar la recuperación de datos y atender cualquier baja también sobre la copia mientras exista. La 003 sigue pendiente. El control de votos por dispositivo no impide repetirlos si se borra el almacenamiento del navegador.

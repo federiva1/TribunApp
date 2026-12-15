@@ -107,7 +107,7 @@
   // ---------- ingresar con Google ----------
   $('#b-google').addEventListener('click', async () => {
     const btn = $('#b-google');
-    if (!C().estadoListo || !C().habilitado) return;
+    if (!C().estadoListo || !C().habilitado || !C().client) return;
     btn.disabled = true;
     try {
       const { error } = await C().client.auth.signInWithOAuth({
@@ -383,7 +383,7 @@
     EQUIPOS.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     armarBloques();
     await C()?.listo;
-    if (!C()?.estadoListo) {
+    if (!C()?.estadoListo || !C().client) {
       ver('v-ingreso');
       msg('#m-ingreso', 'mal', C()?.habilitado === false
         ? 'El acceso a cuentas reales está desactivado en esta vista previa.'
