@@ -828,3 +828,6 @@ Claude volvió a revisar la web completa sobre `master` `9591966` (el arreglo de
 
 ## Piloto de Noticias y Mercado · rama noticias
 La portada abre en Clubes. #noticias ofrece lista y columnas por club. #mercado comparte el filtro y muestra el recorrido con las camisetas. Las negociaciones quedan a mitad de camino, los pases caídos solo aparecen en Noticias. Prueba con personas ficticias, sin alterar los planteles reales. El relevamiento editorial y n8n siguen en Manager TribunApp. No activar en producción hasta validar los datos y el diseño.
+
+## Registro de jugadores · piloto en noticias, 15/12/2026
+Cada jugador tiene una identidad local TA-J independiente de los proveedores. La primera carga conserva el club observado en el listado, sin inferir quién es dueño del pase. Solo los movimientos confirmados con fuente cambian la disponibilidad. En Armá tu plantel los préstamos salientes se muestran aparte. No se modifican los borradores personales. Caso real de prueba, Lautaro Ovando, de Argentinos a San Martín de Tucumán. La fecha corresponde al anuncio de renovación. Revisar al cierre de 2027 sin asumir el regreso. No se cargaron las operaciones ficticias de Mercado en esta base ni se modificó Supabase.

@@ -30,6 +30,7 @@ except (AttributeError, ValueError):   # stdout redirigido a algo sin reconfigur
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scraper_planteles as sp
+from registro_jugadores import aplicar_registro
 import backfill_plantel_nums as backfill
 from clubes_map import lookup
 
@@ -158,6 +159,7 @@ def main() -> int:
 
         # Ajustes manuales (jugadores a préstamo que FotMob deja en el club de origen)
         nota_ov = aplicar_overrides(slug, players)
+        aplicar_registro(slug, players)
 
         # Orden: primero los que tienen dorsal (en su orden actual, agrupado por
         # posición), y al final los que quedaron sin número. Estable.
@@ -182,6 +184,11 @@ def main() -> int:
         print(f'\n[dry-run] no se escribió nada. Total sin número tras backfill: {total_fuera}')
     else:
         print(f'\n{escritos} planteles escritos. Sin número (en blanco) tras backfill: {total_fuera}')
+    if escritos and not dry:
+        # Importar las nuevas identidades sin recrear las existentes.
+        import subprocess
+        subprocess.run([sys.executable, str(ROOT / 'scripts/registro_jugadores.py'),
+                        '--importar', '--aplicar'], check=True)
     return 0
 
 
