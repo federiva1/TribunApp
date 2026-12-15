@@ -660,7 +660,7 @@ sincronizan solo por GitHub (`master`), que es también lo que sale en la web.
   personalizadas en GA (lo hace Fede: ninguna sesión tiene acceso a GA).
 - **Promo de la previa**: grabar el video (15–20 s, ver sección 4), confirmar las cuentas de Instagram y
   TikTok, y publicar con el OK de Fede (el link `/previa` ya funciona en producción).
-- **Revisión del 14/12/2026**: casi todo quedó resuelto (ver las tres secciones del final). Falta aplicar `db/limpieza_post_002.sql` en Supabase y decidir cuándo se borra `resguardo_antes_002`, las dos cosas con el OK de Fede.
+- **Revisión del 14/12/2026**: resuelta (ver las secciones del final). `db/limpieza_post_002.sql` se aplicó el 15/12. Queda el respaldo `resguardo_antes_002`: **Fede decidió conservarlo hasta el 21/12/2026**. Desde ese día se puede borrar, pero antes de ejecutar el borrado hay que confirmarlo con él. Mientras exista, si alguien pide la baja de su cuenta, hay que borrar también su fila en la copia de `perfiles`.
 - **Nombre del juego de los once**: Fede lo deja para más adelante (en la previa no figura "Futbolero").
 
 ---
@@ -800,7 +800,7 @@ Claude repasó de punta a punta el arreglo de Codex (32f4298, directo a `master`
   - `cuenta.html` pide recargar y el botón de Google no hace nada.
 - **Recorrido**: 25 páginas en compu y celular (50 cargas). Salvo la de una selección del Mundial (ver abajo), ninguna da errores de JavaScript, pedidos fallidos ni desborde. Ya no salen los 404 de `/puntuar/js/…` y `/armar/js/…` ni el de `estado_mundial.json`. La final y los clubes que ya no juegan dicen "La votación de este partido ya cerró".
 - **Supabase** (solo lectura): el ingreso por email está apagado y Google sigue activo. La limpieza **todavía no se aplicó** (siguen las políticas viejas y los permisos de `votos_cruzados`), pero sus controles previos coinciden con producción: las políticas de la 002 están, el validador viejo es el esperado y quedan `cuenta_propia` y `plantel_propio` para que cada uno siga viendo lo suyo. Se puede aplicar tal cual. Los votos siguen intactos (293 formaciones, 113 puntajes, 33 likes).
-- **Detalles que quedan** (chicos):
+- **Detalles que quedan** (chicos; los tres primeros se corrigieron después en `9591966`, ver la sección siguiente):
   - Durante un partido en juego, `?s=puntajes` dice "Estamos preparando los puntajes de este partido" en vez de "se abren cuando termina".
   - Con cuenta y Supabase pausado, Armá tu plantel sigue mostrando solo "No se pudo verificar tu plantel" (para los invitados ya no pasa).
   - La CSP de `vercel.json` todavía permite `cdnjs.cloudflare.com` y `html2canvas.hertzen.com`, que ya no se usan, y la de `cuenta.html` y `auth-retorno.html` permite `cdn.jsdelivr.net`, que esas páginas ya no necesitan. jsDelivr sigue haciendo falta en el resto del sitio para el Excel (`xlsx`, con SRI). Achicar la de `vercel.json` es configuración de Vercel: con OK.
@@ -812,3 +812,16 @@ Claude repasó de punta a punta el arreglo de Codex (32f4298, directo a `master`
 - Con un partido en juego y la votación cerrada se informa que los puntajes se abren cuando termine. En la liga se muestra el cruce actual en lugar del marcador anterior.
 - Si una cuenta no puede recuperar su plantel, el hincha puede armar y descargar uno temporal. No se guardan esos cambios ni se reemplaza lo que ya tenía.
 - Se acotaron los permisos para cargar scripts externos en la web y en las páginas de acceso. Se mantiene el servicio de exportación a Excel.
+
+## Segunda verificación de Claude · 15/12/2026
+
+Claude volvió a revisar la web completa sobre `master` `9591966` (el arreglo de Codex con los tres detalles chicos y la limpieza de la base aplicada).
+
+- **Pruebas del repo**: todas OK (`check_seguridad`, `check_cuentas` con los casos nuevos de cuenta sin servicio, `check_entradas`, `check_web` con los avisos en juego y la CSP, `check_contacto`, `check_datos`, `check_calendario` y `check_permisos` con PGlite). Sintaxis de los scripts de 12 páginas y de `js/cuenta.js`, `js/pagina-cuenta.js`, `js/votos-locales.js` y `js/entradas.js`, OK.
+- **Supabase** (solo lectura): la limpieza está aplicada. Quedan 16 reglas en las cuatro tablas, ninguna de las viejas, la vista `votos_cruzados` no tiene permisos para los visitantes (ninguna página la usa) y el validador viejo quedó solo para ediciones. Un visitante sigue sin poder leer dispositivo, cuenta ni club de pertenencia, ni perfiles ni planteles. Votos intactos: 293 formaciones, 113 puntajes, 33 likes, 4 perfiles y 1 plantel. El respaldo `resguardo_antes_002` sigue (6 tablas, sin acceso desde la web) y **se conserva hasta el 21/12/2026** por decisión de Fede. Solo Google está habilitado para ingresar.
+- **Partido en juego** (simulado solo en el navegador, agregando un River–Belgrano a `liga.json`): con el partido en el primer tiempo, o arrancado hace 50 minutos sin estado de la API, la pantalla de puntajes dice "Los puntajes se abren cuando termine el partido." y la tarjeta muestra "River VS Belgrano" sin el marcador anterior. Con el partido todavía por empezar sigue mostrando la final con "La votación de este partido ya cerró.".
+- **Armá tu plantel con Supabase caído**: sin sesión se arma y se guarda en el dispositivo (1 s); con sesión y Supabase cortado pasa a temporal en 1 s, y con Supabase colgado a los 13 s. En los dos casos con sesión no toca el borrador guardado y la página nunca queda bloqueada.
+- **Si falla la librería de cuentas**: igual que en la primera verificación (el invitado vota, con sesión no deja votar y el plantel es temporal).
+- **CSP en producción**: la web ya no permite cdnjs ni html2canvas.hertzen.com, y `cuenta.html` y `auth-retorno.html` solo cargan scripts propios. jsDelivr queda para el Excel.
+- **Recorrido**: 27 páginas en compu y celular (54 cargas), sin errores, pedidos fallidos, bloqueos de la CSP ni desborde, y sin ningún intento de escribir en la base. La única que falla sigue siendo `equipo.html?c={selección}` (Mundial, sin datos desde `e4ab432`, no la enlaza nadie).
+- **Pendiente**: borrar el respaldo desde el 21/12 (confirmando con Fede antes de ejecutarlo), la 003 (sumar antes la carga del calendario a `/actualizar-fecha`) y el tope de votos de invitado, que se puede repetir borrando los datos del navegador.
