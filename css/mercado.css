@@ -1,41 +1,110 @@
-#ta-secciones:not([hidden]){display:flex;max-width:680px;margin:16px auto 0;padding:5px;background:#191a2d;border-radius:16px}
-#ta-secciones a{flex:1;color:#bec2dc;text-align:center;text-decoration:none;padding:12px 1px;font:bold clamp(13px,3vw,17px) 'DM Sans',sans-serif;border-radius:12px;align-content:center}
+#ta-secciones:not([hidden]){display:flex;max-width:660px;margin:16px auto 0;padding:4px;background:#181929;border:1px solid #303249;border-radius:14px}
+#ta-secciones a{flex:1;color:#bec2dc;text-align:center;text-decoration:none;padding:10px 1px;font:600 clamp(13px,3vw,16px) 'DM Sans',sans-serif;border-radius:10px;align-content:center}
 #ta-secciones [aria-current=page],#ta-mercado [aria-pressed=true]{background:#4fc3f7;color:#081326}
-#ta-mercado{max-width:1170px;margin:32px auto;padding:0 16px 40px}
-#ta-mercado small{color:#ffce67;letter-spacing:1.4px;font-size:11px}
-#ta-mercado h1{font:clamp(44px,8vw,70px)/1 'Bebas Neue',sans-serif;margin:9px 0}
-#ta-mercado h2{font-size:18px;margin-bottom:14px}
-.ta-barra,.ta-nombres,.ta-ficha header,.ta-ruta{display:flex;align-items:center;gap:9px}
-.ta-barra{flex-wrap:wrap;margin:18px 0 26px}
-#ta-mercado :is(button,select){padding:11px;border:1px solid #343850;border-radius:12px;cursor:pointer;font:inherit}
-#ta-mercado :is(button:not([aria-pressed=true]),select){background:#191b30;color:white}
-.ta-barra a{color:#64d2ff;text-decoration:none;margin-left:auto}
-.ta-bolsa,.ta-cols,.ta-lista{display:grid;gap:14px;align-items:start}
-.ta-bolsa{grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr))}
-.ta-cols{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
-.ta-cols article{margin-bottom:12px}
-.ta-ficha{background:linear-gradient(125deg,#1c2138,#141425);border:1px solid #30334a;padding:19px;border-radius:18px}
-.ta-ficha header{font-size:12px;color:#bec2da;flex-wrap:wrap}
-.ta-ficha b{text-transform:uppercase;letter-spacing:1px;font-size:11px}
-.ta-ficha time{margin-left:auto}
-.ta-ficha .ok{color:#56dfb1}.ta-ficha .pendiente{color:#ffce67}.ta-ficha .baja{color:#ff939c}
-.ta-ficha h3{font-size:22px;margin:10px 0 6px}
-.ta-ficha p,#ta-mercado>p{font-size:14px;color:#bfc6df;margin-top:10px;line-height:1.5}
-.ta-nombres{font-size:14px;flex-wrap:wrap;color:#e5ecff}
-.ta-nombres img{width:24px;height:24px;object-fit:contain}
-.ta-ruta{margin:18px 0 8px}
-.ta-ruta img{width:52px;height:52px;object-fit:contain}
-.ta-bolsa .ta-nombres{justify-content:space-between;flex-wrap:nowrap}
-.ta-bolsa .ta-nombres span:last-child{text-align:right}
-.ta-pista{flex:1;position:relative;height:42px}
-.ta-pista:before{content:"";position:absolute;top:50%;width:100%;border-top:2px dashed #586684}
-.ta-pieza{position:absolute;width:42px;height:42px;display:grid;place-items:center;background:#162039;border-radius:50%;font-weight:bold;animation:ta-viaje 6s ease-in-out infinite}
-.ta-pieza.espera{animation-name:ta-espera;left:calc(50% - 21px)}
-.ta-pieza i{position:absolute;inset:0;clip-path:polygon(0 23%,32% 4%,42% 15%,58% 15%,68% 4%,100% 23%,87% 44%,78% 39%,78% 96%,22% 96%,22% 39%,13% 44%)}
-.ta-pieza i+i{opacity:0}.llega i+i{animation:ta-cambio 6s infinite}
-.pausa .ta-pieza,.pausa .ta-pieza i+i{animation-play-state:paused}
-@keyframes ta-viaje{0%,10%{left:0;opacity:1}75%,92%{left:calc(100% - 42px);opacity:1}97%{left:calc(100% - 42px);opacity:0}98%,100%{left:0;opacity:0}}
-@keyframes ta-cambio{0%,40%,100%{opacity:0}50%,97%{opacity:1}}
-@keyframes ta-espera{50%{transform:translateY(-5px)}}
-@media(min-width:760px){.ta-lista .ta-ficha{display:grid;grid-template-columns:1fr 1.2fr;gap:6px 24px;align-items:center}.ta-lista header{grid-column:1/-1}.ta-lista .ta-nombres{grid-row:3}.ta-lista p{grid-column:2;grid-row:2/4}}
-@media(max-width:600px){#ta-secciones{margin:10px 10px 0}.ta-barra select{width:100%}.ta-barra a{margin-left:0}}
+#ta-mercado{--tinta:#65cdff;--borde:#2c3044;--papel:#171929;max-width:1140px;margin:28px auto;padding:0 16px 40px}
+#ta-mercado .entra{--tinta:#55e1a5}
+#ta-mercado .trata{--tinta:#ffd458}
+#ta-mercado .sale{--tinta:#ff747e}
+.ta-barra,.ta-opciones,.ta-modos,.ta-totales,.ta-totales div,.ta-nombres,.ta-col h2,.ta-tape div,.ta-tape span{display:flex;align-items:center}
+.ta-barra{justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ta-barra small{font-size:10px;letter-spacing:2px;color:#9ca8c5;font-weight:bold}
+.ta-barra h1{font:clamp(34px,5vw,52px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.5px;margin-top:5px}
+.ta-opciones{gap:10px}
+#ta-mercado :is(select,button){cursor:pointer;color:inherit;border:0;background:none;font:inherit}
+#ta-mercado select,.ta-modos{background:#191b30;border:1px solid #343850;border-radius:12px;font-size:14px}
+#ta-mercado select{padding:0 12px;height:44px;min-width:0}
+.ta-modos{padding:3px}
+#ta-mercado .ta-modos button{padding:0 13px;height:36px;border-radius:9px;font-size:14px;font-weight:600}
+#ta-mercado button:hover:not([aria-pressed=true]){color:#85daff}
+#ta-mercado img{width:25px;height:25px;object-fit:contain;flex:none}
+.ta-kit{display:grid;place-items:center;border-radius:50%;border:2px solid #ffffffeb;box-shadow:0 2px 5px #0008;color:white;font:700 21px/1 'Bebas Neue',sans-serif}
+.ta-lista h2{display:flex;align-items:center;gap:14px;letter-spacing:1px;font:23px 'Bebas Neue',sans-serif;color:#65cdff;margin:24px 0 10px}
+.ta-lista h2:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#4fc3f775,transparent)}
+.ta-nota{display:grid;align-items:center;gap:5px 14px;padding:16px;background:var(--papel);border-bottom:1px solid var(--borde);border-left:3px solid var(--tinta)}
+.ta-lista .ta-nota{grid-template-columns:50px 40px 1fr 1.75fr 140px;grid-template-areas:"hora kit nombre ruta estado" "hora kit texto texto estado"}
+.ta-lista h2+article{border-radius:12px 12px 0 0}
+.ta-lista article:has(+h2),.ta-lista article:last-child{border-radius:0 0 12px 12px}
+.ta-nota time{grid-area:hora;color:#a1b0ca;font:13px/1.4 monospace}
+.ta-nota .ta-kit{grid-area:kit}
+.ta-nota .ta-texto{grid-area:nombre}
+.ta-texto h3{font-size:17px;line-height:1.2}
+.ta-texto small{color:#a4b1cd;font-size:12px}
+.ta-nota p,.ta-col>p{color:#c5cce1;font-size:14px;line-height:1.45;grid-area:texto}
+.ta-nombres{gap:9px;grid-area:ruta;font-size:14px}
+.ta-nombres strong{color:var(--tinta)}
+#ta-mercado .ta-club{display:flex;gap:6px;align-items:center;text-align:left}
+.ta-estado{justify-self:end;text-align:center;font-size:11px;line-height:1.3;text-transform:uppercase;letter-spacing:.45px;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 10%,transparent);border-radius:6px;padding:6px 9px}
+.ta-nota .ta-estado{grid-area:estado}
+.ta-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.ta-col{background:var(--papel);border-radius:13px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tinta) 35%,var(--papel))}
+.ta-col h2{background:var(--tinta);color:#131421;gap:10px;padding:10px 14px;font:26px 'Bebas Neue',sans-serif;letter-spacing:.7px}
+.ta-col h2 strong{font-weight:400}
+.ta-col h2 span:last-child{margin-left:auto;font:700 15px 'DM Sans',sans-serif;background:#0002;border-radius:7px;padding:3px 9px}
+.ta-col .ta-nota{grid-template-columns:40px 1fr auto;grid-template-areas:"kit nombre hora" "ruta ruta ruta" "texto texto texto";border-left:none;gap:12px 9px;background:linear-gradient(115deg,color-mix(in srgb,var(--tinta) 5%,var(--papel)),var(--papel))}
+.ta-col time{font-size:11px;text-align:right;max-width:74px}
+.ta-col>p{padding:18px}
+.ta-col .ta-nombres{font-size:13px}
+.ta-totales{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(110deg,#17263d,#171929);border:1px solid var(--borde);border-radius:14px 14px 0 0;padding:14px 0}
+.ta-totales div{justify-content:center;gap:12px}
+.ta-totales div+div{border-left:1px solid #ffffff26}
+.ta-totales strong{font:42px/1 'Bebas Neue',sans-serif;color:var(--tinta)}
+.ta-totales span{font-size:14px}
+.ta-tape{overflow:hidden;white-space:nowrap;background:#090b13;border-block:1px solid #383e51;margin-bottom:12px;padding:11px 0;font-size:13px}
+.ta-tape>div{width:max-content;animation:ta-cinta 75s linear infinite}
+.ta-tape span{gap:8px;color:#9eaac5}
+.ta-tape b{color:var(--tinta)}
+.ta-tape strong{color:white}
+.ta-tape span span{margin-right:38px}
+.ta-bolsa{border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.ta-fila{display:grid;grid-template-columns:1.1fr 1fr 1.45fr 1fr 145px;align-items:center;gap:14px;padding:19px 20px;background:#151727}
+.ta-fila:nth-child(odd){background:#191c30}
+.ta-fila+.ta-fila{border-top:1px solid var(--borde)}
+.ta-cab{padding-block:11px;color:#96a8c7;text-transform:uppercase;letter-spacing:1.5px;font-size:11px}
+.ta-cab span:nth-child(2),.ta-cab span:last-child{text-align:right}
+.ta-cab span:nth-child(3){text-align:center}
+.ta-origen,.ta-destino{display:flex;align-items:center;gap:10px;text-align:left}
+.ta-origen{flex-direction:row-reverse;text-align:right}
+#ta-mercado .ta-fila img{width:44px;height:44px;filter:drop-shadow(0 3px 4px #0006)}
+.ta-pista{position:relative;height:50px;background:repeating-linear-gradient(90deg,#ffffff09 0 1px,transparent 1px 10%);margin:0 2px}
+.ta-linea{position:absolute;top:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--tinta))}
+.trata .ta-linea{background:repeating-linear-gradient(90deg,#ffd45888 0 6px,transparent 6px 10px)}
+.ta-linea:after{content:'';position:absolute;right:0;top:-4px;border:solid var(--tinta);border-width:2px 2px 0 0;width:8px;height:8px;transform:rotate(45deg)}
+.ta-pieza{position:absolute;top:4px;left:calc(50% - 21px);width:42px;height:42px;filter:drop-shadow(0 0 8px #fff2)}
+.ta-pieza .ta-kit{position:absolute;inset:0}
+.entra .ta-pieza{animation:ta-viaje 7s ease-in-out var(--adelanto) infinite}
+.trata .ta-pieza{animation:ta-pulso 3s ease-in-out var(--adelanto) infinite}
+.ta-pieza .ta-kit+.ta-kit{animation:ta-cambio 7s linear var(--adelanto) infinite}
+#ta-mercado.pausa *{animation-play-state:paused}
+@keyframes ta-cinta{to{transform:translateX(-50%)}}
+@keyframes ta-viaje{0%,12%{left:0;opacity:1}78%,94%{left:calc(100% - 42px);opacity:1}97%{left:calc(100% - 42px);opacity:0}98%{left:0;opacity:0}100%{left:0;opacity:1}}
+@keyframes ta-cambio{0%,42%,100%{opacity:0}50%,97%{opacity:1}}
+@keyframes ta-pulso{50%{transform:translateY(-3px);filter:drop-shadow(0 0 7px #ffc34e88)}}
+@media(max-width:900px){
+.ta-cols{grid-template-columns:1fr}
+.ta-cab{display:none}
+article.ta-fila{grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"nombre nombre estado" "origen pista destino";padding:15px;gap:14px 6px}
+.ta-fila .ta-texto{grid-area:nombre}
+.ta-fila .ta-estado{grid-area:estado;font-size:10px}
+.ta-origen{grid-area:origen}.ta-destino{grid-area:destino}
+.ta-fila .ta-pista{grid-area:pista;align-self:start}
+#ta-mercado .ta-fila button{flex-direction:column;gap:6px;text-align:center;font-size:13px;align-self:start}
+.ta-lista .ta-nota{grid-template-columns:40px 1fr auto;grid-template-areas:"kit nombre hora" "ruta ruta ruta" "texto texto texto" "estado estado estado";gap:10px}
+.ta-lista .ta-estado{justify-self:start}
+.ta-nombres{font-size:13px}
+}
+@media(max-width:620px){
+#ta-secciones:not([hidden]){margin:10px 10px 0}
+#ta-mercado{padding-inline:12px;margin-top:18px}
+.ta-opciones{width:100%;gap:6px}
+.ta-opciones select{flex:1;width:0}
+#ta-mercado .ta-modos button{padding-inline:9px;font-size:13px}
+.ta-totales div{flex-direction:column;gap:4px}
+.ta-totales strong{font-size:32px}
+.ta-totales span{font-size:11px}
+.ta-fila .ta-estado{letter-spacing:0;padding:5px}
+.ta-fila .ta-texto h3{font-size:16px}
+.ta-texto h3{font-size:16px}
+.ta-barra h1{font-size:32px}
+.ta-col h2{font-size:22px}
+.ta-nota{padding:14px}
+}

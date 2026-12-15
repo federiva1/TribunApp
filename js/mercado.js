@@ -25,72 +25,149 @@
     if (activo !== undefined) b.setAttribute('aria-pressed',activo);
     return b;
   }
-  function ficha(padre, m, animada) {
-    const persona = datos.personas[m.persona];
-    const tarjeta = crear(padre,'article',null,'ta-ficha');
-    const meta = crear(tarjeta,'header');
-    crear(meta,'b',m.estado,m.estado==='confirmado'?'ok':m.estado==='caído'?'baja':'pendiente');
-    crear(meta,'span',persona.rol);
-    const hora = new Date(m.fecha).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Argentina/Buenos_Aires'});
-    crear(meta,'time',hora).dateTime = m.fecha;
-    crear(tarjeta,'h3',persona.nombre);
-    if (animada) {
-      const fila = crear(tarjeta,'div',null,'ta-ruta');
-      escudo(fila,m.origen);
-      const pista = crear(fila,'div',null,'ta-pista');
-      const pieza = crear(pista,'div',null,'ta-pieza '+(m.estado==='confirmado'?'llega':'espera'));
-      if (persona.rol==='DT') pieza.textContent = 'DT';
-      else for (const slug of [m.origen,m.destino]) {
-        const kit = crear(pieza,'i');
-        kit.style.background = kitBackground(KITS[slug] || {type:'solid',colors:['#adb4d1']},42);
-      }
-      escudo(fila,m.destino);
-    }
-    const ruta = crear(tarjeta,'div',null,'ta-nombres');
-    if (!animada) escudo(ruta,m.origen);
-    crear(ruta,'span',equipos.get(m.origen));
-    crear(ruta,'span',m.estado==='caído'?'×':'→');
-    if (!animada) escudo(ruta,m.destino);
-    crear(ruta,'span',equipos.get(m.destino));
-    crear(tarjeta,'p',m.detalle);
+  const confirmado = m => m.estado === 'confirmado';
+  const fecha = (m, opciones) => new Date(m.fecha).toLocaleString('es-AR',{
+    timeZone:'America/Argentina/Buenos_Aires', ...opciones
+  });
+  const hora = m => fecha(m,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const dia = m => fecha(m,{weekday:'long',day:'numeric',month:'long'});
+  function kit(slug, persona, size) {
+    const ficha = document.createElement('span');
+    ficha.className = 'ta-kit';
+    ficha.setAttribute('aria-hidden','true');
+    ficha.style.background = kitBackground(clubKit(slug),size);
+    ficha.style.textShadow = NUM_OUTLINE;
+    ficha.style.width = ficha.style.height = size + 'px';
+    ficha.style.fontSize = Math.round(size*.51)+'px';
+    ficha.textContent = persona.rol==='DT'?'DT':persona.dorsal || '';
+    return ficha;
   }
-  function pintar() {
-    const animada = location.hash==='#mercado';
-    panel.replaceChildren();
-    panel.classList.toggle('pausa',pausa);
-    crear(panel,'small','DEMO · PERSONAS Y OPERACIONES FICTICIAS');
-    crear(panel,'h1',animada?'Mercado de pases':'Últimas noticias');
-    const barra = crear(panel,'div',null,'ta-barra');
-    const select = crear(barra,'select');
+  function filtro(padre) {
+    const select = crear(padre,'select');
     select.setAttribute('aria-label','Filtrar por club');
     select.add(new Option('Todos los clubes',''));
     for (const [id,nombre] of equipos) select.add(new Option(nombre,id));
     select.value = club;
     select.onchange = () => { club = select.value; pintar(); };
-    if (animada) {
-      const control = boton(barra,pausa?'Reproducir':'Pausar',()=>{
-        pausa = !pausa;
-        panel.classList.toggle('pausa',pausa);
-        control.textContent = pausa?'Reproducir':'Pausar';
-      });
-    } else {
-      for (const v of ['Lista','Columnas']) boton(barra,v,()=>{vista=v;pintar();},vista===v);
+  }
+  function equipo(padre,slug,clase) {
+    const b = boton(padre,'',()=>{club = club===slug?'':slug; pintar();});
+    b.className = clase;
+    b.title = club===slug?'Ver todos los clubes':'Filtrar por '+equipos.get(slug);
+    escudo(b,slug).alt='';
+    crear(b,'span',equipos.get(slug));
+  }
+  function noticia(padre,m,tipo) {
+    const p = datos.personas[m.persona];
+    const sale = tipo==='sale' || (!tipo && club===m.origen && confirmado(m));
+    const estilo = !confirmado(m)?'trata':sale?'sale':'entra';
+    const fila = crear(padre,'article',null,'ta-nota '+estilo);
+    const tiempo = crear(fila,'time',tipo?fecha(m,{day:'2-digit',month:'2-digit'})+' · '+hora(m):hora(m));
+    tiempo.dateTime=m.fecha;
+    fila.append(kit(sale||!confirmado(m)?m.origen:m.destino,p,40));
+    const texto = crear(fila,'div',null,'ta-texto');
+    crear(texto,'h3',p.nombre);
+    crear(texto,'small',p.rol);
+    const ruta = crear(fila,'div',null,'ta-nombres');
+    equipo(ruta,m.origen,'ta-club');
+    crear(ruta,'strong','→');
+    equipo(ruta,m.destino,'ta-club');
+    crear(fila,'p',m.detalle);
+    if (!tipo) crear(fila,'b',!confirmado(m)?'En negociación':sale?'Salida':club?'Llegada':'Confirmado','ta-estado');
+  }
+  function noticias(lista) {
+    if (vista==='Lista') {
+      const feed=crear(panel,'div',null,'ta-lista');
+      let anterior;
+      for (const m of lista) {
+        if (anterior!==dia(m)) {
+          anterior=dia(m);
+          crear(feed,'h2',anterior);
+        }
+        noticia(feed,m);
+      }
+      return;
     }
-    if (club) crear(barra,'a','Armá tu plantel ↗').href='plantel.html?c='+club;
-    const lista = datos.movimientos.filter(m=>!club||m.destino===club||m.origen===club);
-    const grupos = club ? ['Llegaron','En negociación','Se fueron','Caídos'] : ['Confirmados','En negociación','Caídos'];
-    const categoria = m => m.estado==='caído'?'Caídos':m.estado==='negociación'?'En negociación':
-      !club?'Confirmados':m.origen===club?'Se fueron':'Llegaron';
-    const visibles = lista.filter(m=>!animada||m.estado!=='caído');
-    if (!visibles.length) crear(panel,'p','Sin pases activos para este club. Revisá Noticias para ver los caídos.');
-    const columnas = !animada && vista==='Columnas';
-    const grilla = crear(panel,'div',null,columnas?'ta-cols':animada?'ta-bolsa':'ta-lista');
-    if (columnas) for (const nombre of grupos) {
-      const col = crear(grilla,'div');
-      const items = lista.filter(m=>categoria(m)===nombre);
-      crear(col,'h2',nombre+' · '+items.length);
-      for (const m of items) ficha(col,m,false);
-    } else for (const m of visibles) ficha(grilla,m,animada);
+    const grid=crear(panel,'div',null,'ta-cols');
+    for (const [tipo,label,icono] of [['entra','Llegaron','↘'],['trata','En negociación','⇄'],['sale','Se fueron','↗']]) {
+      const items=lista.filter(m=>tipo==='trata'?!confirmado(m):
+        confirmado(m)&&(!club||club===(tipo==='entra'?m.destino:m.origen)));
+      const col=crear(grid,'div',null,'ta-col '+tipo);
+      const titulo=crear(col,'h2');
+      crear(titulo,'span',icono);
+      crear(titulo,'strong',label);
+      crear(titulo,'span',String(items.length));
+      for (const m of items) noticia(col,m,tipo);
+      if (!items.length) crear(col,'p','Sin movimientos por ahora.');
+    }
+  }
+  function mercado(lista) {
+    if (!lista.length) return;
+    const tape=crear(panel,'div',null,'ta-tape');
+    tape.setAttribute('aria-hidden','true');
+    const cinta=crear(tape,'div');
+    for (let copia=0;copia<2;copia++) {
+      const bloque=crear(cinta,'div');
+      for (const m of lista) {
+        const item=crear(bloque,'span',null,confirmado(m)?'entra':'trata');
+        crear(item,'b',confirmado(m)?'▲':'◆');
+        crear(item,'strong',datos.personas[m.persona].nombre);
+        crear(item,'span','→ '+equipos.get(m.destino));
+      }
+    }
+    const bolsa=crear(panel,'div',null,'ta-bolsa');
+    const cab=crear(bolsa,'div',null,'ta-fila ta-cab');
+    for (const h of ['Protagonista','Origen','Recorrido','Destino','Estado']) crear(cab,'span',h);
+    lista.forEach((m,i)=>{
+      const p=datos.personas[m.persona];
+      const fila=crear(bolsa,'article',null,'ta-fila '+(confirmado(m)?'entra':'trata'));
+      fila.style.setProperty('--adelanto',(-i*1.37)+'s');
+      const ficha=crear(fila,'div',null,'ta-texto');
+      crear(ficha,'h3',p.nombre);
+      crear(ficha,'small',p.rol+' · '+fecha(m,{day:'2-digit',month:'2-digit'}));
+      equipo(fila,m.origen,'ta-origen');
+      const pista=crear(fila,'div',null,'ta-pista');
+      pista.setAttribute('aria-hidden','true');
+      crear(pista,'div',null,'ta-linea');
+      const pieza=crear(pista,'div',null,'ta-pieza');
+      pieza.append(kit(m.origen,p,42));
+      if (confirmado(m)) pieza.append(kit(m.destino,p,42));
+      equipo(fila,m.destino,'ta-destino');
+      crear(fila,'b',confirmado(m)?'Confirmado':'En negociación','ta-estado');
+    });
+  }
+  function pintar() {
+    const animada=location.hash==='#mercado';
+    panel.replaceChildren();
+    panel.classList.toggle('pausa',pausa);
+    const lista=datos.movimientos.filter(m=>['confirmado','negociación'].includes(m.estado)
+      && (!club||m.destino===club||m.origen===club));
+    const cab=crear(panel,'div',null,'ta-barra');
+    const tit=crear(cab,'div');
+    crear(tit,'small','DEMO · DATOS FICTICIOS');
+    crear(tit,'h1',animada?'Mercado de pases':'Últimas noticias');
+    const opciones=crear(cab,'div',null,'ta-opciones');
+    filtro(opciones);
+    const modos=crear(opciones,'div',null,'ta-modos');
+    if (animada) {
+      const control=boton(modos,pausa?'▶ Reproducir':'Ⅱ Pausar',()=>{
+        pausa=!pausa;
+        panel.classList.toggle('pausa',pausa);
+        control.textContent=pausa?'▶ Reproducir':'Ⅱ Pausar';
+      });
+      const totales=crear(panel,'div',null,'ta-totales');
+      const cantidad=lista.filter(confirmado).length;
+      for (const [n,t,c] of [[lista.length,'Movimientos',''],[cantidad,'Confirmados','entra'],[lista.length-cantidad,'En negociación','trata']]) {
+        const dato=crear(totales,'div',null,c);
+        crear(dato,'strong',String(n).padStart(2,'0'));
+        crear(dato,'span',t);
+      }
+    } else {
+      for (const v of ['Lista','Columnas']) boton(modos,v,()=>{vista=v;pintar();},vista===v);
+    }
+    if (!lista.length && (animada||vista==='Lista')) crear(panel,'p','Sin movimientos para este club.');
+    if (animada) mercado(lista);
+    else noticias(lista);
   }
   async function abrir() {
     const seccion = ['#noticias','#mercado'].includes(location.hash)?location.hash:'#clubes';
