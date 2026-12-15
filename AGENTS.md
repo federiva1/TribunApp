@@ -87,7 +87,9 @@ Ya se sirven las bibliotecas locales, se corrigieron las rutas y los avisos y se
 en producción. Google sigue habilitado.
 
 - La limpieza de db/limpieza_post_002.sql ya se aplicó con aprobación de Fede y ensayo con reversión.
-  La eliminación del respaldo resguardo_antes_002 sigue pendiente de autorización independiente.
+  El respaldo resguardo_antes_002 se conserva hasta el 21/12/2026 (decisión de Fede del 15/12).
+  Desde ese día se puede borrar, confirmando con Fede antes de ejecutarlo. Mientras exista, una
+  baja de cuenta también se borra de la copia de perfiles.
 - Si no se puede leer el plantel de la cuenta se ofrece una copia temporal del plantel base.
   No importar, sincronizar ni reemplazar automáticamente el borrador o el plantel de la cuenta.
 - Antes de activar la 003, sumar la carga del calendario a /actualizar-fecha.
