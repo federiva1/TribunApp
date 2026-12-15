@@ -853,3 +853,27 @@ Claude volvió a revisar la web completa sobre `master` `9591966` (el arreglo de
 - **CSP en producción**: la web ya no permite cdnjs ni html2canvas.hertzen.com, y `cuenta.html` y `auth-retorno.html` solo cargan scripts propios. jsDelivr queda para el Excel.
 - **Recorrido**: 27 páginas en compu y celular (54 cargas), sin errores, pedidos fallidos, bloqueos de la CSP ni desborde, y sin ningún intento de escribir en la base. La única que falla sigue siendo `equipo.html?c={selección}` (Mundial, sin datos desde `e4ab432`, no la enlaza nadie).
 - **Pendiente**: borrar el respaldo desde el 21/12 (confirmando con Fede antes de ejecutarlo), la 003 (sumar antes la carga del calendario a `/actualizar-fecha`) y el tope de votos de invitado, que se puede repetir borrando los datos del navegador.
+
+
+## 15/12/2026 · Propuesta de rankings para el Trofeo de Campeones (pendiente de publicación)
+
+La rama `codex/ranking-previa` parte de `claude/previa-trofeo` (#444). Para esta edición,
+la portada con los dos escudos lleva a una lista de cinco partidos por club, sin carrusel.
+Marcador horizontal, local a la izquierda. La reseña aparece al terminar los bonus.
+Se conservan los enlaces directos por club y partido.
+
+- Se guarda cada etapa terminada. Invitados en el navegador, cuentas completas en Supabase con copia
+  local por identidad y reintento al recargar. Sin importación del invitado. No se guarda un once a medio armar.
+- Una tabla por campaña, voluntarias e independientes. Top 100 por puntos, empates con igual puesto.
+  Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
+  Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
+- `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado
+  antes de activar en producción. Las respuestas se validan contra las fichas y no se almacenan en la base.
+  No se aceptan totales enviados por el cliente. Topes 11 + 4 + hasta 4 por partido, 91 por equipo.
+  Es un juego de memoria recreativo con datos descargables, sin garantías contra respuestas automatizadas.
+  Si cambian las fichas de juego, revisar también las diez referencias SQL antes de desplegar.
+- `js/previa-ranking.js` utiliza TA_CUENTA y funciones con permisos acotados. Eliminar el perfil
+  elimina marcas y preferencias por cascada. Las tablas no permiten acceso directo desde la web.
+  Probar con `node scripts/test-ranking.cjs` (PGlite y Playwright externos al repo mediante NODE_PATH),
+  `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs` con servidor local.
+  El login y las escrituras siguen deshabilitados en previews de Vercel. Probar sesiones reales en entorno aislado.

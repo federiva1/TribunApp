@@ -1,0 +1,72 @@
+body{background:radial-gradient(ellipse at top,#181f35,#0d0d1a 72%);min-height:100vh}
+#campanas .cup,#campanas .run{width:min(100%,760px);margin:14px auto;padding:0;border:0;background:none}
+#campanas .cup{text-align:center;display:block}
+.ribbon,.date,.years,.cup .team b,.rowgame b{font:600 17px 'Barlow Condensed';text-transform:uppercase;letter-spacing:1px}
+.ribbon,.cup i,.years{color:#ffd34d;font-style:normal}
+.cup h1,.run h1,.cup .team strong,.vs,.rowgame strong,.cup h2,.run h2{font:400 clamp(40px,8vw,84px)/1 "Bebas Neue";margin:10px 0 0;letter-spacing:.6px}
+#campanas .cup p,.run p{font-size:15px;line-height:1.55;color:#c2cbdd;margin:8px auto}
+#campanas .cup .date{margin:2px auto 20px;letter-spacing:.7px;font-size:17px}
+.versus{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.riverplate{--tone:#ff5260;--shade:#6a1829}
+.belgrano{--tone:#64dcff;--shade:#085581}
+.cup .team,.clubtop{position:relative;border:1px solid color-mix(in srgb,var(--tone) 45%,transparent);border-radius:15px;overflow:hidden;color:white;background:radial-gradient(ellipse at 50% -10%,var(--shade),#131625 88%);isolation:isolate}
+.cup .team{cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:28px 5px 22px}
+.cup .team:before,.clubtop:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(131deg,transparent 35%,#ffffff0c 35% 48%,transparent 48% 50%,#ffffff0a 50% 52%,transparent 52%)}
+.cup .team.belgrano:before{background:repeating-linear-gradient(90deg,#ffffff07 0 13%,transparent 13% 26%)}
+.cup .team img{width:clamp(70px,15vw,122px);height:clamp(84px,17vw,136px);object-fit:contain;filter:drop-shadow(0 6px 8px #0006)}
+.cup .team strong{font-size:clamp(32px,6vw,50px);margin-top:16px}
+.cup .team span{font:400 17px 'Barlow Condensed';color:#e4e8f2}
+.cup .team b{margin-top:17px;border-radius:6px;background:white;color:#131625;padding:9px 24px}
+.cup .team:is(:focus-visible,:hover){border-color:var(--tone);box-shadow:0 0 0 1px var(--tone)}
+.cup .team:is(:focus-visible,:hover) b{background:var(--tone)}
+.cup .vs{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);padding:12px;border-radius:50%;color:#ffd34d;background:#101322;border:1px solid #ffffff27;font-size:25px;margin:0;pointer-events:none}
+#campanas .cup h2,.run h2{font-size:clamp(25px,4vw,34px);margin:24px 0 10px}
+.years{display:flex;align-items:center;gap:10px;max-width:480px;margin:18px auto;font-size:19px}
+.years b{flex:1;height:1px;background:#ffffff36}
+.clubtop{display:flex;align-items:center;gap:18px;padding:20px;margin-top:10px;flex-wrap:wrap}
+.clubtop img{width:68px;height:78px;object-fit:contain}
+.clubtop h1{font-size:40px}
+.clubtop button{margin-left:auto}
+.run .partidos{display:grid;grid-template-columns:1fr;grid-template-areas:none;gap:8px;width:100%;max-width:none;padding:0}
+.partidos article{background:#171b2b;border:1px solid #ffffff20;border-radius:10px}
+.rowgame{display:flex;align-items:center;gap:18px;width:100%;color:white;cursor:pointer;border:0;background:none;padding:15px 18px;text-align:left}
+.rowgame strong{color:#ffd34d;font-size:34px;margin:0}
+.rowgame span{font:600 21px/1.12 "Barlow Condensed"}
+.rowgame small{display:block;color:#bcc4d7;font:14px Arial;margin-top:4px}
+.rowgame b{margin-left:auto;color:#65d4ff;white-space:nowrap}
+.partidos article:hover{border-color:#65d4ff}
+.partidos article p,.partidos article .back{padding:0 14px 10px}
+@media(max-width:580px){.cup .team span{font-size:14px}.cup .team{padding:21px 4px 16px}.cup .team b{font-size:15px;padding:8px 14px}.cup .vs{font-size:18px;padding:8px}.cup h1{font-size:12.5vw}#campanas .cup p{font-size:14px}#campanas .cup .date{font-size:14px}.clubtop{padding:14px;gap:10px}.clubtop button{width:100%}.clubtop h1{font-size:31px}.clubtop img{width:52px;height:60px}.ribbon{font-size:14px}.rowgame{gap:10px;padding:13px 9px}.rowgame strong{font-size:26px}.rowgame span{font-size:17px}.rowgame small{font-size:12px}.rowgame b{font-size:14px;letter-spacing:0}.years{font-size:16px;gap:5px}}
+#campanas .match-board .scoreboard{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:start;justify-items:center;gap:4px;margin:0 auto;max-width:380px;
+ --crest:52px;--score:32px;
+}
+#campanas .scoreboard .score-team{
+ flex-direction:column;gap:5px;text-align:center;font-size:17px;line-height:1.1;
+}
+#campanas .scoreboard .score-team img{width:var(--crest);height:var(--crest);object-fit:contain}
+#campanas .scoreboard .score-value{line-height:var(--crest);font-size:var(--score);letter-spacing:1px}
+@media(max-width:760px){
+ #campanas .match-board .scoreboard{--crest:32px;--score:26px}
+ #campanas .scoreboard .score-team{font-size:14px;gap:2px}
+ #campanas .match-board>.fecha-partido{margin-bottom:7px;padding:5px 6px}
+}
+@media(min-width:1000px) and (max-width:1200px){#campanas .play-info .match-board{padding:9px}#campanas .play-info .scoreboard{--crest:38px;--score:24px}#campanas .play-info .score-team{font-size:14px}#campanas .play-info .fecha-partido{padding:7px 3px}#campanas .play-info .fecha-partido-dato{font-size:21px}}
+
+
+.trofeo-tabla{max-width:760px;margin:20px auto 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--dark2)}
+.trofeo-tabla h2{font:30px 'Bebas Neue';margin:0}
+.trofeo-tabla ol{padding:0;margin:12px 0 0;max-height:320px;overflow:auto;color:#c2cbdd}
+.trofeo-tabla li{display:grid;grid-template-columns:42px 1fr auto;gap:6px;align-items:center;padding:10px 4px;border-top:1px solid var(--border)}
+.trofeo-tabla li span:nth-child(2){overflow-wrap:anywhere}
+.trofeo-tabla li span:last-child{color:var(--gold);font-weight:bold}
+.trofeo-tabla li.soy-yo{background:#16445b;color:white}
+.trofeo-tabla p,#previa-sync{color:#c2cbdd;margin:6px auto;line-height:1.45}
+#previa-sync{max-width:760px;text-align:center;font-size:13px;padding:6px}
+
+.ranking-tabs{display:flex;gap:8px;margin:10px 0}
+.ranking-tabs button{flex:1;min-height:44px;font:600 20px 'Barlow Condensed',sans-serif;color:white;background:#171b2b;border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.ranking-tabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#29273a}
+.trofeo-tabla>button{margin-top:6px;max-width:100%}
+.ver-tabla{display:inline-block;color:var(--celeste);padding:10px 14px;font-weight:700}

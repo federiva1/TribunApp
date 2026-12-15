@@ -38,6 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/campanas.css">
+  <link rel="stylesheet" href="css/previa-trofeo.css">
   <script>
     // El juego de los once acotado a la previa (ver PREVIA en js/campanas-ui.js).
     window.FUTBOLERO_PREVIA = { file: "data/campanas/previa-trofeo-2026.json" };
@@ -48,6 +49,7 @@
   <script src="js/kit-figura.js" defer></script>
   <script src="js/campanas-core.js" defer></script>
   <script src="js/campanas-progress.js" defer></script>
+  <script src="js/previa-ranking.js" defer></script>
   <script src="js/campanas-ui.js" defer></script>
 </head>
 <body>
@@ -74,6 +76,7 @@
   </nav>
   </header>
   <main id="campanas" tabindex="-1"><div class="loading"><span class="eyebrow">PREVIA DEL TROFEO DE CAMPEONES</span><h1>Preparando la cancha…</h1></div></main>
+  <p id="previa-sync" role="status"></p>
   <p id="storage-notice" class="storage-notice" role="status" hidden></p>
   <noscript><p class="loading">Activá JavaScript para jugar.</p></noscript>
   <footer class="page-footer">TRIBUNAPP <span>·</span> El fútbol también se juega de memoria.</footer>
