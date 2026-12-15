@@ -49,7 +49,7 @@
     ficha.style.textShadow = NUM_OUTLINE;
     ficha.style.width = ficha.style.height = size + 'px';
     ficha.style.fontSize = Math.round(size*.51)+'px';
-    ficha.textContent = persona.rol==='DT'?'DT':(persona.dorsal || persona.nombre.split(' ').map(s=>s[0]).slice(0,2).join(''));
+    ficha.textContent = persona.rol==='DT'?'DT':(persona.dorsal ?? '');
     return ficha;
   }
   function filtro(padre) {
