@@ -213,7 +213,8 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
 - Datos: `data/campanas/previa-trofeo-2026.json`, generado por `scripts/previa-trofeo.py` (ESPN para los
   cuatro con ficha; la Promoción 2011, a mano en el script). El Trofeo no está en `liga.json`: la hora sale
   del `kickoff` del archivo. El 16/12 vuelve el cartel «Jugar la previa» antes de Torneo Local y Copas.
-  «Volver al inicio» lleva al índice desde el selector, la lista de partidos y el cierre de campaña.
+  Para volver al inicio se toca el logo de TribunApp en el encabezado. Los escudos usan el fondo oscuro original.
+  Solo los encabezados del ranking llevan los fondos de River y Belgrano.
 
 **Previa de la final River vs Rosario Central (8–12/12, histórico)**
 - Cinco River–Central que eligió Fede, con la ropa de cada partido: el **3-3 de 2007** (Apertura, Monumental;

@@ -55,17 +55,27 @@ async function escribir(page, nombre) {
       assert.ok(await banner.evaluate(a=>a.scrollWidth<=a.clientWidth && a.getBoundingClientRect().right<=innerWidth));
       assert.equal(await banner.locator('img').count(),2);
       await banner.click();
+      await home.waitForSelector('.cup .team');
+      assert.equal(await home.locator('.previa-inicio-web').count(),0);
+      for(const selector of ['.cup .team','.ranking-tabs button']){
+        const fills=await home.locator(selector).evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage));
+        assert.equal(fills.length,2);
+        if(selector==='.cup .team') assert.deepEqual(fills,['none','none']);
+        else assert.notEqual(fills[0],fills[1]);
+      }
       await home.click('[data-previa-hincha="riverplate"]');
       await home.click('.rowgame');
       await jugarOnce(home,deClub('riverplate')[0]);
       await home.click('.previa-back');
-      await home.click('.previa-inicio-web');
+      assert.equal(await home.locator('#campanas a[href="index.html"]').count(),0);
+      await home.click('#site-header .logo-wrap');
       await banner.waitFor();
       assert.equal(new URL(home.url()).pathname,'/index.html');
       await banner.click();
       await home.waitForSelector('.cup');
       assert.match(await home.textContent('.cup .riverplate span'),/1 de 5 · 11 pts/);
-      await home.click('.previa-inicio-web');
+      assert.equal(await home.locator('#campanas a[href="index.html"]').count(),0);
+      await home.click('#site-header .logo-wrap');
       await banner.waitFor();
       assert.deepEqual(errors,[]);
       await home.close();
@@ -144,7 +154,7 @@ async function escribir(page, nombre) {
     await page.waitForSelector('.previa-campana');
     assert.match(await page.textContent('.clubtop h1'), /Belgrano/);
     assert.equal(await page.locator('.partidos article.done').count(), 0);
-    await page.click('.previa-nav [data-action=previa-inicio]');
+    await page.click('.run [data-action=previa-inicio]');
     assert.equal(await page.locator('.previa-campana').count(), 0);
     assert.match(await page.textContent('[data-previa-hincha="riverplate"] span'), new RegExp(`Completa · ${total} pts`));
     assert.match(await page.textContent('[data-previa-hincha="belgrano"] span'), /Apertura/);
@@ -155,7 +165,7 @@ async function escribir(page, nombre) {
     assert.equal(historias.length, 5);
     assert.equal(historias[0], "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra.");
     assert.match(historias[4], /Doblete de Nico Fernández/);
-    await page.click('.previa-nav [data-action=previa-inicio]');
+    await page.click('.run [data-action=previa-inicio]');
     assert.equal(await page.locator('.previa-campana').count(), 0);
     // Al volver a entrar arranca en los dos escudos (lo jugado queda).
     await page.reload();
