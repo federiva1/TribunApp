@@ -11,6 +11,16 @@
   const header = document.getElementById('site-header');
   const acts = header && header.querySelector('.header-actions');
   if (!acts) return;
+  // Se incluye antes de construir el menú angosto para que también figure ahí.
+  const ayuda = document.createElement('a');
+  ayuda.className = 'header-pill ta-ayuda';
+  ayuda.href = '/como-funciona.html';
+  ayuda.title = 'Cómo funciona TribunApp';
+  ayuda.setAttribute('aria-label', ayuda.title);
+  ayuda.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.2.9-2 1.1-2 2.6M12 17h.01"/></svg><span class="header-pill-label">Cómo funciona</span>';
+  if (acts.querySelector('a.header-pill') && !location.pathname.includes('como-funciona')) {
+    acts.insertBefore(ayuda, acts.querySelector('.cuenta-btn'));
+  }
   const pills = [...acts.querySelectorAll('a.header-pill')];
   if (!pills.length) return;
 

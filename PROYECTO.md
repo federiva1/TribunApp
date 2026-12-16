@@ -904,3 +904,12 @@ El objetivo es que los hinchas puedan seguir el mercado por club y volver a Trib
 - El relevamiento sigue siendo manual. La propuesta para reducir costos es consultar fuentes generales cada dos o tres horas entre las 08 y las 24 de Argentina y hacer barridos completos al mediodía y a la noche. Falta definir horarios finales, costos y automatización en Manager TribunApp. No se activó la API de X ni se programó un bot en esta rama.
 - Para redes se propuso reservar posteos o encuestas para noticias importantes y preparar un reel diario con el resumen. No se generó ni publicó ese contenido en este cambio. Pendiente de revisión antes de pasar a producción.
 - Historial para revisar en Git. `22a92a6` incorporó las primeras 19 noticias, `aa959e0` quitó las iniciales, `4438795` actualizó el corte, las solapas y los recursos de clubes, `5ac945b` retiró las fuentes visibles y `ca87574` cambió el ícono de Clubes.
+
+
+## Guías de uso · prueba del 16/12/2026
+
+La rama `como-funciona` parte de `noticias` (50e8179). Fede pidió mantener ambas pruebas fuera de producción hasta revisar el lanzamiento posterior a River–Belgrano. No integrar en master sin su indicación.
+
+Desde el signo de pregunta de la cabecera compartida o el pie de la portada se llega a `como-funciona.html`. Hay un recorrido general y ocho guías con pasos escritos y accesos a la web. Cubren plantel, mercado, formación, puntajes, opinión de la comunidad, fixture y tablas, estadísticas y cuenta. Sin juegos. Los videos de 30 segundos muestran capturas de la nueva interfaz. Los escenarios de partido, votos y cuenta son ejemplos locales. Formación y puntajes dependen de la fecha y la disponibilidad del partido.
+
+Las portadas y los videos son propios. No hay videos publicados en YouTube por este cambio. Antes de reemplazar los MP4 por videos del canal, revisar que la interfaz y los pasos sigan vigentes. Los originales Full HD y las herramientas de captura quedan en Manager tribunapp, en `video-produccion/guias-web`.

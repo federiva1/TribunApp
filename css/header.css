@@ -65,6 +65,15 @@
 #site-header .header-menu-btn { width: 36px; height: 36px; background: transparent; border-color: transparent; }
 #site-header .header-menu-btn[aria-expanded="true"] { background: rgba(79, 195, 247, .16); border-color: transparent; }
 
+#site-header .ta-ayuda .header-pill-label { display: none; }
+#site-header .header-pill.ta-ayuda { padding: 0; width: 36px; justify-content: center; }
+#site-header .ta-ayuda svg { width: 18px; height: 18px; }
+@media (min-width: 360px) and (max-width: 840px) {
+  #site-header:has(.ta-ayuda) { gap: 6px; padding-inline: 10px; }
+  #site-header:has(.ta-ayuda) .header-pill-label, #site-header:has(.ta-ayuda) .cuenta-btn span { display:none; }
+  #site-header .header-actions:has(.ta-ayuda) { flex-shrink:0; gap:0; padding:3px; }
+  #site-header:has(.ta-ayuda) :is(.header-pill,.cuenta-btn) { width:clamp(33px,9vw,38px); padding:0; justify-content:center; margin:0; }
+}
 /* celular: solo los íconos */
 @media (max-width: 560px) {
   #site-header .header-actions:has(> .header-pill) { padding: 3px; border-radius: 13px; }
