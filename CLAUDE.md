@@ -778,7 +778,9 @@ Se conservan los enlaces directos por club y partido.
 
 - Se guarda cada etapa terminada. Invitados en el navegador, cuentas completas en Supabase con copia
   local por identidad y reintento al recargar. Sin importación del invitado. No se guarda un once a medio armar.
-- Una tabla por campaña, voluntarias e independientes. Top 100 por puntos, empates con igual puesto.
+- Dos tablas independientes (16/12). Las cuentas participan al guardar una formación en esa campaña.
+  Top 100 público por puntos, empates con igual puesto. Se ven cinco filas y la propia si queda afuera.
+  El puesto se calcula sobre todos. Solo la cuenta recibe su fila adicional cuando queda fuera del Top 100.
   Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
   Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
 - `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado
@@ -787,7 +789,7 @@ Se conservan los enlaces directos por club y partido.
   Es un juego de memoria recreativo con datos descargables, sin garantías contra respuestas automatizadas.
   Si cambian las fichas de juego, revisar también las diez referencias SQL antes de desplegar.
 - `js/previa-ranking.js` utiliza TA_CUENTA y funciones con permisos acotados. Eliminar el perfil
-  elimina marcas y preferencias por cascada. Las tablas no permiten acceso directo desde la web.
+  elimina las marcas por cascada. Las tablas no permiten acceso directo desde la web.
   Probar con `node scripts/test-ranking.cjs` (PGlite y Playwright externos al repo mediante NODE_PATH),
   `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs` con servidor local.
   El login y las escrituras siguen deshabilitados en previews de Vercel. Probar sesiones reales en entorno aislado.

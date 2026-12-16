@@ -4,7 +4,7 @@ window.PreviaRanking = (() => {
   const key = 'trofeo-2026.';
   let owner, state, syncing, problem = false;
   let pending = [], store, matches, alive = true, readFailed = false;
-  let chosen = 'riverplate', participation = null, changing = false, revision = 0;
+  let chosen = 'riverplate', expanded = false, revision = 0;
   const rows = {}, teams = {riverplate:'River',belgrano:'Belgrano'};
   const isOwner = () => owner && cuenta.estadoListo && cuenta.user?.id === owner && cuenta.perfilCompleto();
   const status = () => !alive ? 'Sesión sin confirmar. Recargá para volver a verificarla. Esta partida es temporal.'
@@ -64,31 +64,27 @@ window.PreviaRanking = (() => {
     const turn=++revision;
     await Promise.all(Object.keys(teams).map(async equipo=>{
       try {
-        const res=await fetch(cuenta.url+'/rest/v1/rpc/trofeo_ranking',{
-          method:'POST',headers:{...cuenta.cabecerasPublicas(),'Content-Type':'application/json'},
-          body:JSON.stringify({equipo}),cache:'no-store',signal:AbortSignal.timeout(5000)
-        });
-        if (!res.ok) throw Error();
-        const data=await res.json();
+        let data;
+        if (isOwner()) {
+          data=await rpc('trofeo_ranking',{equipo});
+        } else {
+          const res=await fetch(cuenta.url+'/rest/v1/rpc/trofeo_ranking',{
+            method:'POST',headers:{...cuenta.cabecerasPublicas(),'Content-Type':'application/json'},
+            body:JSON.stringify({equipo}),cache:'no-store',signal:AbortSignal.timeout(5000)
+          });
+          if (!res.ok) throw Error();
+          data=await res.json();
+        }
         if (turn===revision) rows[equipo]=Array.isArray(data)?data:null;
       } catch { if (turn===revision) rows[equipo]=null; }
     }));
     render();
   }
-  async function consent(equipo,mostrar) {
-    changing=true;
-    render();
-    try {
-      participation=await rpc('trofeo_participacion',{equipo,mostrar});
-      await ranking();
-    } catch { participation=null; }
-    finally { changing=false; render(); }
-  }
   function render(club) {
     message();
     const box=document.querySelector('.trofeo-tabla');
     if (!box) return;
-    if (club) chosen=club;
+    if (club && club!==chosen) { chosen=club; expanded=false; }
     const team=chosen, name=teams[team];
     box.replaceChildren();
     const add=(parent,tag,text)=>{
@@ -107,25 +103,42 @@ window.PreviaRanking = (() => {
       tab.onclick=()=>render(slug);
     }
     add(box,'p','Top 100 · Máximo 91 puntos');
-    if (isOwner() && Array.isArray(participation)) {
-      const visible=participation.includes(team);
-      const button=add(box,'button',changing?'Actualizando…':(visible?'Salir del ranking de ':'Sumarme al ranking de ')+name);
-      button.className=visible?'secondary':'primary';
-      button.disabled=changing;
-      button.onclick=()=>consent(team,!visible);
-    } else if (isOwner()) {
-      add(box,'p','No se pudo confirmar tu participación. Recargá para revisarla.');
-    }
     const list=add(box,'ol','');
     list.setAttribute('aria-label','Ranking de '+name);
     if (!rows[team]?.length) {
       add(box,'p',rows[team]?'Todavía no hay participantes.':'Ranking no disponible por el momento.');
       return;
     }
-    for (const r of rows[team]) {
-      const row=add(list,'li','');
-      if (isOwner() && r.alias===cuenta.perfil.username) row.className='soy-yo';
-      for (const v of [r.puesto+'°',r.alias,r.puntos+' pts']) add(row,'span',v);
+    const top=rows[team].slice(0,100);
+    const visible=expanded ? top : top.slice(0,5);
+    const mine=isOwner() && rows[team].find(r=>r.propio);
+    function place(parent,r) {
+      const row=add(parent,'li','');
+      if (r===mine) {
+        row.className='soy-yo';
+        row.setAttribute('aria-current','true');
+      }
+      add(row,'span',r.puesto+'°');
+      const alias=add(row,'span',r.alias);
+      if (r===mine) add(alias,'small','Vos');
+      add(row,'span',r.puntos+' pts');
+    }
+    visible.forEach(r=>place(list,r));
+    if (mine && !visible.includes(mine)) {
+      const own=add(box,'ol','');
+      own.className='mi-puesto';
+      own.setAttribute('aria-label','Tu puesto en la campaña de '+name);
+      place(own,mine);
+    }
+    if (top.length>5) {
+      const toggle=add(box,'button',expanded?'Ver menos':'Ver más puestos');
+      toggle.className='ranking-mas';
+      toggle.setAttribute('aria-expanded',String(expanded));
+      toggle.onclick=()=>{
+        expanded=!expanded;
+        render();
+        box.querySelector('.ranking-mas')?.focus({preventScroll:true});
+      };
     }
   }
   async function init(storage, data, onError) {
@@ -144,7 +157,6 @@ window.PreviaRanking = (() => {
     const prefix=key+owner+'.';
     state=open({getItem:k=>store.getItem(prefix+k),setItem:(k,v)=>store.setItem(prefix+k,v)});
     if (!isOwner()) return state;
-    rpc("trofeo_participacion").then(v=>{participation=v;render();}).catch(()=>{});
     try {
       pending=JSON.parse(store.getItem(prefix+'pendientes')||'[]');
       if (!Array.isArray(pending)) throw Error();

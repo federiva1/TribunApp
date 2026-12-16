@@ -69,44 +69,26 @@ returns table(partido text, etapa text, puntos smallint)
 language sql stable security definer set search_path='' as $$
   select m.partido,m.etapa,m.puntos from public.trofeo_marcas m where m.usuario=auth.uid()
 $$;
--- Cada campaña requiere su propia autorización. La baja elimina también estas preferencias.
-create table if not exists public.trofeo_visibilidad (
-  usuario uuid not null references public.perfiles(id) on delete cascade,
-  equipo text not null check(equipo in ('riverplate','belgrano')),
-  desde timestamptz not null default now(),
-  primary key(usuario,equipo)
-);
-alter table public.trofeo_visibilidad enable row level security;
-revoke all on public.trofeo_visibilidad from public, anon, authenticated;
-
-create or replace function public.trofeo_participacion(equipo text default null, mostrar boolean default null)
-returns text[] language plpgsql security definer set search_path='' as $$
-declare u uuid := auth.uid();
-begin
-  if u is null then raise exception 'Falta sesión'; end if;
-  if mostrar is true then
-    insert into public.trofeo_visibilidad(usuario,equipo) values(u,$1) on conflict do nothing;
-  elsif mostrar is false then
-    delete from public.trofeo_visibilidad v where v.usuario=u and v.equipo=$1;
-  end if;
-  return array(select v.equipo from public.trofeo_visibilidad v where v.usuario=u);
-end $$;
-
+-- Al guardar la primera formación ya hay una marca en esa campaña.
+-- El Top 100 es público. Fuera de él, cada cuenta recibe solo su propia fila.
 create or replace function public.trofeo_ranking(equipo text)
-returns table(puesto bigint, alias text, puntos bigint)
+returns table(puesto bigint, alias text, puntos bigint, propio boolean)
 language sql stable security definer set search_path='' as $$
   with totales as (
-    select p.username::text as nombre,sum(m.puntos) as total
+    select p.id,p.username::text as nombre,sum(m.puntos) as total
     from public.trofeo_marcas m join public.trofeo_fichas f using(partido)
     join public.perfiles p on p.id=m.usuario
-    join public.trofeo_visibilidad v on v.usuario=m.usuario and v.equipo=f.equipo
     where f.equipo=$1 and p.username ~ '^[A-Za-z0-9_.]{3,20}$'
     group by p.id,p.username
+  ), posiciones as (
+    select rank() over(order by total desc) as lugar, nombre, total,
+      coalesce(id=auth.uid(),false) as mio,
+      row_number() over(order by total desc,lower(nombre),id) as fila
+    from totales
   )
-  select rank() over(order by total desc),nombre,total from totales
-    order by total desc,lower(nombre) limit 100
+  select lugar,nombre,total,mio from posiciones where fila<=100 or mio order by fila
 $$;
-revoke all on function public.trofeo_guardar(text,text,text[],int), public.trofeo_mios(), public.trofeo_participacion(text,boolean), public.trofeo_ranking(text) from public, anon, authenticated;
-grant execute on function public.trofeo_guardar(text,text,text[],int), public.trofeo_mios(), public.trofeo_participacion(text,boolean) to authenticated;
+revoke all on function public.trofeo_guardar(text,text,text[],int), public.trofeo_mios(), public.trofeo_ranking(text) from public, anon, authenticated;
+grant execute on function public.trofeo_guardar(text,text,text[],int), public.trofeo_mios() to authenticated;
 grant execute on function public.trofeo_ranking(text) to anon, authenticated;
 commit;
