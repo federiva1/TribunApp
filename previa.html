@@ -24,12 +24,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="TribunApp">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <title>Previa de la final — TribunApp</title>
-  <meta name="description" content="Reviví la final jugando con nosotros. ¿Te acordás del 11 de River o de Central en cinco River–Central para el recuerdo?">
+  <title>Previa del Trofeo de Campeones — TribunApp</title>
+  <meta name="description" content="Reviví el Trofeo de Campeones jugando con nosotros. ¿Te acordás del 11 de River o de Belgrano en cinco River–Belgrano para el recuerdo?">
   <link rel="canonical" href="https://www.tribunapp.com.ar/previa">
   <meta property="og:url" content="https://www.tribunapp.com.ar/previa">
-  <meta property="og:title" content="Previa de la final — TribunApp">
-  <meta property="og:description" content="Reviví la final jugando con nosotros. ¿Te acordás del 11 de tu equipo?">
+  <meta property="og:title" content="Previa del Trofeo de Campeones — TribunApp">
+  <meta property="og:description" content="Reviví el Trofeo de Campeones jugando con nosotros. ¿Te acordás del 11 de tu equipo?">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
@@ -38,9 +38,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/campanas.css">
+  <link rel="stylesheet" href="css/previa-trofeo.css">
   <script>
     // El juego de los once acotado a la previa (ver PREVIA en js/campanas-ui.js).
-    window.FUTBOLERO_PREVIA = { file: "data/campanas/previa-final-2026.json" };
+    window.FUTBOLERO_PREVIA = { file: "data/campanas/previa-trofeo-2026.json" };
   </script>
   <script src="js/config.js"></script>
 <script src="js/cuenta.js"></script>
@@ -48,12 +49,13 @@
   <script src="js/kit-figura.js" defer></script>
   <script src="js/campanas-core.js" defer></script>
   <script src="js/campanas-progress.js" defer></script>
+  <script src="js/previa-ranking.js" defer></script>
   <script src="js/campanas-ui.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#campanas">Ir al juego</a>
   <header id="site-header">
-    <a class="logo-wrap" href="index.html"><img src="logo-header.png" alt="TribunApp"></a>
+    <a class="logo-wrap" href="index.html" aria-label="Inicio de TribunApp"><img src="logo-header.png" alt="TribunApp"></a>
     <nav class="header-actions" aria-label="Principal">
     <a class="header-pill" href="fixture.html" data-help="Fixture: todos los partidos por fecha, con resultados y la ficha de cada partido.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -73,7 +75,8 @@
     </a>
   </nav>
   </header>
-  <main id="campanas" tabindex="-1"><div class="loading"><span class="eyebrow">PREVIA DE LA FINAL</span><h1>Preparando la cancha…</h1></div></main>
+  <main id="campanas" tabindex="-1"><div class="loading"><span class="eyebrow">PREVIA DEL TROFEO DE CAMPEONES</span><h1>Preparando la cancha…</h1></div></main>
+  <p id="previa-sync" role="status"></p>
   <p id="storage-notice" class="storage-notice" role="status" hidden></p>
   <noscript><p class="loading">Activá JavaScript para jugar.</p></noscript>
   <footer class="page-footer">TRIBUNAPP <span>·</span> El fútbol también se juega de memoria.</footer>

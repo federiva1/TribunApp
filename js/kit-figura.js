@@ -8,6 +8,8 @@
 //   dibujo:   { tipo, ... },       opcional (ver abajo)
 //   laterales:"#hex",              paneles a los costados del torso, debajo de la axila
 //   costados: ["#hex", ...],       líneas finas a los costados del torso, de la axila al ruedo (Adidas)
+//   costura:  "#hex",              vivo sobre la costura de la manga (con corte raglan, del cuello a la axila: Belgrano 2013)
+//   ruedo:    "#hex",              borde de abajo de la camiseta (Belgrano 2013)
 //   mangas:   "#hex",              default = camiseta
 //   mangasLisas: true,             mangas lisas (del color de `mangas`) aunque sean del color de la camiseta: el dibujo
 //                                  queda solo en el torso (Central 2007, bastones adelante y mangas azules)
@@ -20,8 +22,9 @@
 //   puños:    "#hex" | { color, ribetes:["#hex", ...], paso?, grosor? }  ribetes paralelos al borde de la
 //            manga (paso y grosor en fracción del largo de la manga; default 0.05 y 0.025)
 //   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"solapa"|"boton"|"mao", color, ribetes:["#hex", ...], ancho?,
-//            triangulo?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` = triangulito
-//            en el fondo de la V (Central 2022 amarillo, 2023 blanco)
+//            triangulo?: "#hex", frente?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` =
+//            triangulito en el fondo de la V (Central 2022 amarillo, 2023 blanco); `frente` = con "redondo", el cuello más
+//            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
@@ -49,6 +52,7 @@
   // Bordes de la manga izquierda (vista de frente): arriba S→C, abajo A→D.
   var S = [12.5, 8], C = [1.5, 18.5], A = [14, 20.5], D = [8, 25.5];
   var SLEEVE = { normal: 'M12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Z', raglan: 'M25,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Q18,12 26.5,6.2 Z' };
+  var COSTURA = { normal: 'M12.5,8 L14,20.5', raglan: 'M14,20.5 Q18,12 26.5,6.2' };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function color(v, fallback) { return /^#[0-9a-fA-F]{3,8}$/.test(v || '') ? v : fallback; }
@@ -202,8 +206,11 @@
     var rib = (cu && cu.ribetes) || [];
     var interior = '<path d="M25,5 Q32,11.5 39,5 Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
     var enV = tipo === 'v' || tipo === 'solapa';
-    var linea = enV ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : 'M25,5 Q32,11.5 39,5';
-    if (enV || tipo === 'cruzado') interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    // `frente`: pieza de otro color adentro de un cuello redondo más hondo (Belgrano 2013: blanca debajo del cuello negro).
+    var hondo = tipo === 'redondo' && cu && cu.frente;
+    var linea = enV ? 'M25,5 L32,12.8 L39,5' : tipo === 'cruzado' ? 'M25,5 Q27.5,10 32,11.8 Q36.5,10 39,5' : hondo ? 'M25,5 C25.6,13.2 38.4,13.2 39,5' : 'M25,5 Q32,11.5 39,5';
+    if (enV || tipo === 'cruzado' || hondo) interior = '<path d="' + linea + ' Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
+    if (hondo) interior += '<path d="' + linea + ' C38.2,9 25.8,9 25,5 Z" fill="' + color(cu.frente, '#ffffff') + '"/>';
     // Triangulito en el fondo de la V: los costados quedan debajo del trazo del cuello.
     if (cu && cu.triangulo) interior += '<polygon points="29.4,8.4 34.6,8.4 32,12.2" fill="' + color(cu.triangulo, c) + '"/>';
     var out = interior + '<path d="' + linea + '" fill="none" stroke="' + c + '" stroke-width="' + ((cu && cu.ancho) || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -279,6 +286,9 @@
         return '<rect x="' + cx.toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/><rect x="' + (W - cx - 0.75).toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/>';
       }).join('') +
       mangas(kit, base, id) +
+      (kit.costura ? '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' +
+        '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' : '') +
+      (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
       '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) +
