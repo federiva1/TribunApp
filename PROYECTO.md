@@ -104,7 +104,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos; aparece después de la final), después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas. El banner de la **previa** y la tarjeta de **la final** con "Armá tu formación" se sacaron el 12/12 (pedido de Fede); quedan en el historial de `index.html` |
+| `index.html` | `/` | Inicio con la tira **EN JUEGO**, puntajes abiertos de playoffs, **Jugar la previa** (Trofeo de Campeones), posiciones por zona y cruces de copas. |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** y, en la liga, **Armá tu plantel**. Si el club ya no juega (sin próximo partido ni puntajes abiertos) no se muestra Puntajes y el plantel va segundo; si sigue compitiendo, el plantel va al final + ver fechas |
 | `plantel.html?c={slug}` | — | **Armá tu plantel** de la temporada 2027: descartar, sumar refuerzos de cualquier club, crear jugadores, cambiar números, elegir tu 11 y bajar las imágenes. Sin `?c=`, elegir club |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
@@ -190,13 +190,13 @@ Por cada partido, según el momento:
 ### Previa (`/previa`)
 **Hoy: previa del Trofeo de Campeones River vs Belgrano** (campeón del Clausura contra campeón del Apertura,
 sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
-- Cinco River–Belgrano que eligió Fede (14/12), dos de Belgrano muy históricos y tres de River: la **ida de la
+- Cinco River–Belgrano. El 16/12 Fede eligió abrir ambas campañas con la **ida de la
   Promoción 2011** (Belgrano 2-0 en el Gigante de Alberdi; cargada a mano desde Wikipedia y FotMob porque ESPN
-  no la tiene, con los puestos de River aproximados), el **1-2 del Torneo Final 2013** en el Kempes (Vangioni
+  no la tiene, con los puestos de River aproximados). Siguen el **1-2 del Torneo Final 2013** en el Kempes (Vangioni
   y el Chino Luna), el **3-1 del 18/3/2018** en el Monumental (gol del Pity a los 2 minutos y doblete de
   Scocco), el **2-1 de los cuartos de la Copa de la Liga 2023** en el Kempes (Colidio al final) y la **final
-  del Apertura 2026** (2-3, doblete de Nico Fernández y primer título de Belgrano en Primera). No hay empates
-  entre los dos desde 1990. Las frases de cada partido son un borrador para que Fede las ajuste.
+  del Apertura 2026** (2-3, doblete de Nico Fernández y primer título de Belgrano en Primera). La reseña de la ida
+  se centra en los dos goles de esa noche, sin contar el desenlace de la serie.
 - Formato, pantallas y GA: los mismos de la previa de la final (abajo), con la campaña de River o la de
   Belgrano. Links por club para redes: `/previa?equipo=river` y `/previa?equipo=belgrano`.
 - Camisetas (14/12, con cuadros de los resúmenes de YouTube como en la de la final; las de Wikipedia no se
@@ -212,7 +212,9 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   2018 (el amarillo de esa temporada).
 - Datos: `data/campanas/previa-trofeo-2026.json`, generado por `scripts/previa-trofeo.py` (ESPN para los
   cuatro con ficha; la Promoción 2011, a mano en el script). El Trofeo no está en `liga.json`: la hora sale
-  del `kickoff` del archivo. Sin banner en el inicio (se sacó el 12/12; se puede recuperar del historial).
+  del `kickoff` del archivo. El 16/12 vuelve el cartel «Jugar la previa» antes de Torneo Local y Copas.
+  Para volver al inicio se toca el logo de TribunApp en el encabezado. Los escudos usan el fondo oscuro original.
+  Solo los encabezados del ranking llevan los fondos de River y Belgrano.
 
 **Previa de la final River vs Rosario Central (8–12/12, histórico)**
 - Cinco River–Central que eligió Fede, con la ropa de cada partido: el **3-3 de 2007** (Apertura, Monumental;
@@ -308,7 +310,7 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   | `previa_hincha` | se abre la campaña de un equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`lista`/`cierre`/`link`) |
   | `previa_jugar_todo` | toque en "Jugar todo" (o "Seguir jugando") de una campaña | `club` |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
-  | `previa_banner_click` | toque en el banner de la previa del inicio (ya no se envía: banner sacado el 2026-12-12) | `desde` |
+  | `previa_banner_click` | toque en el banner de la previa del inicio (reactivado para el Trofeo el 16/12) | `desde` |
   | `final_inicio_click` | toque en "Armá tu formación" (o "Seguilo en vivo") de la tarjeta de la final del inicio (desde el 2026-12-09; la tarjeta estuvo apagada del 9 al 10/12; ya no se envía: sacada el 2026-12-12) | `partido`, `estado` (`pre`/`vivo`) |
   | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
   | `semis_inicio_click` | toque en una semi de arriba del inicio (sacadas del inicio el 2026-12-06; ya no se envía) | `semi`, `estado` |
@@ -853,3 +855,35 @@ Claude volvió a revisar la web completa sobre `master` `9591966` (el arreglo de
 - **CSP en producción**: la web ya no permite cdnjs ni html2canvas.hertzen.com, y `cuenta.html` y `auth-retorno.html` solo cargan scripts propios. jsDelivr queda para el Excel.
 - **Recorrido**: 27 páginas en compu y celular (54 cargas), sin errores, pedidos fallidos, bloqueos de la CSP ni desborde, y sin ningún intento de escribir en la base. La única que falla sigue siendo `equipo.html?c={selección}` (Mundial, sin datos desde `e4ab432`, no la enlaza nadie).
 - **Pendiente**: borrar el respaldo desde el 21/12 (confirmando con Fede antes de ejecutarlo), la 003 (sumar antes la carga del calendario a `/actualizar-fecha`) y el tope de votos de invitado, que se puede repetir borrando los datos del navegador.
+
+
+## 16/12/2026 · Previa del Trofeo de Campeones y rankings
+
+La publicación autorizada por Fede integra #449 en #444. Desde el cartel «Jugar la previa» del inicio,
+la portada con los dos escudos lleva a una lista de cinco partidos por club, sin carrusel.
+Marcador horizontal, local a la izquierda. La reseña aparece al terminar los bonus.
+Se conservan los enlaces directos por club y partido.
+
+- Se guarda cada etapa terminada. Invitados en el navegador, cuentas completas en Supabase con copia
+  local por identidad y reintento al recargar. Sin importación del invitado. No se guarda un once a medio armar.
+- Dos tablas independientes (16/12). Las cuentas participan al guardar una formación en esa campaña.
+  Top 100 público por puntos, empates con igual puesto. Se ven cinco filas y la propia si queda afuera.
+  El puesto se calcula sobre todos. Solo la cuenta recibe su fila adicional cuando queda fuera del Top 100.
+  El ranking se ve directamente bajo el juego, con pestañas de colores sin escudos y el máximo de 91 puntos.
+  Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
+  Al pie de ambas tablas, solo los invitados ven el enlace a cuenta.html para participar.
+  Los puntos de invitado quedan en el navegador y no se transfieren al ingresar.
+  Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
+- El 16/12/2026 se aplicó `db/004_previa_trofeo.sql` en Supabase de producción con autorización de Fede,
+  desde el editor SQL, tras ensayar con reversión. Requiere 002 y es independiente de 003. No volver a aplicarla.
+  Se verificaron los dos rankings por la API pública, las diez fichas, el acceso restringido a las tablas y
+  el máximo de 91 puntos por campaña. El guardado con dos usuarios ficticios se probó solo en Supabase local.
+  Las respuestas se validan contra las fichas y no se almacenan en la base.
+  No se aceptan totales enviados por el cliente. Topes 11 + 4 + hasta 4 por partido, 91 por equipo.
+  Es un juego de memoria recreativo con datos descargables, sin garantías contra respuestas automatizadas.
+  Si cambian las fichas de juego, revisar también las diez referencias SQL antes de desplegar.
+- `js/previa-ranking.js` utiliza TA_CUENTA y funciones con permisos acotados. Eliminar el perfil
+  elimina las marcas por cascada. Las tablas no permiten acceso directo desde la web.
+  Probar con `node scripts/test-ranking.cjs` (PGlite y Playwright externos al repo mediante NODE_PATH),
+  `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs` con servidor local.
+  El login y las escrituras siguen deshabilitados en previews de Vercel. Probar sesiones reales en entorno aislado.

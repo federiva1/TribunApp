@@ -38,7 +38,7 @@ CLUBES = [("riverplate", "river", "River"), ("belgrano", "belgrano", "Belgrano")
 # En orden cronológico. `historia` cuenta el resultado: la tarjeta la muestra recién cuando el partido ya se jugó.
 PARTIDOS = [
     {"manual": "promocion-2011-ida", "zone": "Promoción 2011 · Ida", "stadium": "Gigante de Alberdi",
-     "historia": "Belgrano ganó la ida de la Promoción que terminó con River en la B"},
+     "historia": "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra."},
     {"espn": "361040", "liga": "arg.1", "zone": "Torneo Final 2013 · Fecha 1", "stadium": "Mario Alberto Kempes",
      "historia": "Vangioni y el Chino Luna en el arranque del Torneo Final"},
     {"espn": "493216", "liga": "arg.1", "zone": "Superliga 2017-18 · Fecha 20", "stadium": "Monumental",

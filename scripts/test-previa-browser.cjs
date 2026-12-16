@@ -6,7 +6,7 @@
 // "Saltar partido" y "No me acuerdo" en el resultado, y los eventos de Google Analytics.
 // Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-previa-browser.cjs
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PW || 'playwright');
 const previa = require('../data/campanas/previa-trofeo-2026.json');
 const BASE = process.env.BASE || 'http://127.0.0.1:3031';
 const ANTES = '2026-12-17T15:00:00Z';
@@ -41,63 +41,58 @@ async function escribir(page, nombre) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    // El cartel abre la portada sin elegir equipo y la vuelta a la home conserva lo jugado.
+    for (const width of [320, 1366]) {
+      const home=await browser.newPage({viewport:{width,height:844}});
+      const errors=[];
+      home.on('pageerror',e=>errors.push(e.message));
+      home.setDefaultTimeout(6000);
+      await home.route(/googletagmanager|fonts\.g|\/api\//,r=>r.abort());
+      await home.clock.setFixedTime(new Date(ANTES));
+      await home.goto(BASE+'/index.html');
+      const banner=home.locator('#previa-banner');
+      await banner.waitFor();
+      assert.ok(await banner.evaluate(a=>a.scrollWidth<=a.clientWidth && a.getBoundingClientRect().right<=innerWidth));
+      assert.equal(await banner.locator('img').count(),2);
+      await banner.click();
+      await home.waitForSelector('.cup .team');
+      assert.equal(await home.locator('.previa-inicio-web').count(),0);
+      for(const selector of ['.cup .team','.ranking-tabs button']){
+        const fills=await home.locator(selector).evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage));
+        assert.equal(fills.length,2);
+        if(selector==='.cup .team') assert.deepEqual(fills,['none','none']);
+        else assert.notEqual(fills[0],fills[1]);
+      }
+      await home.click('[data-previa-hincha="riverplate"]');
+      await home.click('.rowgame');
+      await jugarOnce(home,deClub('riverplate')[0]);
+      await home.click('.previa-back');
+      assert.equal(await home.locator('#campanas a[href="index.html"]').count(),0);
+      await home.click('#site-header .logo-wrap');
+      await banner.waitFor();
+      assert.equal(new URL(home.url()).pathname,'/index.html');
+      await banner.click();
+      await home.waitForSelector('.cup');
+      assert.match(await home.textContent('.cup .riverplate span'),/1 de 5 · 11 pts/);
+      assert.equal(await home.locator('#campanas a[href="index.html"]').count(),0);
+      await home.click('#site-header .logo-wrap');
+      await banner.waitFor();
+      assert.deepEqual(errors,[]);
+      await home.close();
+    }
     // 1) En el celular, antes del partido: elegir la campaña de River y jugar los cinco con "Jugar todo".
     const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES);
-    assert.match(await page.textContent('.previa-hero .eyebrow'), /PREVIA DEL TROFEO DE CAMPEONES/);
-    assert.match(await page.title(), /Previa del Trofeo de Campeones/);
-    // Arriba: el título, cómo se juega, las etiquetas y los dos escudos, sin la leyenda de "¿Te acordás del once?"
-    // (pedidos de Fede del 8/12).
-    const LEYENDA = /^Descubrí los apellidos del once: 1 punto por jugador; después, el resultado y los goleadores suman extra\.$/;
-    assert.deepEqual(await page.$$eval('.previa-hero-text p', p => p.map(x => x.className)), ['previa-hero-legend']);
-    assert.match(await page.textContent('.previa-hero-legend'), LEYENDA);
-    assert.deepEqual(await page.$$eval('.hero-tags .tag', t => t.map(x => x.textContent)), ['5 PARTIDOS', 'EL 11 · RESULTADO · GOLEADORES']);
-    assert.equal(await page.locator('.previa-vs img').count(), 2);
-    assert.match(await page.textContent('.previa-hero-when'), /Trofeo de Campeones · Sábado 19\/12 · 19:00/);
-    assert.doesNotMatch(await page.innerText('body'), /futbolero|hasta 4|Armá tu|te acordás del (11|once)/i);
-    // Debajo, una campaña por equipo; ningún partido hasta elegir.
-    assert.equal(await page.textContent('.previa-pick h2'), '¿Con qué equipo jugás?');
-    assert.deepEqual(await page.$$eval('.previa-pick-club', b => b.map(x => x.querySelector('small').textContent + ' ' + x.querySelector('span').textContent)), ['Campaña de River', 'Campaña de Belgrano']);
-    assert.equal(await page.locator('.previa-match, .previa-campana, .campaign-start').count(), 0);
-    // El título llega de borde a borde: cada renglón mide lo mismo que la tarjeta.
-    const anchos = await page.$eval('.previa-title', t => [t.clientWidth, ...[...t.querySelectorAll('.fit-line')].map(l => l.getBoundingClientRect().width)]);
-    for (const w of anchos.slice(1)) assert.ok(Math.abs(w - anchos[0]) <= 2, `renglón de ${w}px en ${anchos[0]}px`);
+    assert.match(await page.textContent('.cup h1'), /Te acordás del 11/);
+    assert.match(await page.textContent('.date'), /19\/12 · 19:00/);
+    assert.equal(await page.locator('.cup .team img').count(), 2);
+    assert.match(await page.textContent('#previa-sync'), /Invitado/);
     // Tocar el escudo de River despliega sus cinco partidos.
     await page.click('.previa-pick [data-previa-hincha="riverplate"]');
     await page.waitForSelector('.previa-campana');
-    assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club: 'riverplate', desde: 'inicio' }]);
-    assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'riverplate');
-    assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de River');
-    // Con la campaña abierta, la explicación pasa de arriba a la cabecera de la campaña.
-    assert.equal(await page.locator('.previa-hero-legend').count(), 0);
-    assert.match(await page.textContent('.previa-campana-head p'), LEYENDA);
-    assert.equal(await page.locator('.previa-campana .previa-match').count(), 5);
-    assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Jugar todo →');
-    assert.match(await page.textContent('.previa-todo-sub'), /Los 5 partidos seguidos, de 2011 a 2026/);
-    assert.equal(await page.locator('.previa-campana [data-previa-play]').count(), 5, 'un Jugar por partido');
-    // "Jugar todo" es la opción principal; los partidos de a uno van debajo, en un carrusel (un partido a la vista,
-    // se pasa con las flechas o tocando el año).
-    assert.equal(await page.locator('.previa-campana .primary').count(), 1);
-    assert.match(await page.textContent('.previa-uno'), /O jugá de a uno/i);
-    const anioActual = () => page.$eval('.previa-dot[aria-current="true"] .y-l', d => d.textContent);
-    const esperarAnio = anio => page.waitForFunction(a => document.querySelector('.previa-dot[aria-current="true"] .y-l')?.textContent === a, anio);
-    assert.deepEqual(await page.$$eval('.previa-dot .y-l', d => d.map(x => x.textContent)), ['2011', '2013', '2018', '2023', '2026']);
-    assert.equal(await anioActual(), '2011');
-    assert.ok(await page.isDisabled('[data-slide-step="-1"]'));
-    await page.click('[data-slide-step="1"]');
-    await esperarAnio('2013');
-    await page.click('[data-slide-to="4"]');
-    await esperarAnio('2026');
-    // El año cambia apenas pasa la mitad del recorrido; el partido queda a la vista cuando termina de deslizar.
-    await page.waitForFunction(() => { const t = document.querySelector('.previa-track'), r = t.getBoundingClientRect(); return Math.abs(t.children[4].getBoundingClientRect().left - r.left) < 2; });
-    assert.ok(await page.isDisabled('[data-slide-step="1"]'));
-    await page.click('[data-slide-to="0"]');
-    await esperarAnio('2011');
-    assert.equal(await page.locator('.previa-campana [data-action="previa-inicio"]').count(), 2);
-    assert.match(await page.textContent('.previa-campana-foot'), /Jugar la campaña de Belgrano/);
-    // La primera tarjeta: la ida de la Promoción 2011, con la fecha real y sin la frase (contaría el resultado).
-    assert.equal(await page.textContent('.previa-match .eyebrow'), 'Partido 1 de 5');
-    assert.equal(await page.textContent('.previa-match .fecha-partido-dato'), '22 de junio de 2011');
-    assert.equal(await page.textContent('.previa-match .fecha-partido-dia'), 'Miércoles');
+    assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club:'riverplate', desde:'inicio' }]);
+    assert.match(await page.textContent('.clubtop h1'), /River/);
+    assert.deepEqual(await page.locator('.rowgame strong').allTextContents(), ['2011','2013','2018','2023','2026']);
+    assert.match(await page.textContent('.rowgame'), /Promoción/);
     assert.equal(await page.locator('.previa-historia').count(), 0);
     assert.doesNotMatch(await page.innerText('body'), /Scocco|Chino Luna|Nico Fernández|primer título/);
 
@@ -157,32 +152,26 @@ async function escribir(page, nombre) {
     // "Jugar la campaña de Belgrano": se despliegan los mismos cinco, de cero, con el otro once.
     await page.click('.previa-end [data-previa-hincha="belgrano"]');
     await page.waitForSelector('.previa-campana');
-    assert.deepEqual((await eventos(page, 'previa_hincha')).at(-1), { club: 'belgrano', desde: 'cierre' });
-    assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de Belgrano');
-    assert.equal(await page.locator('.previa-campana .previa-match.done').count(), 0);
-    assert.match(await page.textContent('.previa-match .previa-xi'), /El 11 de Belgrano/);
-    // "Volver al inicio": los dos escudos, sin ninguna campaña desplegada, cada uno con lo que lleva jugado.
-    await page.click('.previa-campana-top [data-action="previa-inicio"]');
-    assert.equal(await page.locator('.previa-campana, .previa-pick-club.active').count(), 0);
-    assert.equal(await page.locator('.previa-hero-legend').count(), 1);
-    assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), new RegExp(`Completa · ${total} pts`));
-    assert.equal(await page.textContent('[data-previa-hincha="belgrano"] em'), '5 partidos');
-    // Con River, los cinco jugados y la frase de cada partido; tocar de nuevo el escudo la cierra.
+    assert.match(await page.textContent('.clubtop h1'), /Belgrano/);
+    assert.equal(await page.locator('.partidos article.done').count(), 0);
+    await page.click('.run [data-action=previa-inicio]');
+    assert.equal(await page.locator('.previa-campana').count(), 0);
+    assert.match(await page.textContent('[data-previa-hincha="riverplate"] span'), new RegExp(`Completa · ${total} pts`));
+    assert.match(await page.textContent('[data-previa-hincha="belgrano"] span'), /Apertura/);
     await page.click('.previa-pick [data-previa-hincha="riverplate"]');
-    assert.equal(await page.locator('.previa-match.done').count(), 5);
-    assert.equal(await page.locator('.previa-dot.done').count(), 5);
-    assert.equal((await page.textContent('.previa-campana-actions .primary')).trim(), 'Ver tu campaña →');
+    assert.equal(await page.locator('.partidos article.done').count(), 5);
+    assert.equal((await page.textContent('.clubtop .primary')).trim(), 'Ver mi campaña →');
     const historias = await page.$$eval('.previa-historia', h => h.map(x => x.textContent));
     assert.equal(historias.length, 5);
-    assert.match(historias[0], /Belgrano ganó la ida de la Promoción/);
+    assert.equal(historias[0], "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra.");
     assert.match(historias[4], /Doblete de Nico Fernández/);
-    await page.click('.previa-pick [data-previa-hincha="riverplate"]');
+    await page.click('.run [data-action=previa-inicio]');
     assert.equal(await page.locator('.previa-campana').count(), 0);
     // Al volver a entrar arranca en los dos escudos (lo jugado queda).
     await page.reload();
     await page.waitForSelector('.previa-pick');
     assert.equal(await page.locator('.previa-campana').count(), 0);
-    assert.match(await page.textContent('[data-previa-hincha="riverplate"] em'), /Completa/);
+    assert.match(await page.textContent('[data-previa-hincha="riverplate"] span'), /Completa/);
     await page.click('.previa-pick [data-previa-hincha="riverplate"]');
 
     // Jugar de nuevo un partido desde su tarjeta: arranca de cero (el 11 vacío y el resultado tapado).
@@ -193,13 +182,13 @@ async function escribir(page, nombre) {
     assert.match(await page.textContent('.score-value'), /\? — \?/);
     await page.click('.section-bar [data-action="home"]');
     // De vuelta en la campaña abierta, con "Seguir jugando".
-    assert.equal(await page.locator('.previa-match.done').count(), 4);
+    assert.equal(await page.locator('.partidos article.done').count(), 4);
     assert.equal(await page.locator('.previa-historia').count(), 4, 'sin la frase del que se vuelve a jugar');
     assert.equal((await page.textContent('[data-previa-todo]')).trim(), 'Seguir jugando →');
     await page.click('[data-previa-todo]');
     await jugarOnce(page, m1);
     await page.click('.section-bar [data-action="home"]');
-    assert.equal(await page.locator('.previa-match.done').count(), 5);
+    assert.equal(await page.locator('.partidos article.done').count(), 5);
     // La campaña entera de nuevo: pide confirmación y arranca por el primer partido.
     await page.click('[data-action="previa-end"]');
     await page.click('[data-action="previa-reset"]');
@@ -208,7 +197,7 @@ async function escribir(page, nombre) {
     await page.waitForSelector('.play-bar');
     assert.match(await page.textContent('.pitch-head h2'), /River Plate/);
     await page.click('.section-bar [data-action="home"]');
-    assert.equal(await page.locator('.previa-match.done').count(), 0);
+    assert.equal(await page.locator('.partidos article.done').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
 
@@ -217,7 +206,7 @@ async function escribir(page, nombre) {
     {
       const { page, errors } = await abrir(browser, { width: 390, height: 844 }, ANTES, '?equipo=belgrano', '.previa-campana');
       assert.deepEqual(await eventos(page, 'previa_hincha'), [{ club: 'belgrano', desde: 'link' }]);
-      assert.equal(await page.textContent('.previa-campana h2'), 'Los 5 partidos con el 11 de Belgrano');
+      assert.match(await page.textContent('.clubtop h1'), /Belgrano/);
       const [a, b] = deClub('belgrano');
       await page.click(`[data-previa-play="${a.id}"]`);
       await page.waitForSelector('.pitch');
@@ -236,6 +225,8 @@ async function escribir(page, nombre) {
       await page.waitForSelector('.previa-reto [data-bonus="scorers"]');
       assert.equal(await page.textContent('.completion h2'), 'Así terminó');
       assert.match(await page.textContent('.completion .previa-sumaste'), new RegExp(`${b.home} ${b.score} ${b.away}`));
+      await page.click('.previa-back');
+      assert.doesNotMatch(await page.innerText('.partidos'), /Vangioni|Chino Luna/);
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -266,10 +257,8 @@ async function escribir(page, nombre) {
       assert.ok(barra.x >= cancha.x + cancha.w, 'Ocultar vuelve al panel');
       await page.click('.previa-back');
       await page.waitForSelector('.previa-campana');
-      assert.equal(await page.getAttribute('.previa-pick-club.active', 'data-previa-hincha'), 'belgrano');
-      // De vuelta en la campaña, el carrusel con ese partido (los cuartos de 2023) a la vista.
-      assert.equal(await page.$eval('.previa-dot[aria-current="true"] .y-l', d => d.textContent), '2023');
-      assert.equal(await page.$eval('.previa-track', t => { const r = t.getBoundingClientRect(); return [...t.children].findIndex(c => Math.abs(c.getBoundingClientRect().left - r.left) < 2); }), 3);
+      assert.match(await page.textContent('.clubtop h1'), /Belgrano/);
+      assert.equal(await page.locator('.rowgame').count(), 5);
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -280,6 +269,9 @@ async function escribir(page, nombre) {
     for (const width of [320, 390, 1366]) {
       for (const id of ['promocion-2011-ida-belgrano', 'espn-690425-river', 'espn-401873392-river']) {
         const { page, errors } = await abrir(browser, { width, height: 800 }, ANTES, `?partido=${id}`, '.pitch');
+        const left=await page.locator('.score-team img').first().boundingBox();
+        const right=await page.locator('.score-team img').last().boundingBox();
+        assert.ok(left.x < right.x && Math.abs(left.y-right.y)<1);
         await page.click('[data-action="toggle-rival"]');
         await page.click('[data-action="give-up"]');
         await page.click('[data-action="give-up"]');
@@ -294,7 +286,7 @@ async function escribir(page, nombre) {
     // 5) Pantalla angosta: nada se sale de la página (los dos escudos y la lista).
     for (const width of [320, 360]) {
       for (const query of ['', '?equipo=river']) {
-        const angosta = await abrir(browser, { width, height: 740 }, ANTES, query);
+        const angosta = await abrir(browser, { width, height: 740 }, ANTES, query, query ? '.previa-campana' : '.cup');
         const ancho = await angosta.page.evaluate(() => document.documentElement.scrollWidth);
         assert.ok(ancho <= width, `${width}px ${query}: la página mide ${ancho}`);
         await angosta.page.close();
