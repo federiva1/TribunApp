@@ -190,12 +190,13 @@ Por cada partido, según el momento:
 ### Previa (`/previa`)
 **Hoy: previa del Trofeo de Campeones River vs Belgrano** (campeón del Clausura contra campeón del Apertura,
 sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
-- El primer partido de ambas campañas es la **vuelta de la Promoción del 26/6/2011** (cambio del 16/12).
-  River 1-1 Belgrano en el Monumental, con goles de Pavone y Farré. Se juega con el resultado en cancha,
-  anterior al fallo de AFA. Se mantienen las camisetas de 2011. Siguen el **1-2 del Torneo Final 2013** en el Kempes (Vangioni
+- Cinco River–Belgrano. El 16/12 Fede eligió abrir ambas campañas con la **ida de la
+  Promoción 2011** (Belgrano 2-0 en el Gigante de Alberdi; cargada a mano desde Wikipedia y FotMob porque ESPN
+  no la tiene, con los puestos de River aproximados). Siguen el **1-2 del Torneo Final 2013** en el Kempes (Vangioni
   y el Chino Luna), el **3-1 del 18/3/2018** en el Monumental (gol del Pity a los 2 minutos y doblete de
   Scocco), el **2-1 de los cuartos de la Copa de la Liga 2023** en el Kempes (Colidio al final) y la **final
-  del Apertura 2026** (2-3, doblete de Nico Fernández y primer título de Belgrano en Primera). Las frases de cada partido son un borrador para que Fede las ajuste.
+  del Apertura 2026** (2-3, doblete de Nico Fernández y primer título de Belgrano en Primera). La reseña de la ida
+  se centra en los dos goles de esa noche, sin contar el desenlace de la serie.
 - Formato, pantallas y GA: los mismos de la previa de la final (abajo), con la campaña de River o la de
   Belgrano. Links por club para redes: `/previa?equipo=river` y `/previa?equipo=belgrano`.
 - Camisetas (14/12, con cuadros de los resúmenes de YouTube como en la de la final; las de Wikipedia no se

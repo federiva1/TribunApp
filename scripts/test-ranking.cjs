@@ -28,7 +28,7 @@ async function run(){
  await assert.rejects(rows('select * from trofeo_mios()'));
  await role(0);
  await assert.rejects(rows('select * from trofeo_marcas'));
- await assert.rejects(save(id,'result',['1','1']));
+ await assert.rejects(save(id,'result',['2','0']));
  await assert.rejects(save(id,'formation',['inventado']));
  await assert.rejects(save('otro','formation',[]));
  await assert.rejects(save(id,'formation',[], -1));
@@ -101,7 +101,7 @@ async function run(){
  const score=async n=>assert.match(await page.innerText('.clubtop p'),new RegExp('· '+n+' pts'));
  async function play(n){
    await page.locator('.rowgame').first().click();
-   for(const p of first.homeXI.slice(0,n)){
+   for(const p of first.awayXI.slice(0,n)){
      if(!await page.isVisible('#guess-input'))await page.click('.bar-search-btn');
      await page.fill('#guess-input',p.name);await page.press('#guess-input','Enter');
    }
@@ -111,7 +111,7 @@ async function run(){
  await visit(null);await play(2);await visit(null);await score(2);
  await visit(0);await score(0);await play(3);
  await page.waitForFunction(()=>document.querySelector('#previa-sync').textContent.includes('guardado en tu cuenta'));
- await page.click('[data-bonus=result]');await page.fill('[name=home]','1');await page.fill('[name=away]','1');
+ await page.click('[data-bonus=result]');await page.fill('[name=home]','2');await page.fill('[name=away]','0');
  await page.click('#result-form .primary');await page.click('[data-bonus=scorers]');
  for(const x of core.actualScorers(first))await page.click('[data-goal="'+x+'"]');
  await page.click('[data-action=confirm-scorers]');

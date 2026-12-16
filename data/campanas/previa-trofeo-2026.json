@@ -5,7 +5,7 @@
  "year": 2026,
  "achievement": "Trofeo de Campeones 2026",
  "description": "¿Te acordás del once? Cinco River–Belgrano para recordar antes del Trofeo de Campeones. Elegí tu equipo y jugá con su 11.",
- "provenance": "Fichas públicas de ESPN y, para la Promoción 2011, Goal, AS y Transfermarkt, con las correcciones de scripts/previa-trofeo.py.",
+ "provenance": "Fichas públicas de ESPN y, para la Promoción 2011, es.wikipedia y FotMob, con las correcciones de scripts/previa-trofeo.py.",
  "previa": {
   "nombre": "Previa del Trofeo de Campeones",
   "clubes": [
@@ -33,180 +33,18 @@
  },
  "matches": [
   {
-   "id": "promocion-2011-vuelta-river",
-   "dateISO": "2011-06-26T18:00Z",
-   "date": "26 de jun de 2011",
-   "zone": "Promoción 2011 · Vuelta",
-   "stadium": "Monumental",
-   "source": "https://www.goal.com/es-ar/noticias/river-belgrano-promocion-descenso-2011-formaciones-resumen-partidos-videos-fotos-incidentes/mczwcby48ug414asbtswuulw7",
-   "sourceApi": "https://as.com/futbol/2011/06/26/mas_futbol/1309039243_850215.html",
-   "retrievedAt": "2026-12-16T20:52:53.000Z",
-   "home": "River Plate",
-   "homeSlug": "riverplate",
-   "homeGoals": 1,
+   "id": "promocion-2011-ida-river",
+   "dateISO": "2011-06-23T00:00Z",
+   "date": "22 de jun de 2011",
+   "zone": "Promoción 2011 · Ida",
+   "stadium": "Gigante de Alberdi",
+   "source": "https://es.wikipedia.org/wiki/Descenso_de_River_Plate_a_la_Primera_B_Nacional",
+   "sourceApi": "https://www.fotmob.com/match/1028656",
+   "retrievedAt": "2026-12-14T21:27:44.000Z",
+   "home": "Belgrano",
+   "homeSlug": "belgrano",
+   "homeGoals": 2,
    "homeXI": [
-    {
-     "playerId": "25735",
-     "n": 1,
-     "name": "Carrizo",
-     "fullName": "Juan Pablo Carrizo",
-     "accepted_answers": [
-      "Carrizo",
-      "Juan Pablo Carrizo"
-     ],
-     "pos": "G",
-     "slot": "G"
-    },
-    {
-     "playerId": "69288",
-     "n": 6,
-     "name": "Maidana",
-     "fullName": "Jonatan Maidana",
-     "accepted_answers": [
-      "Maidana",
-      "Jonatan Maidana"
-     ],
-     "pos": "CD-R",
-     "slot": "CD-R"
-    },
-    {
-     "playerId": "122011",
-     "n": 2,
-     "name": "Ferrero",
-     "fullName": "Alexis Ferrero",
-     "accepted_answers": [
-      "Ferrero",
-      "Alexis Ferrero"
-     ],
-     "pos": "CD",
-     "slot": "CD"
-    },
-    {
-     "playerId": "river11-diaz",
-     "n": 13,
-     "name": "Díaz",
-     "fullName": "Juan Manuel Díaz",
-     "accepted_answers": [
-      "Díaz",
-      "Juan Manuel Díaz"
-     ],
-     "pos": "CD-L",
-     "slot": "CD-L"
-    },
-    {
-     "playerId": "river11-affranchino",
-     "n": 15,
-     "name": "Affranchino",
-     "fullName": "Facundo Affranchino",
-     "accepted_answers": [
-      "Affranchino",
-      "Facundo Affranchino"
-     ],
-     "pos": "RM",
-     "slot": "RM"
-    },
-    {
-     "playerId": "river11-acevedo",
-     "n": 5,
-     "name": "Acevedo",
-     "fullName": "Walter Acevedo",
-     "accepted_answers": [
-      "Acevedo",
-      "Walter Acevedo"
-     ],
-     "pos": "CM-R",
-     "slot": "CM-R"
-    },
-    {
-     "playerId": "5222",
-     "n": 3,
-     "name": "Arano",
-     "fullName": "Carlos Arano",
-     "accepted_answers": [
-      "Arano",
-      "Carlos Arano"
-     ],
-     "pos": "CM-L",
-     "slot": "CM-L"
-    },
-    {
-     "playerId": "210278",
-     "n": 37,
-     "name": "Pereyra",
-     "fullName": "Roberto Pereyra",
-     "accepted_answers": [
-      "Pereyra",
-      "Roberto Pereyra"
-     ],
-     "pos": "LM",
-     "slot": "LM"
-    },
-    {
-     "playerId": "174850",
-     "n": 10,
-     "name": "Lamela",
-     "fullName": "Erik Lamela",
-     "accepted_answers": [
-      "Lamela",
-      "Erik Lamela"
-     ],
-     "pos": "AM",
-     "slot": "AM"
-    },
-    {
-     "playerId": "18164",
-     "n": 7,
-     "name": "Pavone",
-     "fullName": "Mariano Pavone",
-     "accepted_answers": [
-      "Pavone",
-      "Mariano Pavone"
-     ],
-     "pos": "CF-R",
-     "slot": "CF-R"
-    },
-    {
-     "playerId": "146807",
-     "n": 11,
-     "name": "Caruso",
-     "fullName": "Leandro Caruso",
-     "accepted_answers": [
-      "Caruso",
-      "Leandro Caruso"
-     ],
-     "pos": "CF-L",
-     "slot": "CF-L"
-    }
-   ],
-   "homeLineupEvidence": "Goal y AS, vuelta del 26/6. Esquema 3-4-1-2 de Transfermarkt, posiciones aproximadas.",
-   "homeSubs": [
-    {
-     "playerId": "river11-villalva",
-     "n": 34,
-     "name": "Villalva",
-     "fullName": "Daniel Villalva",
-     "accepted_answers": [
-      "Villalva",
-      "Daniel Villalva"
-     ],
-     "pos": "SUB"
-    },
-    {
-     "playerId": "river11-bordagaray",
-     "n": 8,
-     "name": "Bordagaray",
-     "fullName": "Fabián Bordagaray",
-     "accepted_answers": [
-      "Bordagaray",
-      "Fabián Bordagaray"
-     ],
-     "pos": "SUB"
-    }
-   ],
-   "away": "Belgrano",
-   "awaySlug": "belgrano",
-   "awayGoals": 1,
-   "awayXI": [
     {
      "playerId": "270769",
      "n": 1,
@@ -301,8 +139,8 @@
       "Ribair Rodríguez",
       "Ribair"
      ],
-     "pos": "CM-L",
-     "slot": "CM-L"
+     "pos": "CM",
+     "slot": "CM"
     },
     {
      "playerId": "105342",
@@ -313,8 +151,8 @@
       "Maldonado",
       "Juan Carlos Maldonado"
      ],
-     "pos": "LM",
-     "slot": "LM"
+     "pos": "CM-L",
+     "slot": "CM-L"
     },
     {
      "playerId": "270774",
@@ -326,8 +164,8 @@
       "Franco Vázquez",
       "Mudo Vázquez"
      ],
-     "pos": "AM",
-     "slot": "AM"
+     "pos": "LM",
+     "slot": "LM"
     },
     {
      "playerId": "28913",
@@ -342,8 +180,8 @@
      "slot": "CF"
     }
    ],
-   "awayLineupEvidence": "Goal y AS, vuelta del 26/6. Olave confirmado por AS. Esquema 4-4-1-1 y dorsales de Transfermarkt.",
-   "awaySubs": [
+   "homeLineupEvidence": "once y dorsales de la ficha del partido en es.wikipedia; puestos del dibujo de FotMob (4-5-1)",
+   "homeSubs": [
     {
      "playerId": "18701",
      "n": 16,
@@ -352,6 +190,17 @@
      "accepted_answers": [
       "Andrizzi",
       "Martín Andrizzi"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "40149",
+     "n": 18,
+     "name": "Campodónico",
+     "fullName": "Mariano Campodónico",
+     "accepted_answers": [
+      "Campodónico",
+      "Mariano Campodónico"
      ],
      "pos": "SUB"
     },
@@ -367,27 +216,200 @@
      "pos": "SUB"
     }
    ],
-   "score": "1 — 1",
+   "away": "River Plate",
+   "awaySlug": "riverplate",
+   "awayGoals": 0,
+   "awayXI": [
+    {
+     "playerId": "25735",
+     "n": 1,
+     "name": "Carrizo",
+     "fullName": "Juan Pablo Carrizo",
+     "accepted_answers": [
+      "Carrizo",
+      "Juan Pablo Carrizo"
+     ],
+     "pos": "G",
+     "slot": "G"
+    },
+    {
+     "playerId": "25705",
+     "n": 4,
+     "name": "Ferrari",
+     "fullName": "Paulo Ferrari",
+     "accepted_answers": [
+      "Ferrari",
+      "Paulo Ferrari"
+     ],
+     "pos": "RB",
+     "slot": "RB"
+    },
+    {
+     "playerId": "122011",
+     "n": 2,
+     "name": "Ferrero",
+     "fullName": "Alexis Ferrero",
+     "accepted_answers": [
+      "Ferrero",
+      "Alexis Ferrero"
+     ],
+     "pos": "CD-R",
+     "slot": "CD-R"
+    },
+    {
+     "playerId": "69134",
+     "n": 19,
+     "name": "Román",
+     "fullName": "Adalberto Román",
+     "accepted_answers": [
+      "Román",
+      "Adalberto Román"
+     ],
+     "pos": "CD-L",
+     "slot": "CD-L"
+    },
+    {
+     "playerId": "5222",
+     "n": 3,
+     "name": "Arano",
+     "fullName": "Carlos Arano",
+     "accepted_answers": [
+      "Arano",
+      "Carlos Arano"
+     ],
+     "pos": "LB",
+     "slot": "LB"
+    },
+    {
+     "playerId": "30538",
+     "n": 25,
+     "name": "Almeyda",
+     "fullName": "Matías Almeyda",
+     "accepted_answers": [
+      "Almeyda",
+      "Matías Almeyda"
+     ],
+     "pos": "DM-R",
+     "slot": "DM-R"
+    },
+    {
+     "playerId": "199916",
+     "n": 14,
+     "name": "Cirigliano",
+     "fullName": "Ezequiel Cirigliano",
+     "accepted_answers": [
+      "Cirigliano",
+      "Ezequiel Cirigliano"
+     ],
+     "pos": "DM-L",
+     "slot": "DM-L"
+    },
+    {
+     "playerId": "174850",
+     "n": 10,
+     "name": "Lamela",
+     "fullName": "Erik Lamela",
+     "accepted_answers": [
+      "Lamela",
+      "Erik Lamela"
+     ],
+     "pos": "AM-R",
+     "slot": "AM-R"
+    },
+    {
+     "playerId": "163806",
+     "n": 29,
+     "name": "Díaz",
+     "fullName": "Mauro Díaz",
+     "accepted_answers": [
+      "Díaz",
+      "Mauro Díaz"
+     ],
+     "pos": "AM",
+     "slot": "AM"
+    },
+    {
+     "playerId": "210278",
+     "n": 37,
+     "name": "Pereyra",
+     "fullName": "Roberto Pereyra",
+     "accepted_answers": [
+      "Pereyra",
+      "Roberto Pereyra"
+     ],
+     "pos": "AM-L",
+     "slot": "AM-L"
+    },
+    {
+     "playerId": "190511",
+     "n": 9,
+     "name": "Funes Mori",
+     "fullName": "Rogelio Funes Mori",
+     "accepted_answers": [
+      "Funes Mori",
+      "Rogelio Funes Mori"
+     ],
+     "pos": "CF",
+     "slot": "CF"
+    }
+   ],
+   "awayLineupEvidence": "once y dorsales de la ficha del partido en es.wikipedia; puestos aproximados (4-2-3-1)",
+   "awaySubs": [
+    {
+     "playerId": "146807",
+     "n": 11,
+     "name": "Caruso",
+     "fullName": "Leandro Caruso",
+     "accepted_answers": [
+      "Caruso",
+      "Leandro Caruso"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "69288",
+     "n": 6,
+     "name": "Maidana",
+     "fullName": "Jonatan Maidana",
+     "accepted_answers": [
+      "Maidana",
+      "Jonatan Maidana"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "18164",
+     "n": 7,
+     "name": "Pavone",
+     "fullName": "Mariano Pavone",
+     "accepted_answers": [
+      "Pavone",
+      "Mariano Pavone"
+     ],
+     "pos": "SUB"
+    }
+   ],
+   "score": "2 — 0",
    "scorers": [
-    "Pavone",
-    "Farré"
+    "Mansanelli",
+    "Pereyra"
    ],
    "scorerTeams": [
-    "River Plate",
+    "Belgrano",
     "Belgrano"
    ],
    "goalEvents": [
     {
-     "playerId": "18164",
-     "team": "River Plate",
-     "minute": "5'",
+     "playerId": "270772",
+     "team": "Belgrano",
+     "minute": "25'",
      "ownGoal": false,
-     "penalty": false
+     "penalty": true
     },
     {
-     "playerId": "270773",
+     "playerId": "28913",
      "team": "Belgrano",
-     "minute": "61'",
+     "minute": "49'",
      "ownGoal": false,
      "penalty": false
     }
@@ -395,48 +417,16 @@
    "incidents": [
     {
      "type": "goal",
-     "minute": "5'",
+     "minute": "25'",
      "playerIds": [
-      "18164"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "46'",
-     "playerIds": [
-      "18701",
-      "105342"
+      "270772"
      ]
     },
     {
      "type": "goal",
-     "minute": "61'",
+     "minute": "49'",
      "playerIds": [
-      "270773"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "64'",
-     "playerIds": [
-      "river11-villalva",
-      "river11-acevedo"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "70'",
-     "playerIds": [
-      "river11-bordagaray",
-      "river11-affranchino"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "86'",
-     "playerIds": [
-      "270777",
-      "270772"
+      "28913"
      ]
     }
    ],
@@ -449,8 +439,8 @@
    "previa": {
     "club": "riverplate",
     "cruce": "belgrano-riverplate",
-    "partido": "promocion-2011-vuelta",
-    "historia": "Pavone abrió el marcador, Farré empató y Olave le atajó un penal a Pavone. Belgrano ascendió en el Monumental."
+    "partido": "promocion-2011-ida",
+    "historia": "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra."
    }
   },
   {
@@ -2593,180 +2583,18 @@
    }
   },
   {
-   "id": "promocion-2011-vuelta-belgrano",
-   "dateISO": "2011-06-26T18:00Z",
-   "date": "26 de jun de 2011",
-   "zone": "Promoción 2011 · Vuelta",
-   "stadium": "Monumental",
-   "source": "https://www.goal.com/es-ar/noticias/river-belgrano-promocion-descenso-2011-formaciones-resumen-partidos-videos-fotos-incidentes/mczwcby48ug414asbtswuulw7",
-   "sourceApi": "https://as.com/futbol/2011/06/26/mas_futbol/1309039243_850215.html",
-   "retrievedAt": "2026-12-16T20:52:53.000Z",
-   "home": "River Plate",
-   "homeSlug": "riverplate",
-   "homeGoals": 1,
+   "id": "promocion-2011-ida-belgrano",
+   "dateISO": "2011-06-23T00:00Z",
+   "date": "22 de jun de 2011",
+   "zone": "Promoción 2011 · Ida",
+   "stadium": "Gigante de Alberdi",
+   "source": "https://es.wikipedia.org/wiki/Descenso_de_River_Plate_a_la_Primera_B_Nacional",
+   "sourceApi": "https://www.fotmob.com/match/1028656",
+   "retrievedAt": "2026-12-14T21:27:44.000Z",
+   "home": "Belgrano",
+   "homeSlug": "belgrano",
+   "homeGoals": 2,
    "homeXI": [
-    {
-     "playerId": "25735",
-     "n": 1,
-     "name": "Carrizo",
-     "fullName": "Juan Pablo Carrizo",
-     "accepted_answers": [
-      "Carrizo",
-      "Juan Pablo Carrizo"
-     ],
-     "pos": "G",
-     "slot": "G"
-    },
-    {
-     "playerId": "69288",
-     "n": 6,
-     "name": "Maidana",
-     "fullName": "Jonatan Maidana",
-     "accepted_answers": [
-      "Maidana",
-      "Jonatan Maidana"
-     ],
-     "pos": "CD-R",
-     "slot": "CD-R"
-    },
-    {
-     "playerId": "122011",
-     "n": 2,
-     "name": "Ferrero",
-     "fullName": "Alexis Ferrero",
-     "accepted_answers": [
-      "Ferrero",
-      "Alexis Ferrero"
-     ],
-     "pos": "CD",
-     "slot": "CD"
-    },
-    {
-     "playerId": "river11-diaz",
-     "n": 13,
-     "name": "Díaz",
-     "fullName": "Juan Manuel Díaz",
-     "accepted_answers": [
-      "Díaz",
-      "Juan Manuel Díaz"
-     ],
-     "pos": "CD-L",
-     "slot": "CD-L"
-    },
-    {
-     "playerId": "river11-affranchino",
-     "n": 15,
-     "name": "Affranchino",
-     "fullName": "Facundo Affranchino",
-     "accepted_answers": [
-      "Affranchino",
-      "Facundo Affranchino"
-     ],
-     "pos": "RM",
-     "slot": "RM"
-    },
-    {
-     "playerId": "river11-acevedo",
-     "n": 5,
-     "name": "Acevedo",
-     "fullName": "Walter Acevedo",
-     "accepted_answers": [
-      "Acevedo",
-      "Walter Acevedo"
-     ],
-     "pos": "CM-R",
-     "slot": "CM-R"
-    },
-    {
-     "playerId": "5222",
-     "n": 3,
-     "name": "Arano",
-     "fullName": "Carlos Arano",
-     "accepted_answers": [
-      "Arano",
-      "Carlos Arano"
-     ],
-     "pos": "CM-L",
-     "slot": "CM-L"
-    },
-    {
-     "playerId": "210278",
-     "n": 37,
-     "name": "Pereyra",
-     "fullName": "Roberto Pereyra",
-     "accepted_answers": [
-      "Pereyra",
-      "Roberto Pereyra"
-     ],
-     "pos": "LM",
-     "slot": "LM"
-    },
-    {
-     "playerId": "174850",
-     "n": 10,
-     "name": "Lamela",
-     "fullName": "Erik Lamela",
-     "accepted_answers": [
-      "Lamela",
-      "Erik Lamela"
-     ],
-     "pos": "AM",
-     "slot": "AM"
-    },
-    {
-     "playerId": "18164",
-     "n": 7,
-     "name": "Pavone",
-     "fullName": "Mariano Pavone",
-     "accepted_answers": [
-      "Pavone",
-      "Mariano Pavone"
-     ],
-     "pos": "CF-R",
-     "slot": "CF-R"
-    },
-    {
-     "playerId": "146807",
-     "n": 11,
-     "name": "Caruso",
-     "fullName": "Leandro Caruso",
-     "accepted_answers": [
-      "Caruso",
-      "Leandro Caruso"
-     ],
-     "pos": "CF-L",
-     "slot": "CF-L"
-    }
-   ],
-   "homeLineupEvidence": "Goal y AS, vuelta del 26/6. Esquema 3-4-1-2 de Transfermarkt, posiciones aproximadas.",
-   "homeSubs": [
-    {
-     "playerId": "river11-villalva",
-     "n": 34,
-     "name": "Villalva",
-     "fullName": "Daniel Villalva",
-     "accepted_answers": [
-      "Villalva",
-      "Daniel Villalva"
-     ],
-     "pos": "SUB"
-    },
-    {
-     "playerId": "river11-bordagaray",
-     "n": 8,
-     "name": "Bordagaray",
-     "fullName": "Fabián Bordagaray",
-     "accepted_answers": [
-      "Bordagaray",
-      "Fabián Bordagaray"
-     ],
-     "pos": "SUB"
-    }
-   ],
-   "away": "Belgrano",
-   "awaySlug": "belgrano",
-   "awayGoals": 1,
-   "awayXI": [
     {
      "playerId": "270769",
      "n": 1,
@@ -2861,8 +2689,8 @@
       "Ribair Rodríguez",
       "Ribair"
      ],
-     "pos": "CM-L",
-     "slot": "CM-L"
+     "pos": "CM",
+     "slot": "CM"
     },
     {
      "playerId": "105342",
@@ -2873,8 +2701,8 @@
       "Maldonado",
       "Juan Carlos Maldonado"
      ],
-     "pos": "LM",
-     "slot": "LM"
+     "pos": "CM-L",
+     "slot": "CM-L"
     },
     {
      "playerId": "270774",
@@ -2886,8 +2714,8 @@
       "Franco Vázquez",
       "Mudo Vázquez"
      ],
-     "pos": "AM",
-     "slot": "AM"
+     "pos": "LM",
+     "slot": "LM"
     },
     {
      "playerId": "28913",
@@ -2902,8 +2730,8 @@
      "slot": "CF"
     }
    ],
-   "awayLineupEvidence": "Goal y AS, vuelta del 26/6. Olave confirmado por AS. Esquema 4-4-1-1 y dorsales de Transfermarkt.",
-   "awaySubs": [
+   "homeLineupEvidence": "once y dorsales de la ficha del partido en es.wikipedia; puestos del dibujo de FotMob (4-5-1)",
+   "homeSubs": [
     {
      "playerId": "18701",
      "n": 16,
@@ -2912,6 +2740,17 @@
      "accepted_answers": [
       "Andrizzi",
       "Martín Andrizzi"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "40149",
+     "n": 18,
+     "name": "Campodónico",
+     "fullName": "Mariano Campodónico",
+     "accepted_answers": [
+      "Campodónico",
+      "Mariano Campodónico"
      ],
      "pos": "SUB"
     },
@@ -2927,27 +2766,200 @@
      "pos": "SUB"
     }
    ],
-   "score": "1 — 1",
+   "away": "River Plate",
+   "awaySlug": "riverplate",
+   "awayGoals": 0,
+   "awayXI": [
+    {
+     "playerId": "25735",
+     "n": 1,
+     "name": "Carrizo",
+     "fullName": "Juan Pablo Carrizo",
+     "accepted_answers": [
+      "Carrizo",
+      "Juan Pablo Carrizo"
+     ],
+     "pos": "G",
+     "slot": "G"
+    },
+    {
+     "playerId": "25705",
+     "n": 4,
+     "name": "Ferrari",
+     "fullName": "Paulo Ferrari",
+     "accepted_answers": [
+      "Ferrari",
+      "Paulo Ferrari"
+     ],
+     "pos": "RB",
+     "slot": "RB"
+    },
+    {
+     "playerId": "122011",
+     "n": 2,
+     "name": "Ferrero",
+     "fullName": "Alexis Ferrero",
+     "accepted_answers": [
+      "Ferrero",
+      "Alexis Ferrero"
+     ],
+     "pos": "CD-R",
+     "slot": "CD-R"
+    },
+    {
+     "playerId": "69134",
+     "n": 19,
+     "name": "Román",
+     "fullName": "Adalberto Román",
+     "accepted_answers": [
+      "Román",
+      "Adalberto Román"
+     ],
+     "pos": "CD-L",
+     "slot": "CD-L"
+    },
+    {
+     "playerId": "5222",
+     "n": 3,
+     "name": "Arano",
+     "fullName": "Carlos Arano",
+     "accepted_answers": [
+      "Arano",
+      "Carlos Arano"
+     ],
+     "pos": "LB",
+     "slot": "LB"
+    },
+    {
+     "playerId": "30538",
+     "n": 25,
+     "name": "Almeyda",
+     "fullName": "Matías Almeyda",
+     "accepted_answers": [
+      "Almeyda",
+      "Matías Almeyda"
+     ],
+     "pos": "DM-R",
+     "slot": "DM-R"
+    },
+    {
+     "playerId": "199916",
+     "n": 14,
+     "name": "Cirigliano",
+     "fullName": "Ezequiel Cirigliano",
+     "accepted_answers": [
+      "Cirigliano",
+      "Ezequiel Cirigliano"
+     ],
+     "pos": "DM-L",
+     "slot": "DM-L"
+    },
+    {
+     "playerId": "174850",
+     "n": 10,
+     "name": "Lamela",
+     "fullName": "Erik Lamela",
+     "accepted_answers": [
+      "Lamela",
+      "Erik Lamela"
+     ],
+     "pos": "AM-R",
+     "slot": "AM-R"
+    },
+    {
+     "playerId": "163806",
+     "n": 29,
+     "name": "Díaz",
+     "fullName": "Mauro Díaz",
+     "accepted_answers": [
+      "Díaz",
+      "Mauro Díaz"
+     ],
+     "pos": "AM",
+     "slot": "AM"
+    },
+    {
+     "playerId": "210278",
+     "n": 37,
+     "name": "Pereyra",
+     "fullName": "Roberto Pereyra",
+     "accepted_answers": [
+      "Pereyra",
+      "Roberto Pereyra"
+     ],
+     "pos": "AM-L",
+     "slot": "AM-L"
+    },
+    {
+     "playerId": "190511",
+     "n": 9,
+     "name": "Funes Mori",
+     "fullName": "Rogelio Funes Mori",
+     "accepted_answers": [
+      "Funes Mori",
+      "Rogelio Funes Mori"
+     ],
+     "pos": "CF",
+     "slot": "CF"
+    }
+   ],
+   "awayLineupEvidence": "once y dorsales de la ficha del partido en es.wikipedia; puestos aproximados (4-2-3-1)",
+   "awaySubs": [
+    {
+     "playerId": "146807",
+     "n": 11,
+     "name": "Caruso",
+     "fullName": "Leandro Caruso",
+     "accepted_answers": [
+      "Caruso",
+      "Leandro Caruso"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "69288",
+     "n": 6,
+     "name": "Maidana",
+     "fullName": "Jonatan Maidana",
+     "accepted_answers": [
+      "Maidana",
+      "Jonatan Maidana"
+     ],
+     "pos": "SUB"
+    },
+    {
+     "playerId": "18164",
+     "n": 7,
+     "name": "Pavone",
+     "fullName": "Mariano Pavone",
+     "accepted_answers": [
+      "Pavone",
+      "Mariano Pavone"
+     ],
+     "pos": "SUB"
+    }
+   ],
+   "score": "2 — 0",
    "scorers": [
-    "Pavone",
-    "Farré"
+    "Mansanelli",
+    "Pereyra"
    ],
    "scorerTeams": [
-    "River Plate",
+    "Belgrano",
     "Belgrano"
    ],
    "goalEvents": [
     {
-     "playerId": "18164",
-     "team": "River Plate",
-     "minute": "5'",
+     "playerId": "270772",
+     "team": "Belgrano",
+     "minute": "25'",
      "ownGoal": false,
-     "penalty": false
+     "penalty": true
     },
     {
-     "playerId": "270773",
+     "playerId": "28913",
      "team": "Belgrano",
-     "minute": "61'",
+     "minute": "49'",
      "ownGoal": false,
      "penalty": false
     }
@@ -2955,48 +2967,16 @@
    "incidents": [
     {
      "type": "goal",
-     "minute": "5'",
+     "minute": "25'",
      "playerIds": [
-      "18164"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "46'",
-     "playerIds": [
-      "18701",
-      "105342"
+      "270772"
      ]
     },
     {
      "type": "goal",
-     "minute": "61'",
+     "minute": "49'",
      "playerIds": [
-      "270773"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "64'",
-     "playerIds": [
-      "river11-villalva",
-      "river11-acevedo"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "70'",
-     "playerIds": [
-      "river11-bordagaray",
-      "river11-affranchino"
-     ]
-    },
-    {
-     "type": "substitution",
-     "minute": "86'",
-     "playerIds": [
-      "270777",
-      "270772"
+      "28913"
      ]
     }
    ],
@@ -3009,8 +2989,8 @@
    "previa": {
     "club": "belgrano",
     "cruce": "belgrano-riverplate",
-    "partido": "promocion-2011-vuelta",
-    "historia": "Pavone abrió el marcador, Farré empató y Olave le atajó un penal a Pavone. Belgrano ascendió en el Monumental."
+    "partido": "promocion-2011-ida",
+    "historia": "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra."
    }
   },
   {

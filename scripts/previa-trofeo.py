@@ -5,15 +5,16 @@ Cinco River–Belgrano (los eligió Fede, 2026-12-14). Como en la previa de la f
 elige su equipo y juega los cinco con el 11 de su club: cada partido va dos veces en la colección,
 `{id}-river` y `{id}-belgrano`, y `previa.partido` es el id común (las camisetas de kits.json van por él).
 
-  - 26/6/2011  River 1-1 Belgrano  (Promoción 2011, vuelta, Monumental, marcador de campo)
+  - 22/6/2011  Belgrano 2-0 River  (Promoción 2011, ida, Gigante de Alberdi)
   - 10/2/2013  Belgrano 1-2 River  (Torneo Final 2013, F1, Kempes)
   - 18/3/2018  River 3-1 Belgrano  (Superliga 2017-18, F20, Monumental)
   - 3/12/2023  River 2-1 Belgrano  (cuartos de final de la Copa de la Liga 2023, Kempes)
   - 24/5/2026  River 2-3 Belgrano  (final del Apertura 2026, Kempes)
 
 Fuentes: la ficha pública de ESPN (summary API) para los cuatro últimos. La Promoción de 2011 no está en ESPN: va a
-mano (PROMOCION_2011) con las fichas de Goal, AS y Transfermarkt. El desafío usa los goles en cancha.
-Correcciones, con su fuente, en CORRECCIONES: en 2013 ESPN da los puestos solo por línea y van los de FotMob (partido 1273460:
+mano (PROMOCION_2011) con la ficha de es.wikipedia ("Descenso de River Plate a la Primera B Nacional": once, dorsales,
+goles y cambios) y FotMob (partido 1028656: los ids de los jugadores y el dibujo de Belgrano, 4-5-1). Correcciones,
+con su fuente, en CORRECCIONES: en 2013 ESPN da los puestos solo por línea y van los de FotMob (partido 1273460:
 River 3-4-1-2, Belgrano 4-4-2); los dorsales de River 2013 son los de ESPN, que coinciden con el plantel del
 Torneo Final en es.wikipedia (FotMob tiene a Barovero con el 18 y a Lanzini con el 20, los del Inicial 2012).
 
@@ -36,8 +37,8 @@ CLUBES = [("riverplate", "river", "River"), ("belgrano", "belgrano", "Belgrano")
 
 # En orden cronológico. `historia` cuenta el resultado: la tarjeta la muestra recién cuando el partido ya se jugó.
 PARTIDOS = [
-    {"manual": "promocion-2011-vuelta", "zone": "Promoción 2011 · Vuelta", "stadium": "Monumental",
-     "historia": "Pavone abrió el marcador, Farré empató y Olave le atajó un penal a Pavone. Belgrano ascendió en el Monumental."},
+    {"manual": "promocion-2011-ida", "zone": "Promoción 2011 · Ida", "stadium": "Gigante de Alberdi",
+     "historia": "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra."},
     {"espn": "361040", "liga": "arg.1", "zone": "Torneo Final 2013 · Fecha 1", "stadium": "Mario Alberto Kempes",
      "historia": "Vangioni y el Chino Luna en el arranque del Torneo Final"},
     {"espn": "493216", "liga": "arg.1", "zone": "Superliga 2017-18 · Fecha 20", "stadium": "Monumental",
@@ -96,39 +97,37 @@ NOMBRES = {
     "Kendry Páez": ("Páez", "Kendry Páez"),
 }
 
-# Marcador al suspenderse el partido. El fallo posterior de la AFA (0-1) no describe los goles en cancha.
-# https://www.eldia.com/nota/2011-8-11-a-river-le-dieron-por-perdido-el-partido-frente-a-belgrano/amp
-# Dorsales y esquemas contrastados con https://www.transfermarkt.com.ar/ca-river-plate_ca-belgrano/index/spielbericht/1120823
-# Se conservan los ids conocidos. Los identificadores river11-* son locales para esta ficha.
+# La ida de la Promoción 2011 (no está en ESPN). Once y dorsales de la ficha de es.wikipedia; ids de FotMob
+# (partido 1028656). Puestos: Belgrano con el dibujo de FotMob (4-5-1); el de River en FotMob está espejado (Arano de
+# lateral derecho, Ferrari de izquierdo), así que va un 4-2-3-1 aproximado con los laterales en su banda.
 PROMOCION_2011 = {
-    "dateISO": "2011-06-26T18:00Z",
-    "source": "https://www.goal.com/es-ar/noticias/river-belgrano-promocion-descenso-2011-formaciones-resumen-partidos-videos-fotos-incidentes/mczwcby48ug414asbtswuulw7",
-    "sourceApi": "https://as.com/futbol/2011/06/26/mas_futbol/1309039243_850215.html",
+    "dateISO": "2011-06-23T00:00Z",
+    "source": "https://es.wikipedia.org/wiki/Descenso_de_River_Plate_a_la_Primera_B_Nacional",
+    "sourceApi": "https://www.fotmob.com/match/1028656",
     "home": {
-        "slug": "riverplate", "goles": 1,
-        "evidencia": "Goal y AS, vuelta del 26/6. Esquema 3-4-1-2 de Transfermarkt, posiciones aproximadas.",
-        "xi": [(25735, 1, "Juan Pablo Carrizo", "G"), (69288, 6, "Jonatan Maidana", "CD-R"),
-               (122011, 2, "Alexis Ferrero", "CD"), ("river11-diaz", 13, "Juan Manuel Díaz", "CD-L"),
-               ("river11-affranchino", 15, "Facundo Affranchino", "RM"), ("river11-acevedo", 5, "Walter Acevedo", "CM-R"),
-               (5222, 3, "Carlos Arano", "CM-L"), (210278, 37, "Roberto Pereyra", "LM"),
-               (174850, 10, "Erik Lamela", "AM"), (18164, 7, "Mariano Pavone", "CF-R"),
-               (146807, 11, "Leandro Caruso", "CF-L")],
-        "subs": [("river11-villalva", 34, "Daniel Villalva"), ("river11-bordagaray", 8, "Fabián Bordagaray")],
-    },
-    "away": {
-        "slug": "belgrano", "goles": 1,
-        "evidencia": "Goal y AS, vuelta del 26/6. Olave confirmado por AS. Esquema 4-4-1-1 y dorsales de Transfermarkt.",
+        "slug": "belgrano", "goles": 2,
+        "evidencia": "once y dorsales de la ficha del partido en es.wikipedia; puestos del dibujo de FotMob (4-5-1)",
         "xi": [(270769, 1, "Juan Carlos Olave", "G"), (270770, 2, "Gastón Turus", "RB"),
                (238464, 4, "Claudio Pérez", "CD-R"), (270771, 6, "Luciano Lollo", "CD-L"),
                (115699, 3, "Cristian Tavio", "LB"), (270772, 11, "César Mansanelli", "RM"),
-               (270773, 5, "Guillermo Farré", "CM-R"), (57082, 9, "Ribair Rodríguez", "CM-L"),
-               (105342, 8, "Juan Carlos Maldonado", "LM"), (270774, 10, "Franco Vázquez", "AM"),
+               (270773, 5, "Guillermo Farré", "CM-R"), (57082, 9, "Ribair Rodríguez", "CM"),
+               (105342, 8, "Juan Carlos Maldonado", "CM-L"), (270774, 10, "Franco Vázquez", "LM"),
                (28913, 7, "César Pereyra", "CF")],
-        "subs": [(18701, 16, "Martín Andrizzi"), (270777, 15, "Lucas Parodi")],
+        "subs": [(18701, 16, "Martín Andrizzi"), (40149, 18, "Mariano Campodónico"), (270777, 15, "Lucas Parodi")],
     },
-    "goles": [(18164, "home", "5'", False), (270773, "away", "61'", False)],
-    "cambios": [("46'", 18701, 105342), ("64'", "river11-villalva", "river11-acevedo"),
-                ("70'", "river11-bordagaray", "river11-affranchino"), ("86'", 270777, 270772)],
+    "away": {
+        "slug": "riverplate", "goles": 0,
+        "evidencia": "once y dorsales de la ficha del partido en es.wikipedia; puestos aproximados (4-2-3-1)",
+        "xi": [(25735, 1, "Juan Pablo Carrizo", "G"), (25705, 4, "Paulo Ferrari", "RB"),
+               (122011, 2, "Alexis Ferrero", "CD-R"), (69134, 19, "Adalberto Román", "CD-L"),
+               (5222, 3, "Carlos Arano", "LB"), (30538, 25, "Matías Almeyda", "DM-R"),
+               (199916, 14, "Ezequiel Cirigliano", "DM-L"), (174850, 10, "Erik Lamela", "AM-R"),
+               (163806, 29, "Mauro Díaz", "AM"), (210278, 37, "Roberto Pereyra", "AM-L"),
+               (190511, 9, "Rogelio Funes Mori", "CF")],
+        "subs": [(146807, 11, "Leandro Caruso"), (69288, 6, "Jonatan Maidana"), (18164, 7, "Mariano Pavone")],
+    },
+    # Mansanelli de penal (mano de Román) y César Pereyra.
+    "goles": [(270772, "home", "25'", True), (28913, "home", "49'", False)],
 }
 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -239,9 +238,6 @@ def partido_manual(meta):
     goles = [{"playerId": str(pid), "team": m[side], "minute": minuto, "ownGoal": False, "penalty": penal}
              for pid, side, minuto, penal in p["goles"]]
     incidencias = [{"type": "goal", "minute": g["minute"], "playerIds": [g["playerId"]]} for g in goles]
-    incidencias.extend({"type": "substitution", "minute": minuto, "playerIds": [str(entra), str(sale)]}
-                       for minuto, entra, sale in p["cambios"])
-    incidencias.sort(key=lambda e: int(e["minute"].rstrip("'")))
     return cerrar(m, goles, incidencias, nombres)
 
 
@@ -301,7 +297,7 @@ def main():
         "year": 2026, "achievement": "Trofeo de Campeones 2026",
         "description": "¿Te acordás del once? Cinco River–Belgrano para recordar antes del Trofeo de Campeones. "
                        "Elegí tu equipo y jugá con su 11.",
-        "provenance": "Fichas públicas de ESPN y, para la Promoción 2011, Goal, AS y Transfermarkt, con las "
+        "provenance": "Fichas públicas de ESPN y, para la Promoción 2011, es.wikipedia y FotMob, con las "
                       "correcciones de scripts/previa-trofeo.py.",
         "previa": {
             "nombre": "Previa del Trofeo de Campeones",

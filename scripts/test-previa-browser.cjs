@@ -65,12 +65,12 @@ async function escribir(page, nombre) {
       assert.match(await page.textContent('.pitch-head h2'), /River Plate/, `${m.id}: el once de River`);
       assert.equal(await page.locator('[data-numbers], .pitch-options, .game-id').count(), 0);
       if (i === 0) {
-        assert.equal(await page.textContent('.match-board .fecha-partido-dato'), '26 de junio de 2011');
-        assert.match(await page.textContent('.match-board .fecha-partido-torneo'), /Promoción 2011 · Vuelta · Monumental/);
+        assert.equal(await page.textContent('.match-board .fecha-partido-dato'), '22 de junio de 2011');
+        assert.match(await page.textContent('.match-board .fecha-partido-torneo'), /Promoción 2011 · Ida · Gigante de Alberdi/);
       }
       await jugarOnce(page, m);
       assert.equal(await page.textContent('.completion h2'), '¡Once perfecto!');
-      assert.equal(await page.textContent('.previa-reto h3'), i === 0 ? '¿Cómo terminó en la cancha?' : '¿Te acordás del resultado?');
+      assert.equal(await page.textContent('.previa-reto h3'), '¿Te acordás del resultado?');
       // Resultado exacto.
       await page.click('[data-bonus="result"]');
       await page.fill('input[name="home"]', String(m.homeGoals));
@@ -124,7 +124,7 @@ async function escribir(page, nombre) {
     assert.equal((await page.textContent('.clubtop .primary')).trim(), 'Ver mi campaña →');
     const historias = await page.$$eval('.previa-historia', h => h.map(x => x.textContent));
     assert.equal(historias.length, 5);
-    assert.match(historias[0], /Farré empató/);
+    assert.equal(historias[0], "Belgrano ganó la ida de la Promoción en el Gigante de Alberdi con goles de Mansanelli y Pereyra.");
     assert.match(historias[4], /Doblete de Nico Fernández/);
     await page.click('.run [data-action=previa-inicio]');
     assert.equal(await page.locator('.previa-campana').count(), 0);
@@ -228,7 +228,7 @@ async function escribir(page, nombre) {
     //    y uno largo ensancha su caja ("Martínez Quarta", "González Pírez"). Con el 11 entero a la vista (Me rindo)
     //    y el rival.
     for (const width of [320, 390, 1366]) {
-      for (const id of ['promocion-2011-vuelta-belgrano', 'espn-690425-river', 'espn-401873392-river']) {
+      for (const id of ['promocion-2011-ida-belgrano', 'espn-690425-river', 'espn-401873392-river']) {
         const { page, errors } = await abrir(browser, { width, height: 800 }, ANTES, `?partido=${id}`, '.pitch');
         const left=await page.locator('.score-team img').first().boundingBox();
         const right=await page.locator('.score-team img').last().boundingBox();
