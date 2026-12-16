@@ -94,6 +94,19 @@ en producción. Google sigue habilitado.
   No importar, sincronizar ni reemplazar automáticamente el borrador o el plantel de la cuenta.
 - Antes de activar la 003, sumar la carga del calendario a /actualizar-fecha.
 
+## Rama noticias · interfaz elegida el 16/12/2026
+
+Fede eligió la interfaz de Claude para el mercado de pases y el rediseño del inicio y del header
+(una sola lista por día con destacada, Lo último en la solapa Clubes, bloque del mercado en cada club,
+`css/header.css` y `css/inicio.css`). Está en la rama `noticias`, no en `master`.
+
+- Seguir sobre esa interfaz; no volver a Lista, Columnas ni el tablero del piloto.
+- La guía completa está en PROYECTO.md, "Interfaz elegida de Noticias y Mercado" → "Para Codex: cómo
+  seguir desde acá". Las reglas editoriales de `data/mercado.json` no cambiaron.
+- Antes de subir un cambio del mercado o del inicio: `node scripts/test-mercado-browser.cjs` con el
+  server local en el puerto 3031.
+- Llevarlo a `master` es un cambio grande: va por PR, con la preview de Vercel y el OK de Fede.
+
 ## Cómo hablarle a Fede
 
 En español rioplatense y sin tecnicismos: qué cambió para el hincha y qué tiene que hacer él, si algo.
