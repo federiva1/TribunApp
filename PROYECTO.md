@@ -104,7 +104,7 @@ Referrer-Policy, Permissions-Policy, CSP). **`.vercelignore`** decide qué NO se
 
 | Página | URL amigable | Qué muestra |
 |---|---|---|
-| `index.html` | `/` | Home: arriba el banner **"Puntuá…"** (partidos de playoffs con los puntajes abiertos; aparece después de la final), después la tira **EN JUEGO** (partidos en vivo con ficha desplegable), posiciones por zona (Torneo local) y cruces de copas. El banner de la **previa** y la tarjeta de **la final** con "Armá tu formación" se sacaron el 12/12 (pedido de Fede); quedan en el historial de `index.html` |
+| `index.html` | `/` | Inicio con la tira **EN JUEGO**, puntajes abiertos de playoffs, **Jugar la previa** (Trofeo de Campeones), posiciones por zona y cruces de copas. |
 | `club.html?c={slug}` | `/boca`, `/river`… · copa: `/boca/sudamericana` | La app de cada club: tiles **Formación**, **Puntajes**, **Estadísticas**, **Est. TribunApp** y, en la liga, **Armá tu plantel**. Si el club ya no juega (sin próximo partido ni puntajes abiertos) no se muestra Puntajes y el plantel va segundo; si sigue compitiendo, el plantel va al final + ver fechas |
 | `plantel.html?c={slug}` | — | **Armá tu plantel** de la temporada 2027: descartar, sumar refuerzos de cualquier club, crear jugadores, cambiar números, elegir tu 11 y bajar las imágenes. Sin `?c=`, elegir club |
 | `puntuar.html` | `/armar/{a}-{b}` · `/puntuar/{a}-{b}` | Landing compartible de un partido: "¿Qué equipo armás?" / "¿A quién puntuás?". El contenido lo decide el estado del partido |
@@ -212,7 +212,8 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   2018 (el amarillo de esa temporada).
 - Datos: `data/campanas/previa-trofeo-2026.json`, generado por `scripts/previa-trofeo.py` (ESPN para los
   cuatro con ficha; la Promoción 2011, a mano en el script). El Trofeo no está en `liga.json`: la hora sale
-  del `kickoff` del archivo. Sin banner en el inicio (se sacó el 12/12; se puede recuperar del historial).
+  del `kickoff` del archivo. El 16/12 vuelve el cartel «Jugar la previa» antes de Torneo Local y Copas.
+  «Volver al inicio» lleva al índice desde el selector, la lista de partidos y el cierre de campaña.
 
 **Previa de la final River vs Rosario Central (8–12/12, histórico)**
 - Cinco River–Central que eligió Fede, con la ropa de cada partido: el **3-3 de 2007** (Apertura, Monumental;
@@ -308,7 +309,7 @@ sáb 19/12 a las 19 en el Kempes; horario de api-sports, fixture 1657303).
   | `previa_hincha` | se abre la campaña de un equipo en la previa de la final (desde el 2026-12-08) | `club`, `desde` (`inicio`/`lista`/`cierre`/`link`) |
   | `previa_jugar_todo` | toque en "Jugar todo" (o "Seguir jugando") de una campaña | `club` |
   | `previa_semi_click` | toque en el link de una semi (armar / en vivo / puntuar) | `semi`, `estado` (`pre`/`vivo`/`post`), `desde` (`lista`/`cierre`) (ya no se envía: tarjetas sacadas el 2026-12-06) |
-  | `previa_banner_click` | toque en el banner de la previa del inicio (ya no se envía: banner sacado el 2026-12-12) | `desde` |
+  | `previa_banner_click` | toque en el banner de la previa del inicio (reactivado para el Trofeo el 16/12) | `desde` |
   | `final_inicio_click` | toque en "Armá tu formación" (o "Seguilo en vivo") de la tarjeta de la final del inicio (desde el 2026-12-09; la tarjeta estuvo apagada del 9 al 10/12; ya no se envía: sacada el 2026-12-12) | `partido`, `estado` (`pre`/`vivo`) |
   | `puntuar_banner_click` | toque en un partido del banner "Puntuá las semifinales" del inicio (desde el 2026-12-07) | `partido`, `fase` |
   | `semis_inicio_click` | toque en una semi de arriba del inicio (sacadas del inicio el 2026-12-06; ya no se envía) | `semi`, `estado` |

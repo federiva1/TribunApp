@@ -304,7 +304,10 @@
     const cruces = previaCruces(), clubes = previaClubes(), nombre = data.previa?.nombre || "Previa de las semis";
     const cuantos = previaMatches(clubes.length ? clubes[0].slug : undefined).length;
     if (clubes.length) {
-      app.innerHTML = portada() + localNote;
+      const nav = '<nav class="previa-nav" aria-label="Navegación de la previa">'
+        + (hincha ? '<button class="back" data-action="previa-inicio">← Cambiar equipo</button>' : '')
+        + inicioTribunApp + '</nav>';
+      app.innerHTML = nav + portada() + localNote;
       if (ranking) ranking.render(hincha);
       return;
     }
@@ -318,6 +321,7 @@
     fitPreviaTitle();
   }
   const anioDe = match => String(match.dateISO).slice(0,4);
+  const inicioTribunApp = '<a class="previa-inicio-web" href="index.html">Volver al inicio</a>';
   function portada(){
  const cr=previaCruces()[0], clubs=previaClubes();
  if(!hincha) return `<section class="previa-hero previa-pick cup">
@@ -333,7 +337,7 @@
  <div class="years">2011 <b></b> 2013 <b></b> 2018 <b></b> 2023 <b></b> 2026</div>
  </section>`;
  const st=previaStatus(), matches=previaMatches(), entries=previaEntries(), next=st.remaining[0];
- return `<section class="previa-campana run" id="previa-campana"><button class="back" data-action="previa-inicio">← Cambiar equipo</button>
+ return `<section class="previa-campana run" id="previa-campana">
  <div class="clubtop ${hincha}">${crest(hincha,"")}<div><div class="ribbon">Trofeo de Campeones</div><h1>El 11 de ${escape(nombreClub(hincha))}</h1><p>${st.done} de 5 formaciones · ${st.score} pts</p></div>
  ${st.complete?'<button class="primary" data-action="previa-end">Ver mi campaña →</button>':`<button class="primary" data-previa-todo="${escape(next.id)}">${st.done?"Seguir jugando":"Jugar los 5"} →</button>`}</div>
  <h2>O elegí un partido</h2>
@@ -361,8 +365,8 @@
     const con = hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
     // En la final: jugar la campaña del otro equipo o volver a los dos escudos.
     const probar = hincha && otro ? `<button class="primary" data-previa-hincha="${escape(otro.slug)}">Jugar la campaña de ${escape(otro.nombre)} →</button>` : "";
-    const volver = hincha ? '<button class="secondary" data-action="previa-inicio">← Volver al inicio</button>' : '<button class="secondary" data-action="home">Ver los partidos</button>';
-    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button></div>
+    const volver = hincha ? '<button class="secondary" data-action="previa-inicio">← Cambiar equipo</button>' : '<button class="secondary" data-action="home">Ver los partidos</button>';
+    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button>${inicioTribunApp}</div>
       <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">${hincha ? `CAMPAÑA DE ${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos${con}. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     if (ranking) ranking.render(hincha);
