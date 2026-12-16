@@ -566,9 +566,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 <!-- MAIN -->
 <nav id="ta-secciones" aria-label="Secciones principales" hidden>
-  <a href="#noticias"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20h14a2 2 0 0 0 2-2V8h-4M5 20a2 2 0 0 1-2-2V4h14v14a2 2 0 0 0 2 2M7 8h6M7 12h6M7 16h3"/></svg>Noticias</a>
   <a href="#clubes"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2"/><path d="M12 4v16M2 9h3v6H2m20 0h-3V9h3"/><circle cx="12" cy="12" r="3.5"/></svg>Clubes</a>
-  <a href="#mercado"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4M17 11l4-4M7 13l-4 4"/></svg>Mercado de pases</a>
+  <a href="#mercado"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4M17 11l4-4M7 13l-4 4"/></svg>Mercado<span class="mk-largo"> de pases</span></a>
 </nav>
 <section id="ta-mercado" hidden></section>
 <main id="main">
@@ -589,6 +588,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="ptb-sub" id="ptb-sub"></div>
       <div class="ptb-grid" id="ptb-grid"></div>
     </section>
+
+    <!-- Lo último del mercado de pases (js/mercado.js). Oculto si no hay novedades. -->
+    <section id="ta-ultimo" aria-label="Lo último del mercado de pases" hidden></section>
 
     <!-- toggle -->
     <div class="vista-toggle">
