@@ -874,8 +874,11 @@ Se conservan los enlaces directos por club y partido.
   Al pie de ambas tablas, solo los invitados ven el enlace a cuenta.html para participar.
   Los puntos de invitado quedan en el navegador y no se transfieren al ingresar.
   Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
-- `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado
-  antes de activar en producción. Las respuestas se validan contra las fichas y no se almacenan en la base.
+- El 16/12/2026 se aplicó `db/004_previa_trofeo.sql` en Supabase de producción con autorización de Fede,
+  desde el editor SQL, tras ensayar con reversión. Requiere 002 y es independiente de 003. No volver a aplicarla.
+  Se verificaron los dos rankings por la API pública, las diez fichas, el acceso restringido a las tablas y
+  el máximo de 91 puntos por campaña. El guardado con dos usuarios ficticios se probó solo en Supabase local.
+  La publicación de la web sigue pendiente de aprobación. Las respuestas se validan contra las fichas y no se almacenan en la base.
   No se aceptan totales enviados por el cliente. Topes 11 + 4 + hasta 4 por partido, 91 por equipo.
   Es un juego de memoria recreativo con datos descargables, sin garantías contra respuestas automatizadas.
   Si cambian las fichas de juego, revisar también las diez referencias SQL antes de desplegar.
