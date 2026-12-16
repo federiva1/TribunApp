@@ -769,9 +769,9 @@ Revisión de todo el sitio después del #440, sobre `master` e943393. El informe
 - Segunda verificación de Claude (15/12, sobre `9591966`, detalle al final de `PROYECTO.md`): pruebas del repo OK, limpieza aplicada y votos intactos, aviso de puntajes con un partido en juego simulado, plantel con Supabase caído o colgado (temporal, sin bloquear ni tocar el borrador), CSP de producción y recorrido de 27 páginas en compu y celular sin errores (salvo `equipo.html?c={selección}`). Para simular un partido en juego sin tocar datos: interceptar `data/fixtures/liga.json` con `ctx.route` y agregarle un partido arrancado; para Supabase caído, cortar `supabase.co` y poner en `localStorage["tribunapp-auth"]` una sesión con `expires_at` futuro.
 
 
-## 15/12/2026 · Propuesta de rankings para el Trofeo de Campeones (pendiente de publicación)
+## 16/12/2026 · Previa del Trofeo de Campeones y rankings
 
-La rama `codex/ranking-previa` parte de `claude/previa-trofeo` (#444). Para esta edición,
+La publicación autorizada por Fede integra #449 en #444. Desde el cartel «Jugar la previa» del inicio,
 la portada con los dos escudos lleva a una lista de cinco partidos por club, sin carrusel.
 Marcador horizontal, local a la izquierda. La reseña aparece al terminar los bonus.
 Se conservan los enlaces directos por club y partido.
@@ -789,7 +789,7 @@ Se conservan los enlaces directos por club y partido.
   desde el editor SQL, tras ensayar con reversión. Requiere 002 y es independiente de 003. No volver a aplicarla.
   Se verificaron los dos rankings por la API pública, las diez fichas, el acceso restringido a las tablas y
   el máximo de 91 puntos por campaña. El guardado con dos usuarios ficticios se probó solo en Supabase local.
-  La publicación de la web sigue pendiente de aprobación. Las respuestas se validan contra las fichas y no se almacenan en la base.
+  Las respuestas se validan contra las fichas y no se almacenan en la base.
   No se aceptan totales enviados por el cliente. Topes 11 + 4 + hasta 4 por partido, 91 por equipo.
   Es un juego de memoria recreativo con datos descargables, sin garantías contra respuestas automatizadas.
   Si cambian las fichas de juego, revisar también las diez referencias SQL antes de desplegar.
