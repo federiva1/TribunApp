@@ -871,6 +871,8 @@ Se conservan los enlaces directos por club y partido.
   El puesto se calcula sobre todos. Solo la cuenta recibe su fila adicional cuando queda fuera del Top 100.
   El ranking se ve directamente bajo el juego, con pestañas de colores sin escudos y el máximo de 91 puntos.
   Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
+  Al pie de ambas tablas, solo los invitados ven el enlace a cuenta.html para participar.
+  Los puntos de invitado quedan en el navegador y no se transfieren al ingresar.
   Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
 - `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado
   antes de activar en producción. Las respuestas se validan contra las fichas y no se almacenan en la base.

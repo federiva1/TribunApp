@@ -782,6 +782,8 @@ Se conservan los enlaces directos por club y partido.
   Top 100 público por puntos, empates con igual puesto. Se ven cinco filas y la propia si queda afuera.
   El puesto se calcula sobre todos. Solo la cuenta recibe su fila adicional cuando queda fuera del Top 100.
   Solo alias y puntos. El equipo elegido para jugar no revela el club del perfil.
+  Al pie de ambas tablas, solo los invitados ven el enlace a cuenta.html para participar.
+  Los puntos de invitado quedan en el navegador y no se transfieren al ingresar.
   Reiniciar borra el intento local, conserva los máximos de la cuenta y al recargar se recuperan.
 - `db/004_previa_trofeo.sql` requiere 002, es independiente de 003. Ensayar y aprobar por separado
   antes de activar en producción. Las respuestas se validan contra las fichas y no se almacenan en la base.

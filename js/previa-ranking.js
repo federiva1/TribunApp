@@ -8,7 +8,7 @@ window.PreviaRanking = (() => {
   const rows = {}, teams = {riverplate:'River',belgrano:'Belgrano'};
   const isOwner = () => owner && cuenta.estadoListo && cuenta.user?.id === owner && cuenta.perfilCompleto();
   const status = () => !alive ? 'Sesión sin confirmar. Recargá para volver a verificarla. Esta partida es temporal.'
-    : !owner ? 'Invitado · Tus puntos quedan en este navegador. Ingresá antes de jugar para guardar en tu cuenta.'
+    : !owner ? 'Invitado · Tus puntos se guardan solo en este navegador.'
     : !isOwner() ? 'Completá tu perfil para participar. Tus puntos quedan en este dispositivo.'
     : problem ? 'Guardado local. Recargá al recuperar la conexión para sincronizar.'
     : pending.length ? 'Guardando en tu cuenta…' : 'Progreso guardado en tu cuenta.';
@@ -103,10 +103,17 @@ window.PreviaRanking = (() => {
       tab.onclick=()=>render(slug);
     }
     add(box,'p','Top 100 · Máximo 91 puntos');
+    function invite() {
+      if (!alive || owner || cuenta?.user) return;
+      const link=add(box,'a','Creá tu cuenta para aparecer en el ranking');
+      link.className='ranking-registro';
+      link.href='cuenta.html';
+    }
     const list=add(box,'ol','');
     list.setAttribute('aria-label','Ranking de '+name);
     if (!rows[team]?.length) {
       add(box,'p',rows[team]?'Todavía no hay participantes.':'Ranking no disponible por el momento.');
+      invite();
       return;
     }
     const top=rows[team].slice(0,100);
@@ -140,6 +147,7 @@ window.PreviaRanking = (() => {
         box.querySelector('.ranking-mas')?.focus({preventScroll:true});
       };
     }
+    invite();
   }
   async function init(storage, data, onError) {
     store=storage;matches=data.matches;

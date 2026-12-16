@@ -109,7 +109,14 @@ async function run(){
    await page.waitForSelector('.completion');
  }
  await visit(null);await play(2);await visit(null);await score(2);
- await visit(0);await score(0);await play(3);
+ const invite=page.locator('.ranking-registro');
+ assert.equal(await invite.getAttribute('href'),'cuenta.html');
+ assert.deepEqual(await ranking(),[]);
+ await page.click('.ranking-tabs .belgrano');
+ assert.equal(await invite.count(),1);
+ await visit(0);await score(0);
+ assert.equal(await invite.count(),0);
+ await play(3);
  await page.waitForFunction(()=>document.querySelector('#previa-sync').textContent.includes('guardado en tu cuenta'));
  await page.click('[data-bonus=result]');await page.fill('[name=home]','2');await page.fill('[name=away]','0');
  await page.click('#result-form .primary');await page.click('[data-bonus=scorers]');
@@ -159,6 +166,11 @@ async function run(){
  offline=false;await visit(1);await score(1);
  await page.waitForFunction(()=>document.querySelector('#previa-sync').textContent.includes('guardado en tu cuenta'));
  await visit(null);await score(2);
+ await page.waitForSelector('.trofeo-tabla li');
+ assert.equal(await invite.count(),1);
+ assert.equal(await page.locator('.soy-yo').count(),0);
+ await page.click('.ranking-mas');
+ assert.equal(await page.locator('.trofeo-tabla > :last-child').getAttribute('class'),'ranking-registro');
  await page.evaluate(()=>localStorage.clear());
  await visit(0);await score(9);await visit(1);await score(1);
  assert.deepEqual(errors,[]);
