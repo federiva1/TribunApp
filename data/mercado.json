@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-15",
+  "corte": "2026-12-16",
   "externos": {
     "sanmartindetucuman": [
       "San Martín de Tucumán",
@@ -20,6 +20,14 @@
     "colocolo": [
       "Colo-Colo",
       "CC"
+    ],
+    "fcsb": [
+      "FCSB",
+      "FCSB"
+    ],
+    "racingcordoba": [
+      "Racing de Córdoba",
+      "RAC"
     ]
   },
   "personas": {
@@ -98,9 +106,421 @@
     "dt-ponzio": {
       "nombre": "Leonardo Ponzio",
       "rol": "DT"
+    },
+    "TA-J-000306": {
+      "nombre": "Martín Barrios",
+      "rol": "Volante"
+    },
+    "TA-J-000528": {
+      "nombre": "Maximiliano Zalazar",
+      "rol": "Delantero"
+    },
+    "TA-J-000911": {
+      "nombre": "Facundo Farías",
+      "rol": "Atacante"
+    },
+    "TA-J-000485": {
+      "nombre": "Mateo Bajamich",
+      "rol": "Delantero"
+    },
+    "TA-J-000410": {
+      "nombre": "Tomás Palacios",
+      "rol": "Defensor"
+    },
+    "tagliafico": {
+      "nombre": "Nicolás Tagliafico",
+      "rol": "Defensor"
+    },
+    "brian-olivera": {
+      "nombre": "Brian Olivera",
+      "rol": "Arquero"
+    },
+    "TA-J-000999": {
+      "nombre": "Gonzalo Requena",
+      "rol": "Defensor"
+    },
+    "TA-J-000089": {
+      "nombre": "Ezequiel Ham",
+      "rol": "Volante"
+    },
+    "TA-J-000083": {
+      "nombre": "Gabriel Compagnucci",
+      "rol": "Lateral"
+    },
+    "TA-J-000087": {
+      "nombre": "Julián Fernández",
+      "rol": "Volante"
     }
   },
   "movimientos": [
+    {
+      "id": "mercado-2027-TA-J-000306",
+      "persona": "TA-J-000306",
+      "origen": "clubatleticoplatense",
+      "destino": "racingclub",
+      "fecha": "2026-12-16",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "El uruguayo debe volver a Racing cuando termine su cesión en Platense. García Grova informó que Barros Schelotto lo evaluará.",
+      "fuentes": [
+        {
+          "medio": "García Grova",
+          "url": "https://x.com/GerGarciaGrova/status/2133177757634802136"
+        },
+        {
+          "medio": "Racing Sur",
+          "url": "https://portal.racingsur.com/articulos/martin-barrios-debe-volver-a-racing-tras-su-prestamo-en-platense"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000528",
+      "persona": "TA-J-000528",
+      "origen": "bocajuniors",
+      "destino": "fcsb",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Oferta",
+      "detalle": "FCSB le propuso a Boca un préstamo con opción de compra. El extremo jugó cedido en Gimnasia durante 2026.",
+      "fuentes": [
+        {
+          "medio": "García Grova",
+          "url": "https://x.com/GerGarciaGrova/status/2133184654316364268"
+        },
+        {
+          "medio": "TyC Sports",
+          "url": "https://www.tycsports.com/boca-juniors/boca-podria-arreglar-salida-maximiliano-zalazar-europa-id775074.html"
+        }
+      ],
+      "relacionados": [
+        "gimnasialp"
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000911",
+      "persona": "TA-J-000911",
+      "origen": "sanlorenzo",
+      "destino": "estudiantes",
+      "fecha": "2026-12-16",
+      "estado": "seguimiento",
+      "etiqueta": "Posible regreso",
+      "detalle": "Merlo informó que Farías reclamó un pago a San Lorenzo. Un regreso anticipado a Estudiantes depende de cómo se resuelva el reclamo.",
+      "fuentes": [
+        {
+          "medio": "César Merlo",
+          "url": "https://x.com/CLMerlo/status/2133181031528169600"
+        },
+        {
+          "medio": "Ataque Futbolero",
+          "url": "https://x.com/AtaqueFutbolero/status/2133182535798521966"
+        },
+        {
+          "medio": "San Lorenzo",
+          "url": "https://www.sanlorenzo.com.ar/futbol-profesional/noticias/1787680484_facundo-farias-es-nuevo-refuerzo-de-san-lorenzo"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000485",
+      "persona": "TA-J-000485",
+      "origen": "estudiantesderiocuarto",
+      "destino": "atleticotucuman",
+      "fecha": "2026-12-16",
+      "estado": "confirmado",
+      "etiqueta": "Regreso",
+      "detalle": "Bajamich volvió al Decano tras su préstamo en Río Cuarto. Troglio evaluará si se queda para 2027.",
+      "fuentes": [
+        {
+          "medio": "La Gaceta",
+          "url": "https://www.lagaceta.com.ar/nota/1167091/deportes/atletico-se-mueve-mercado-pases-pedidos-troglio-negociaciones-marcha.html"
+        },
+        {
+          "medio": "Mundo Fútbol",
+          "url": "https://x.com/MundoFutbol4321/status/2133170140841689592"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000410",
+      "persona": "TA-J-000410",
+      "origen": "estudiantes",
+      "destino": "riverplate",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Conversaciones",
+      "detalle": "River explora un acuerdo con Estudiantes e Inter de Milán por el central, que juega a préstamo en La Plata.",
+      "fuentes": [
+        {
+          "medio": "Soy del Millo",
+          "url": "https://soydelmillo.com/mercado-de-pases/2026/12/16/river-movio-silencio-encamino-acuerdo-triple-incluye-inter-esta-gestando/"
+        },
+        {
+          "medio": "Primera Página",
+          "url": "https://primerapagina.info/deportes/river-apura-la-triangulacion-por-palacios-y-ya-tiene-arbitro-para-la-final_a6b21ab79498b8fb20066628c?output=amp"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-tagliafico",
+      "persona": "tagliafico",
+      "origen": null,
+      "destino": "independiente",
+      "fecha": "2026-12-16",
+      "estado": "seguimiento",
+      "etiqueta": "Gestiones",
+      "detalle": "Luciano Nakis dijo que hay avances para intentar el regreso del lateral. Sergio Agüero participa en las gestiones.",
+      "fuentes": [
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/nakis-sobre-el-regreso-de-tagliafico-hay-avances-deportes_1797397113/amp"
+        },
+        {
+          "medio": "TNT Sports",
+          "url": "https://tntsports.com.ar/amp/ligaprofesional/bomba-mercado-aguero-nakis-avanzada-independiente-20261215-0018.html"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000045",
+      "persona": "TA-J-000045",
+      "origen": "argentinosjuniors",
+      "destino": "bocajuniors",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Negociación",
+      "detalle": "Boca ofreció poco más de tres millones de dólares por el central, según Puntal. Argentinos consideró insuficiente la propuesta.",
+      "fuentes": [
+        {
+          "medio": "Puntal",
+          "url": "https://www.puntal.com.ar/boca/boca-inicio-gestiones-formales-argentinos-juniors-francisco-alvarez-n270039/amp"
+        },
+        {
+          "medio": "El Intransigente",
+          "url": "https://elintransigente.com/2026/12/15/charlas-talleres-galarza-argentinos-alvarez-agenda-boca/"
+        },
+        {
+          "medio": "TyC Sports",
+          "url": "https://www.tycsports.com/boca-juniors/boca-refuerzos-mercado-de-pases-francisco-alvarez-argentinos-juniors-matias-galarza-talleres-id775267.html"
+        }
+      ],
+      "dorsalOrigen": 16
+    },
+    {
+      "id": "mercado-2027-dt-dabove",
+      "persona": "dt-dabove",
+      "origen": null,
+      "destino": "union",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "Unión y Madelón acordaron de palabra la rescisión. Dabove ya tiene un acuerdo verbal para sucederlo.",
+      "fuentes": [
+        {
+          "medio": "Santa Fe Deportivo",
+          "url": "https://santafedeportivo.com.ar/2026/12/16/madelon-acordo-su-desvinculacion-de-union-y-le-deja-el-camino-libre-a-diego-dabove/"
+        },
+        {
+          "medio": "El Litoral",
+          "url": "https://www.ellitoral.com/actualidad-tatengue/union-dabove-madelon-dt-futbol-afa_0_rmOez68QcA.html"
+        },
+        {
+          "medio": "Agencia Fe",
+          "url": "https://www.agenciafe.com/nota/405081-Dabove-acordo-de-palabra-ser-el-nuevo-DT-de-Union"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-dt-azconzabal",
+      "persona": "dt-azconzabal",
+      "origen": null,
+      "destino": "centralcordobadesantiago",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "Central Córdoba eligió a Azconzábal para reemplazar a Sebastián Domínguez. El contrato previsto es por un año y falta la firma.",
+      "fuentes": [
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/azconzabal-nuevo-dt-del-ferroviario-deportes_1797396933/amp"
+        },
+        {
+          "medio": "El Liberal",
+          "url": "https://www.elliberal.com.ar/nota/101147/2026/12/azconzabal-tendria-todo-listo-para-dirigir-a-central"
+        },
+        {
+          "medio": "Tribuna.com",
+          "url": "https://tribuna.com/es/news/2026-12-15-juan-manuel-azconzabal-es-el-nuevo-entrenador-de-central-cordoba/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000526",
+      "persona": "TA-J-000526",
+      "origen": "godoycruz",
+      "destino": "gimnasialp",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo reportado",
+      "detalle": "Gimnasia acordó la compra del delantero con Godoy Cruz. Una vez formalizada, el vínculo con el Lobo se extendería hasta diciembre de 2029.",
+      "fuentes": [
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/auzmendi-se-queda-deportes_1797397833/amp"
+        },
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/gimnasia/gimnasia-acordo-godoy-cruz-la-compra-agustin-auzmendi-n139005"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-dt-kudelka",
+      "persona": "dt-kudelka",
+      "origen": "newellsoldboys",
+      "destino": null,
+      "fecha": "2026-12-16",
+      "estado": "confirmado",
+      "etiqueta": "Fin de ciclo",
+      "detalle": "La dirigencia de Newell’s confirmó a La Capital el fin del ciclo. Kudelka convocó a una conferencia para este miércoles.",
+      "fuentes": [
+        {
+          "medio": "La Capital",
+          "url": "https://www.lacapital.com.ar/ovacion/kudelka-hablara-el-medio-los-dt-que-suenan-sucederlo-newells-berizzo-y-vojvoda-n10297818.html"
+        },
+        {
+          "medio": "Cba24n",
+          "url": "https://www.cba24n.com.ar/deportes/kudelka-se-va-de-newell-s-y-ya-suena-un-candidato-para-reemplazarlo_a6b2276cb9e55ded276104d11"
+        },
+        {
+          "medio": "UNO Santa Fe",
+          "url": "https://www.unosantafe.com.ar/ovacion/la-continuidad-kudelka-newells-frenada-diferencias-el-proyecto-futbolistico-n10297651.html"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-dt-matheu",
+      "persona": "dt-matheu",
+      "origen": null,
+      "destino": "banfield",
+      "fecha": "2026-12-16",
+      "estado": "negociación",
+      "etiqueta": "Firma pendiente",
+      "detalle": "Banfield acordó con Matheu hasta diciembre de 2027. La firma está prevista para este miércoles al mediodía.",
+      "fuentes": [
+        {
+          "medio": "Matías Martínez",
+          "url": "https://x.com/Mati_Martinez/status/2133189427140665833"
+        },
+        {
+          "medio": "El Argentino",
+          "url": "https://elargentino.com.ar/deportes/15/12/2026/banfield-cerro-a-carlos-matheu-como-entrenador-y-asume-el-miercoles/"
+        },
+        {
+          "medio": "DEPORTV",
+          "url": "https://deportv.gob.ar/futbol/matheu-elegido-dt-banfield-nid%3A19766"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-brian-olivera",
+      "persona": "brian-olivera",
+      "origen": "racingcordoba",
+      "destino": "estudiantesderiocuarto",
+      "fecha": "2026-12-15",
+      "estado": "confirmado",
+      "etiqueta": "Anunciado",
+      "detalle": "Estudiantes anunció la vuelta del arquero del ascenso de 2025, que jugó esta temporada en Racing de Nueva Italia.",
+      "fuentes": [
+        {
+          "medio": "Estudiantes RC",
+          "url": "https://www.aaestudiantesriocuarto.com/"
+        },
+        {
+          "medio": "Cadena 3",
+          "url": "https://www.cadena3.com/noticia/futbol/hola-de-nuevo-brian-olivera-vuelve-a-estudiantes-de-rio-cuarto_622276"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000999",
+      "persona": "TA-J-000999",
+      "origen": "tigre",
+      "destino": "instituto",
+      "fecha": "2026-12-16",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "El préstamo en Tigre vence el 31 de diciembre. Requena debe volver a Instituto y definir su futuro.",
+      "fuentes": [
+        {
+          "medio": "Hoy Día Córdoba",
+          "url": "https://hoydia.com.ar/deportes/futbol/gonzalo-requena-deja-tigre-y-debera-volver-a-instituto/"
+        },
+        {
+          "medio": "Olé",
+          "url": "https://movil.ole.com.ar/tigre/tigre-nelsonvivas-gonzalorequena-alfiooviedo-manuelfernandez-guillermosoto-sebastianmedina-jabessaralegui-simonrivero-boca-union-joaquinlaso-diegodabove-leonardomadelon_0_qB4OzOcNfv.html"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000089",
+      "persona": "TA-J-000089",
+      "origen": "atleticotucuman",
+      "destino": null,
+      "fecha": "2026-12-15",
+      "estado": "confirmado",
+      "etiqueta": "Baja anunciada",
+      "detalle": "Mario Leito confirmó que Ham no seguirá en Atlético Tucumán en 2027.",
+      "fuentes": [
+        {
+          "medio": "LTA",
+          "url": "https://lta.com.ar/tres-bajas-y-un-mismo-denominador-ham-compagnucci-y-fernandez-se-despiden-de-atletico"
+        },
+        {
+          "medio": "Vove Tucumán",
+          "url": "https://vovetucuman.com/deportes/atletico-tucuman-confirmo-sus-primeras-tres-bajas-para-la-temporada-2027/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000083",
+      "persona": "TA-J-000083",
+      "origen": "atleticotucuman",
+      "destino": null,
+      "fecha": "2026-12-15",
+      "estado": "confirmado",
+      "etiqueta": "Baja anunciada",
+      "detalle": "Compagnucci acordó con Atlético Tucumán hacer uso de su cláusula de salida.",
+      "fuentes": [
+        {
+          "medio": "LTA",
+          "url": "https://lta.com.ar/tres-bajas-y-un-mismo-denominador-ham-compagnucci-y-fernandez-se-despiden-de-atletico"
+        },
+        {
+          "medio": "Vove Tucumán",
+          "url": "https://vovetucuman.com/deportes/atletico-tucuman-confirmo-sus-primeras-tres-bajas-para-la-temporada-2027/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-TA-J-000087",
+      "persona": "TA-J-000087",
+      "origen": "atleticotucuman",
+      "destino": null,
+      "fecha": "2026-12-15",
+      "estado": "confirmado",
+      "etiqueta": "Baja anunciada",
+      "detalle": "El presidente del Decano anunció que el mediocampista dejará el plantel de Troglio.",
+      "fuentes": [
+        {
+          "medio": "LTA",
+          "url": "https://lta.com.ar/tres-bajas-y-un-mismo-denominador-ham-compagnucci-y-fernandez-se-despiden-de-atletico"
+        },
+        {
+          "medio": "Vove Tucumán",
+          "url": "https://vovetucuman.com/deportes/atletico-tucuman-confirmo-sus-primeras-tres-bajas-para-la-temporada-2027/"
+        }
+      ]
+    },
     {
       "id": "mercado-2027-TA-J-000775",
       "persona": "TA-J-000775",
@@ -116,27 +536,6 @@
           "url": "https://www.lacapital.com.ar/ovacion/un-futbolista-newells-podria-interrumpir-su-contrato-cara-2027-n10297676.html"
         }
       ]
-    },
-    {
-      "id": "mercado-2027-TA-J-000045",
-      "persona": "TA-J-000045",
-      "origen": "argentinosjuniors",
-      "destino": "bocajuniors",
-      "fecha": "2026-12-15",
-      "estado": "negociación",
-      "etiqueta": "Negociación",
-      "detalle": "Argentinos consideró insuficiente la primera oferta de Boca. Los clubes siguen en contacto por el central.",
-      "fuentes": [
-        {
-          "medio": "El Intransigente",
-          "url": "https://elintransigente.com/2026/12/15/charlas-talleres-galarza-argentinos-alvarez-agenda-boca/"
-        },
-        {
-          "medio": "TyC Sports",
-          "url": "https://www.tycsports.com/boca-juniors/boca-refuerzos-mercado-de-pases-francisco-alvarez-argentinos-juniors-matias-galarza-talleres-id775267.html"
-        }
-      ],
-      "dorsalOrigen": 16
     },
     {
       "id": "mercado-2027-TA-J-000970",
@@ -160,62 +559,6 @@
       "dorsalOrigen": 5
     },
     {
-      "id": "mercado-2027-dt-dabove",
-      "persona": "dt-dabove",
-      "origen": null,
-      "destino": "union",
-      "fecha": "2026-12-15",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "Unión acordó de palabra con Dabove. La presentación depende de que se formalice la salida de Leonardo Madelón.",
-      "fuentes": [
-        {
-          "medio": "El Litoral",
-          "url": "https://www.ellitoral.com/actualidad-tatengue/union-dabove-madelon-dt-futbol-afa_0_rmOez68QcA.html"
-        },
-        {
-          "medio": "Agencia Fe",
-          "url": "https://www.agenciafe.com/nota/405081-Dabove-acordo-de-palabra-ser-el-nuevo-DT-de-Union"
-        }
-      ]
-    },
-    {
-      "id": "mercado-2027-dt-azconzabal",
-      "persona": "dt-azconzabal",
-      "origen": null,
-      "destino": "centralcordobadesantiago",
-      "fecha": "2026-12-15",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "El Ferroviario avanzó con Azconzábal para suceder a Sebastián Domínguez. Falta la firma.",
-      "fuentes": [
-        {
-          "medio": "El Liberal",
-          "url": "https://www.elliberal.com.ar/nota/101147/2026/12/azconzabal-tendria-todo-listo-para-dirigir-a-central"
-        },
-        {
-          "medio": "Tribuna.com",
-          "url": "https://tribuna.com/es/news/2026-12-15-juan-manuel-azconzabal-es-el-nuevo-entrenador-de-central-cordoba/"
-        }
-      ]
-    },
-    {
-      "id": "mercado-2027-TA-J-000526",
-      "persona": "TA-J-000526",
-      "origen": "godoycruz",
-      "destino": "gimnasialp",
-      "fecha": "2026-12-15",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo reportado",
-      "detalle": "Según 0221, Gimnasia acordó con Godoy Cruz comprar el pase del delantero que ya juega en el Lobo. Resta la oficialización.",
-      "fuentes": [
-        {
-          "medio": "0221",
-          "url": "https://www.0221.com.ar/gimnasia/gimnasia-acordo-godoy-cruz-la-compra-agustin-auzmendi-n139005"
-        }
-      ]
-    },
-    {
       "id": "mercado-2027-TA-J-000509",
       "persona": "TA-J-000509",
       "origen": "lille",
@@ -228,22 +571,6 @@
         {
           "medio": "En Agenda",
           "url": "https://enagenda.com.ar/nota/35270/gimnasia-busca-quedarse-con-ignacio-miramon-oferto-por-el-70-de-su-pase/"
-        }
-      ]
-    },
-    {
-      "id": "mercado-2027-dt-kudelka",
-      "persona": "dt-kudelka",
-      "origen": null,
-      "destino": "newellsoldboys",
-      "fecha": "2026-12-15",
-      "estado": "seguimiento",
-      "etiqueta": "Continuidad",
-      "detalle": "Las diferencias sobre el armado del próximo plantel mantienen en duda la continuidad del técnico.",
-      "fuentes": [
-        {
-          "medio": "UNO Santa Fe",
-          "url": "https://www.unosantafe.com.ar/ovacion/la-continuidad-kudelka-newells-frenada-diferencias-el-proyecto-futbolistico-n10297651.html"
         }
       ]
     },
@@ -288,10 +615,14 @@
       "origen": "belgrano",
       "destino": "colocolo",
       "fecha": "2026-12-15",
-      "estado": "seguimiento",
-      "etiqueta": "En evaluación",
-      "detalle": "La continuidad del delantero en Colo-Colo sigue abierta. El club chileno debe responder antes de dar por hecho el regreso a Belgrano.",
+      "estado": "negociación",
+      "etiqueta": "Posible renovación",
+      "detalle": "Belgrano abrió la puerta a extender el préstamo de Pastrán en Colo-Colo. La continuidad en Chile sigue pendiente.",
       "fuentes": [
+        {
+          "medio": "ADN Chile",
+          "url": "https://www.adnradio.cl/2026/12/15/tenia-un-pie-fuera-de-colo-colo-y-ahora-podria-continuar-en-2027-giro-inesperado-en-el-mercado/"
+        },
         {
           "medio": "AS Chile",
           "url": "https://chile.as.com/futbol/giro-en-el-futuro-de-lautaro-pastran-f202612-n/"
@@ -367,22 +698,6 @@
         {
           "medio": "DEPORTV",
           "url": "https://deportv.gob.ar/futbol/tigre-inicia-ciclo-nelson-vivas-dt-nid%3A19765"
-        }
-      ]
-    },
-    {
-      "id": "mercado-2027-dt-matheu",
-      "persona": "dt-matheu",
-      "origen": null,
-      "destino": "banfield",
-      "fecha": "2026-12-14",
-      "estado": "negociación",
-      "etiqueta": "Firma pendiente",
-      "detalle": "Banfield eligió a Matheu para reemplazar a Troglio. El acuerdo previsto es hasta diciembre de 2027.",
-      "fuentes": [
-        {
-          "medio": "DEPORTV",
-          "url": "https://deportv.gob.ar/futbol/matheu-elegido-dt-banfield-nid%3A19766"
         }
       ]
     },

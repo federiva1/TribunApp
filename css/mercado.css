@@ -1,6 +1,18 @@
-#ta-secciones:not([hidden]){display:flex;max-width:660px;margin:16px auto 0;padding:4px;background:#181929;border:1px solid #303249;border-radius:14px}
-#ta-secciones a{flex:1;color:#bec2dc;text-align:center;text-decoration:none;padding:10px 1px;font:600 clamp(13px,3vw,16px) 'DM Sans',sans-serif;border-radius:10px;align-content:center}
-#ta-secciones [aria-current=page],#ta-mercado [aria-pressed=true]{background:#4fc3f7;color:#081326}
+#ta-secciones:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);max-width:850px;margin:16px auto 0;border-bottom:1px solid #343850}
+#ta-secciones a{--acento:#67cfff;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;padding:15px 0;color:#b3bdd5;text-decoration:none;font:700 17px/1.25 'DM Sans',sans-serif;border-radius:14px 14px 0 0}
+#ta-secciones a[href="#clubes"]{--acento:#b6a1ff}
+#ta-secciones a[href="#mercado"]{--acento:#55e1a5}
+#ta-secciones svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--acento)}
+#ta-secciones a:hover{color:white;background:#ffffff07}
+#ta-secciones a:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+#ta-secciones a[aria-current=page]{color:white;background:linear-gradient(0deg,color-mix(in srgb,var(--acento) 16%,transparent),#ffffff04);box-shadow:inset 0 1px 0 #ffffff15}
+#ta-secciones a[aria-current=page]::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:3px;background:var(--acento);box-shadow:0 0 14px color-mix(in srgb,var(--acento) 42%,transparent)}
+@media(max-width:620px){
+  #ta-secciones:not([hidden]){grid-template-columns:1fr 1fr 1.4fr}
+  #ta-secciones a{flex-direction:column;gap:5px;font-size:clamp(12px,3.5vw,15px);padding:10px 0}
+  #ta-secciones svg{width:20px;height:20px}
+}
+#ta-mercado [aria-pressed=true]{background:#4fc3f7;color:#081326}
 #ta-mercado{--tinta:#65cdff;--borde:#2c3044;--papel:#171929;max-width:1140px;margin:28px auto;padding:0 16px 40px}
 #ta-mercado .entra{--tinta:#55e1a5}
 #ta-mercado .trata{--tinta:#ffd458}
@@ -71,7 +83,7 @@
 .ta-linea:after{content:'';position:absolute;right:0;top:-4px;border:solid var(--tinta);border-width:2px 2px 0 0;width:8px;height:8px;transform:rotate(45deg)}
 .ta-pieza{position:absolute;top:4px;left:calc(50% - 21px);width:42px;height:42px;filter:drop-shadow(0 0 8px #fff2)}
 .ta-pieza .ta-kit{position:absolute;inset:0}
-.entra .ta-pieza{animation:ta-viaje 7s ease-in-out var(--adelanto) infinite}
+.entra .ta-pieza,.sale .ta-pieza{animation:ta-viaje 7s ease-in-out var(--adelanto) infinite}
 .trata .ta-pieza{animation:ta-pulso 3s ease-in-out var(--adelanto) infinite}
 .ta-pieza .ta-kit+.ta-kit{animation:ta-cambio 7s linear var(--adelanto) infinite}
 #ta-mercado.pausa *{animation-play-state:paused}
@@ -112,8 +124,6 @@ article.ta-fila{grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"nombre 
 .ta-fuentes a{font-size:12px;color:#87d5ff;text-decoration:none}
 .ta-fuentes a:hover,.ta-fuentes a:focus{text-decoration:underline}
 .ta-nota.informe{--tinta:#99c9ff}
-.ta-sigla{display:grid;place-items:center;min-width:30px;height:26px;border-radius:6px;border:1px solid #52637c;color:#c6d8ee;font:bold 11px sans-serif}
-.ta-fila .ta-sigla{width:44px;height:44px;flex:none}
 .ta-sin-origen{color:#a4b1cd;font-size:14px}
 .ta-aviso{font-size:13px;color:#a4b1cd;margin-bottom:16px}
 #ta-mercado .ta-club{display:flex;gap:6px;align-items:center;text-align:left}

@@ -13,7 +13,6 @@
   let club = '', vista = 'Lista', pausa = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let datos, equipos, carga;
   function escudo(padre, slug) {
-    if (datos.externos[slug]) return crear(padre,'span',datos.externos[slug][1],'ta-sigla');
     const img = crear(padre,'img');
     img.src = 'escudos/' + slug + '.png';
     img.alt = equipos.get(slug);
@@ -64,12 +63,12 @@
   }
   function equipo(padre,slug,clase) {
     if (!slug) {
-      crear(padre,'span','Nuevo DT',clase+' ta-sin-origen');
+      crear(padre,'span',clase==='ta-origen'?'Nuevo DT':'Por definir',clase+' ta-sin-origen');
       return;
     }
     if (datos.externos[slug]) {
       const externo=crear(padre,'div',null,clase);
-      escudo(externo,slug);
+      escudo(externo,slug).alt='';
       crear(externo,'span',equipos.get(slug));
       return;
     }
@@ -81,7 +80,7 @@
   }
   function noticia(padre,m,tipo) {
     const p = datos.personas[m.persona];
-    const sale = tipo==='sale' || (!tipo && club===m.origen && confirmado(m));
+    const sale = !m.destino || tipo==='sale' || (!tipo && club===m.origen && confirmado(m));
     const estilo = m.estado==='seguimiento'?'informe':!confirmado(m)?'trata':sale?'sale':'entra';
     const fila = crear(padre,'article',null,'ta-nota '+estilo);
     const tiempo = crear(fila,'time',fecha(m,{day:'2-digit',month:'2-digit'}));
@@ -94,9 +93,9 @@
     const ruta = crear(fila,'div',null,'ta-nombres');
     if (m.origen) {
       equipo(ruta,m.origen,'ta-club');
-      crear(ruta,'strong',m.estado==='seguimiento'?'·':'→');
+      if (m.destino) crear(ruta,'strong',m.estado==='seguimiento'?'·':'→');
     }
-    equipo(ruta,m.destino,'ta-club');
+    if (m.destino) equipo(ruta,m.destino,'ta-club');
     const nota=crear(fila,'p',m.detalle);
     fuentes(nota,m);
     if (!tipo) crear(fila,'b',m.etiqueta,'ta-estado');
@@ -117,7 +116,7 @@
     const grid=crear(panel,'div',null,'ta-cols');
     for (const [tipo,label,icono] of [['entra','Llegaron','↘'],['trata','En negociación','⇄'],['sale','Se fueron','↗']]) {
       const items=lista.filter(m=>tipo==='trata'?m.estado==='negociación':
-        confirmado(m)&&(tipo==='entra'||m.origen)&&(!club||club===(tipo==='entra'?m.destino:m.origen)));
+        confirmado(m)&&(tipo==='entra'?m.destino:m.origen)&&(!club||club===(tipo==='entra'?m.destino:m.origen)));
       const col=crear(grid,'div',null,'ta-col '+tipo);
       const titulo=crear(col,'h2');
       crear(titulo,'span',icono);
@@ -129,16 +128,17 @@
   }
   function mercado(lista) {
     if (!lista.length) return;
+    const estilo=m=>!m.destino?'sale':confirmado(m)?'entra':'trata';
     const tape=crear(panel,'div',null,'ta-tape');
     tape.setAttribute('aria-hidden','true');
     const cinta=crear(tape,'div');
     for (let copia=0;copia<2;copia++) {
       const bloque=crear(cinta,'div');
       for (const m of lista) {
-        const item=crear(bloque,'span',null,confirmado(m)?'entra':'trata');
-        crear(item,'b',confirmado(m)?'▲':'◆');
+        const item=crear(bloque,'span',null,estilo(m));
+        crear(item,'b',!m.destino?'▼':confirmado(m)?'▲':'◆');
         crear(item,'strong',datos.personas[m.persona].nombre);
-        crear(item,'span','→ '+equipos.get(m.destino));
+        crear(item,'span',m.destino?'→ '+equipos.get(m.destino):'Sale de '+equipos.get(m.origen));
       }
     }
     const bolsa=crear(panel,'div',null,'ta-bolsa');
@@ -147,7 +147,7 @@
     // Destacar los movimientos firmados sin alterar el orden de la lista de noticias.
     [...lista].sort((a,b)=>Number(confirmado(b))-Number(confirmado(a))).forEach((m,i)=>{
       const p=datos.personas[m.persona];
-      const fila=crear(bolsa,'article',null,'ta-fila '+(confirmado(m)?'entra':'trata'));
+      const fila=crear(bolsa,'article',null,'ta-fila '+estilo(m));
       fila.style.setProperty('--adelanto',(-i*1.37)+'s');
       const ficha=crear(fila,'div',null,'ta-texto');
       crear(ficha,'h3',p.nombre);
@@ -159,7 +159,7 @@
       crear(pista,'div',null,'ta-linea');
       const pieza=crear(pista,'div',null,'ta-pieza');
       pieza.append(kit(m.origen||m.destino,{...p,dorsal:m.dorsalOrigen},42));
-      if (confirmado(m)&&m.origen) pieza.append(kit(m.destino,p,42));
+      if (confirmado(m)&&m.origen&&m.destino) pieza.append(kit(m.destino,p,42));
       equipo(fila,m.destino,'ta-destino');
       crear(fila,'b',m.etiqueta,'ta-estado');
     });
