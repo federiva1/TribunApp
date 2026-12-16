@@ -523,7 +523,7 @@
     const perfect = round.details.formation && !/[🟨⬜]/u.test(round.details.formation) && round.scores.formation === round.formationTotal;
     const title = round.mode === "formation" ? (perfect ? "¡Once perfecto!" : `${round.scores.formation} de ${round.formationTotal}`) :
       round.skipped ? "Salteado" : round.mode === "scorers" ? `${round.scorerResult?.matched ?? 0} de ${round.match.scorers.length} goles` :
-      round.details.result === "exacto" ? "¡Resultado exacto!" : round.details.result === "ganador" ? "Acertaste el ganador" : "Esta vez no";
+      round.details.result === "exacto" ? "¡Resultado exacto!" : round.details.result === "ganador" ? (round.match.homeGoals === round.match.awayGoals ? "Acertaste el empate" : "Acertaste el ganador") : "Esta vez no";
     if (PREVIA) return previaCompletion(status, title, perfect);
     const hasBonus = pending(round.match).length > 0;
     const chips = ["formation", "result", "scorers"].filter(mode => Object.hasOwn(round.scores, mode))
@@ -545,7 +545,7 @@
     if (next) {
       const max = next === "result" ? 4 : C.scorerMax(match);
       reto = `<div class="previa-reto"><span class="eyebrow">Desafío ${next === "result" ? 2 : 3} de 3 · Puntos extra</span>`
-        + `<h3>${next === "result" ? "¿Te acordás del resultado?" : "¿Te acordás quién hizo los goles?"}</h3>`
+        + `<h3>${next === "result" ? (match.previa?.partido === "promocion-2011-vuelta" ? "¿Cómo terminó en la cancha?" : "¿Te acordás del resultado?") : "¿Te acordás quién hizo los goles?"}</h3>`
         + `<p class="previa-reto-sum">Sumá ${max === 1 ? "1 punto" : `hasta ${max} puntos`} más.</p>`
         + `<button class="primary previa-reto-play" data-bonus="${next}">Jugar →</button>`
         + (next === "result" ? '<button class="text-button previa-reto-skip" data-action="skip-result">No me acuerdo: mostrame cómo terminó</button>' : "")
@@ -669,6 +669,7 @@
       ? `Encontrá ${round.formationSides.length === 1 ? `a los ${round.formationTotal} de ${escape(match[round.formationSides[0]])}` : "a los 22"}: tocá un jugador y escribí su apellido en la caja que aparece al lado (o usá 🔍 Buscar para escribir cualquier apellido). 1 punto por jugador, aunque hayas usado una pista; con dos pistas ya no suma.`
       : round.mode === "scorers"
         ? `Tocá al autor de cada gol (una vez por gol). 1 punto por gol acertado, hasta ${C.scorerMax(match)}. Cada ayuda baja ese máximo en 1.`
+        : match.previa?.partido === "promocion-2011-vuelta" ? "Ingresá el marcador en la cancha, antes del fallo de la AFA. Exacto: +4. Si acertás solo el ganador o el empate: +1."
         : "¿Cómo terminó? Con alargue, sin penales. Exacto: +4. Si solo acertás el ganador o el empate: +1.";
     const status = routeStats();
     const newlyCompleted = round.completed && !app.querySelector(".completion");

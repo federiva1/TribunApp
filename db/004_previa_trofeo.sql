@@ -15,12 +15,12 @@ alter table public.trofeo_fichas enable row level security;
 alter table public.trofeo_marcas enable row level security;
 revoke all on public.trofeo_fichas, public.trofeo_marcas from public, anon, authenticated;
 insert into public.trofeo_fichas values
-  ('promocion-2011-ida-river', 'riverplate', array['25735','25705','122011','69134','5222','30538','199916','174850','163806','210278','190511'], 2, 0, array['Belgrano|Mansanelli','Belgrano|Pereyra']),
+  ('promocion-2011-vuelta-river', 'riverplate', array['25735','69288','122011','river11-diaz','river11-affranchino','river11-acevedo','5222','210278','174850','18164','146807'], 1, 1, array['River Plate|Pavone','Belgrano|Farré']),
   ('espn-361040-river', 'riverplate', array['102825','76818','77748','47164','87895','71113','41719','91536','149381','144310','12719'], 1, 2, array['River Plate|Vangioni','River Plate|Luna','Belgrano|Farré']),
   ('espn-493216-river', 'riverplate', array['118577','85404','195646','219270','141649','164714','36784','146941','127319','106583','109909'], 3, 1, array['River Plate|Martínez','Belgrano|García','River Plate|Scocco','River Plate|Scocco']),
   ('espn-690425-river', 'riverplate', array['118577','297057','264814','172387','154748','184465','106583','127319','127570','251889','241173'], 2, 1, array['River Plate|Rondón','Belgrano|Passerini','River Plate|Colidio']),
   ('espn-401873392-river', 'riverplate', array['361402','242711','157557','272319','219086','382912','164158','286406','414769','275941','307332'], 2, 3, array['River Plate|Colidio','Belgrano|Morales','River Plate|Galván','Belgrano|Fernández','Belgrano|Fernández']),
-  ('promocion-2011-ida-belgrano', 'belgrano', array['270769','270770','238464','270771','115699','270772','270773','57082','105342','270774','28913'], 2, 0, array['Belgrano|Mansanelli','Belgrano|Pereyra']),
+  ('promocion-2011-vuelta-belgrano', 'belgrano', array['270769','270770','238464','270771','115699','270772','270773','57082','105342','270774','28913'], 1, 1, array['River Plate|Pavone','Belgrano|Farré']),
   ('espn-361040-belgrano', 'belgrano', array['75817','80092','118615','118553','150499','73746','34935','118761','118718','68231','116329'], 1, 2, array['River Plate|Vangioni','River Plate|Luna','Belgrano|Farré']),
   ('espn-493216-belgrano', 'belgrano', array['84273','144317','172540','200214','255944','178671','127873','195670','200518','170970','262782'], 3, 1, array['River Plate|Martínez','Belgrano|García','River Plate|Scocco','River Plate|Scocco']),
   ('espn-690425-belgrano', 'belgrano', array['199641','285026','270599','290766','200374','186457','292037','227730','204908','70182','176235'], 2, 1, array['River Plate|Rondón','Belgrano|Passerini','River Plate|Colidio']),

@@ -170,7 +170,7 @@ test('final: la ropa de cada partido va por el id común y lleva su fuente', () 
 });
 
 // ---------- Previa del Trofeo de Campeones (River vs Belgrano): cada partido una vez por club ----------
-const TROFEO = ['promocion-2011-ida', 'espn-361040', 'espn-493216', 'espn-690425', 'espn-401873392'];
+const TROFEO = ['promocion-2011-vuelta', 'espn-361040', 'espn-493216', 'espn-690425', 'espn-401873392'];
 test('trofeo: los cinco River–Belgrano que eligió Fede, una vez con cada 11', () => {
   assert.deepEqual(trofeo.previa.clubes.map(c => c.slug), ['riverplate', 'belgrano']);
   assert.equal(trofeo.previa.cruces.length, 1);
@@ -197,7 +197,11 @@ test('trofeo: los cinco River–Belgrano que eligió Fede, una vez con cada 11',
 test('trofeo: resultados y goleadores', () => {
   const de = id => trofeo.matches.find(m => m.id === id + '-river');
   const res = id => { const m = de(id); return `${m.homeSlug} ${m.homeGoals}-${m.awayGoals} ${m.awaySlug}`; };
-  assert.equal(res('promocion-2011-ida'), 'belgrano 2-0 riverplate');
+  assert.equal(res('promocion-2011-vuelta'), 'riverplate 1-1 belgrano');
+  const vuelta = de('promocion-2011-vuelta');
+  assert.deepEqual(core.actualScorers(vuelta), ['River Plate|Pavone', 'Belgrano|Farré']);
+  assert.deepEqual(vuelta.homeXI.map(p=>p.name), ['Carrizo','Maidana','Ferrero','Díaz','Affranchino','Acevedo','Arano','Pereyra','Lamela','Pavone','Caruso']);
+  assert.deepEqual(vuelta.awayXI.map(p=>p.name), ['Olave','Turus','Pérez','Lollo','Tavio','Mansanelli','Farré','Rodríguez','Maldonado','Vázquez','Pereyra']);
   assert.equal(res('espn-361040'), 'belgrano 1-2 riverplate');
   assert.equal(res('espn-493216'), 'riverplate 3-1 belgrano');
   assert.equal(res('espn-690425'), 'riverplate 2-1 belgrano');
@@ -224,7 +228,7 @@ test('trofeo: onces de 11 que se dibujan, sin apellidos repetidos', () => {
     for (const p of xi) assert.ok(core.acceptedAnswer(p.name, p) && core.acceptedAnswer(p.fullName, p), `${m.id}: ${p.name}`);
   }
   // 2011 (cargado a mano, de la crónica) y 2013 (ESPN da solo G/D/M/F): puestos aproximados en todos.
-  for (const id of ['promocion-2011-ida', 'espn-361040']) {
+  for (const id of ['promocion-2011-vuelta', 'espn-361040']) {
     const m = trofeo.matches.find(x => x.id === id + '-belgrano');
     assert.ok([...m.homeXI, ...m.awayXI].every(p => p.slot), `${id}: slots`);
     assert.equal(core.pitchLayout(m.homeXI).mode, 'approx');
@@ -244,5 +248,6 @@ test('trofeo: la ropa de cada partido va por el id común y lleva su fuente', ()
     assert.ok(kits.kits[over.kit], `${m.id} ${slug}: kit ${over.kit}`);
     assert.ok(over.fuente && ['confirmado', 'aproximado'].includes(over.estado), `${m.id} ${slug}: fuente y estado`);
   }
-  assert.equal(camp.partidos['promocion-2011-ida'].riverplate.kit, 'river-1011-pantalon-blanco', '2011: pantalón blanco');
+  assert.equal(camp.partidos['promocion-2011-vuelta'].belgrano.kit, 'belgrano-1011-titular');
+  assert.equal(camp.partidos['promocion-2011-vuelta'].riverplate.kit, 'river-1011-pantalon-blanco', '2011: pantalón blanco');
 });
