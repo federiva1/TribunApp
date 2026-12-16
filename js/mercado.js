@@ -29,16 +29,6 @@
   const fecha = (m, opciones) => new Date(m.fecha+'T12:00:00-03:00').toLocaleString('es-AR',{
     timeZone:'America/Argentina/Buenos_Aires', ...opciones
   });
-  function fuentes(padre,m) {
-    const links=crear(padre,'span',null,'ta-fuentes');
-    for (const f of m.fuentes) {
-      if (!/^https:\/\//.test(f.url)) continue;
-      const a=crear(links,'a',f.medio+' ↗');
-      a.href=f.url;
-      a.target='_blank';
-      a.rel='noopener noreferrer';
-    }
-  }
   const dia = m => fecha(m,{weekday:'long',day:'numeric',month:'long'});
   function kit(slug, persona, size) {
     const ficha = document.createElement('span');
@@ -96,8 +86,7 @@
       if (m.destino) crear(ruta,'strong',m.estado==='seguimiento'?'·':'→');
     }
     if (m.destino) equipo(ruta,m.destino,'ta-club');
-    const nota=crear(fila,'p',m.detalle);
-    fuentes(nota,m);
+    crear(fila,'p',m.detalle);
     if (!tipo) crear(fila,'b',m.etiqueta,'ta-estado');
   }
   function noticias(lista) {
@@ -152,7 +141,6 @@
       const ficha=crear(fila,'div',null,'ta-texto');
       crear(ficha,'h3',p.nombre);
       crear(ficha,'small',p.rol+' · '+fecha(m,{day:'2-digit',month:'2-digit'}));
-      fuentes(ficha,m);
       equipo(fila,m.origen,'ta-origen');
       const pista=crear(fila,'div',null,'ta-pista');
       pista.setAttribute('aria-hidden','true');
