@@ -262,6 +262,18 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   font: 26px/1 'Bebas Neue', sans-serif; letter-spacing: .6px;
 }
 .mk-dia h2 span { font: 500 13.5px/1 'DM Sans', sans-serif; letter-spacing: 0; color: var(--mk-tenue); }
+.mk-mas {
+  display: block; margin: 22px auto 0; height: 44px; padding: 0 22px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--mk-borde); background: #161a2f; color: #fff; font: 600 14px 'DM Sans', sans-serif;
+  transition: border-color .2s, background .2s;
+}
+.mk-mas:hover { border-color: var(--mk-ok); background: rgba(85,225,165,.08); }
+@media (max-width: 600px) {
+  .mk-nota { padding: 13px 14px 15px; gap: 9px; }
+  .mk-ruta { padding: 8px 10px; }
+  .mk-detalle { font-size: 14px; line-height: 1.5; }
+  .mk-dia { margin-top: 22px; }
+}
 .mk-vacio { padding: 36px 16px; text-align: center; color: var(--mk-tenue); border: 1px dashed var(--mk-borde); border-radius: 16px; }
 .mk-vacio p { margin-bottom: 14px; }
 

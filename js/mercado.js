@@ -24,7 +24,8 @@
   const LIGA = new Set();     // slugs de los 30 clubes de la liga
   const NOMBRES = new Map();  // slug → nombre completo (los 30 y los externos)
   let datos = null, carga = null;
-  const st = { club: '', estado: '' };
+  const st = { club: '', estado: '', todo: false };
+  const PRIMERAS = 12;   // sin filtros, la lista arranca con estas y "Ver N más"
 
   // ---------- utilidades ----------
   function el(padre, tag, cls, texto) {
@@ -240,6 +241,7 @@
 
   function filtrarClub(c) {
     st.club = st.club === c ? '' : c;
+    st.todo = false;
     escribirHash();
     if (st.club) track('mercado_club', { club: st.club });
     pintar();
@@ -317,7 +319,7 @@
       if (cls) el(b, 'i');
       el(b, 'span', null, txt);
       el(b, 'b', null, String(n));
-      b.onclick = () => { st.estado = st.estado === clave ? '' : clave; pintar(); };
+      b.onclick = () => { st.estado = st.estado === clave ? '' : clave; st.todo = false; pintar(); };
     }
 
     // Balance del club elegido
@@ -352,9 +354,10 @@
     const dest = lista.find(m => m.estado === 'confirmado' && m.origen && m.destino);
     if (dest) destacada(panel, dest, opts);
 
+    const resto = lista.filter(m => m !== dest);
+    const tope = club || st.estado || st.todo || foco ? resto.length : PRIMERAS;
     let grupo = null, dia = '';
-    for (const m of lista) {
-      if (m === dest) continue;
+    for (const m of resto.slice(0, tope)) {
       if (m.fecha !== dia) {
         dia = m.fecha;
         const sec = el(panel, 'section', 'mk-dia');
@@ -363,6 +366,11 @@
         grupo = el(sec, 'div', 'mk-grilla');
       }
       tarjeta(grupo, m, opts);
+    }
+    if (resto.length > tope) {
+      const mas = el(panel, 'button', 'mk-mas', `Ver ${resto.length - tope} noticias más`);
+      mas.type = 'button';
+      mas.onclick = () => { st.todo = true; pintar(); };
     }
 
     if (foco) {
