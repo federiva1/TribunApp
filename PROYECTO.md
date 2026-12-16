@@ -840,3 +840,32 @@ Cada jugador tiene una identidad local TA-J independiente de los proveedores. La
 - Ante una noticia, identificar al jugador por su ficha, comprobar la fuente y registrar el movimiento con fecha, enlace y estado según CLAUDE.md. No deducir propiedad de observado_en. Una negociación pendiente no modifica la disponibilidad. Una cesión conserva titular y cambia actual. Registrar el regreso confirmado como otro evento, sin borrar la cesión.
 - Desde la raíz, ejecutar python scripts/registro_jugadores.py para revisar las diferencias y reconstruir export/tribunapp.sqlite3 (copia local, vista situacion). Usar --importar para incorporar nuevas identidades desde los listados y --aplicar para regenerar los planteles afectados y data/cedidos.json. Revisar el diff y subir los JSON, sin subir el binario local.
 - Validar con python scripts/test_registro_jugadores.py y python scripts/check_datos.py. En plantel.html?c=argentinosjuniors comprobar la sección de cedidos. Nunca usar automáticamente el feed de Mercado para generar vínculos reales ni modificar los planteles guardados por los hinchas.
+
+## Revisión del piloto de Noticias y Mercado de pases · 16/12/2026
+
+Revisar la rama `noticias` de TribunApp. [Vista previa de la interfaz en ca87574](https://tribunapp-3q4qajbt0-formaaajcions-projects.vercel.app/). El piloto no se integró a `master`. Para ver el cambio completo respecto de producción, usar `git diff origin/master...noticias`. Las decisiones de esta sección actualizan las notas anteriores del piloto.
+
+### Objetivo y navegación
+
+El objetivo es que los hinchas puedan seguir el mercado por club y volver a TribunApp a consultar novedades. La portada sigue siendo Clubes, con sus escudos y tablas. En `index.html`, `css/mercado.css` y `js/mercado.js` se implementaron tres solapas con ícono, color, subrayado activo y navegación por URL.
+
+- [Noticias](https://tribunapp-3q4qajbt0-formaaajcions-projects.vercel.app/#noticias) usa un diario celeste. La lista agrupa las notas breves por fecha, de más reciente a más antigua. Columnas distingue Llegaron en verde, En negociación en amarillo y Se fueron en rojo. Se quitaron Caídos y el acceso a Armá tu plantel dentro de esta sección.
+- Clubes ocupa el centro. El escudo con estrella recordaba al de Botafogo. Se reemplazó por una cancha violeta vista desde arriba. Conservar los escudos reales de los clubes.
+- [Mercado de pases](https://tribunapp-3q4qajbt0-formaaajcions-projects.vercel.app/#mercado) usa flechas verdes. Comparte el filtro con Noticias. Incluye totales, cinta de novedades, recorridos animados con los kits de TribunApp, pausa y preferencia de movimiento reducido. Las negociaciones pulsan y los confirmados completan el recorrido. Si falta el dorsal, dejar el kit sin iniciales. Los técnicos llevan DT.
+
+### Corte editorial y reglas para la próxima carga
+
+- Se hicieron búsquedas manuales en X desde el 15/12, agrupando los 30 clubes en seis consultas por hashtags. Se revisaron Sudanalytics, Ataque Futbolero, César Merlo, Germán García Grova y medios partidarios y regionales. Se contrastaron reportes con prensa y anuncios de clubes. La muestra no es exhaustiva. No se midió un total fiable de publicaciones únicas ni un costo equivalente de API.
+- `data/mercado.json` reúne 30 fichas del 13 al 16/12. Se conservaron las 19 del corte previo, se actualizaron 7 de ellas y se sumaron 11. Hay 10 confirmados, 10 negociaciones y 10 seguimientos. Mercado muestra 20 operaciones únicas. Los seguimientos solo aparecen en Lista. En Columnas un mismo pase puede figurar como salida y llegada.
+- Antes de sumar una noticia, contrastar el dato, comprobar si ya existe la operación, conservar su ID y sus fuentes, actualizar fecha y estado y evitar duplicados. Mantener la incertidumbre en el texto si falta firma o hay versiones distintas. Por ejemplo, se omitió el plazo de la oferta por Zalazar porque las fuentes diferían. Una noticia en seguimiento no prueba un pase.
+- Por pedido de Fede, las fichas omiten los enlaces y las menciones a medios y periodistas. Conservar `fuentes` con medio y URL en el JSON para revisión editorial. El archivo es público y se descarga en el navegador. Ocultar los enlaces en pantalla no hace privadas las fuentes.
+- En bajas confirmadas sin nuevo club, usar origen conocido y destino nulo. Mostrar Por definir con kit de origen y contar solo como baja. Ejemplos para revisar en Atlético Tucumán son Ham, Compagnucci y Fernández. En altas de técnicos sin origen figura Nuevo DT.
+- Los clubes externos se registran en `externos` con escudos locales en `escudos/<slug>.png` y patrones en `js/kits.js`. Se completaron San Martín de Tucumán, Estudiantes de Caseros, Godoy Cruz, Lille, Colo-Colo, FCSB y Racing de Córdoba. Revisar en particular los recorridos de Ovando y Ardiles. Estos clubes no se agregan automáticamente al selector de Primera.
+
+### Validación y próximos pasos
+
+- Se probaron localmente los anchos de 320, 390, 930 y 1280 px, navegación, carga de imágenes, filtro de Atlético Tucumán, columnas, conteos y ausencia de enlaces a fuentes. Se inspeccionó la cancha final en 390 y 1280 px. Pasaron `node --check js/mercado.js`, `node --check js/kits.js` y `python scripts/check_datos.py` con 48 fixtures. Estas pruebas de interfaz fueron puntuales.
+- El registro de jugadores descrito arriba sigue separado. Reutilizar TA-J cuando exista. No sincronizar automáticamente el feed con planteles, préstamos, votos ni Supabase. Revisar los equipos de Primera una vez definidos ascensos y descensos.
+- El relevamiento sigue siendo manual. La propuesta para reducir costos es consultar fuentes generales cada dos o tres horas entre las 08 y las 24 de Argentina y hacer barridos completos al mediodía y a la noche. Falta definir horarios finales, costos y automatización en Manager TribunApp. No se activó la API de X ni se programó un bot en esta rama.
+- Para redes se propuso reservar posteos o encuestas para noticias importantes y preparar un reel diario con el resumen. No se generó ni publicó ese contenido en este cambio. Pendiente de revisión antes de pasar a producción.
+- Historial para revisar en Git. `22a92a6` incorporó las primeras 19 noticias, `aa959e0` quitó las iniciales, `4438795` actualizó el corte, las solapas y los recursos de clubes, `5ac945b` retiró las fuentes visibles y `ca87574` cambió el ícono de Clubes.
