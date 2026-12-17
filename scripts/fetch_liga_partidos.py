@@ -48,6 +48,8 @@ COPA_CLUBS = {
     'rosariocentral', 'independienterivadavia', 'clubatleticoplatense', 'estudiantes',
     # Sudamericana — octavos
     'bocajuniors', 'tigre', 'riverplate',
+    # Trofeo de Campeones 2026 (River-Belgrano, 19/12)
+    'belgrano',
 }
 
 # Competiciones soportadas → league id de api-sports + label + si es copa.
@@ -59,6 +61,8 @@ COMPS = {
     'libertadores': {'league': 13,  'label': 'Copa Libertadores 2026',   'copa': True},
     'sudamericana': {'league': 11,  'label': 'Copa Sudamericana 2026',    'copa': True},
     'copaargentina': {'league': 130, 'label': 'Copa Argentina 2026',      'copa': True},
+    # Partido único entre argentinos, como la Copa Argentina; api-sports lo tiene en la season 2027.
+    'trofeo':       {'league': 517, 'label': 'Trofeo de Campeones 2026', 'copa': True, 'season': 2027},
 }
 
 
@@ -357,7 +361,7 @@ def main() -> int:
     ap.add_argument('--date', default=None, help='Solo el/los partido(s) de esta fecha YYYY-MM-DD')
     ap.add_argument('--torneo', default='clausura', help='(liga) clausura | apertura | all')
     ap.add_argument('--competicion', default='liga',
-                    help='liga | libertadores | sudamericana | copaargentina | copas | all')
+                    help='liga | libertadores | sudamericana | copaargentina | trofeo | copas | all')
     ap.add_argument('--desde', default=COPA_DESDE,
                     help=f'(copa) fecha mínima YYYY-MM-DD; no carga partidos anteriores (default {COPA_DESDE})')
     ap.add_argument('--limit', type=int, default=0, help='Procesar solo los primeros N (probar)')
@@ -366,15 +370,16 @@ def main() -> int:
     if args.competicion == 'all':
         comps = list(COMPS.keys())
     elif args.competicion == 'copas':
-        comps = ['libertadores', 'sudamericana', 'copaargentina']
+        comps = ['libertadores', 'sudamericana', 'copaargentina', 'trofeo']
     else:
         comps = [args.competicion]
 
     todo = []
     for cname in comps:
         cfg = COMPS[cname]
-        print(f'GET fixtures {cname} (league={cfg["league"]}) season={SEASON}...')
-        data = fmm.api_get(f'fixtures?league={cfg["league"]}&season={SEASON}')
+        season = cfg.get('season', SEASON)
+        print(f'GET fixtures {cname} (league={cfg["league"]}) season={season}...')
+        data = fmm.api_get(f'fixtures?league={cfg["league"]}&season={season}')
         fixtures = data.get('response', [])
         for f in fixtures:
             if f['fixture']['status']['short'] not in FINISHED:
@@ -400,7 +405,7 @@ def main() -> int:
                 continue
             comp_label = cfg['label'] if cfg['copa'] else competicion_de(rnd)
             todo.append({
-                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa'] and cname != 'copaargentina'), 'ls': ls, 'vs': vs,
+                'fid': f['fixture']['id'], 'oid': _oid_partido(ls, vs, date, rnd, cfg['copa'] and cname not in ('copaargentina', 'trofeo')), 'ls': ls, 'vs': vs,
                 'comp': comp_label, 'date': date,
             })
 

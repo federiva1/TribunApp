@@ -301,14 +301,17 @@ function etiquetaFecha(n, corta) {
 // Copas que sigue la app: clave de copas.json / ?copa= / sufijo de los fixtures por club.
 // `re` reconoce la copa en el campo `competicion` de data/partidos ("Copa Argentina 2026").
 // La Copa Argentina se sumó para la final 2026 (Boca-Platense, 2/12): los dos son argentinos.
+// El Trofeo de Campeones (River-Belgrano, 19/12/2026, partido único) se sumó igual; en api-sports
+// es la league 517 con season 2027 (`season`), y `art` es el artículo para los textos ("el Trofeo").
 var COPAS_INFO = {
-  libertadores:  { nombre: 'Copa Libertadores', corto: 'Libertadores',   league: 13,  cls: 'lib', re: /libertadores/i },
-  sudamericana:  { nombre: 'Copa Sudamericana', corto: 'Sudamericana',   league: 11,  cls: 'sud', re: /sudamericana/i },
-  copaargentina: { nombre: 'Copa Argentina',    corto: 'Copa Argentina', league: 130, cls: 'arg', re: /copa argentina/i },
+  libertadores:  { nombre: 'Copa Libertadores', corto: 'Libertadores',   league: 13,  cls: 'lib', re: /libertadores/i,   art: 'la' },
+  sudamericana:  { nombre: 'Copa Sudamericana', corto: 'Sudamericana',   league: 11,  cls: 'sud', re: /sudamericana/i,   art: 'la' },
+  copaargentina: { nombre: 'Copa Argentina',    corto: 'Copa Argentina', league: 130, cls: 'arg', re: /copa argentina/i, art: 'la' },
+  trofeo:        { nombre: 'Trofeo de Campeones', corto: 'Trofeo de Campeones', league: 517, season: 2027, cls: 'tro', re: /trofeo de campeones/i, art: 'el' },
 };
 var COPAS_KEYS = Object.keys(COPAS_INFO);
 // ¿La competición de una ficha (data/partidos) es una copa? (si no, es la liga)
-function esCompCopa(comp) { return /libertadores|sudamericana|copa argentina/i.test(comp || ''); }
+function esCompCopa(comp) { return /libertadores|sudamericana|copa argentina|trofeo de campeones/i.test(comp || ''); }
 
 // Copa terminada: la ronda de copas.json es la Final y todos sus partidos ya tienen
 // ganador. Devuelve { final, campeon, subcampeon, gc, gs, pen } (campeon/subcampeon =

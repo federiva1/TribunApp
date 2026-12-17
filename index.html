@@ -481,6 +481,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .live-card.arg { background: rgba(2,119,189,0.08); border-color: rgba(79,195,247,0.4); }
 .live-card.arg:hover { background: rgba(2,119,189,0.14); border-color: rgba(79,195,247,0.65); }
 .live-card.arg .live-card-min { color: var(--arg-light); }
+.live-card.tro { background: rgba(245,197,24,0.07); border-color: rgba(245,197,24,0.4); }
+.live-card.tro:hover { background: rgba(245,197,24,0.13); border-color: rgba(245,197,24,0.65); }
+.live-card.tro .live-card-min { color: var(--gold); }
 @media (max-width: 560px) { .sec-header.arg { gap: 10px; margin-bottom: 14px; } .sec-header.arg .sec-box { padding: 8px 14px; gap: 8px; } }
 .copa-campeon .cc-copa { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(255,193,7,0.45)); }
 .copa-campeon .cc-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; color: #ffd54f; line-height: 1; }
@@ -522,6 +525,15 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 }
 .previa-banner:is(:hover,:focus-visible) {border-color:var(--gold)}
 .previa-banner:is(:hover,:focus-visible) .pb-cta {background:#ffdc58}
+/* "Armá tu formación" del Trofeo: mismo cuadro y mismo tamaño que el de la previa, debajo, en verde cancha. */
+.previa-banner[hidden] {display:none}
+.previa-banner:has(+ .pb-armar:not([hidden])) {margin-bottom:12px}
+.pb-armar {border-color:#2d5643; background:linear-gradient(105deg,#123024,#0f1a18 70%,#1a2b24)}
+.pb-armar .pb-texto small {color:#5fe39a}
+.pb-armar .pb-texto small i {font-style:normal}
+.pb-armar .pb-cta {background:#2ad572}
+.pb-armar:is(:hover,:focus-visible) {border-color:#2ad572}
+.pb-armar:is(:hover,:focus-visible) .pb-cta {background:#5fe39a}
 @media(max-width:760px) {
   .previa-banner {display:grid; grid-template-columns:35% 1fr; gap:0; padding:0; margin-bottom:16px}
   .pb-duelo {min-width:0; width:auto; gap:4px; padding:10px 4px}
@@ -532,6 +544,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   .pb-texto strong {font-size:clamp(24px,6.7vw,33px)}
   .pb-texto span {font-size:12px}
   .pb-cta {grid-column:1/-1; margin:0; padding:10px; border-radius:0; font-size:20px}
+  .pb-armar .ab-comp {display:none}
 }
 
 /* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
@@ -627,6 +640,21 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
         <span>5 cruces históricos entre River y Belgrano</span>
       </span>
       <span class="pb-cta">Jugar la previa <span aria-hidden="true">→</span></span>
+    </a>
+
+    <!-- "Armá tu formación" del Trofeo de Campeones (pedido de Fede del 17/12). Lleva a la landing
+         /armar del partido; el script "ARMAR" de abajo toma día y hora de copas.json y lo saca al kickoff. -->
+    <a class="previa-banner pb-armar" id="armar-banner" href="puntuar.html?p=riverplate-belgrano&amp;modo=armar"
+       data-ko="2026-12-19T22:30:00Z">
+      <span class="pb-duelo" aria-hidden="true">
+        <img src="escudos/riverplate.png" alt=""><b>VS</b><img src="escudos/belgrano.png" alt="">
+      </span>
+      <span class="pb-texto">
+        <small><i class="ab-comp">Trofeo de Campeones · </i><i id="armar-cuando">Sábado 19/12 · 19:30</i></small>
+        <strong>Armá tu formación</strong>
+        <span>Elegí el 11 de River o de Belgrano para la final en el Kempes</span>
+      </span>
+      <span class="pb-cta">Elegí tu equipo <span aria-hidden="true">→</span></span>
     </a>
 
     <!-- toggle -->
@@ -734,6 +762,39 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 document.getElementById('previa-banner').addEventListener('click', () => {
   if (typeof window.gtag === 'function') window.gtag('event', 'previa_banner_click', { desde: 'inicio' });
 });
+
+// ── ARMAR: cuadro "Armá tu formación" del Trofeo de Campeones. Se ve hasta el kickoff (después
+// están la tira EN JUEGO y el banner de puntajes). El HTML trae el horario conocido en data-ko para
+// no mostrarlo ni un instante de más; copas.json (clave trofeo) manda si el partido se mueve.
+(() => {
+  const a = document.getElementById('armar-banner');
+  if (!a) return;
+  let ko = Date.parse(a.dataset.ko || '');
+  let timer = null;
+  const ocultarAlKickoff = () => {
+    clearTimeout(timer);
+    if (!(ko > Date.now())) { a.hidden = true; return; }
+    a.hidden = false;
+    timer = setTimeout(ocultarAlKickoff, Math.min(ko - Date.now() + 1000, 2 ** 31 - 1));
+  };
+  ocultarAlKickoff();
+  a.addEventListener('click', () => {
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'armar_banner_click', { partido: 'riverplate-belgrano', desde: 'inicio' }); } catch (e) {}
+  });
+  fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(copas => {
+    const p = ((((copas || {}).trofeo || {}).partidos) || []).find(q => q.utcTime && q.home && q.away && q.home.slug && q.away.slug);
+    if (!p) return;
+    ko = Date.parse(p.utcTime);
+    a.href = `puntuar.html?p=${encodeURIComponent(p.home.slug)}-${encodeURIComponent(p.away.slug)}&modo=armar`;
+    const tz = { timeZone: 'America/Argentina/Buenos_Aires' };
+    const d = new Date(ko);
+    const dia = d.toLocaleDateString('es-AR', { ...tz, weekday: 'long' });
+    const dm = d.toLocaleDateString('es-AR', { ...tz, day: 'numeric', month: 'numeric' });
+    const hora = d.toLocaleTimeString('es-AR', { ...tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    document.getElementById('armar-cuando').textContent = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${dm} · ${hora}`;
+    ocultarAlKickoff();
+  });
+})();
 
 // Zonas de la Liga Profesional (fijas para la temporada — Apertura y Clausura comparten división)
 const ZONA_A = ['estudiantes','bocajuniors','velezsarsfield','talleres','independiente','lanus','sanlorenzo','union','instituto','defensayjusticia','gimnasiamendoza','clubatleticoplatense','centralcordobadesantiago','newellsoldboys','deportivoriestra'];
@@ -916,14 +977,25 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
 (async () => {
   const box = document.getElementById('puntuar-banner');
   if (!box) return;
-  let liga = [], idx = [], ext = {};
+  let liga = [], idx = [], ext = {}, copas = {};
   try {
-    [liga, idx, ext] = await Promise.all([
+    [liga, idx, ext, copas] = await Promise.all([
       fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
       fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
       fetch(`data/puntajes_abiertos.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
     ]);
   } catch (e) {}
+  // El Trofeo de Campeones (copas.json) entra con la misma forma que un partido de playoffs de liga.json,
+  // con una "fecha" más alta que la final para que gane si los dos estuvieran abiertos.
+  const fin = s => ['FT', 'AET', 'PEN'].includes(s);
+  (((copas || {}).trofeo || {}).partidos || []).forEach(q => {
+    if (!q.home || !q.away || !q.home.slug || !q.away.slug) return;
+    liga = (liga || []).concat([{ fase: 'Trofeo de Campeones', fecha: 99, home: q.home, away: q.away,
+      home_score: q.home_score, away_score: q.away_score, home_pen: q.home_pen, away_pen: q.away_pen,
+      winner: q.winner === 'home' ? q.home.slug : q.winner === 'away' ? q.away.slug : null,
+      status: { finished: fin(q.short), utcTime: q.utcTime } }]);
+  });
   const ahora = Date.now(), H = (typeof PUNTAJES_VENTANA_H !== 'undefined' ? PUNTAJES_VENTANA_H : 48) * 3600e3;
   const conFicha = p => (idx || []).some(e => e.local === p.home.slug && e.visitante === p.away.slug && e.fecha &&
     Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(p.status.utcTime)) <= 36 * 3600e3);
@@ -937,7 +1009,7 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
   const fecha = Math.max(...abiertos.map(p => p.fecha || 0));
   const partidos = abiertos.filter(p => (p.fecha || 0) === fecha).sort((a, b) => a.status.utcTime.localeCompare(b.status.utcTime));
   const fase = partidos[0].fase || '';
-  const TITULOS = { 'Final': 'Puntuá la final', 'Semifinal': 'Puntuá las semifinales',
+  const TITULOS = { 'Trofeo de Campeones': 'Puntuá el Trofeo de Campeones', 'Final': 'Puntuá la final', 'Semifinal': 'Puntuá las semifinales',
                     'Cuartos de final': 'Puntuá los cuartos de final', 'Octavos de final': 'Puntuá los octavos de final' };
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('ptb-tit').textContent = TITULOS[fase] || `Puntuá ${fase}`;
@@ -949,10 +1021,10 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
     const corto = c.nombreCorto || c.nombre;
     return (/\./.test(corto) || /\s[A-Z]{1,2}$/.test(corto)) ? (c.nombre || corto) : corto;
   };
-  const CTA = { 'Final': 'Puntuar la final', 'Semifinal': 'Puntuar la semi' };
+  const CTA = { 'Trofeo de Campeones': 'Puntuar el Trofeo', 'Final': 'Puntuar la final', 'Semifinal': 'Puntuar la semi' };
   document.getElementById('ptb-grid').innerHTML = partidos.map(p => {
     const pen = p.home_pen != null && p.away_pen != null ? `<span class="pen">Penales ${p.home_pen}-${p.away_pen}</span>` : '';
-    const eq = (t) => `<span class="ptb-eq${p.winner === t.slug && fase === 'Final' ? ' gano' : ''}">` +
+    const eq = (t) => `<span class="ptb-eq${p.winner === t.slug && (fase === 'Final' || fase === 'Trofeo de Campeones') ? ' gano' : ''}">` +
       `<img src="escudos/${esc(t.slug)}.png" alt="" onerror="this.style.opacity=0.3"><span class="nom">${esc(nom(t.slug))}</span></span>`;
     return `<a class="ptb-card" href="puntuar.html?p=${esc(p.home.slug)}-${esc(p.away.slug)}&modo=puntuar" data-partido="${esc(p.home.slug)}-${esc(p.away.slug)}">` +
       `<span class="ptb-match">${eq(p.home)}<span class="ptb-res"><span class="gol">${p.home_score} - ${p.away_score}</span>${pen}</span>${eq(p.away)}</span>` +

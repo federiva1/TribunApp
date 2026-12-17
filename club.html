@@ -1248,15 +1248,17 @@ const _pathCopa = (_pathSegs[1] || '').toLowerCase();
 const CLUB_SLUG = ((params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase()) || _pathSlug;
 const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
 const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
-const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina'
+const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina' | 'Trofeo de Campeones'
+const COPA_ART  = COPA ? (COPAS_INFO[COPA].art || 'la') : 'la';   // "la Sudamericana", "el Trofeo de Campeones"
 const CLUB = CLUBES_CONFIG[CLUB_SLUG];
 
 // Nomenclatura única: si se entró por la URL vieja (club.html?c=...) en el
 // dominio con rewrites (Vercel), la barra se reescribe a la amigable. En el
 // mirror de GitHub Pages no (ahí /river no existe y recargar daría 404).
 (function () {
-  // Copa Argentina: sin rewrite /boca/copaargentina en vercel.json → queda la URL con ?c=&copa=
-  if (!CLUB || _pathSlug || COPA === 'copaargentina') return;
+  // Copa Argentina y Trofeo de Campeones: sin rewrite /boca/copaargentina ni /river/trofeo en
+  // vercel.json → queda la URL con ?c=&copa=
+  if (!CLUB || _pathSlug || COPA === 'copaargentina' || COPA === 'trofeo') return;
   const host = location.hostname;
   if (host !== 'tribunapp.com.ar' && !host.endsWith('.tribunapp.com.ar') && !host.endsWith('.vercel.app')) return;
   const alias = Object.keys(URL_ALIAS).find(a => URL_ALIAS[a] === CLUB_SLUG);
@@ -1479,8 +1481,9 @@ function avisoPuntajes(partido, ultimo, enVentana, cierreAnticipado, ahora = Dat
 function openSection(section) {
   if (COPA_FIN && !_copaFinOverride() && (section === 'formation' || (section === 'scores' && !PUNTAJES_OPEN))) {
     const cn = COPA_LBL;
-    showToast(PUNTAJES_OPEN ? `La ${cn} ya terminó: no hay más formaciones. Todavía podés puntuar la final.`
-                            : `La ${cn} ya terminó: no hay más formaciones ni puntajes.`);
+    const Art = COPA_ART === 'el' ? 'El' : 'La';
+    showToast(PUNTAJES_OPEN ? `${Art} ${cn} ya terminó: no hay más formaciones. Todavía podés puntuar la final.`
+                            : `${Art} ${cn} ya terminó: no hay más formaciones ni puntajes.`);
     return;
   }
   document.body.classList.add('ov-abierto');
@@ -4795,7 +4798,7 @@ async function resolveCopaFin() {
   const jugoFinal = c.slug === CLUB_SLUG || sc.slug === CLUB_SLUG;
   const cierre = finalAbierta && jugoFinal ? 'Formación cerrada · Puntajes de la final abiertos' : 'Formación y puntajes cerrados';
   el.innerHTML = `<div class="cfb"><img src="${esc(c)}" alt="" onerror="this.style.display='none'"><div>` +
-    `<div class="cfb-t">${esCampeon ? `🏆 Campeón de la ${copaLbl} 2026` : `La ${copaLbl} 2026 terminó`}</div>` +
+    `<div class="cfb-t">${esCampeon ? `🏆 Campeón ${COPA_ART === 'el' ? 'del' : 'de la'} ${copaLbl} 2026` : `${COPA_ART === 'el' ? 'El' : 'La'} ${copaLbl} 2026 terminó`}</div>` +
     `<div class="cfb-s">${esCampeon ? `Final: ${res}` : `Campeón: ${escapeHtml(nom(c))} · Final: ${res}`} · ${cierre}</div>` +
     `</div></div>`;
   el.hidden = false;

@@ -79,12 +79,17 @@ COPAS = {
         'suffix': 'copaargentina',
         'slugs': ['bocajuniors', 'clubatleticoplatense'],
     },
+    517: {  # Trofeo de Campeones (River-Belgrano, 19/12/2026); en api-sports es la season 2027
+        'suffix': 'trofeo',
+        'slugs': ['riverplate', 'belgrano'],
+        'season': 2027,
+    },
 }
 
 
-def fetch_fixtures(team_id, league_id):
+def fetch_fixtures(team_id, league_id, season=SEASON):
     url = (f'https://v3.football.api-sports.io/fixtures'
-           f'?team={team_id}&season={SEASON}&league={league_id}'
+           f'?team={team_id}&season={season}&league={league_id}'
            # Día local AR: sin esto `fecha` era el día UTC y un partido de las
            # 21:30 quedaba con el día siguiente (match_date/VER FECHAS corridos).
            f'&timezone=America/Argentina/Buenos_Aires')
@@ -110,7 +115,7 @@ def build_entries(fixtures, team_id):
         else:
             goles = None
         fecha = f['fixture']['date'][:10]
-        if not played and f['league'].get('id') == 128:
+        if not played and f['league'].get('id') in (128, 517):
             # Horario confirmado por la AFA que la API todavía no trae (data/horarios_overrides.json)
             import horarios_overrides as ho
             from datetime import datetime, timezone, timedelta
@@ -167,7 +172,7 @@ def run_copas():
                 continue
             print(f'  [{i}/{len(slugs)}] {slug} (id={team_id})... ', end='', flush=True)
             try:
-                fixtures = fetch_fixtures(team_id, league_id)
+                fixtures = fetch_fixtures(team_id, league_id, info.get('season', SEASON))
                 entries  = build_entries(fixtures, team_id)
                 write_json(OUTPUT_DIR / f'{slug}_{suffix}.json', entries)
                 played = sum(1 for e in entries if e['goles'] is not None)
