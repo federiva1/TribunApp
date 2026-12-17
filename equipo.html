@@ -2363,12 +2363,13 @@ let _eqUnicoPend = null;         // { id, t0, timer } — armado agendado, todav
 let _eqUnicoRecien = false;      // true solo en el render que ARMA la subsección (anima la entrada)
 
 // Grupo de competición para el selector (Liga engloba Apertura/Clausura).
-const EQ_COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina'];
+const EQ_COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina', 'Trofeo de Campeones'];
 function _eqCompGroup(competicion){
   const c = (competicion || '').toLowerCase();
   if (c.includes('libertadores')) return 'Libertadores';
   if (c.includes('sudamericana')) return 'Sudamericana';
   if (c.includes('copa argentina')) return 'Copa Argentina';
+  if (c.includes('trofeo de campeones')) return 'Trofeo de Campeones';
   return 'Liga';
 }
 

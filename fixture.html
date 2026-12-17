@@ -48,6 +48,7 @@
   --lib-color: #1b5e20;
   --sud-light: #ffa726;
   --arg-light: #4fc3f7;
+  --tro-light: #f5c518;
   --sud-color: #e65100;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -118,7 +119,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .fase-tab:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
 .fase-tab.active { color: #fff; background: rgba(79,195,247,0.18); border-color: rgba(79,195,247,0.5); }
 
-.copa-subtabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.copa-subtabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
 .copa-subtab {
   font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600;
   letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.6);
@@ -128,6 +129,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-subtab.lib.active { color: #fff; background: rgba(27,94,32,0.35); border-color: rgba(102,187,106,0.6); }
 .copa-subtab.sud.active { color: #fff; background: rgba(230,81,0,0.25); border-color: rgba(255,167,38,0.6); }
 .copa-subtab.arg.active { color: #fff; background: rgba(2,119,189,0.3); border-color: rgba(79,195,247,0.6); }
+.copa-subtab.tro.active { color: #fff; background: rgba(245,197,24,0.16); border-color: rgba(245,197,24,0.6); }
 
 /* ===== ACORDEÓN DE FECHA ===== */
 /* vista por hoja: flechas ← FECHA N → + botón "Ver todas" */
@@ -164,6 +166,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-ronda-title.lib { color: var(--lib-light); }
 .copa-ronda-title.sud { color: var(--sud-light); }
 .copa-ronda-title.arg { color: var(--arg-light); }
+.copa-ronda-title.tro { color: var(--tro-light); }
 .lista-plana + .copa-ronda-title { margin-top: 18px; }
 
 /* ===== TARJETA DE PARTIDO ===== */
@@ -171,6 +174,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .partido-card.lib { border-left-color: rgba(102,187,106,0.55); }
 .partido-card.sud { border-left-color: rgba(255,167,38,0.55); }
 .partido-card.arg { border-left-color: rgba(79,195,247,0.55); }
+.partido-card.tro { border-left-color: rgba(245,197,24,0.55); }
 .partido-meta { display: flex; align-items: center; gap: 8px; }
 .partido-meta .etq { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
 .partido-meta .etq.leg { padding: 1px 7px; border-radius: 10px; background: rgba(255,255,255,0.06); }
@@ -292,6 +296,7 @@ a.ficha-toggle { text-decoration: none; box-sizing: border-box; }
       <button class="copa-subtab lib active" data-copa="libertadores">Libertadores</button>
       <button class="copa-subtab sud" data-copa="sudamericana">Sudamericana</button>
       <button class="copa-subtab arg" data-copa="copaargentina">Copa Argentina</button>
+      <button class="copa-subtab tro" data-copa="trofeo">Trofeo de Campeones</button>
     </div>
     <div id="partidos-wrap"></div>
   </div>
@@ -310,7 +315,7 @@ const EN_CURSO = new Set(['1H','HT','2H','ET','BT','P','SUSP']);
 let LIGA = [], COPAS = {}, STATS_IDX = {}, STATS_RAW = [];
 let faseActiva = 'clausura';   // 'clausura' | 'copas'
 let copaActiva = 'libertadores';
-// Deep-link desde el index (tira EN JUEGO / COPAS): ?copa=libertadores|sudamericana|copaargentina
+// Deep-link desde el index (tira EN JUEGO / COPAS): ?copa=libertadores|sudamericana|copaargentina|trofeo
 // abre directo en el tab COPAS con esa copa seleccionada.
 {
   const _copaQS = new URLSearchParams(location.search).get('copa');
@@ -395,10 +400,14 @@ async function cargar() {
     try { if (rpo && rpo.ok) LIGA = LIGA.concat(playoffsProvisorios(await rpo.json(), LIGA)); } catch (e) {}
     COPAS = rc && rc.ok ? await rc.json() : {};
     // Sin ?copa=, el tab Copas abre en la primera copa con un partido por jugar
-    // (con Libertadores y Sudamericana terminadas, la Copa Argentina).
+    // (con Libertadores y Sudamericana terminadas, la Copa Argentina). Y si el torneo
+    // local no tiene nada por jugar (terminó el Clausura), la página abre directo en
+    // Copas: así, entre la final y el Trofeo de Campeones, el fixture muestra el Trofeo.
     if (!COPAS_INFO[new URLSearchParams(location.search).get('copa')]) {
       const viva = COPAS_KEYS.find(k => (((COPAS[k] || {}).partidos) || []).some(q => !['FT', 'AET', 'PEN'].includes(q.short)));
       if (viva) copaActiva = viva;
+      const ligaPendiente = LIGA.some(p => p.status && !p.status.finished);
+      if (viva && !ligaPendiente) faseActiva = 'copas';
     }
     // Extensión manual de la ventana de puntajes por partido (misma fuente que club.html).
     try { PUNTAJES_HASTA = rh && rh.ok ? await rh.json() : {}; } catch (e) { PUNTAJES_HASTA = {}; }

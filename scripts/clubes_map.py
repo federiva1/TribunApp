@@ -52,12 +52,14 @@ LEAGUE_LIGA          = 128
 LEAGUE_LIBERTADORES  = 13
 LEAGUE_SUDAMERICANA  = 11
 LEAGUE_COPA_ARGENTINA = 130
+LEAGUE_TROFEO        = 517   # Trofeo de Campeones (api-sports: season 2027 para la edición 2026)
 
 LEAGUE_BY_COPA = {
     '':              LEAGUE_LIGA,
     'libertadores':  LEAGUE_LIBERTADORES,
     'sudamericana':  LEAGUE_SUDAMERICANA,
     'copaargentina': LEAGUE_COPA_ARGENTINA,
+    'trofeo':        LEAGUE_TROFEO,
 }
 
 
@@ -69,7 +71,7 @@ def lookup(slug: str) -> dict:
 
 def league_id(copa: str) -> int:
     if copa not in LEAGUE_BY_COPA:
-        raise KeyError(f'Copa desconocida: {copa!r}. Usá libertadores | sudamericana | copaargentina | "" (liga)')
+        raise KeyError(f'Copa desconocida: {copa!r}. Usá libertadores | sudamericana | copaargentina | trofeo | "" (liga)')
     return LEAGUE_BY_COPA[copa]
 
 

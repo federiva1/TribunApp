@@ -54,7 +54,7 @@ def partidos_del_dia(fecha):
         copas = json.loads((ROOT / 'data' / 'fixtures' / 'copas.json').read_text(encoding='utf-8'))
     except FileNotFoundError:
         copas = {}
-    for key in ('libertadores', 'sudamericana', 'copaargentina'):
+    for key in ('libertadores', 'sudamericana', 'copaargentina', 'trofeo'):
         todos = [p for p in (((copas.get(key) or {}).get('partidos')) or []) if p.get('utcTime')]
         for p in todos:
             ko = datetime.fromisoformat(p['utcTime']).astimezone(AR)
@@ -148,7 +148,8 @@ def _torneo_label(m):
         return _local_label(m)
     base = {'libertadores': 'COPA LIBERTADORES',
             'sudamericana': 'COPA SUDAMERICANA',
-            'copaargentina': 'COPA ARGENTINA'}.get(m['comp'], 'TORNEO LOCAL')
+            'copaargentina': 'COPA ARGENTINA',
+            'trofeo': 'TROFEO DE CAMPEONES'}.get(m['comp'], 'TORNEO LOCAL')
     partes = [base] + [x.upper() for x in (m.get('ronda'), m.get('pata')) if x]
     return ' · '.join(partes)
 

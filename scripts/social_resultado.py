@@ -135,7 +135,8 @@ def payload_desde_json(pid):
         'pen': p.get('penales'),   # {'local': X, 'visitante': Y} si hubo tanda (eliminatorias de copa)
         'comp': 'libertadores' if 'libertadores' in (p.get('competicion') or '').lower()
                 else 'sudamericana' if 'sudamericana' in (p.get('competicion') or '').lower()
-                else 'copaargentina' if 'copa argentina' in (p.get('competicion') or '').lower() else 'liga',
+                else 'copaargentina' if 'copa argentina' in (p.get('competicion') or '').lower()
+                else 'trofeo' if 'trofeo de campeones' in (p.get('competicion') or '').lower() else 'liga',
     }
 
 

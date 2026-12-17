@@ -169,6 +169,8 @@ Por cada partido, según el momento:
 - **Antes**: ⓪ *Armá tu formación* → landing `/armar/…` (solo si es el próximo de los dos clubes).
 - **Arrancado**: ① *Ficha del partido* y ② *Estadísticas*, desplegables en la misma tarjeta.
 - **Terminado (48 h)**: ③ *Puntuar jugadores* → landing `/puntuar/…`. Se retira sola al vencer.
+- Con el torneo local sin partidos por jugar (terminó el Clausura), la página abre directo en
+  **Copas**, en la primera copa con un partido pendiente: entre la final y el 19/12, el **Trofeo de Campeones**.
 
 ### Estadísticas
 - **Del partido** (`estadisticas.html`): stats de equipo, cancha con las formaciones reales y tabla
@@ -401,7 +403,7 @@ número de fecha (las postergaciones rompen el orden).
 | Ruta | Contenido | Lo genera |
 |---|---|---|
 | `fixtures/liga.json` | Los 240 partidos del Clausura (estado, marcador, kickoff) | `fetch_liga_fixtures.py` / `cierre_rapido.py` |
-| `fixtures/copas.json` | Ronda actual de Libertadores, Sudamericana y Copa Argentina (final 2026) | `fetch_copas_fixtures.py` |
+| `fixtures/copas.json` | Ronda actual de Libertadores, Sudamericana, Copa Argentina (final 2026) y Trofeo de Campeones (clave `trofeo`) | `fetch_copas_fixtures.py` |
 | `fixtures/{slug}.json`, `{slug}_{copa}.json` | Fixture por club | `fetch_fixtures.py` (Argentinos es manual) |
 | `partidos/index.json` + `partidos/{id}.json` | Ficha de cada partido jugado: goles, formaciones, stats de equipo y por jugador (154 al 18/9) | `cierre_rapido.py`, `fetch_liga_partidos.py`, `cerrar_partido_fotmob.py` |
 | `planteles/{slug}.json` | Plantel de cada club (dorsal, nombre, posición) | `fetch_planteles_liga.py` |
@@ -887,3 +889,29 @@ Se conservan los enlaces directos por club y partido.
   Probar con `node scripts/test-ranking.cjs` (PGlite y Playwright externos al repo mediante NODE_PATH),
   `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs` con servidor local.
   El login y las escrituras siguen deshabilitados en previews de Vercel. Probar sesiones reales en entorno aislado.
+
+## 17/12/2026 · Trofeo de Campeones en el fixture y "Armá tu formación" en el inicio
+
+Pedido de Fede: sumar el Trofeo de Campeones (River vs Belgrano, sábado 19/12 en el Kempes) al fixture y,
+debajo del cartel «Jugar la previa» del inicio, un cuadro «Armá tu formación» que lleve directo a armar el 11.
+
+- **Horario**: la Liga lo adelantó a las **19:30** (22:30 UTC); api-sports y FotMob seguían con las 20:00.
+  Va en `data/horarios_overrides.json` (`riverplate-belgrano`, con `api_original` = 23:00 UTC); si la API cambia, gana la API.
+  Fuentes: La Nación, El Doce y Cadena 3 (15 y 17/12).
+- **El Trofeo es una competición más**, como la Copa Argentina: `COPAS_INFO.trofeo` en `js/clubes.js`
+  (api-sports league **517**, **season 2027**, fixture 1657303, River local; `art: 'el'` para decir "el Trofeo").
+  `fetch_copas_fixtures.py` lo suma a `copas.json` (y aplica los horarios a mano), `fetch_fixtures.py` genera
+  `riverplate_trofeo.json` y `belgrano_trofeo.json`, y `fetch_liga_partidos.py --competicion trofeo` (o `copas`)
+  y `cierre_rapido.py` lo cierran: la ficha va a `data/partidos/riverplate-belgrano.json`, "Trofeo de Campeones 2026".
+  Las placas, Est. TribunApp y las estadísticas del club también lo reconocen.
+- **Formación**: `club.html?c=riverplate&copa=trofeo&s=formacion` (y `c=belgrano`), con el rival y la fecha
+  del archivo por club. `/armar/river-belgrano` (`puntuar.html?p=riverplate-belgrano&modo=armar`) ofrece los dos.
+- **Fixture**: pestaña «Trofeo de Campeones» en Copas (dorada) y, con el Clausura terminado, la página abre ahí.
+- **Inicio**: `#armar-banner`, mismo cuadro y mismo tamaño que el de la previa, en verde, con el día y la hora
+  de `copas.json`. Se va solo al kickoff (el HTML trae el horario en `data-ko` para no mostrarse de más).
+  Evento GA `armar_banner_click`. Después del partido, con la ficha cargada, el banner de puntajes del inicio
+  ofrece «Puntuá el Trofeo de Campeones» durante la ventana de 48 h, como la final.
+- **Para el sábado**: cerrarlo con la skill `/actualizar-fecha` (copas). Al terminar, sacar el cuadro y el cartel
+  de la previa si Fede lo pide. El proxy `api/apisports.js` no se tocó: en vivo usa `live=all` e `id`, que ya
+  sirven para cualquier liga.
+
