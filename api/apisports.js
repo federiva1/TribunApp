@@ -2,72 +2,43 @@ export const config = { runtime: 'edge' };
 
 // La API key vive solo en la env var API_SPORTS_KEY de Vercel — nunca en el repo.
 
-// Allowlist: solo los endpoints que la app realmente consume. Bloquea
-// /status (que filtra datos de la cuenta) y cualquier otro uso abusivo del proxy.
-const ALLOWED = ['fixtures', 'standings', 'teams', 'players'];
+import { checkRequest, matches, problem } from '../lib/edge.js';
 
 const UPSTREAM = 'https://v3.football.api-sports.io';
+const id = /^[1-9]\d{0,8}$/;
+const season = /^2026$/;
 
-// Orígenes permitidos (defensa adicional contra uso del proxy desde afuera).
-// Se parsea el hostname y se compara exacto/sufijo — un regex sin anclar dejaba
-// pasar tribunapp.com.ar.evil.com. Falta de header = fetch mismo-origen (los GET
-// same-origin no mandan Origin), se permite; el gate real es la allowlist de path.
-function originOk(req) {
-  const raw = req.headers.get('origin') || req.headers.get('referer') || '';
-  if (!raw) return true;
-  let host;
-  try { host = new URL(raw).hostname.toLowerCase(); } catch (e) { return false; }
-  return host === 'tribunapp.com.ar' ||
-         host.endsWith('.tribunapp.com.ar') ||
-         host.endsWith('.vercel.app');
+function allowed(path, params) {
+  switch (path) {
+    case '/fixtures':
+      return matches(params, { live: /^all$/ }) || matches(params, { id }) ||
+        matches(params, { team: id, season, league: /^(128|13|11|130)$/ });
+    case '/fixtures/lineups':
+    case '/fixtures/events':
+    case '/fixtures/players':
+    case '/fixtures/statistics':
+      return matches(params, { fixture: id });
+    case '/standings':
+      return matches(params, { league: /^128$/, season });
+    default: return false;
+  }
 }
 
 export default async function handler(req) {
-  const key = process.env.API_SPORTS_KEY;
-  if (!key) {
-    return new Response(JSON.stringify({ error: 'API_SPORTS_KEY no configurada' }), {
-      status: 500, headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  const denied = checkRequest(req);
+  if (denied) return denied;
   const url = new URL(req.url);
-
-  // El rewrite de vercel.json pasa el segmento como query param "path".
-  let apiPath = url.pathname.replace(/^\/api\/apisports/, '');
-  const pathParam = url.searchParams.get('path');
-  if (!apiPath && pathParam) apiPath = '/' + pathParam;
+  // Vercel puede conservar la ruta original y agregar la captura del rewrite
+  // como parámetro path. Esa captura no forma parte de los filtros de API-Sports.
+  const route = url.pathname.slice('/api/apisports'.length).replace(/^\/+/, '');
+  const captured = url.searchParams.getAll('path').join('/').replace(/^\/+/, '');
   url.searchParams.delete('path');
-
-  // NORMALIZAR antes de validar: se construye la URL upstream y se re-parsea, así
-  // cualquier `..` o `//` se colapsa y validamos el path REAL. Antes se validaba el
-  // primer segmento del path crudo, pero fetch() (edge/WHATWG URL) colapsa los
-  // `..` recién al pegar → `path=fixtures/../status` pasaba el gate y llegaba a
-  // /status (datos de la cuenta) gastando la cuota paga.
-  let normPath;
-  try {
-    const u = new URL(apiPath.replace(/^\/*/, '/'), UPSTREAM);
-    if (u.origin !== UPSTREAM) {            // apiPath absoluto/protocol-relative (//evil.com)
-      return new Response(JSON.stringify({ error: 'path no permitido' }), {
-        status: 403, headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    normPath = u.pathname;                  // ya normalizado, sin `..`
-  } catch (e) {
-    return new Response(JSON.stringify({ error: 'path inválido' }), {
-      status: 400, headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const seg = normPath.replace(/^\/+/, '').split('/')[0].toLowerCase();
-  if (!ALLOWED.includes(seg)) {
-    return new Response(JSON.stringify({ error: 'endpoint no permitido' }), {
-      status: 403, headers: { 'Content-Type': 'application/json' },
-    });
-  }
-  if (!originOk(req)) {
-    return new Response(JSON.stringify({ error: 'origen no permitido' }), {
-      status: 403, headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (route && captured && route !== captured) return problem(400, 'Ruta inconsistente');
+  const normPath = '/' + (route || captured);
+  if (!allowed(normPath, url.searchParams)) return problem(400, 'Consulta no permitida');
+  const key = process.env.API_SPORTS_KEY;
+  if (!key) return problem(503, 'Servicio no disponible');
+  const seg = normPath.split('/')[1];
 
   // Datos en vivo (marcador/estado de un partido en curso): nunca cachear, o el CDN
   // sirve una respuesta vieja (ej. live=all de hace rato, sin el partido de hoy).
@@ -85,13 +56,22 @@ export default async function handler(req) {
   const qs = url.searchParams.toString();
   const upstream = UPSTREAM + normPath + (qs ? '?' + qs : '');
 
-  const res = await fetch(upstream, { headers: { 'x-apisports-key': key } });
-  const body = await res.arrayBuffer();
-  return new Response(body, {
-    status: res.status,
-    headers: {
-      'Content-Type': res.headers.get('Content-Type') || 'application/json',
-      'Cache-Control': cacheControl,
-    },
-  });
+  // El destino se construye con host fijo y rutas exactas. Conservar el cuerpo
+  // original de API-Sports sin volver a codificarlo en el runtime de Vercel.
+  let res;
+  try {
+    res = await fetch(upstream, { headers: { 'x-apisports-key': key } });
+  } catch {
+    return problem(502, 'Proveedor inaccesible');
+  }
+  if (!res.ok) return problem(res.status === 429 ? 429 : 502, 'Proveedor no disponible');
+  try {
+    const body = await res.arrayBuffer();
+    return new Response(body, {
+      status: res.status,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': cacheControl },
+    });
+  } catch {
+    return problem(502, 'Respuesta incompleta del proveedor');
+  }
 }

@@ -100,7 +100,36 @@ def aplicar_overrides(slug: str, players: list) -> str:
                     notas.append(f"{p.get('name')}={num}")
                 break
 
+    # Corrección de puesto: FotMob a veces agrupa mal (un volante que en su ficha figura
+    # como extremo queda entre los delanteros: Andrada en River). El jugador pasa a su
+    # grupo, ubicado por dorsal, porque el banco de la formación arma las cajas así.
+    for nombre, puesto in (ov.get('posiciones') or {}).items():
+        clave = _norm(nombre)
+        p = next((x for x in players if clave in _norm(x.get('name'))), None)
+        if not p or p.get('position') == puesto:
+            continue
+        players.remove(p)
+        p['position'] = puesto
+        players.insert(_lugar_en_grupo(players, puesto, p.get('num')), p)
+        notas.append(f"{p.get('name')}→{puesto}")
+
     return ('  [manual: ' + ', '.join(notas) + ']') if notas else ''
+
+
+def _lugar_en_grupo(players: list, puesto: str, num) -> int:
+    """Índice donde va un jugador dentro de su grupo de puesto, ordenado por dorsal."""
+    def n(v):
+        try:
+            return int(str(v).strip())
+        except ValueError:
+            return 10 ** 6                # sin dorsal: al final del grupo
+    grupo = [i for i, x in enumerate(players) if x.get('position') == puesto]
+    if not grupo:
+        return len(players)
+    for i in grupo:
+        if n(players[i].get('num')) > n(num):
+            return i
+    return grupo[-1] + 1
 
 
 def main() -> int:

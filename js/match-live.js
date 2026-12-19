@@ -24,6 +24,9 @@
     var home = fx.teams.home, away = fx.teams.away, homeId = home.id, awayId = away.id;
     var localSlug = slugOf(homeId, home.name), visitSlug = slugOf(awayId, away.name);
     var goals = fx.goals, fixture = fx.fixture;
+    var estado = fixture.status || {};
+    var duracion = estado.elapsed > 90 || ['ET', 'AET', 'BT'].includes(estado.short) ? 120 : 90;
+    var jugados = Math.min(duracion, Number(estado.elapsed) || duracion);
     var fecha = (fixture.date || '').slice(0, 10);
     var estadio = (fixture.venue && fixture.venue.name) || '';
     if (fixture.venue && fixture.venue.city) estadio = estadio ? (estadio + ', ' + fixture.venue.city) : fixture.venue.city;
@@ -66,7 +69,7 @@
         outp.push({
           nombre: pl.name || '', id: pid, tipo: 'titular', portero: isGk, mvp: false,
           grid: pl.grid || null,   // "fila:col" del lineup (fila 1 = arquero) — lo usa la cancha de la ficha
-          num: String(pl.number || ''), min: ev.minSale || 90, min_in: null, min_sale: ev.minSale || null,
+          num: String(pl.number || ''), min: ev.minSale || jugados, min_in: null, min_sale: ev.minSale || null,
           goles: ev.goles || 0, asist: ev.asist || 0, amarilla: ev.amarilla || false, roja: ev.roja || false,
           top: null, ataque: null, defensa: null, duelos: null,
           portero_stats: isGk ? { paradas: null, goles_contra: golesRecibidos, goles_evitados: null } : null
@@ -76,7 +79,7 @@
         var ev = evInfo[s.id] || {};
         outp.push({
           nombre: fullNameById[s.id] || s.name, id: s.id, tipo: 'suplente', portero: false, mvp: false,
-          num: String(numById[s.id] || ''), min: s.minIn ? (90 - s.minIn) : null, min_in: s.minIn || null, min_sale: ev.minSale || null,
+          num: String(numById[s.id] || ''), min: s.minIn != null ? Math.max(1, (ev.minSale || jugados) - s.minIn) : null, min_in: s.minIn || null, min_sale: ev.minSale || null,
           goles: ev.goles || 0, asist: ev.asist || 0, amarilla: ev.amarilla || false, roja: ev.roja || false,
           top: null, ataque: null, defensa: null, duelos: null, portero_stats: null
         });

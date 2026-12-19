@@ -48,6 +48,7 @@
   --lib-light: #66bb6a;
   --sud-color: #e65100;
   --sud-light: #ffa726;
+  --arg-light: #4fc3f7;
   --gold: #f5c518;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -462,6 +463,28 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   box-shadow: 0 0 0 1px rgba(255,213,79,0.12) inset, 0 10px 30px rgba(0,0,0,0.25); }
 .copa-campeon.sud { background: radial-gradient(circle at 50% 35%, rgba(255,167,38,0.24), transparent 62%), rgba(230,81,0,0.07); }
 .copa-campeon.lib { background: radial-gradient(circle at 50% 35%, rgba(102,187,106,0.22), transparent 62%), rgba(27,94,32,0.08); }
+/* Copa Argentina (final única 2026, Boca-Platense): celeste, a todo el ancho arriba de Libertadores/Sudamericana */
+.copa-arg { margin-bottom: 30px; }
+.copa-arg .copa-grid { max-width: 520px; margin: 0 auto; }
+.sec-header.arg { gap: 16px; justify-content: center; border-bottom: none; padding-bottom: 0; margin-bottom: 18px; --c: 79,195,247; }
+.sec-header.arg::before, .sec-header.arg::after { content: ''; flex: 1; height: 2px; border-radius: 2px; }
+.sec-header.arg::before { background: linear-gradient(90deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg::after { background: linear-gradient(270deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg .sec-box { display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+  border: 1px solid rgba(var(--c),0.5); border-radius: 10px; background: rgba(var(--c),0.10); }
+.sec-header.arg .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; text-shadow: 0 0 14px rgba(var(--c),0.55); }
+.sec-badge.arg { background: rgba(2,119,189,0.22); border: 1px solid rgba(79,195,247,0.4); color: var(--arg-light); }
+.sec-ronda.arg, .copa-fecha.arg { color: var(--arg-light); }
+.copa-card.arg:hover { background: rgba(2,119,189,0.18); border-color: rgba(79,195,247,0.5); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(2,119,189,0.25); }
+.copa-campeon.arg { background: radial-gradient(circle at 50% 35%, rgba(79,195,247,0.22), transparent 62%), rgba(2,119,189,0.08); }
+.live-card.arg { background: rgba(2,119,189,0.08); border-color: rgba(79,195,247,0.4); }
+.live-card.arg:hover { background: rgba(2,119,189,0.14); border-color: rgba(79,195,247,0.65); }
+.live-card.arg .live-card-min { color: var(--arg-light); }
+.live-card.tro { background: rgba(245,197,24,0.07); border-color: rgba(245,197,24,0.4); }
+.live-card.tro:hover { background: rgba(245,197,24,0.13); border-color: rgba(245,197,24,0.65); }
+.live-card.tro .live-card-min { color: var(--gold); }
+@media (max-width: 560px) { .sec-header.arg { gap: 10px; margin-bottom: 14px; } .sec-header.arg .sec-box { padding: 8px 14px; gap: 8px; } }
 .copa-campeon .cc-copa { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(255,193,7,0.45)); }
 .copa-campeon .cc-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; color: #ffd54f; line-height: 1; }
 .copa-campeon .escudo-img { width: 86px; height: 86px; object-fit: contain; margin: 6px 0 2px; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.5)); }
@@ -479,6 +502,85 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 #loading-state { text-align: center; padding: 60px 20px; }
 .loading-msg { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,0.25); }
+/* Trofeo de Campeones: toda la tarjeta lleva al selector de campañas. */
+.previa-banner {
+  display:flex; align-items:center; gap:clamp(20px,3vw,44px);
+  margin-bottom:22px; padding:0 30px 0 0; overflow:hidden;
+  color:#fff; text-decoration:none; border:1px solid #39415c; border-radius:16px;
+  background:linear-gradient(105deg,#172239,#111425 70%,#202031);
+}
+.pb-duelo {
+  display:flex; align-self:stretch; align-items:center; justify-content:center;
+  gap:14px; width:23%; min-width:186px; padding:18px 0;
+}
+.pb-duelo img {width:30%; max-width:78px; height:80px; object-fit:contain; filter:drop-shadow(0 4px 6px #0006)}
+.pb-duelo b {font:400 22px 'Bebas Neue',sans-serif; text-shadow:0 2px 5px #000}
+.pb-texto {display:grid; gap:4px; padding:17px 0}
+.pb-texto small {color:var(--gold); font:600 15px 'Barlow Condensed',sans-serif; letter-spacing:1.7px; text-transform:uppercase}
+.pb-texto strong {font:400 clamp(33px,3.4vw,44px)/1 'Bebas Neue',sans-serif}
+.pb-texto span {color:#d0d7e6; font-size:14px}
+.pb-cta {
+  margin-left:auto; background:var(--gold); color:var(--dark); padding:13px 24px;
+  border-radius:9px; font:600 21px 'Barlow Condensed',sans-serif; white-space:nowrap; text-align:center;
+}
+.previa-banner:is(:hover,:focus-visible) {border-color:var(--gold)}
+.previa-banner:is(:hover,:focus-visible) .pb-cta {background:#ffdc58}
+/* "Armá tu formación" del Trofeo: mismo cuadro y mismo tamaño que el de la previa, debajo, en verde cancha. */
+.previa-banner[hidden] {display:none}
+.previa-banner:has(+ .pb-armar:not([hidden])) {margin-bottom:12px}
+.pb-armar {border-color:#2d5643; background:linear-gradient(105deg,#123024,#0f1a18 70%,#1a2b24)}
+.pb-armar .pb-texto small {color:#5fe39a}
+.pb-armar .pb-texto small i {font-style:normal}
+.pb-armar .pb-cta {background:#2ad572}
+.pb-armar:is(:hover,:focus-visible) {border-color:#2ad572}
+.pb-armar:is(:hover,:focus-visible) .pb-cta {background:#5fe39a}
+@media(max-width:760px) {
+  .previa-banner {display:grid; grid-template-columns:35% 1fr; gap:0; padding:0; margin-bottom:16px}
+  .pb-duelo {min-width:0; width:auto; gap:4px; padding:10px 4px}
+  .pb-duelo img {width:36%; height:58px}
+  .pb-duelo b {font-size:16px}
+  .pb-texto {padding:14px 10px 13px 14px}
+  .pb-texto small {font-size:13px; letter-spacing:1px}
+  .pb-texto strong {font-size:clamp(24px,6.7vw,33px)}
+  .pb-texto span {font-size:12px}
+  .pb-cta {grid-column:1/-1; margin:0; padding:10px; border-radius:0; font-size:20px}
+  .pb-armar .ab-comp {display:none}
+}
+
+/* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
+.puntuar-banner[hidden] { display: none; }
+.puntuar-banner {
+  max-width: 780px; margin: 0 auto 26px; padding: 18px 16px 16px; border-radius: 14px; text-align: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(245,197,24,0.13), transparent 70%), rgba(255,255,255,0.025);
+  border: 1px solid rgba(245,197,24,0.35);
+}
+.ptb-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--gold); line-height: 1; padding-left: 3px; }
+.ptb-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin: 6px auto 14px; max-width: 520px; line-height: 1.4; }
+.ptb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 420px)); justify-content: center; gap: 12px; }
+.ptb-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 12px; border-radius: 12px;
+  text-decoration: none; color: #fff; background: rgba(8,12,24,0.55); border: 1px solid rgba(255,255,255,0.09);
+  transition: border-color 0.2s, transform 0.15s;
+}
+.ptb-card:hover { border-color: rgba(245,197,24,0.55); transform: translateY(-1px); }
+.ptb-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.ptb-eq { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.ptb-eq img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
+.ptb-eq .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.1; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,0.88); }
+.ptb-eq.gano .nom { color: #fff; }
+.ptb-eq.gano .nom::after { content: ' 🏆'; }
+.ptb-res { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; }
+.ptb-res .gol { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 2px; line-height: 1; color: #fff; padding-left: 2px; }
+.ptb-res .pen { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.55); white-space: nowrap; }
+.ptb-cta { display: block; padding: 10px 12px 9px; border-radius: 9px; background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
+.ptb-card:hover .ptb-cta { background: #ffd84d; }
+.pie-sitio{max-width:1280px;margin:auto;padding:24px 16px 36px;border-top:1px solid rgba(255,255,255,.13);color:#bec0d4;font-size:14px;line-height:1.55}
+.pie-sitio strong{color:#fff}
+.pie-sitio nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.pie-sitio a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
+.pie-sitio a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -525,6 +627,32 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="live-ficha" id="live-ficha" hidden></div>
     </div>
 
+    <!-- Banner "Puntuá las semifinales": mientras estén abiertos los puntajes de la instancia de
+         playoffs que se acaba de jugar (semis, final...). Lo arma el script "PUNTUAR" de abajo. -->
+    <section class="puntuar-banner" id="puntuar-banner" hidden>
+      <div class="ptb-tit" id="ptb-tit"></div>
+      <div class="ptb-sub" id="ptb-sub"></div>
+      <div class="ptb-grid" id="ptb-grid"></div>
+    </section>
+
+    <!-- El cartel de la previa del Trofeo ("¿Te acordás del 11?" → previa.html) se sacó el 19/12, el día del
+         partido (pedido de Fede). Para otra previa, recuperarlo del historial de index.html (versión 03fa22c). -->
+
+    <!-- "Armá tu formación" del Trofeo de Campeones (pedido de Fede del 17/12). Lleva a la landing
+         /armar del partido; el script "ARMAR" de abajo toma día y hora de copas.json y lo saca al kickoff. -->
+    <a class="previa-banner pb-armar" id="armar-banner" href="puntuar.html?p=riverplate-belgrano&amp;modo=armar"
+       data-ko="2026-12-19T22:30:00Z">
+      <span class="pb-duelo" aria-hidden="true">
+        <img src="escudos/riverplate.png" alt=""><b>VS</b><img src="escudos/belgrano.png" alt="">
+      </span>
+      <span class="pb-texto">
+        <small><i class="ab-comp">Trofeo de Campeones · </i><i id="armar-cuando">Sábado 19/12 · 19:30</i></small>
+        <strong>Armá tu formación</strong>
+        <span>Elegí el 11 de River o de Belgrano para la final en el Kempes</span>
+      </span>
+      <span class="pb-cta">Elegí tu equipo <span aria-hidden="true">→</span></span>
+    </a>
+
     <!-- toggle -->
     <div class="vista-toggle">
       <button class="vista-btn active" id="btn-local" onclick="cambiarVista('local')">Torneo Local</button>
@@ -558,8 +686,19 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       </div>
     </div>
 
-    <!-- COPAS: Libertadores | Sudamericana -->
+    <!-- COPAS: Libertadores | Sudamericana (clasificados de data/copas_clasificados.json; sin él, copas.json con la Copa Argentina arriba) -->
     <div id="vista-copas" style="display:none;">
+      <section class="copa-arg" id="arg-sec" hidden>
+        <div class="sec-header arg">
+          <span class="sec-box">
+            <span class="sec-title">COPA ARGENTINA</span>
+            <span class="sec-ronda arg" id="arg-ronda"></span>
+            <span class="sec-badge arg">2026</span>
+          </span>
+        </div>
+        <div class="copa-fecha arg" id="arg-fecha" hidden></div>
+        <div class="copa-grid" id="arg-grid"></div>
+      </section>
       <div class="dos-cols">
         <section>
           <div class="sec-header lib">
@@ -588,6 +727,14 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   </div>
 </main>
 
+<footer class="pie-sitio">
+  <p><strong>TribunApp</strong> · Armá la formación de tu club, seguí el partido en vivo y puntuá a los jugadores cuando termine.</p>
+  <nav aria-label="Información de TribunApp">
+    <a href="/privacidad.html">Política de privacidad</a>
+    <a href="/condiciones.html">Términos y condiciones</a>
+  </nav>
+</footer>
+
 <!-- selector de equipo para el cuadro de playoffs -->
 <div class="pl-modal" id="pl-modal" hidden>
   <div class="pl-modal-box">
@@ -608,6 +755,40 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 <script src="js/ficha-cancha.js"></script>
 <script src="js/match-live.js"></script>
 <script>
+
+// ── ARMAR: cuadro "Armá tu formación" del Trofeo de Campeones. Se ve hasta el kickoff (después
+// están la tira EN JUEGO y el banner de puntajes). El HTML trae el horario conocido en data-ko para
+// no mostrarlo ni un instante de más; copas.json (clave trofeo) manda si el partido se mueve.
+(() => {
+  const a = document.getElementById('armar-banner');
+  if (!a) return;
+  let ko = Date.parse(a.dataset.ko || '');
+  let timer = null;
+  const ocultarAlKickoff = () => {
+    clearTimeout(timer);
+    if (!(ko > Date.now())) { a.hidden = true; return; }
+    a.hidden = false;
+    timer = setTimeout(ocultarAlKickoff, Math.min(ko - Date.now() + 1000, 2 ** 31 - 1));
+  };
+  ocultarAlKickoff();
+  a.addEventListener('click', () => {
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'armar_banner_click', { partido: 'riverplate-belgrano', desde: 'inicio' }); } catch (e) {}
+  });
+  fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(copas => {
+    const p = ((((copas || {}).trofeo || {}).partidos) || []).find(q => q.utcTime && q.home && q.away && q.home.slug && q.away.slug);
+    if (!p) return;
+    ko = Date.parse(p.utcTime);
+    a.href = `puntuar.html?p=${encodeURIComponent(p.home.slug)}-${encodeURIComponent(p.away.slug)}&modo=armar`;
+    const tz = { timeZone: 'America/Argentina/Buenos_Aires' };
+    const d = new Date(ko);
+    const dia = d.toLocaleDateString('es-AR', { ...tz, weekday: 'long' });
+    const dm = d.toLocaleDateString('es-AR', { ...tz, day: 'numeric', month: 'numeric' });
+    const hora = d.toLocaleTimeString('es-AR', { ...tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    document.getElementById('armar-cuando').textContent = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${dm} · ${hora}`;
+    ocultarAlKickoff();
+  });
+})();
+
 // Zonas de la Liga Profesional (fijas para la temporada — Apertura y Clausura comparten división)
 const ZONA_A = ['estudiantes','bocajuniors','velezsarsfield','talleres','independiente','lanus','sanlorenzo','union','instituto','defensayjusticia','gimnasiamendoza','clubatleticoplatense','centralcordobadesantiago','newellsoldboys','deportivoriestra'];
 const ZONA_B = ['independienterivadavia','riverplate','argentinosjuniors','rosariocentral','belgrano','gimnasialp','huracan','racingclub','barracascentral','tigre','sarmiento','banfield','atleticotucuman','aldosivi','estudiantesderiocuarto'];
@@ -655,13 +836,13 @@ function cambiarVista(v) {
 // ── COPAS: equipos en carrera con rival + resultado + ronda (desde copas.json) ──
 function copaInfoEquipos(copa) {
   const info = {};
-  (copa.partidos || []).forEach(p => {
-    const arg = p.home.slug ? p.home : (p.away.slug ? p.away : null);
-    if (!arg) return;
-    const argIsHome = p.home.slug === arg.slug;
+  // Copa Argentina: los dos lados son argentinos y cada uno lleva su tarjeta.
+  (copa.partidos || []).forEach(p => [p.home, p.away].filter(t => t.slug).forEach(arg => {
+    const argIsHome = p.home === arg;
     const riv = argIsHome ? p.away : p.home;
-    const it = info[arg.slug] || { rival: riv.name, resultados: [] };
-    if (riv.name !== it.rival) { it.rival = riv.name; it.resultados = []; }
+    const rivNom = riv.slug ? nombreCorto(riv.slug) : riv.name;
+    const it = info[arg.slug] || { rival: rivNom, resultados: [] };
+    if (rivNom !== it.rival) { it.rival = rivNom; it.resultados = []; }
     if (p.ronda) it.ronda = p.ronda;
     if (p.home_score != null && p.away_score != null) {
       const gf = argIsHome ? p.home_score : p.away_score;
@@ -669,7 +850,7 @@ function copaInfoEquipos(copa) {
       it.resultados.push(`${gf}-${gc}`);
     }
     info[arg.slug] = it;
-  });
+  }));
   return info;
 }
 // Fecha de la final (hora argentina), cuando la copa ya está en esa instancia.
@@ -719,7 +900,7 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
   if (fEl) { fEl.innerHTML = fTxt; fEl.hidden = !fTxt; }
   const grid = document.getElementById(gridId);
   grid.innerHTML = '';
-  const slugs = [...new Set((copaObj.partidos || []).map(p => p.home.slug || p.away.slug).filter(Boolean))];
+  const slugs = [...new Set((copaObj.partidos || []).flatMap(p => [p.home.slug, p.away.slug]).filter(Boolean))];
   if (!slugs.length) { grid.innerHTML = '<div class="copa-empty">Sin equipos en carrera</div>'; return; }
   const info = copaInfoEquipos(copaObj);
   slugs.sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es')).forEach(slug => {
@@ -730,7 +911,7 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
     const res = (i.resultados && i.resultados.length) ? `<div class="copa-result">${i.resultados.join('  ·  ')}</div>` : '';
     const a = document.createElement('a');
     a.className = `copa-card ${cls}`;
-    a.href = `club.html?c=${slug}&copa=${cls === 'lib' ? 'libertadores' : 'sudamericana'}`;
+    a.href = `club.html?c=${slug}&copa=${COPAS_KEYS.find(k => COPAS_INFO[k].cls === cls)}`;
     a.innerHTML =
       `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
       `<div class="equipo-nombre">${nombre}</div>${ronda}${rival}${res}`;
@@ -741,11 +922,113 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
 // Render inicial (alfabético hasta que lleguen las posiciones)
 renderGrid(ZONA_A, 'zonaA-grid');
 renderGrid(ZONA_B, 'zonaB-grid');
+// Clasificados a las copas de la temporada que viene (data/copas_clasificados.json, a mano): con el
+// archivo, COPAS muestra solo Libertadores y Sudamericana con esos clubes y cada uno lleva a su
+// club.html de la liga (pedido de Fede del 14/12: por ahora solo visual, sin formación ni puntajes
+// de copa). Sin el archivo, la vista vuelve a armarse desde copas.json como siempre.
+function renderClasificados(lista, cls, gridId, rondaId, temporada) {
+  const grid = document.getElementById(gridId);
+  document.getElementById(rondaId).textContent = 'Clasificados';
+  const fEl = document.getElementById(gridId.replace('-grid', '-fecha'));
+  if (fEl) { fEl.innerHTML = ''; fEl.hidden = true; }
+  const badge = grid.parentElement.querySelector('.sec-badge');
+  if (badge && temporada) badge.textContent = temporada;
+  grid.innerHTML = '';
+  (lista || []).forEach(c => {
+    if (!c || !c.slug) return;
+    const a = document.createElement('a');
+    a.className = `copa-card ${cls}`;
+    a.href = `club.html?c=${encodeURIComponent(c.slug)}`;
+    const nombre = nombreCorto(c.slug);
+    a.innerHTML = `<img class="escudo-img" src="escudos/${c.slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
+      `<div class="equipo-nombre">${nombre}</div>` + (c.motivo ? `<div class="copa-rival">${c.motivo}</div>` : '');
+    grid.appendChild(a);
+  });
+}
 (async () => {
+  let clasif = null;
+  try { const r = await fetch(`data/copas_clasificados.json?t=${Date.now()}`); if (r.ok) clasif = await r.json(); } catch (e) {}
+  if (clasif && (clasif.libertadores || clasif.sudamericana)) {
+    renderClasificados(clasif.libertadores, 'lib', 'lib-grid', 'lib-ronda', clasif.temporada);
+    renderClasificados(clasif.sudamericana, 'sud', 'sud-grid', 'sud-ronda', clasif.temporada);
+    return;   // sin Copa Argentina ni tarjetas de campeón 2026
+  }
   let copas = {};
   try { copas = await (await fetch(`data/fixtures/copas.json?t=${Date.now()}`)).json(); } catch (e) {}
   renderCopaGrid(copas.libertadores, 'lib', 'lib-grid', 'lib-ronda');
   renderCopaGrid(copas.sudamericana, 'sud', 'sud-grid', 'sud-ronda');
+  if (copas.copaargentina) {
+    document.getElementById('arg-sec').hidden = false;
+    renderCopaGrid(copas.copaargentina, 'arg', 'arg-grid', 'arg-ronda');
+  }
+})();
+
+// ── PUNTUAR: banner "Puntuá las semifinales" (pedido de Fede, 7/12). Toma de liga.json los partidos
+// de playoffs (`fase`) terminados con los puntajes todavía abiertos (PUNTAJES_VENTANA_H desde el
+// kickoff, o la extensión de data/puntajes_abiertos.json) y con ficha en data/partidos/index.json.
+// Muestra la instancia más avanzada que cumpla: sirve igual para la final. Sin ninguno, no ocupa lugar.
+(async () => {
+  const box = document.getElementById('puntuar-banner');
+  if (!box) return;
+  let liga = [], idx = [], ext = {}, copas = {};
+  try {
+    [liga, idx, ext, copas] = await Promise.all([
+      fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/puntajes_abiertos.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
+  } catch (e) {}
+  // El Trofeo de Campeones (copas.json) entra con la misma forma que un partido de playoffs de liga.json,
+  // con una "fecha" más alta que la final para que gane si los dos estuvieran abiertos.
+  const fin = s => ['FT', 'AET', 'PEN'].includes(s);
+  (((copas || {}).trofeo || {}).partidos || []).forEach(q => {
+    if (!q.home || !q.away || !q.home.slug || !q.away.slug) return;
+    liga = (liga || []).concat([{ fase: 'Trofeo de Campeones', fecha: 99, home: q.home, away: q.away,
+      home_score: q.home_score, away_score: q.away_score, home_pen: q.home_pen, away_pen: q.away_pen,
+      winner: q.winner === 'home' ? q.home.slug : q.winner === 'away' ? q.away.slug : null,
+      status: { finished: fin(q.short), utcTime: q.utcTime } }]);
+  });
+  const ahora = Date.now(), H = (typeof PUNTAJES_VENTANA_H !== 'undefined' ? PUNTAJES_VENTANA_H : 48) * 3600e3;
+  const conFicha = p => (idx || []).some(e => e.local === p.home.slug && e.visitante === p.away.slug && e.fecha &&
+    Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(p.status.utcTime)) <= 36 * 3600e3);
+  const abiertos = (liga || []).filter(p => {
+    if (!p.fase || !p.status || !p.status.finished || !p.status.utcTime || !p.home.slug || !p.away.slug) return false;
+    const ko = Date.parse(p.status.utcTime);
+    const hasta = Math.max(ko + H, Date.parse((ext || {})[`${p.home.slug}-${p.away.slug}`] || '') || 0);
+    return ahora < hasta && conFicha(p) && !puntajesCerrados(`${p.home.slug}-${p.away.slug}`);
+  });
+  if (!abiertos.length) return;
+  const fecha = Math.max(...abiertos.map(p => p.fecha || 0));
+  const partidos = abiertos.filter(p => (p.fecha || 0) === fecha).sort((a, b) => a.status.utcTime.localeCompare(b.status.utcTime));
+  const fase = partidos[0].fase || '';
+  const TITULOS = { 'Trofeo de Campeones': 'Puntuá el Trofeo de Campeones', 'Final': 'Puntuá la final', 'Semifinal': 'Puntuá las semifinales',
+                    'Cuartos de final': 'Puntuá los cuartos de final', 'Octavos de final': 'Puntuá los octavos de final' };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('ptb-tit').textContent = TITULOS[fase] || `Puntuá ${fase}`;
+  document.getElementById('ptb-sub').textContent = 'Poné tu nota a cada jugador y mirá cómo los puntuó el resto de la gente.';
+  // Nombre para mostrar: el corto, salvo que venga abreviado ("Rosario C" → "Rosario Central").
+  const nom = s => {
+    const c = (typeof CLUBES_CONFIG !== 'undefined') ? CLUBES_CONFIG[s] : null;
+    if (!c) return s;
+    const corto = c.nombreCorto || c.nombre;
+    return (/\./.test(corto) || /\s[A-Z]{1,2}$/.test(corto)) ? (c.nombre || corto) : corto;
+  };
+  const CTA = { 'Trofeo de Campeones': 'Puntuar el Trofeo', 'Final': 'Puntuar la final', 'Semifinal': 'Puntuar la semi' };
+  document.getElementById('ptb-grid').innerHTML = partidos.map(p => {
+    const pen = p.home_pen != null && p.away_pen != null ? `<span class="pen">Penales ${p.home_pen}-${p.away_pen}</span>` : '';
+    const eq = (t) => `<span class="ptb-eq${p.winner === t.slug && (fase === 'Final' || fase === 'Trofeo de Campeones') ? ' gano' : ''}">` +
+      `<img src="escudos/${esc(t.slug)}.png" alt="" onerror="this.style.opacity=0.3"><span class="nom">${esc(nom(t.slug))}</span></span>`;
+    return `<a class="ptb-card" href="puntuar.html?p=${esc(p.home.slug)}-${esc(p.away.slug)}&modo=puntuar" data-partido="${esc(p.home.slug)}-${esc(p.away.slug)}">` +
+      `<span class="ptb-match">${eq(p.home)}<span class="ptb-res"><span class="gol">${p.home_score} - ${p.away_score}</span>${pen}</span>${eq(p.away)}</span>` +
+      `<span class="ptb-cta">${CTA[fase] || 'Puntuar'} →</span></a>`;
+  }).join('');
+  box.hidden = false;
+  // Google Analytics: cuántos entran a puntuar desde el banner.
+  box.addEventListener('click', ev => {
+    const a = ev.target.closest('a.ptb-card');
+    try { if (a && typeof window.gtag === 'function') window.gtag('event', 'puntuar_banner_click', { partido: a.dataset.partido, fase }); } catch (e) {}
+  });
 })();
 
 // ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──
@@ -807,12 +1090,12 @@ renderGrid(ZONA_B, 'zonaB-grid');
         home: { slug: p.home.slug, name: p.home.name }, away: { slug: p.away.slug, name: p.away.name },
       };
     });
-    [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana']].forEach(([key, lbl]) => {
+    COPAS_KEYS.map(k => [k, COPAS_INFO[k].corto]).forEach(([key, lbl]) => {
       ((((copas || {})[key]) || {}).partidos || []).forEach(p => {
         if (!p.api_id) return;
         MATCHES[String(p.api_id)] = {
           etiqueta: lbl, href: `fixture.html?copa=${key}`,
-          cls: key === 'sudamericana' ? 'sud' : '',
+          cls: key === 'libertadores' ? '' : COPAS_INFO[key].cls,
           home: { slug: p.home.slug, name: p.home.name, logo: p.home.logo },
           away: { slug: p.away.slug, name: p.away.name, logo: p.away.logo },
         };
@@ -831,6 +1114,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
   const nom = t => t.slug ? nombreCorto(t.slug) : (t.name || '');
   const minTxt = st => st.short === 'HT' ? 'ET' : (st.short === 'SUSP' ? 'SUSP' : (st.elapsed != null ? `${st.elapsed}'` : 'VIVO'));
 
+  let autoAbierta = false, abrirAuto = null;
   async function pollLive() {
     let vivos = [];
     try {
@@ -841,6 +1125,10 @@ renderGrid(ZONA_B, 'zonaB-grid');
       }
     } catch (e) {}
     if (!vivos.length) { strip.style.display = 'none'; return; }
+    // Con un solo partido en juego, la ficha (formaciones / estadísticas) se abre sola la primera vez
+    // para seguirlo en tiempo real desde el inicio (pedido de Fede del 19/12). Si el hincha la cierra,
+    // no se vuelve a abrir.
+    if (!autoAbierta && !fichaOpen && vivos.length === 1) { autoAbierta = true; abrirAuto = String(vivos[0].fixture.id); }
     // Goleadores por lado, de los events que live=all trae en cada fixture.
     // "J. Álvarez 15'" + apóstrofe del minuto; gol en contra marcado (e/c) y
     // penal (p). Si la API no manda events (a veces tarda), no se muestra nada.
@@ -875,6 +1163,7 @@ renderGrid(ZONA_B, 'zonaB-grid');
     // era redundante teniendo la ficha acá mismo).
     cardsEl.querySelectorAll('.live-card').forEach(card =>
       card.addEventListener('click', () => toggleFicha(card.dataset.fid)));
+    if (abrirAuto) { const f = abrirAuto; abrirAuto = null; toggleFicha(f); }
     // Ficha abierta: refrescarla con el poll (cambios/goles entran solos); si el
     // partido salió de la tira, se cierra.
     if (fichaOpen) {
@@ -896,14 +1185,6 @@ const _LEAGUE = 128;
 const TZ_PLAYOFFS = 8;   // los 8 primeros de cada zona clasifican (igual que tablas.html)
 let _tzZonas = null;
 function _slugDeId(id) { return (typeof ESCUDO_MAP !== 'undefined' && ESCUDO_MAP[id]) || null; }
-function _parseGrupo(name) {
-  const low = (name || '').toLowerCase();
-  const tm = low.match(/apertura|clausura/);
-  let z = null;
-  if (/(group|zona|grupo)\s*b\b/.test(low)) z = 'B';
-  else if (/(group|zona|grupo)\s*a\b/.test(low)) z = 'A';
-  return { tour: tm ? tm[0] : '', zona: z };
-}
 async function fetchPosiciones() {
   try {
     let groups = [];
@@ -914,18 +1195,14 @@ async function fetchPosiciones() {
       groups = (resp && resp.league && resp.league.standings) || [];
     } catch (e) { groups = []; }
     // sin respuesta de la API: la copia guardada (data/fixtures/standings.json)
-    if (!groups.length && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
+    if (!sfZonasTemporada(groups) && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
     if (!groups.length) return null;
     // /standings se actualiza con lag (tras IndRiv-Racing F7 seguía dando la
     // tabla vieja): se completa con los FT que ya están en liga.json.
     if (typeof sfCorregirConLiga === 'function') groups = await sfCorregirConLiga(groups);
-    const parsed = groups.map(g => ({ meta: _parseGrupo(g[0] && g[0].group), teams: g }));
-    const tours = [];
-    parsed.forEach(x => { if (x.meta.tour && !tours.includes(x.meta.tour)) tours.push(x.meta.tour); });
-    const current = tours[tours.length - 1] || '';
-    const cur = current ? parsed.filter(x => x.meta.tour === current) : parsed;
-    const zA = (cur.find(x => x.meta.zona === 'A') || cur[0] || {}).teams || [];
-    const zB = (cur.find(x => x.meta.zona === 'B') || cur[1] || {}).teams || [];
+    const zonas = sfZonasTemporada(groups);
+    if (!zonas) return null;
+    const { zonaA: zA, zonaB: zB } = zonas;
     const map = {};
     const add = teams => teams.forEach((t, i) => {
       const s = _slugDeId(t.team.id);
@@ -1136,6 +1413,8 @@ document.getElementById('loading-state').style.display = 'none';
 document.getElementById('contenido').style.display = '';
 </script>
 <script src="js/ui-help.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/header-menu.js" defer></script>
 </body>
 </html>

@@ -124,6 +124,13 @@ def main() -> int:
         except Exception:
             pass
 
+    # Los cierres manuales también deben incluir el ranking actualizado.
+    from build_lideres import SALIDA, resumen
+    try:
+        if json.loads(SALIDA.read_text(encoding='utf8')) != resumen():
+            problemas.append('Destacados desactualizados. Ejecutar python scripts/build_lideres.py')
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        problemas.append(f'No se pudieron verificar los destacados de liga: {error}')
     for a in avisos:
         print('  ·', a)
     print(f'{comparados} fixtures comparados contra {base}')

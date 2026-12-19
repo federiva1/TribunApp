@@ -74,6 +74,9 @@ const CLUBES_CONFIG = {
     id: 1064, nombre: 'Platense', nombreCorto: 'Platense',
     color: '#003087', colorSecundario: '#f5c518',
     colores: ['#6d4c41', '#fff'],
+    // Etiqueta del nombre en la cancha (formación/placas): blanca con letra negra.
+    // El azul de `color` es un placeholder y sobre el kit marrón no quedaba (pedido de Fede).
+    colorEtiqueta: '#ffffff',
     rivalLibertadores: 'Coquimbo Unido',
     rivalActual: 'Cen. Córdoba',
     squad: []
@@ -276,6 +279,12 @@ var SLUG_ALIAS = Object.fromEntries(Object.entries(URL_ALIAS).map(([a, s]) => [s
 // número estaba escrito a mano en los tres y podían quedar desfasados.
 // Extensión puntual de un partido: data/puntajes_abiertos.json.
 var PUNTAJES_VENTANA_H = 48;
+// Cierre anticipado: partidos (id de la ficha, "{local}-{visitante}" como en data/partidos) cuyos
+// puntajes se cierran antes de que venza la ventana. Lo respetan club.html (applyGating y el menú
+// del club), fixture.html, puntuar.html y el banner del inicio. Se puede sacar cuando la ventana
+// ya venció. Caso: la final del Clausura 2026, cerrada el 14/12 a pedido de Fede.
+var PUNTAJES_CERRADOS = ['rosariocentral-riverplate'];
+function puntajesCerrados(id) { return !!id && PUNTAJES_CERRADOS.indexOf(id) >= 0; }
 
 // Playoffs del torneo local. En liga.json las instancias siguen la numeración de las
 // fechas (la fase regular tiene 16): 17 = octavos, 18 = cuartos, 19 = semis, 20 = final,
@@ -288,6 +297,21 @@ function etiquetaFecha(n, corta) {
   if (FASES_PLAYOFF[n]) return corta ? FASES_PLAYOFF_CORTAS[n] : FASES_PLAYOFF[n];
   return corta ? 'F' + n : 'Fecha ' + n;
 }
+
+// Copas que sigue la app: clave de copas.json / ?copa= / sufijo de los fixtures por club.
+// `re` reconoce la copa en el campo `competicion` de data/partidos ("Copa Argentina 2026").
+// La Copa Argentina se sumó para la final 2026 (Boca-Platense, 2/12): los dos son argentinos.
+// El Trofeo de Campeones (River-Belgrano, 19/12/2026, partido único) se sumó igual; en api-sports
+// es la league 517 con season 2027 (`season`), y `art` es el artículo para los textos ("el Trofeo").
+var COPAS_INFO = {
+  libertadores:  { nombre: 'Copa Libertadores', corto: 'Libertadores',   league: 13,  cls: 'lib', re: /libertadores/i,   art: 'la' },
+  sudamericana:  { nombre: 'Copa Sudamericana', corto: 'Sudamericana',   league: 11,  cls: 'sud', re: /sudamericana/i,   art: 'la' },
+  copaargentina: { nombre: 'Copa Argentina',    corto: 'Copa Argentina', league: 130, cls: 'arg', re: /copa argentina/i, art: 'la' },
+  trofeo:        { nombre: 'Trofeo de Campeones', corto: 'Trofeo de Campeones', league: 517, season: 2027, cls: 'tro', re: /trofeo de campeones/i, art: 'el' },
+};
+var COPAS_KEYS = Object.keys(COPAS_INFO);
+// ¿La competición de una ficha (data/partidos) es una copa? (si no, es la liga)
+function esCompCopa(comp) { return /libertadores|sudamericana|copa argentina|trofeo de campeones/i.test(comp || ''); }
 
 // Copa terminada: la ronda de copas.json es la Final y todos sus partidos ya tienen
 // ganador. Devuelve { final, campeon, subcampeon, gc, gs, pen } (campeon/subcampeon =
@@ -308,4 +332,34 @@ function copaCampeon(copaObj) {
   var gc = f.winner === 'home' ? f.home_score : f.away_score, gs = f.winner === 'home' ? f.away_score : f.home_score;
   var pc = f.winner === 'home' ? f.home_pen : f.away_pen, ps = f.winner === 'home' ? f.away_pen : f.home_pen;
   return { final: f, campeon: c, subcampeon: s, gc: gc, gs: gs, pen: (pc != null && ps != null) ? [pc, ps] : null };
+}
+
+// Apellido para mostrar en chips, canchas y listas ("Matías Giménez Rojas" → "Giménez Rojas",
+// "Juan Manuel Elordi" → "Elordi", "Ángel Di María" → "Di María"). Con tres palabras o más:
+// las partículas (di, de, del, van…) van con el apellido; si la anteúltima es un nombre de
+// pila conocido, el apellido es la última; si no, se toma como apellido compuesto. Revisado
+// el 2026-12-11 contra los 30 planteles: los 50 nombres de 3+ palabras salen bien. Si aparece
+// un nombre de pila nuevo que se confunde con apellido, se suma a APELLIDO_PILA.
+var APELLIDO_PILA = new Set(('agustin alan alejandro alexis andres angel antonio ariel augusto bautista '
+  + 'benjamin braian brian bruno carlos cesar cristian daniel dario david diego eduardo emanuel '
+  + 'emiliano emilio enzo ezequiel fabian facundo federico felipe fernando francisco franco gabriel '
+  + 'geronimo gonzalo gaston guillermo gustavo hernan horacio hugo ignacio ivan javier jeremias '
+  + 'joaquin jorge jose juan julian julio kevin lautaro leandro leonardo lucas luciano luis manuel '
+  + 'marcelo marcos mariano mario martin mateo matias mauricio mauro maximiliano miguel nahuel '
+  + 'nazareno nicolas octavio omar oscar pablo patricio pedro rafael ramiro raul ricardo roberto '
+  + 'rodrigo rodolfo ruben salvador santiago sebastian sergio silvio simon thiago tobias tomas '
+  + 'valentin victor walter maria jesus cruz').split(' '));
+var APELLIDO_PART = new Set(['di', 'de', 'del', 'da', 'dal', 'la', 'le', 'los', 'san', 'santa',
+                       'van', 'von', 'der', 'den', 'ter', 'mac', 'mc', 'do', 'dos']);
+function _apSinTilde(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+function apellidoDe(name) {
+  var t = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (t.length <= 1) return t[0] || '';
+  if (t.length === 2) return t[1];
+  // Las partículas se arrastran hacia atrás ("Thiago De Martini" → De Martini).
+  var i = t.length - 1;
+  while (i > 1 && APELLIDO_PART.has(_apSinTilde(t[i - 1]))) i--;
+  if (i < t.length - 1) return t.slice(i).join(' ');
+  return APELLIDO_PILA.has(_apSinTilde(t[t.length - 2])) ? t[t.length - 1] : t.slice(-2).join(' ');
 }

@@ -27,7 +27,12 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 OUT  = ROOT / 'data' / 'fixtures' / 'copas.json'
 SEASON = 2026
-COPAS = [('libertadores', 13), ('sudamericana', 11)]
+# Copa Argentina (130): se sumó para la final Boca-Platense (2/12/2026). Los dos
+# equipos son argentinos, así que cada partido tiene slug de los dos lados.
+# Trofeo de Campeones (517): River-Belgrano del 19/12/2026, partido único; api-sports
+# lo tiene en la season 2027 (la del torneo que arranca), de ahí el tercer campo.
+COPAS = [('libertadores', 13, SEASON), ('sudamericana', 11, SEASON), ('copaargentina', 130, SEASON),
+         ('trofeo', 517, 2027)]
 
 from apikey import get_api_key, api_headers
 API_KEY = get_api_key()   # env API_SPORTS_KEY o scripts/.apikey (gitignored); nunca hardcodeada
@@ -49,9 +54,9 @@ def _slug_map():
 SLUG = _slug_map()
 ARG = set(SLUG)
 
-def get(lg):
+def get(lg, season=SEASON):
     req = urllib.request.Request(
-        'https://v3.football.api-sports.io/fixtures?league=%d&season=%d' % (lg, SEASON),
+        'https://v3.football.api-sports.io/fixtures?league=%d&season=%d' % (lg, season),
         headers=api_headers())
     with urllib.request.urlopen(req, timeout=25) as r:
         return json.loads(r.read()).get('response', [])
@@ -69,9 +74,16 @@ def build(f, ronda=None):
     winner = None
     if teams['home'].get('winner'):   winner = 'home'
     elif teams['away'].get('winner'): winner = 'away'
+    utc = fix['date']
+    hl, ha = side(teams['home']).get('slug'), side(teams['away']).get('slug')
+    if hl and ha:
+        # Horario confirmado que la API todavía no trae (data/horarios_overrides.json),
+        # igual que en la liga: solo mientras la API siga con el horario viejo.
+        import horarios_overrides as ho
+        utc = ho.hora_para(hl, ha, utc, fix['status']['short'] in STATUS_FIN) or utc
     return {
         'api_id': str(fix['id']),
-        'utcTime': fix['date'],
+        'utcTime': utc,
         'short': fix['status']['short'],
         'home': side(teams['home']),
         'away': side(teams['away']),
@@ -131,9 +143,9 @@ def ronda_actual(fixtures):
 
 def main():
     out = {}
-    for nombre, lg in COPAS:
-        print('Fetching %s (league=%d)...' % (nombre, lg))
-        fx = get(lg)
+    for nombre, lg, season in COPAS:
+        print('Fetching %s (league=%d, season=%d)...' % (nombre, lg, season))
+        fx = get(lg, season)
         ronda, partidos = ronda_actual(fx)
         if not ronda:
             print('  sin partidos argentinos en KO'); out[nombre] = {'ronda': None, 'partidos': []}; continue
