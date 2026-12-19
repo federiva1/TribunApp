@@ -1886,11 +1886,87 @@ async function loadIndex() {
     }
     sel.onchange = () => sel.value && loadMatch(sel.value);
   } catch (e) { /* sin index: la pizarra sigue sirviendo a mano */ }
+  await agregarEnVivo();
+}
+
+// ---------- partidos EN VIVO: el 11 sale de FotMob (/api/fotmob) ----------
+// Un partido nuestro (liga o copa) que arrancó hace menos de 3 h y no figura
+// terminado. No se mira el `short` de copas.json porque el agregado se atrasa.
+async function partidosEnVivo() {
+  const ahora = Date.now(), lista = [];
+  const sumar = (m) => {
+    const t = Date.parse(m.utcTime || '');
+    if (!t || t > ahora || ahora - t > 3 * 3600e3 || m.finished) return;
+    if (!m.home || !m.away) return;
+    lista.push({ home: m.home, away: m.away, date: new Date(t).toISOString().slice(0, 10), t });
+  };
+  try {
+    const liga = await (await fetch('data/fixtures/liga.json?v=' + ahora)).json();
+    for (const x of liga) sumar({ utcTime: x.status?.utcTime, finished: x.status?.finished,
+                                  home: x.home?.slug, away: x.away?.slug });
+  } catch (e) {}
+  try {
+    const copas = await (await fetch('data/fixtures/copas.json?v=' + ahora)).json();
+    for (const c of Object.values(copas)) for (const x of (c.partidos || []))
+      sumar({ utcTime: x.utcTime, finished: ['FT', 'AET', 'PEN'].includes(x.short) || !!x.winner,
+              home: x.home?.slug, away: x.away?.slug });
+  } catch (e) {}
+  return lista.filter(m => CLUBES_CONFIG[m.home] && CLUBES_CONFIG[m.away]).sort((a, b) => b.t - a.t);
+}
+
+async function agregarEnVivo() {
+  const vivos = await partidosEnVivo();
+  const sel = document.getElementById('sel-match');
+  const nom = (s) => (CLUBES_CONFIG[s] || {}).nombreCorto || s;
+  vivos.reverse().forEach(m => {
+    const o = document.createElement('option');
+    o.value = `vivo:${m.home}:${m.away}:${m.date}`;
+    o.textContent = `🔴 EN VIVO · ${nom(m.home)} vs ${nom(m.away)}`;
+    sel.insertBefore(o, sel.options[1] || null);
+  });
+  // ?vivo en la URL: carga solo el primer partido en juego
+  if (vivos.length && new URLSearchParams(location.search).has('vivo')) {
+    const v = sel.options[1].value;
+    sel.value = v; loadMatch(v);
+  }
+}
+
+async function loadVivo(home, away, date) {
+  const r = await fetch(`/api/fotmob?home=${encodeURIComponent(home)}&away=${encodeURIComponent(away)}&date=${encodeURIComponent(date)}`);
+  if (!r.ok) throw new Error('fotmob ' + r.status);
+  const body = await r.json();
+  const lu = body.lineup || {};
+  const jug = {};
+  for (const slug of [home, away]) {
+    jug[slug] = ((lu[slug] || {}).titulares || [])
+      .map(j => ({ nombre: j.nombre, num: j.num, pos: j.pos, tipo: 'titular' }));
+  }
+  if (!jug[home].length && !jug[away].length) throw new Error('sin formaciones');
+  return { partido: { local: home, visitante: away }, jugadores: jug };
+}
+
+function avisoPizarra(txt) {
+  let t = document.getElementById('pz-aviso');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'pz-aviso';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2536;color:#fff;'
+      + 'border:1px solid #38bdf8;border-radius:10px;padding:10px 16px;font:600 15px sans-serif;z-index:99;max-width:90vw;text-align:center';
+    document.body.appendChild(t);
+  }
+  t.textContent = txt; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 4000);
 }
 
 async function loadMatch(id) {
-  const r = await fetch(`data/partidos/${id}.json`);
-  const d = await r.json();
+  let d;
+  if (id.startsWith('vivo:')) {
+    const [, home, away, date] = id.split(':');
+    try { d = await loadVivo(home, away, date); }
+    catch (e) { avisoPizarra('Todavía no hay formaciones confirmadas de ese partido'); return; }
+  } else {
+    const r = await fetch(`data/partidos/${id}.json`);
+    d = await r.json();
+  }
   const home = d.partido.local, away = d.partido.visitante;
   document.getElementById('sel-a').value = home;
   document.getElementById('sel-b').value = away;
