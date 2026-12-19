@@ -630,17 +630,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <div class="ptb-grid" id="ptb-grid"></div>
     </section>
 
-    <a class="previa-banner" id="previa-banner" href="previa.html">
-      <span class="pb-duelo" aria-hidden="true">
-        <img src="escudos/riverplate.png" alt=""><b>VS</b><img src="escudos/belgrano.png" alt="">
-      </span>
-      <span class="pb-texto">
-        <small>Trofeo de Campeones</small>
-        <strong>¿Te acordás del 11?</strong>
-        <span>5 cruces históricos entre River y Belgrano</span>
-      </span>
-      <span class="pb-cta">Jugar la previa <span aria-hidden="true">→</span></span>
-    </a>
+    <!-- El cartel de la previa del Trofeo ("¿Te acordás del 11?" → previa.html) se sacó el 19/12, el día del
+         partido (pedido de Fede). Para otra previa, recuperarlo del historial de index.html (versión 03fa22c). -->
 
     <!-- "Armá tu formación" del Trofeo de Campeones (pedido de Fede del 17/12). Lleva a la landing
          /armar del partido; el script "ARMAR" de abajo toma día y hora de copas.json y lo saca al kickoff. -->
@@ -759,9 +750,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 <script src="js/ficha-cancha.js"></script>
 <script src="js/match-live.js"></script>
 <script>
-document.getElementById('previa-banner').addEventListener('click', () => {
-  if (typeof window.gtag === 'function') window.gtag('event', 'previa_banner_click', { desde: 'inicio' });
-});
 
 // ── ARMAR: cuadro "Armá tu formación" del Trofeo de Campeones. Se ve hasta el kickoff (después
 // están la tira EN JUEGO y el banner de puntajes). El HTML trae el horario conocido en data-ko para
@@ -1121,6 +1109,7 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
   const nom = t => t.slug ? nombreCorto(t.slug) : (t.name || '');
   const minTxt = st => st.short === 'HT' ? 'ET' : (st.short === 'SUSP' ? 'SUSP' : (st.elapsed != null ? `${st.elapsed}'` : 'VIVO'));
 
+  let autoAbierta = false, abrirAuto = null;
   async function pollLive() {
     let vivos = [];
     try {
@@ -1131,6 +1120,10 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
       }
     } catch (e) {}
     if (!vivos.length) { strip.style.display = 'none'; return; }
+    // Con un solo partido en juego, la ficha (formaciones / estadísticas) se abre sola la primera vez
+    // para seguirlo en tiempo real desde el inicio (pedido de Fede del 19/12). Si el hincha la cierra,
+    // no se vuelve a abrir.
+    if (!autoAbierta && !fichaOpen && vivos.length === 1) { autoAbierta = true; abrirAuto = String(vivos[0].fixture.id); }
     // Goleadores por lado, de los events que live=all trae en cada fixture.
     // "J. Álvarez 15'" + apóstrofe del minuto; gol en contra marcado (e/c) y
     // penal (p). Si la API no manda events (a veces tarda), no se muestra nada.
@@ -1165,6 +1158,7 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
     // era redundante teniendo la ficha acá mismo).
     cardsEl.querySelectorAll('.live-card').forEach(card =>
       card.addEventListener('click', () => toggleFicha(card.dataset.fid)));
+    if (abrirAuto) { const f = abrirAuto; abrirAuto = null; toggleFicha(f); }
     // Ficha abierta: refrescarla con el poll (cambios/goles entran solos); si el
     // partido salió de la tira, se cierra.
     if (fichaOpen) {

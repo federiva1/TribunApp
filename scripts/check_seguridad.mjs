@@ -53,7 +53,18 @@ try {
   assert.deepEqual(await res.json(), {response:[]});
   const fm = await fotmob(req('fotmob?home=riverplate&away=tigre&date=2026-12-01'));
   assert.equal(fm.status,200);
-  assert.ok(calls.at(-1)[1].signal && calls.at(-1)[1].redirect === 'error');
+  assert.ok(calls.at(-1)[1].signal && calls.at(-1)[1].redirect === 'manual');
+  // Redirecciones: dentro del mismo sitio se siguen; a otro origen se cortan.
+  const { providerText } = await import('../lib/edge.js');
+  const fetchRed = global.fetch;
+  try {
+    global.fetch = async (u) => String(u).endsWith('/fixtures')
+      ? new Response(null, { status: 308, headers: { location: '/teams/1/fixtures/club' } })
+      : new Response('ok', { status: 200 });
+    assert.equal(await providerText('https://www.fotmob.com/teams/1/fixtures', {}, 1000), 'ok');
+    global.fetch = async () => new Response(null, { status: 302, headers: { location: 'https://otro.invalid/x' } });
+    await assert.rejects(providerText('https://www.fotmob.com/teams/1/fixtures', {}, 1000));
+  } finally { global.fetch = fetchRed; }
   const fetchOK = global.fetch;
   try {
     global.fetch = async () => new Response('sin servicio',{status:503});
