@@ -19,6 +19,27 @@
     return m ? m[0] : '';
   }
 
+  // El proveedor puede mezclar las cuatro zonas con una Tabla Anual ya sumada.
+  // Elegir una única copia por torneo y zona sin depender del orden de llegada.
+  function sfZonasTemporada(groups) {
+    const zonas = { apertura: {}, clausura: {} };
+    for (const g of groups || []) {
+      if (!Array.isArray(g) || !g.length) continue;
+      const nombre = _norm(g[0]?.group);
+      const torneo = _torneoDeGrupo(nombre);
+      const zona = nombre.match(/(?:group|zona|grupo)\s*([ab])\b/)?.[1];
+      if (torneo && zona && !zonas[torneo][zona]) zonas[torneo][zona] = g;
+    }
+    const completos = ['apertura', 'clausura'].filter(t => zonas[t].a && zonas[t].b);
+    if (!completos.length) return null;
+    const actual = completos.includes('clausura') ? 'clausura' : 'apertura';
+    // No mostrar una anual parcial si falta una zona de un torneo ya iniciado.
+    if (Object.values(zonas).some(z => !!z.a !== !!z.b)) return null;
+    return { actual, zonaA: zonas[actual].a, zonaB: zonas[actual].b,
+      temporada: completos.flatMap(t => [zonas[t].a, zonas[t].b]) };
+  }
+  window.sfZonasTemporada = sfZonasTemporada;
+
   // Partidos FT de liga.json de un equipo en ese torneo, cronológicos.
   function _ftDe(liga, teamId, torneo) {
     var id = String(teamId), out = [];
@@ -78,6 +99,7 @@
     (groups || []).forEach(function (g) {
       if (!g || !g.length) return;
       var torneo = _torneoDeGrupo(g[0] && g[0].group);
+      if (!torneo) return;
       var tocado = false;
       g.forEach(function (row) {
         var id = row.team && row.team.id;

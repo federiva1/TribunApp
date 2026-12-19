@@ -1,0 +1,60 @@
+{
+  "_comentario": "Puesto DETALLADO a mano para 'Armá tu plantel' (plantel.html), cuando el de FotMob (data/planteles_puestos.json) no coincide con donde juega: {slug: {nombre: zona}}, nombre por substring sin tildes. Zonas: ARQ, LD, CEN, LI (defensa), VC (volante central), INT (interno), ENG (enganche), VED/VEI (volante por derecha/izquierda), EXD/EXI (extremos), DC (centrodelantero). Gana sobre FotMob y sobre la linea del plantel. Salieron de los titulares guardados en data/partidos (2026-12-10: 3+ partidos y 60%+ en esa zona) mas Di Maria de extremo derecho (delantero por pedido de Fede). Lo lee plantel.html al cargar; fetch_puestos.py no lo toca.",
+  "aldosivi": {
+    "Santiago Moya": "LD",
+    "Nicolás Linares": "VC",
+    "Agustín Palavecino": "VED"
+  },
+  "argentinosjuniors": {
+    "Kevin Gutiérrez": "VC",
+    "Emiliano Viveros": "EXD"
+  },
+  "banfield": {
+    "Santiago Esquivel": "VC",
+    "David Zalazar": "VEI"
+  },
+  "barracascentral": {
+    "Tomás Porra": "VED",
+    "Rodrigo Bogarín": "VED"
+  },
+  "bocajuniors": {
+    "Leandro Paredes": "VC",
+    "Camilo Rey Domenech": "VC"
+  },
+  "centralcordobadesantiago": {
+    "Horacio Tijanovich": "EXI"
+  },
+  "defensayjusticia": {
+    "Lucas Souto": "LD"
+  },
+  "deportivoriestra": {
+    "Braian Sánchez": "VED",
+    "Nicólas Watson": "VC",
+    "Yonatan Goitía": "VEI"
+  },
+  "estudiantes": {
+    "Baltasar Rodríguez": "VED"
+  },
+  "independienterivadavia": {
+    "Luciano Gómez": "LD"
+  },
+  "instituto": {
+    "Gustavo Abregú": "VC"
+  },
+  "newellsoldboys": {
+    "Santiago Solari": "EXI"
+  },
+  "racingclub": {
+    "Leonel Pérez": "VC"
+  },
+  "rosariocentral": {
+    "Julián Fernández": "EXD",
+    "Ángel Di María": "EXD"
+  },
+  "sanlorenzo": {
+    "Ezequiel Herrera": "LD"
+  },
+  "union": {
+    "Ignacio Malcorra": "VEI"
+  }
+}

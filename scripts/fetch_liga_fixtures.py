@@ -65,6 +65,26 @@ def fecha_y_fase(round_s):
     return None, suf or None
 
 
+def inferir_fase_playoffs(entries):
+    """La API a veces publica un cruce de playoffs con una ronda genérica ("Clausura - Play Offs",
+    caso real: la final River-Central 2026) en vez de "Final"/"Semi-finals". Sin `fecha`/`fase`
+    la web no lo trata como playoff. Si los dos equipos ganaron un cruce de la misma instancia,
+    el partido es de la instancia siguiente. Devuelve los partidos corregidos."""
+    nombres = {num: nombre for _, num, nombre in FASES}
+    corregidos = []
+    for e in entries:
+        if e.get('fecha') is not None or not e.get('fase'):
+            continue
+        h, a = e['home']['slug'], e['away']['slug']
+        for num in sorted(nombres, reverse=True):
+            ganadores = {x.get('winner') for x in entries if x.get('fecha') == num and x.get('winner')}
+            if h in ganadores and a in ganadores and (num + 1) in nombres:
+                e['fecha'], e['fase'] = num + 1, nombres[num + 1]
+                corregidos.append(f"{h} vs {a} -> {nombres[num + 1]}")
+                break
+    return corregidos
+
+
 def build(f):
     fix, teams, goals = f['fixture'], f['teams'], f['goals']
     score = f.get('score', {}) or {}
@@ -201,6 +221,8 @@ def main():
         f['league']['round'] = ronda_liga(f['league']['round'])
     clausura = [f for f in resp if f['league']['round'].startswith('Clausura')]
     entries = [build(f) for f in clausura]
+    for c in inferir_fase_playoffs(entries):
+        print(f'  Instancia deducida (la API la dio como ronda genérica): {c}')
     # Horarios confirmados por la AFA que la API todavía no trae (data/horarios_overrides.json)
     import horarios_overrides as ho
     for e in entries:

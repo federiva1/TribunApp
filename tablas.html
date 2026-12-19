@@ -285,20 +285,11 @@ async function fetchSeason(season) {
     groups = (resp && resp.league && resp.league.standings) || [];
   } catch (e) { groups = []; }
   // sin respuesta de la API: la copia guardada (data/fixtures/standings.json, js/standings-fix.js)
-  if (!groups.length && season === 2026 && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
+  if (!sfZonasTemporada(groups) && season === 2026 && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
   if (!groups.length) throw new Error('sin tabla');
   return groups;
 }
 
-// Nombre de grupo → { tour: 'apertura'|'clausura'|'', zona: 'A'|'B'|null }
-function parseGroup(name) {
-  const low = (name || '').toLowerCase();
-  const tm = low.match(/apertura|clausura/);
-  let zona = null;
-  if (/(group|zona|grupo)\s*b\b/.test(low)) zona = 'B';
-  else if (/(group|zona|grupo)\s*a\b/.test(low)) zona = 'A';
-  return { tour: tm ? tm[0] : '', zona };
-}
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
 // Suma las estadísticas de cada equipo a lo largo de varios grupos/temporadas.
@@ -325,8 +316,7 @@ function toRow(e) {
   };
 }
 
-// La API de league=128 devuelve, en 2026, 4 grupos: Apertura A/B (terminado) y
-// Clausura A/B (en curso). Ya NO trae Anual ni Promedios como grupos: los armamos.
+// El proveedor puede incluir agregados. Solo se suman las zonas de fase regular.
 //   - Torneo actual  = la última competencia con grupos (Clausura).
 //   - Anual          = suma de todas las competencias del año (Apertura + Clausura).
 //   - Promedios      = coeficiente pts/PJ sobre las últimas 3 temporadas (descenso).
@@ -338,17 +328,13 @@ async function loadAll() {
   if (typeof sfCorregirConLiga === 'function') s2026 = await sfCorregirConLiga(s2026);
 
   // ── Torneo en curso ──
-  const parsed = s2026.map(g => ({ meta: parseGroup(g[0] && g[0].group), teams: g }));
-  const tours = [];
-  parsed.forEach(x => { if (x.meta.tour && !tours.includes(x.meta.tour)) tours.push(x.meta.tour); });
-  const current = tours[tours.length - 1] || '';
-  const curGroups = current ? parsed.filter(x => x.meta.tour === current) : parsed;
-  const zonaA = (curGroups.find(x => x.meta.zona === 'A') || curGroups[0] || {}).teams || [];
-  const zonaB = (curGroups.find(x => x.meta.zona === 'B') || curGroups[1] || {}).teams || [];
+  const zonas = sfZonasTemporada(s2026);
+  if (!zonas) throw new Error('Faltan zonas del torneo');
+  const { actual: current, zonaA, zonaB, temporada } = zonas;
   const torneoLabel = cap(current);
 
   // ── Anual del año en curso ──
-  const anual = Object.values(accStats({}, s2026)).map(toRow)
+  const anual = Object.values(accStats({}, temporada)).map(toRow)
     .sort((a, b) => b.points - a.points || b.goalsDiff - a.goalsDiff || b.all.goals.for - a.all.goals.for);
 
   // ── Promedios (descenso): histórico congelado (2024+2025) + 2026 en vivo ──
@@ -525,6 +511,8 @@ function switchZona(z) {
   }
 })();
 </script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
 <script src="js/header-menu.js" defer></script>
 </body>
 </html>

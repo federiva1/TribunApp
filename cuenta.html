@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ícono (solo el emblema de la cancha) y app instalable -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TribunApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mi cuenta · TribunApp</title>
+<meta name="description" content="Tu cuenta de TribunApp: tu usuario, tu club y tus votos.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0d0d1a;--dark2:#13131f;--dark3:#1a1a2e;--acento:#1565c0;--acento-light:#42a5f5;--gold:#f5c518;--rojo:#e53935;--verde:#43a047;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark);color:#fff;overflow-x:hidden;}
+/* HEADER */
+#site-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px 10px;
+  background:linear-gradient(180deg,rgba(21,101,192,.15) 0%,transparent 100%);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);gap:12px;
+}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none;}
+/* Logo del header — MISMO tamaño en todas las páginas de la web (si se cambia, cambiarlo en todas). */
+.logo-wrap img{height:72px;object-fit:contain;}
+@media (max-width:430px){.logo-wrap img{height:60px;}}
+.logo-titulo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:#fff;line-height:1;}
+.logo-sub{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--acento-light);text-transform:uppercase;}
+.header-trophy{font-size:28px;line-height:1;}
+.header-chip{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.3);border-radius:6px;padding:3px 8px;}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.header-pill{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:7px 13px;
+  font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.5px;
+  color:rgba(255,255,255,.85);cursor:pointer;text-decoration:none;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.header-pill svg{width:15px;height:15px;flex-shrink:0;}
+.header-pill:hover{background:rgba(21,101,192,.18);border-color:rgba(21,101,192,.45);color:#fff;}
+.header-pill.primary{background:rgba(21,101,192,.18);border-color:rgba(21,101,192,.45);color:#fff;}
+.header-pill.primary:hover{background:rgba(21,101,192,.3);}
+.header-pill-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.5px;}
+.header-pill-jugar{background:linear-gradient(135deg,#1565c0,#0d47a1);border-color:#1976d2;color:#fff;}
+.header-pill-jugar:hover{background:linear-gradient(135deg,#1976d2,#1565c0);}
+@media(max-width:560px){
+  .header-pill-label{display:none;}
+  .header-pill{width:36px;height:36px;padding:0;gap:0;justify-content:center;}
+  .header-actions{gap:6px;}
+}
+@media(max-width:430px){.header-chip{display:none;}}
+@media (max-width: 500px) {
+  .header-pill { padding: 6px 10px; gap: 0; }
+}
+
+
+#main{padding:24px 16px 60px;max-width:460px;margin:0 auto;}
+[hidden]{display:none !important;}
+.titulo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;line-height:1;}
+.sub{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1.5px;color:rgba(255,255,255,.45);text-transform:uppercase;margin:4px 0 18px;}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;margin-bottom:14px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:10px;border:1px solid transparent;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;letter-spacing:1px;cursor:pointer;text-decoration:none;}
+.btn:disabled{opacity:.5;cursor:default;}
+.btn-google{background:#fff;color:#1f1f1f;}
+.btn-google svg{width:18px;height:18px;}
+.btn-pri{background:var(--acento);color:#fff;}
+.btn-pri:hover:not(:disabled){background:#1976d2;}
+.btn-sec{background:transparent;color:rgba(255,255,255,.75);border-color:rgba(255,255,255,.18);}
+.btn-peligro{background:transparent;color:#ff8a80;border-color:rgba(229,57,53,.45);}
+.nota{font-size:14px;line-height:1.5;color:#c3c4d2;margin-top:14px;}
+.nota summary{color:#f5c518;cursor:pointer;font-weight:600;}
+.nota summary:focus-visible{outline:2px solid currentColor;outline-offset:4px;}
+.nota p{margin-top:6px;}
+.app-interna{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.45);color:#fff3c4;border-radius:10px;padding:12px 13px;font-size:14px;line-height:1.45;margin-bottom:14px;}
+.app-interna b{color:var(--gold);}
+.app-interna .acc{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.app-interna .acc a,.app-interna .acc button{flex:1;min-width:130px;padding:9px;border-radius:8px;border:1px solid rgba(245,197,24,.55);background:transparent;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;text-align:center;text-decoration:none;cursor:pointer;}
+label.campo{display:block;margin-bottom:12px;}
+label.campo>span{display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:5px;}
+input[type=email],input[type=password],input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;}
+select option{background:#1a1a2e;}
+input:focus,select:focus{border-color:var(--acento-light);}
+.ayuda{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;min-height:15px;}
+.ayuda.ok{color:#81c784;}.ayuda.mal{color:#ff8a80;}
+.equipo-sel{display:flex;gap:10px;align-items:center;}
+.equipo-sel img{width:38px;height:38px;object-fit:contain;flex:0 0 auto;}
+.toggle{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;cursor:pointer;}
+.toggle input{width:20px;height:20px;margin-top:2px;accent-color:var(--gold);flex:0 0 auto;}
+.toggle b{font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:.5px;}
+.toggle small{display:block;font-size:12px;color:rgba(255,255,255,.45);margin-top:2px;}
+.msg{padding:11px 13px;border-radius:10px;font-size:14px;margin-top:12px;line-height:1.4;}
+.msg.ok{background:rgba(67,160,71,.14);border:1px solid rgba(67,160,71,.4);color:#c8e6c9;}
+.msg.mal{background:rgba(229,57,53,.12);border:1px solid rgba(229,57,53,.4);color:#ffcdd2;}
+.msg button{background:none;border:0;color:var(--acento-light);text-decoration:underline;cursor:pointer;font:inherit;padding:0;}
+.link{background:none;border:0;color:var(--acento-light);cursor:pointer;font-size:13px;margin-top:10px;padding:0;text-decoration:underline;}
+.perfil-top{display:flex;gap:14px;align-items:center;}
+#pub-detalle details{border-top:1px solid #8885;padding:12px 0;overflow-wrap:anywhere}
+#pub-detalle summary{cursor:pointer;font-weight:600}
+#pub-detalle p{line-height:1.6;font-size:.94rem}
+#pub-detalle{margin-top:14px}
+[data-avatares]{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:8px 0;margin:0 0 12px}
+[data-avatares] label{position:relative;cursor:pointer;padding:6px;border-radius:12px;background:#eee}
+[data-avatares] input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+[data-avatares] label:has(:checked){outline:3px solid #e6a506}
+[data-avatares] label:focus-within{box-shadow:0 0 0 5px #4886ee}
+[data-avatares] img,[data-avatares] .ta-avatar{width:34px;height:34px;vertical-align:middle}
+.perfil-top img,.perfil-top .ta-avatar{width:64px;height:64px;object-fit:contain;}
+.perfil-user{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;line-height:1;word-break:break-all;}
+.perfil-club{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:rgba(255,255,255,.7);margin-top:3px;}
+.chip{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-top:6px;}
+.chip.pub{background:rgba(67,160,71,.15);color:#a5d6a7;border:1px solid rgba(67,160,71,.35);}
+.chip.priv{background:rgba(255,255,255,.06);color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.15);}
+.sec-t{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;margin-bottom:10px;}
+.act-tot{display:flex;gap:10px;margin-bottom:12px;}
+.act-tot div{flex:1;text-align:center;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);}
+.act-tot b{display:block;font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:var(--gold);}
+.act-tot span{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.act-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);}
+.act-row img{width:26px;height:26px;object-fit:contain;}
+.act-row .n{flex:1;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;}
+.act-row .c{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;}
+.act-row a.abrir{color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.act-row button.borrar{background:none;border:1px solid rgba(229,57,53,.45);color:#ff8a80;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:12.5px;padding:3px 8px;cursor:pointer;}
+.act-row .n small{display:block;font-size:12.5px;color:rgba(255,255,255,.5);}
+.act-row .propio{font-size:10px;letter-spacing:1px;color:var(--gold);margin-left:6px;text-transform:uppercase;}
+.vacio{font-size:14px;color:rgba(255,255,255,.45);}
+.acciones{display:flex;flex-direction:column;gap:8px;}
+.cuenta-legal{display:flex;justify-content:center;gap:12px 22px;flex-wrap:wrap;padding:20px 0;font-size:13px}
+.cuenta-legal a,.nota a{color:#f5c518;text-underline-offset:4px}
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <a class="logo-wrap" href="index.html">
+    <img src="logo-header.png" alt="TribunApp">
+  </a>
+  <div class="header-actions">
+    <a class="header-pill" href="fixture.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="header-pill-label">Fixture</span>
+    </a>
+    <a class="header-pill" href="tablas.html" data-help="Tablas: posiciones del torneo en curso, tabla anual y promedios, en tiempo real.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span class="header-pill-label">Tablas</span>
+    </a>
+    <a class="header-pill" href="estadisticas-torneo.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="header-pill-label">Estadísticas</span>
+    </a>
+    <a class="header-pill" href="estadisticas-tribunapp.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="header-pill-label">TribunApp</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div id="v-cargando" class="vacio">Cargando…</div>
+
+  <!-- ===== Ingresar (solo con Google) ===== -->
+  <section id="v-ingreso" hidden>
+    <div class="titulo">Tu cuenta</div>
+    <div class="sub">Opcional · votá con tu usuario y tu club</div>
+    <div class="card">
+      <div id="app-interna" class="app-interna" hidden></div>
+      <button type="button" class="btn btn-google" id="b-google" disabled>
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Ingresar con Google
+      </button>
+      <div class="nota">Tu alias, avatar y total de votos se verán al completar el perfil. Tu club empieza privado. Si compartís el equipo, cerrá sesión al terminar.</div>
+      <p class="nota">Antes de ingresar, leé cómo cuidamos tus <a href="/privacidad.html">datos</a> y las <a href="/condiciones.html">condiciones de uso</a>.</p>
+      <div id="m-ingreso"></div>
+    </div>
+  </section>
+
+  <!-- ===== Completar perfil (primer ingreso con Google) ===== -->
+  <section id="v-completar" hidden>
+    <div class="titulo">Completá tu perfil</div>
+    <div class="sub">Un paso más y listo</div>
+    <form class="card" id="f-completar" novalidate>
+      <div class="bloque-perfil"></div>
+      <button class="btn btn-pri" type="submit">Guardar</button>
+      <div id="m-completar"></div>
+      <button type="button" class="link" data-salir>Cerrar sesión</button>
+    </form>
+  </section>
+
+  <!-- ===== Mi perfil ===== -->
+  <section id="v-perfil" hidden>
+    <div class="card">
+      <div class="perfil-top">
+        <div id="p-avatar"></div>
+        <div style="min-width:0">
+          <div class="perfil-user" id="p-user"></div>
+          <div class="perfil-club" id="p-club"></div>
+          <span class="chip" id="p-vis"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-t">Mis votos</div>
+      <div id="p-act" class="vacio">Cargando…</div>
+    </div>
+    <div class="card">
+      <div class="sec-t">Mis planteles</div>
+      <div id="p-planteles" class="vacio">Cargando…</div>
+    </div>
+    <form class="card" id="f-editar" novalidate>
+      <div class="sec-t">Editar perfil</div>
+      <div class="bloque-perfil"></div>
+      <button class="btn btn-pri" type="submit">Guardar cambios</button>
+      <div id="m-editar"></div>
+    </form>
+    <div class="acciones">
+      <a class="btn btn-sec" id="p-link-pub" hidden>Ver cómo me ven</a>
+      <button type="button" class="btn btn-peligro" data-salir>Cerrar sesión</button>
+    </div>
+  </section>
+
+  <!-- ===== Perfil de otro hincha (?u=usuario) ===== -->
+  <section id="v-publico" hidden>
+    <div class="card" id="pub-card"></div>
+    <div class="card" id="pub-act-card" hidden>
+      <div class="sec-t">Votos</div>
+      <div id="pub-act"></div>
+      <div id="pub-detalle"></div>
+    </div>
+  </section>
+  <nav class="cuenta-legal" aria-label="Datos y condiciones">
+    <a href="/privacidad.html">Privacidad</a>
+    <a href="/condiciones.html">Términos y condiciones</a>
+  </nav>
+</main>
+
+<template id="tpl-perfil">
+  <label class="campo"><span>Nombre de usuario</span><input type="text" name="username" autocomplete="username" maxlength="20" required>
+    <div class="ayuda" data-u-ayuda>3 a 20 caracteres: letras, números, punto o guion bajo.</div></label>
+  <label class="campo"><span>¿De qué club sos hincha?</span>
+    <div class="equipo-sel"><select name="equipo" required><option value="">Elegí tu club</option></select><img data-esc alt="" hidden></div></label>
+  <fieldset data-avatares><legend>Elegí tu avatar</legend></fieldset>
+  <label class="toggle"><input type="checkbox" name="resumen" required>
+    <span>Entiendo que mi alias, avatar y total de votos serán visibles para todos al guardar.</span></label>
+  <label class="toggle"><input type="checkbox" name="publico">
+    <span><b>Perfil público</b><small>Si lo activás, cualquiera podrá ver también tu club, tus formaciones, tus puntajes y tus planteles guardados, incluidos los anteriores. Solo vos podés editarlos.</small></span></label>
+</template>
+
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
+<script src="js/pagina-cuenta.js"></script>
+<script src="js/header-menu.js" defer></script>
+</body>
+</html>

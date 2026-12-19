@@ -212,6 +212,8 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
+<script src="js/votos-locales.js"></script>
 <script src="js/club-colors.js"></script>
 <script src="js/clubes.js"></script>
 <script src="js/barra-club.js"></script>
@@ -253,7 +255,7 @@ if (!slug) location.href = 'estadisticas-tribunapp.html';
 
 var SB_URL = typeof _SUPABASE_URL !== 'undefined' ? _SUPABASE_URL : '';
 var SB_KEY = typeof _SUPABASE_KEY !== 'undefined' ? _SUPABASE_KEY : '';
-var SB_H   = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+var SB_H   = TA_CUENTA.cabecerasPublicas();
 
 document.getElementById('h-escudo').src = 'escudos/' + slug + '.png';
 document.getElementById('h-nombre').textContent = (NAMES_ES[slug] || slug).toUpperCase();
@@ -300,11 +302,13 @@ async function buildPuntLookup(slug) {
 // Competición de un partido a partir de la fecha del voto, cruzando con data/partidos
 // (misma fuente que estadísticas). Auto-aplica el whitelist: solo los clubes vivos en
 // copa tienen data/partidos de copa, así que solo ellos muestran el selector.
-var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana'];
+var COMP_ORDER = ['Liga', 'Libertadores', 'Sudamericana', 'Copa Argentina', 'Trofeo de Campeones'];
 function compGroup(competicion) {
   var c = (competicion || '').toLowerCase();
   if (c.indexOf('libertadores') >= 0) return 'Libertadores';
   if (c.indexOf('sudamericana') >= 0) return 'Sudamericana';
+  if (c.indexOf('copa argentina') >= 0) return 'Copa Argentina';
+  if (c.indexOf('trofeo de campeones') >= 0) return 'Trofeo de Campeones';
   return 'Liga';
 }
 function _dDiff(a, b) {
@@ -497,36 +501,13 @@ function renderPodio(players, container, squad) {
 
 // ── Equipos de la gente (formaciones individuales con likes) ─────────────────
 function getDeviceId() {
-  var id = localStorage.getItem('tribunapp_device_id');
-  if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 14) + Date.now().toString(36); localStorage.setItem('tribunapp_device_id', id); }
+  if (!window.TA_CUENTA?.estadoListo) throw new Error('Sesión pendiente');
+  var id = localStorage.getItem(TA_VOTOS.clave('tribunapp_device_id'));
+  if (!id) { id = 'dev_' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem(TA_VOTOS.clave('tribunapp_device_id'), id); }
   return id;
 }
-function getFeedLikes() { try { return JSON.parse(localStorage.getItem('tribunapp_feed_likes') || '{}'); } catch(e) { return {}; } }
-function saveFeedLikes(o) { try { localStorage.setItem('tribunapp_feed_likes', JSON.stringify(o)); } catch(e) {} }
-// Like por RPC (toggle_formacion_like): conteo server-side, uno por dispositivo.
-// La anon key ya no puede escribir `likes` con un valor libre.
-async function toggleLike(rowId, curLikes) {
-  var liked = getFeedLikes(); var was = !!liked[rowId];
-  var nl = was ? Math.max(0, curLikes - 1) : curLikes + 1;   // optimista
-  if (was) delete liked[rowId]; else liked[rowId] = true;
-  saveFeedLikes(liked);
-  try {
-    var res = await fetch(SB_URL + '/rest/v1/rpc/toggle_formacion_like', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
-      body: JSON.stringify({ p_formacion_id: rowId, p_device_id: getDeviceId() })
-    });
-    if (res.ok) {
-      var r = (await res.json())[0];
-      if (r && typeof r.likes === 'number') {
-        nl = r.likes;
-        if (r.liked) liked[rowId] = true; else delete liked[rowId];
-        saveFeedLikes(liked);
-      }
-    }
-  } catch(e) {}
-  return { likes: nl, isLiked: !!liked[rowId] };
-}
+function getFeedLikes() { try { return JSON.parse(localStorage.getItem(TA_VOTOS.clave('tribunapp_feed_likes')) || '{}'); } catch(e) { return {}; } }
+function saveFeedLikes(o) { try { localStorage.setItem(TA_VOTOS.clave('tribunapp_feed_likes'), JSON.stringify(o)); } catch(e) {} }
 function eqMiniPitch(jugadores) {
   var pitch = document.createElement('div'); pitch.className = 'eq-pitch';
   for (var i = 0; i < 8; i++) { var s = document.createElement('div'); s.className = 'eq-stripe' + (i % 2 ? ' odd' : ''); s.style.left = (i * 12.5) + '%'; pitch.appendChild(s); }
@@ -550,7 +531,7 @@ function eqMiniPitch(jugadores) {
     var sp = document.createElement('span'); sp.textContent = j.num || '';
     sp.style.cssText = 'color:#fff;text-shadow:' + ((typeof NUM_OUTLINE !== 'undefined') ? NUM_OUTLINE : '0 1px 2px #000') + ';';
     b.appendChild(sp);
-    var nm = document.createElement('div'); nm.className = 'eq-pp-name'; nm.textContent = (j.name || j.num || '').split(' ').slice(-1)[0];
+    var nm = document.createElement('div'); nm.className = 'eq-pp-name'; nm.textContent = j.name ? apellidoDe(j.name) : String(j.num || '');
     el.appendChild(b); el.appendChild(nm); pitch.appendChild(el);
   });
   return pitch;
@@ -559,10 +540,9 @@ function renderEquiposGente(formaciones, container) {
   var valid = formaciones.filter(function(f) { return f.jugadores && f.jugadores.length >= 10; })
     .sort(function(a, b) { return (b.likes || 0) - (a.likes || 0) || (b.created_at || '').localeCompare(a.created_at || ''); });
   if (!valid.length) return;
-  var deviceId = getDeviceId();
   var likedMap = getFeedLikes();
   valid.forEach(function(row, idx) {
-    var isMine = row.device_id === deviceId;
+    var isMine = TA_VOTOS.esMia(row);
     var isTop = idx === 0 && (row.likes || 0) > 0;
     var card = document.createElement('div'); card.className = 'eq-card' + (isTop ? ' top' : '');
     if (isTop || isMine) {
@@ -581,12 +561,13 @@ function renderEquiposGente(formaciones, container) {
     var likes = row.likes || 0;
     var btn = document.createElement('button'); btn.className = 'eq-like' + (likedMap[row.id] ? ' liked' : '');
     btn.innerHTML = '♥ <b>' + likes + '</b>';
-    btn.addEventListener('click', function() {
-      toggleLike(row.id, likes).then(function(res) {
-        likes = res.likes;
-        btn.className = 'eq-like' + (res.isLiked ? ' liked' : '');
-        btn.innerHTML = '♥ <b>' + likes + '</b>';
-      });
+    TA_VOTOS.conectarLike({
+      boton: btn, fila: row, url: SB_URL, clave: SB_KEY,
+      dispositivo: getDeviceId, leer: getFeedLikes, guardar: saveFeedLikes,
+      pintar(n, activo) {
+        btn.classList.toggle('liked', activo);
+        btn.querySelector('b').textContent = n;
+      }
     });
     footer.appendChild(btn); card.appendChild(footer);
     container.appendChild(card);
@@ -637,6 +618,7 @@ function renderContent(formaciones, puntajes, squad, contentEl, rivalName) {
 }
 
 async function init() {
+  await window.TA_CUENTA?.listo;
   var mainEl = document.getElementById('main-content');
 
   var squad = [];
@@ -663,7 +645,7 @@ async function init() {
 
   var allForms = [], allPunts = [];
   try {
-    var fUrl = SB_URL + '/rest/v1/formaciones?select=id,jugadores,likes,device_id,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
+    var fUrl = SB_URL + '/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
     var pUrl = SB_URL + '/rest/v1/puntajes?select=puntajes,match_date,rival&club=eq.'    + slug + '&order=match_date.desc';
     var results = await Promise.all([fetch(fUrl, {headers: SB_H}), fetch(pUrl, {headers: SB_H})]);
     allForms = await results[0].json() || [];
@@ -695,7 +677,7 @@ async function init() {
     CLUB_MATCHES.push({ key: 'liga:' + p.api_id, date: _diaAR(utc), group: 'Liga', fechaNum: p.fecha, ronda: null, leg: '',
                         rivalSlug: opp.slug || '', rivalNom: (opp.slug && NAMES_ES[opp.slug]) || opp.name || '' });
   });
-  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana']].forEach(function(pair) {
+  [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana'], ['copaargentina', 'Copa Argentina'], ['trofeo', 'Trofeo de Campeones']].forEach(function(pair) {
     var lista = (((copasJson || {})[pair[0]]) || {}).partidos || [];
     lista.forEach(function(p) {
       if (!(p.home && p.away && (p.home.slug === slug || p.away.slug === slug)) || !p.utcTime) return;
