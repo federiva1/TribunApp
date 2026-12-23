@@ -12,6 +12,21 @@
 var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
+  // Clubes externos del mercado de pases
+  necaxa:                   { type: 'stripesV', colors: ['#e60025','#fff'], div: 7 },
+  leonesdelnorte:           { type: 'stripesV', colors: ['#d71e21','#191919'], div: 5 },
+  juventuddelaspiedras:     { type: 'stripesV', colors: ['#175291','#fff'], div: 5 },
+  juventudantoniana:        { type: 'stripesV', colors: ['#312880','#fff'], div: 7 },
+  deportivomoron:           { type: 'band', colors: ['#fff','#ea1526'] },
+  atleticonacional:         { type: 'stripesV', colors: ['#008344','#fff'], div: 7 },
+  libertad:                 { type: 'stripesV', colors: ['#171717','#fff'], div: 7 },
+  estudiantesderiocuarto:   { type: 'solid', colors: ['#009dde'] },
+  racingcordoba:            { type: 'stripesV', colors: ['#009fda','#fff'], div: 5 },
+  sanmartindetucuman:       { type: 'stripesV', colors: ['#e01b17','#fff'], div: 5 },
+  estudiantesba:            { type: 'stripesV', colors: ['#171517','#fff'], div: 5 },
+  fcsb:                     { type: 'stripesV', colors: ['#e32a35','#1245ae'], div: 5 },
+  lille:                    { type: 'svg', colors: ['#ed1633'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M0 7L20 21L40 7" fill="none" stroke="#17214c" stroke-width="6"/></svg>' },
+  colocolo:                 { type: 'svg', colors: ['#fff'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M0 40V0H40V40M13 0L20 9L27 0" fill="none" stroke="#161619" stroke-width="5"/></svg>' },
   // Ya definidos
   sarmiento:                { type: 'solid',    colors: ['#1b8a3e'] },
   argentinosjuniors:        { type: 'sash',     colors: ['#e12026', '#ffffff'] },
