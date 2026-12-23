@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read = f => readFileSync(f,'utf8').replaceAll('\r','');
 const json = f => JSON.parse(read(f));
 const tables = read('tablas.html');
-assert.deepEqual([...tables.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]), ['apertura','clausura','promedios']);
+assert.deepEqual([...tables.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]), ['apertura','promedios']);
 assert.match(tables, /class="tab active" data-tab="apertura"/);
 const ctx = vm.createContext({});
 ctx.window = ctx;
@@ -27,7 +27,8 @@ for (const rows of Object.values(d)) {
 }
 const pts = (tab, slug) => d[tab].find(t => t.slug === slug).points;
 assert.equal(pts('apertura','godoycruz'),3);
-assert.equal(pts('clausura','godoycruz'),1);
+assert.deepEqual([...read('fixture.html').matchAll(/data-copa="([^"]+)"/g)].map(m => m[1]),
+  ['libertadores','sudamericana','copaargentina']);
 assert.equal(pts('anual','godoycruz'),4);
 assert.equal(pts('promedios','deportivomadryn'),1);
 assert.equal(pts('promedios','lanus'),100);
