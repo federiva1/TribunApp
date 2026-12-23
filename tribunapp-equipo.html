@@ -664,7 +664,7 @@ async function init() {
   // Boca-San Pablo (Sudamericana) con votos 8/9, 9/9 y 16/9 → "Cuartos - Sao Paulo"
   // tres veces. Anclar cada fila al partido real (±2 días; el rival desempata si
   // liga y copa caen a dos días) los agrupa bien y da la etiqueta correcta:
-  // F{n} en liga, ronda + Ida/Vuelta en copa.
+  // Torneo y fecha en liga, ronda + Ida/Vuelta en copa.
   var fixturesJson = [], copasJson = null;
   try { fixturesJson = await fetch('data/fixtures/liga.json?v=' + Date.now()).then(function(r){ return r.json(); }); } catch(e) {}
   try { copasJson = await fetch('data/fixtures/copas.json?v=' + Date.now()).then(function(r){ return r.ok ? r.json() : null; }); } catch(e) {}
@@ -675,7 +675,9 @@ async function init() {
     if (!(p.home && p.away && (p.home.slug === slug || p.away.slug === slug))) return;
     var utc = p.status && p.status.utcTime; if (!utc) return;
     var opp = p.home.slug === slug ? p.away : p.home;
-    CLUB_MATCHES.push({ key: 'liga:' + p.api_id, date: _diaAR(utc), group: 'Liga', fechaNum: p.fecha, ronda: null, leg: '',
+    // Sin ID del proveedor, dos partidos programados no deben compartir la clave vacía.
+    var idLiga = p.api_id || [p.torneo, p.fecha, p.home.slug, p.away.slug].join(':');
+    CLUB_MATCHES.push({ key: 'liga:' + idLiga, date: _diaAR(utc), group: 'Liga', torneo: p.torneo, fechaNum: p.fecha, ronda: null, leg: '',
                         rivalSlug: opp.slug || '', rivalNom: (opp.slug && NAMES_ES[opp.slug]) || opp.name || '' });
   });
   [['libertadores', 'Libertadores'], ['sudamericana', 'Sudamericana'], ['copaargentina', 'Copa Argentina'], ['trofeo', 'Trofeo de Campeones']].forEach(function(pair) {
@@ -702,7 +704,7 @@ async function init() {
     var rivalSl = (e.local === slug) ? e.visitante : e.local;
     var hermanos = (PART_INDEX || []).filter(function(o){ return o !== e && o.competicion === e.competicion && (o.local === rivalSl || o.visitante === rivalSl); });
     var leg = !hermanos.length ? '' : hermanos.every(function(o){ return (o.fecha || '') > e.fecha; }) ? 'Ida' : 'Vuelta';
-    CLUB_MATCHES.push({ key: 'idx:' + e.id, date: e.fecha, group: compGroup(e.competicion), fechaNum: e.fecha_num || null,
+    CLUB_MATCHES.push({ key: 'idx:' + e.id, date: e.fecha, group: compGroup(e.competicion), torneo: e.competicion, fechaNum: e.fecha_num || null,
                         ronda: e.ronda || null, leg: leg, rivalSlug: rivalSl || '', rivalNom: (rivalSl && NAMES_ES[rivalSl]) || rivalNom || '' });
   });
   // Partido real de una fila: el más cercano en fecha (±2 días); con más de un
@@ -760,7 +762,7 @@ async function init() {
   var groups = COMP_ORDER.filter(function(g){ return matches.some(function(m){ return m.compGroup === g; }); });
   var compSel = (groups.indexOf('Liga') >= 0) ? 'Liga' : (groups[0] || 'Liga');
 
-  // Etiqueta de cada partido: copa "Cuartos · Ida - Sao Paulo"; liga "F9 - Cen. Córdoba".
+  // Etiqueta de cada partido: copa "Cuartos · Ida - Sao Paulo"; liga "Apertura · F9 - Cen. Córdoba".
   function matchLabel(m) {
     var rn = m.rivalNom || NAMES_ES[m.rival] || m.rival || '—';
     if (m.compGroup !== 'Liga') {
@@ -768,7 +770,8 @@ async function init() {
       return (pref ? pref + ' - ' : '') + rn;
     }
     var rd = (m.fechaNum != null) ? m.fechaNum : roundFor(m.date, m.rival);
-    return (rd ? 'F' + rd + ' - ' : '') + rn;
+    var etiqueta = etiquetaFechaLiga(m.match && m.match.torneo, rd);
+    return etiqueta ? etiqueta + ' - ' + rn : rn;
   }
 
   mainEl.innerHTML = '';

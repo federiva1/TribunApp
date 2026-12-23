@@ -251,6 +251,12 @@ function etiquetaFecha(n, corta) {
   return corta ? 'F' + n : 'Fecha ' + n;
 }
 
+// Los dos torneos comparten numeración y pueden repetir rival en la misma fecha.
+function etiquetaFechaLiga(competicion, fecha) {
+  const torneo = /\b(Apertura|Clausura)\b/i.exec(competicion || '');
+  return [torneo && torneo[1], etiquetaFecha(fecha, true)].filter(Boolean).join(' · ');
+}
+
 // Copas que sigue la app: clave de copas.json / ?copa= / sufijo de los fixtures por club.
 // `re` reconoce la copa en el campo `competicion` de data/partidos ("Copa Argentina 2026").
 // La Copa Argentina se sumó para la final 2026 (Boca-Platense, 2/12): los dos son argentinos.

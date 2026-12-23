@@ -2475,13 +2475,7 @@ function renderEqStats() {
   todas.onclick = () => { _eqSt.fechas = allSel ? new Set([ids[0]]) : new Set(ids); renderEqStats(); };
   fBar.appendChild(todas);
   compData.forEach(({p}) => {
-    const esL = p.local === slug, rival = esL ? p.visitante : p.local;
-    const mg = esL ? p.goles_local : p.goles_visitante, sg = esL ? p.goles_visitante : p.goles_local;
-    // Nombre del rival: el guardado de api-sports (copa, equipos extranjeros) o el mapa local.
-    const rivalNom = (esL ? p.visitante_nombre : p.local_nombre) || nbR(rival);
-    // Copa: usa la ronda ("Octavos"); Liga: "F{n}".
-    const fn = p.ronda ? `${p.ronda} · ` : (p.fecha_num != null ? `F${p.fecha_num} ` : '');
-    const t = _eqEl('div','eqt-fecha-tog'+(_eqSt.fechas.has(p.id)?' active':''), `${fn}vs ${rivalNom} ${mg}-${sg}`);
+    const t = _eqEl('div','eqt-fecha-tog'+(_eqSt.fechas.has(p.id)?' active':''), _eqPartidoLabel(p));
     t.onclick = () => {
       const s = new Set(_eqSt.fechas);
       if (s.has(p.id)) { if (s.size>1) s.delete(p.id); } else s.add(p.id);
@@ -2867,8 +2861,8 @@ function _eqPartidoLabel(p) {
   const esL = p.local === slug, rival = esL ? p.visitante : p.local;
   const rivalNom = (esL ? p.visitante_nombre : p.local_nombre) || nbR(rival);
   const mg = esL ? p.goles_local : p.goles_visitante, sg = esL ? p.goles_visitante : p.goles_local;
-  const fn = p.ronda ? `${p.ronda} · ` : (p.fecha_num != null ? `F${p.fecha_num} ` : '');
-  return `${fn}vs ${rivalNom} ${mg}-${sg}`;
+  const prefijo = p.ronda || etiquetaFechaLiga(p.competicion, p.fecha_num);
+  return [prefijo, `vs ${rivalNom} ${mg}-${sg}`].filter(Boolean).join(' · ');
 }
 
 function _eqExportVal(r, c) {

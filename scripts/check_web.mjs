@@ -69,6 +69,29 @@ await button.click();
 assert.equal(map.test,undefined);assert.equal(row.likes,5);
 console.log('OK · torneos 2027, anual y promedios, ranking de liga y confirmación de likes');
 
+// Dos F14 con el mismo rival y sin ID del proveedor deben conservar sus votos por separado.
+const comunidad = read('tribunapp-equipo.html');
+const slug = 'argentinosjuniors', rival = 'clubatleticoplatense';
+const ambos = json('data/calendario_2027.json').fechas.filter(f => f.fecha === 14);
+const fixturesJson = ambos.map(f => {
+  const [local, visita] = f.partidos.find(par => par.includes(slug) && par.includes(rival));
+  return { torneo:f.torneo, fecha:f.fecha, home:{slug:local}, away:{slug:visita},
+    api_id:'', status:{utcTime:f.referencia + 'T19:00:00Z'} };
+});
+assert.deepEqual(fixturesJson.map(p => p.home.slug), [slug, rival]);
+const votosPorTorneo = {slug, fixturesJson, NAMES_ES:{}, copasJson:{}, PART_INDEX:[], allForms:[],
+  allPunts:ambos.map(f => ({match_date:f.referencia, rival:'Platense'}))};
+const dias = comunidad.slice(comunidad.indexOf('function _dDiff('), comunidad.indexOf('function compByDate('));
+const agrupar = comunidad.slice(comunidad.indexOf('function _diaAR('), comunidad.indexOf('if (!matches.length)'));
+vm.runInNewContext(dias + agrupar, votosPorTorneo);
+assert.equal(votosPorTorneo.matches.length, 2);
+for (const m of votosPorTorneo.matches) {
+  assert.equal(m.punts.length, 1);
+  assert.equal(m.punts[0].match_date, m.date);
+  assert.equal(ctx.etiquetaFechaLiga(m.match.torneo, m.match.fechaNum), m.match.torneo + ' · F14');
+}
+console.log('OK · Argentinos y Platense conservan las dos localías y votaciones separadas');
+
 const clubHtml = read('club.html');
 const aviso = clubHtml.slice(clubHtml.indexOf('function partidoEnJuego('),clubHtml.indexOf('// ---- Navegación ----'));
 const mensaje = vm.runInNewContext(aviso+'; avisoPuntajes');
