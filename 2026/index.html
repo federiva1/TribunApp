@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- deploy-check 2026-09-18T21:18Z / via-pr 2026-09-18T21:33Z -->
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DN9D9L127"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-0DN9D9L127');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Ícono (solo el emblema de la cancha) y app instalable -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d0d1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TribunApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>TribunApp — Fútbol Argentino</title>
+<meta name="description" content="Armá tu formación ideal, votá los puntajes de los jugadores y seguí las estadísticas de los 30 clubes de la Liga Profesional Argentina. La voz de la tribuna.">
+<link rel="canonical" href="https://www.tribunapp.com.ar/">
+<meta property="og:url" content="https://www.tribunapp.com.ar/">
+<meta property="og:title" content="TribunApp — Fútbol Argentino">
+<meta property="og:description" content="Armá tu formación ideal, votá los puntajes de los jugadores y seguí las estadísticas de los 30 clubes de la Liga Profesional Argentina. La voz de la tribuna.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dark:  #0d0d1a;
+  --dark2: #13131f;
+  --celeste: #4fc3f7;
+  --celeste-dark: #1e88e5;
+  --lib-color: #1b5e20;
+  --lib-light: #66bb6a;
+  --sud-color: #e65100;
+  --sud-light: #ffa726;
+  --arg-light: #4fc3f7;
+  --gold: #f5c518;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: var(--dark); color: #fff; overflow-x: hidden; }
+
+/* ===== HEADER ===== */
+#site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px 10px; gap: 12px;
+  background: linear-gradient(180deg, rgba(79,195,247,0.12) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+}
+.logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+/* Logo del header — MISMO tamaño en todas las páginas de la web (si se cambia, cambiarlo en todas).
+   El header usa logo-header.png (no Logo.png): la misma marca con fondo transparente y sin el
+   margen, así no se ve la caja oscura pegada sobre el degradado. 483x216 (ratio 2.24) → a 72px
+   de alto ocupa ~161px de ancho, igual que antes. Logo.png sigue para og:image y las placas.
+   Tamaños previos: 52px (index/fixture/tablas) y 56px (resto, inline). */
+.logo-wrap img { height: 72px; object-fit: contain; }
+@media (max-width: 430px) { .logo-wrap img { height: 60px; } }
+.header-chip {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--celeste); background: rgba(79,195,247,0.12);
+  border: 1px solid rgba(79,195,247,0.3); border-radius: 6px; padding: 3px 8px;
+}
+@media (max-width: 430px) { .header-chip { display: none; } }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 7px 13px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px;
+  color: rgba(255,255,255,0.85); cursor: pointer; text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.header-pill svg { width: 15px; height: 15px; flex-shrink: 0; }
+.header-pill:hover { background: rgba(79,195,247,0.16); border-color: rgba(79,195,247,0.45); color: #fff; }
+.header-pill-label { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 0.5px; }
+@media (max-width: 560px) {
+  .header-pill-label { display: none; }
+  .header-pill { width: 36px; height: 36px; padding: 0; gap: 0; justify-content: center; }
+  .header-actions { gap: 6px; }
+}
+
+/* ===== MAIN ===== */
+#main { padding: 22px 16px 50px; max-width: 1100px; margin: 0 auto; }
+
+/* ===== TOGGLE VISTA ===== */
+
+.vista-toggle { display: flex; gap: 8px; justify-content: center; margin-bottom: 26px; }
+
+/* ===== EN JUEGO (partidos en curso, liga + copas) ===== */
+#live-strip { margin-bottom: 22px; }
+.live-strip-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 3px;
+  color: var(--verde, #2ad572); text-align: center; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2ad572; animation: livePulse 1.4s ease-in-out infinite; }
+@keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+.live-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.live-card {
+  display: flex; flex-direction: column; gap: 6px; min-width: 250px; max-width: 330px; flex: 0 1 auto;
+  background: rgba(42,213,114,0.05); border: 1px solid rgba(42,213,114,0.35);
+  border-radius: 12px; padding: 10px 14px; text-decoration: none; color: #fff;
+  transition: background 0.2s, border-color 0.2s;
+}
+.live-card:hover { background: rgba(42,213,114,0.1); border-color: rgba(42,213,114,0.6); }
+.live-card-meta { display: flex; justify-content: space-between; align-items: center; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.live-card-min { color: #2ad572; font-weight: 700; }
+.live-card-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.live-card-lado { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+.live-card-lado.away { justify-content: flex-end; }
+.live-card-lado img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+.live-card-lado .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-card-lado .escudo-ini { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.1); display: inline-flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.6); flex-shrink: 0; }
+.live-card-score { font-family: 'Bebas Neue', sans-serif; font-size: 21px; letter-spacing: 1px; color: #fff; flex-shrink: 0; }
+/* Sudamericana con su color de identidad (el mismo ámbar del apartado Copas). */
+.live-card.sud { background: rgba(230,81,0,0.07); border-color: rgba(255,167,38,0.4); }
+.live-card.sud:hover { background: rgba(230,81,0,0.13); border-color: rgba(255,167,38,0.65); }
+.live-card.sud .live-card-min { color: var(--sud-light); }
+/* la card entera despliega las formaciones; la flechita centrada abajo es el
+   indicio de desplegable (rota al abrir) */
+.live-card { cursor: pointer; }
+.live-card-toggle { text-align: center; margin-top: 2px; color: rgba(255,255,255,0.35); font-size: 11px;
+  line-height: 1; transition: transform .18s, color .15s; }
+.live-card:hover .live-card-toggle { color: #fff; }
+.live-card.open .live-card-toggle { transform: rotate(180deg); color: #2ad572; }
+.live-ficha { max-width: 620px; margin: 10px auto 0; padding: 12px 10px; border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 14px; background: rgba(255,255,255,0.02); }
+.live-ficha-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.live-ficha-tab { padding: 5px 14px; background: none; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+  cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); transition: color .15s, border-color .15s, background .15s; }
+.live-ficha-tab:hover { color: #fff; }
+.live-ficha-tab.active { color: #2ad572; border-color: rgba(42,213,114,0.55); background: rgba(42,213,114,0.08); }
+@media (max-width: 520px) { .live-ficha { padding: 10px 6px; } }
+.live-ficha-loading { text-align: center; padding: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.3); }
+.live-card-goles { display: flex; justify-content: space-between; gap: 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 11.5px; color: rgba(255,255,255,0.55); line-height: 1.45; }
+.live-card-goles > div { min-width: 0; }
+.live-card-goles .gol-away { text-align: right; }
+.live-card-goles .gol { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.vista-btn {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 9px 20px; cursor: pointer; transition: all 0.2s;
+}
+.vista-btn:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
+.vista-btn.active { color: #fff; background: rgba(79,195,247,0.18); border-color: rgba(79,195,247,0.5); }
+
+/* ===== WRAP DE DOS COLUMNAS (zonas / copas) ===== */
+.dos-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+@media (max-width: 640px) { .dos-cols { grid-template-columns: 1fr; gap: 30px; } }
+
+/* ===== CABECERA DE SECCIÓN ===== */
+.sec-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 11px; border-bottom: 2px solid;
+}
+.sec-header.zonaA, .sec-header.zonaB { justify-content: center; }
+.sec-header.zonaA { border-color: rgba(79,195,247,0.55); }
+.sec-header.zonaB { border-color: rgba(30,136,229,0.55); }
+.sec-header.lib   { border-color: rgba(27,94,32,0.6); }
+.sec-header.sud   { border-color: rgba(230,81,0,0.6); }
+.sec-box { display: contents; }
+.sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: #fff; }
+.sec-badge {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px;
+  padding: 3px 10px; border-radius: 20px; margin-left: auto;
+}
+.sec-badge.zonaA { background: rgba(79,195,247,0.18); border: 1px solid rgba(79,195,247,0.4); color: var(--celeste); }
+.sec-badge.zonaB { background: rgba(30,136,229,0.18); border: 1px solid rgba(30,136,229,0.4); color: #64b5f6; }
+.sec-badge.lib   { background: rgba(27,94,32,0.3); border: 1px solid rgba(102,187,106,0.4); color: var(--lib-light); }
+.sec-badge.sud   { background: rgba(230,81,0,0.2); border: 1px solid rgba(255,167,38,0.4); color: var(--sud-light); }
+
+/* ===== TABLA DE CADA ZONA ===== */
+.tz-wrap { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; overflow: hidden; }
+.tz-row { display: grid; grid-template-columns: var(--tz-cols); align-items: center; gap: 4px;
+  padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); position: relative; }
+.tz-row:last-child { border-bottom: none; }
+.tz-head { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.tz-head .n, .tz-head .r { text-align: center; }
+.tz-head .p { text-align: right; }
+.tz-rank { font-family: 'Bebas Neue', sans-serif; font-size: 14px; text-align: center; color: rgba(255,255,255,0.32); }
+.tz-esc { display: flex; align-items: center; justify-content: center; }
+.tz-esc img { width: 20px; height: 20px; object-fit: contain; }
+.tz-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; font-weight: 600; color: #ddd;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tz-num { font-family: 'Bebas Neue', sans-serif; font-size: 13px; text-align: center; color: #aaa; }
+.tz-pts { font-family: 'Bebas Neue', sans-serif; font-size: 16px; text-align: right; color: #fff; padding-right: 2px; }
+.dg-pos { color: #4cd07d; }
+.dg-neg { color: #e5585b; }
+.dg-zero { color: #888; }
+.tz-row.dentro { background: rgba(79,195,247,0.045); box-shadow: inset 3px 0 0 rgba(79,195,247,0.85); }
+.tz-row.dentro .tz-rank { color: var(--celeste); }
+.tz-row.fuera { opacity: 0.82; }
+.tz-corte { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 16px; background: rgba(0,0,0,0.18); }
+.tz-corte::before, .tz-corte::after { content: ''; flex: 1; border-top: 1px dashed rgba(79,195,247,0.55); }
+.tz-corte span { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(79,195,247,0.85); white-space: nowrap; }
+#main { max-width: 1280px; }
+#clubes-2027 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { #clubes-2027 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #clubes-2027 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#archivo-2026 summary { cursor: pointer; text-align: center; margin: 24px auto; color: var(--celeste); }
+@media (max-width: 900px) { .tz { margin-top: 18px; } }
+
+/* ===== TÍTULOS: pestañas en cápsula y cabeceras de zona con líneas laterales ===== */
+@media all {
+  .vista-toggle { width: max-content; margin: 0 auto 30px; padding: 4px; gap: 2px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04); }
+  .vista-btn { background: transparent; border-color: transparent; border-radius: 10px; padding: 7px 26px 5px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px; font-weight: 400; letter-spacing: 4px; }
+  .vista-btn:hover { background: rgba(255,255,255,0.05); border-color: transparent; }
+  .vista-btn.active { background: linear-gradient(180deg, rgba(79,195,247,0.30), rgba(79,195,247,0.12));
+    border-color: rgba(79,195,247,0.55); box-shadow: 0 0 18px rgba(79,195,247,0.18); }
+  .sec-header.zonaA, .sec-header.zonaB { --c: 79,195,247; gap: 16px; border-bottom: none; padding-bottom: 0; margin-bottom: 18px; }
+  .sec-header.zonaB { --c: 100,150,255; }
+  .sec-header.zonaA::before, .sec-header.zonaB::before, .sec-header.zonaA::after, .sec-header.zonaB::after {
+    content: ''; flex: 1; height: 2px; border-radius: 2px; }
+  .sec-header.zonaA::before, .sec-header.zonaB::before { background: linear-gradient(90deg, transparent, rgba(var(--c),0.75)); }
+  .sec-header.zonaA::after, .sec-header.zonaB::after { background: linear-gradient(270deg, transparent, rgba(var(--c),0.75)); }
+  .sec-header.zonaA .sec-title, .sec-header.zonaB .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; padding: 9px 26px;
+    border: 1px solid rgba(var(--c),0.5); border-radius: 10px; background: rgba(var(--c),0.10);
+    text-shadow: 0 0 14px rgba(var(--c),0.55); }
+}
+
+@media all {
+  .sec-header.lib, .sec-header.sud { gap: 16px; justify-content: center; border-bottom: none; padding-bottom: 0; margin-bottom: 18px; }
+  .sec-header.lib { --c: 102,187,106; }
+  .sec-header.sud { --c: 255,167,38; }
+  .sec-header.lib::before, .sec-header.sud::before, .sec-header.lib::after, .sec-header.sud::after {
+    content: ''; flex: 1; height: 2px; border-radius: 2px; }
+  .sec-header.lib::before, .sec-header.sud::before { background: linear-gradient(90deg, transparent, rgba(var(--c),0.75)); }
+  .sec-header.lib::after, .sec-header.sud::after { background: linear-gradient(270deg, transparent, rgba(var(--c),0.75)); }
+  .sec-header.lib .sec-box, .sec-header.sud .sec-box { display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+    border: 1px solid rgba(var(--c),0.5); border-radius: 10px; background: rgba(var(--c),0.10); }
+  .sec-header.lib .sec-title, .sec-header.sud .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+    letter-spacing: 1.5px; text-shadow: 0 0 14px rgba(var(--c),0.55); }
+}
+
+@media (max-width: 560px) {
+  .vista-toggle { margin-bottom: 22px; }
+  .vista-btn { font-size: 17px; letter-spacing: 3px; padding: 7px 18px 5px; }
+  .sec-header.zonaA, .sec-header.zonaB, .sec-header.lib, .sec-header.sud { gap: 10px; margin-bottom: 14px; }
+  .sec-header.zonaA .sec-title, .sec-header.zonaB .sec-title { padding: 8px 20px; }
+  .sec-header.lib .sec-box, .sec-header.sud .sec-box { padding: 8px 14px; gap: 8px; }
+}
+
+/* Pantallas muy angostas (< 360 px): la botonera y las columnas se achican para no ensanchar
+   la página; si no, la grilla de equipos quedaba cortada en vez de pasar a menos columnas. */
+@media (max-width: 359px) {
+  .vista-toggle { max-width: 100%; }
+  .vista-btn { font-size: 15px; letter-spacing: 1.5px; padding: 6px 11px 4px; }
+  .dos-cols > section { min-width: 0; }
+}
+@media (max-width: 259px) { .tz-row { padding: 6px 5px; gap: 2px; } }
+
+/* ===== COMPACTO (escritorio): que la home entera entre en pantallas de poco alto ===== */
+@media (min-width: 901px) {
+  #main { padding-top: 14px; padding-bottom: 30px; }
+  .vista-toggle { margin-bottom: 18px; }
+  .sec-header.zonaA, .sec-header.zonaB, .sec-header.lib, .sec-header.sud { margin-bottom: 12px; }
+  #vista-local .equipos-grid { gap: 8px; }
+  #vista-local .equipo-card { padding: 9px 6px 20px; gap: 4px; border-radius: 12px; }
+  #vista-local .equipo-card .escudo-img { width: 36px; height: 36px; }
+  #vista-local .pos-badge { top: 5px; left: 8px; }
+  #vista-local .pts-badge { bottom: 5px; right: 8px; }
+  .tz-row { padding: 4px 10px; }
+  .tz-esc img { width: 18px; height: 18px; }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  #site-header { padding-top: 6px; padding-bottom: 5px; }
+  .logo-wrap img { height: 56px; }
+}
+
+/* ===== CUADRO DE PLAYOFFS (pronóstico del hincha) ===== */
+.pl { margin-top: 34px; }
+.pl[hidden] { display: none; }
+.pl .sec-header { margin-bottom: 8px; }
+.pl-acc { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.pl-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px; padding: 6px 14px; cursor: pointer; transition: all 0.16s; }
+.pl-btn:hover { color: #fff; border-color: rgba(79,195,247,0.5); background: rgba(79,195,247,0.12); }
+.pl-btn[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+.pl-ronda { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 3px; color: var(--celeste);
+  text-align: center; margin-bottom: 8px; }
+/* partido */
+.pl-p { position: relative; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 10px; overflow: visible; }
+.pl-eq { display: flex; align-items: center; gap: 6px; height: 29px; padding: 0 7px; cursor: pointer;
+  transition: background 0.14s, opacity 0.14s; position: relative; }
+.pl-eq + .pl-eq { border-top: 1px solid rgba(255,255,255,0.06); }
+.pl-eq:first-child { border-radius: 9px 9px 0 0; }
+.pl-eq:last-child { border-radius: 0 0 9px 9px; }
+.pl-eq[data-slug]:hover { background: rgba(79,195,247,0.12); }
+.pl-eq.vacio { cursor: default; }
+.pl-eq.real { cursor: default; }
+.pl-eq.real:hover { background: none; }
+.pl-eq.real.gana:hover { background: rgba(79,195,247,0.14); }
+.pl-gol { flex: 0 0 auto; font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: #fff; letter-spacing: .5px; }
+.pl-gol i { font-style: normal; font-size: 11px; color: rgba(255,255,255,0.55); margin-left: 2px; }
+.pl-seed { font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: 0.5px; color: rgba(255,255,255,0.38);
+  width: 18px; flex: 0 0 auto; text-align: center; }
+.pl-eq img { width: 18px; height: 18px; object-fit: contain; flex: 0 0 auto; }
+.pl-nom { flex: 1; min-width: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600;
+  color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-eq.vacio .pl-nom { color: rgba(255,255,255,0.25); font-weight: 400; font-style: italic; }
+.pl-eq.gana { background: rgba(79,195,247,0.14); box-shadow: inset 3px 0 0 var(--celeste); }
+.pl-eq.gana .pl-nom { color: #fff; }
+.pl-eq.gana .pl-seed { color: var(--celeste); }
+.pl-eq.pierde { opacity: 0.4; }
+.pl-eq.mod .pl-seed { color: var(--gold); }
+.pl-edit { flex: 0 0 auto; width: 20px; height: 20px; border: none; border-radius: 6px; background: transparent;
+  color: rgba(255,255,255,0.3); font-size: 12px; cursor: pointer; line-height: 20px; padding: 0; }
+.pl-edit:hover { color: #fff; background: rgba(255,255,255,0.1); }
+/* campeón: "CAMPEÓN" arriba de la final (y el escudo del ganador cuando lo hay); trofeo abajo */
+.pl-camp { text-align: center; }
+.pl-camp-esc { width: 54px; height: 54px; object-fit: contain; display: block; margin: 0 auto 6px;
+  filter: drop-shadow(0 0 14px rgba(245,197,24,0.45)) drop-shadow(0 3px 8px rgba(0,0,0,0.5)); animation: plSube 0.35s ease-out; }
+@keyframes plSube { from { opacity: 0; transform: translateY(10px) scale(0.85); } to { opacity: 1; transform: none; } }
+.pl-camp-lab { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 4px; color: var(--gold); }
+.pl-trofeo { display: flex; justify-content: center; }
+.pl-trofeo svg { height: 140px; width: auto; opacity: 0.5; transition: opacity 0.3s, filter 0.3s; }
+.pl-trofeo.ok svg { opacity: 1; filter: drop-shadow(0 0 14px rgba(255,255,255,0.18)); }
+/* escritorio: cuadro de dos mitades que convergen en la final */
+.pl-desk { display: none; }
+.pl-mob { display: block; }
+@media (min-width: 901px) {
+  .pl-desk { display: grid; --g: 22px; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr) repeat(3, minmax(0, 1fr));
+    column-gap: var(--g); }
+  .pl-mob { display: none; }
+  .pl-col { display: flex; flex-direction: column; }
+  .pl-col-in { flex: none; display: flex; flex-direction: column; height: 410px; position: relative; }
+  .pl-par { flex: 1; display: flex; flex-direction: column; justify-content: space-around; position: relative; }
+  /* llaves: línea que une los dos partidos del par y sale hacia la ronda siguiente */
+  .pl-col.izq .pl-par:not(.uno)::after, .pl-col.der .pl-par:not(.uno)::after {
+    content: ''; position: absolute; top: 25%; bottom: 25%; width: calc(var(--g) / 2);
+    border: 1px solid rgba(79,195,247,0.35); pointer-events: none; }
+  .pl-col.izq .pl-par:not(.uno)::after { right: calc(var(--g) / -2); border-left: none; border-radius: 0 6px 6px 0; }
+  .pl-col.der .pl-par:not(.uno)::after { left: calc(var(--g) / -2); border-right: none; border-radius: 6px 0 0 6px; }
+  .pl-col.izq.r2 .pl-p::before, .pl-col.izq.r3 .pl-p::before,
+  .pl-col.der.r2 .pl-p::before, .pl-col.der.r3 .pl-p::before {
+    content: ''; position: absolute; top: 50%; width: calc(var(--g) / 2); border-top: 1px solid rgba(79,195,247,0.35); pointer-events: none; }
+  .pl-col.izq.r2 .pl-p::before, .pl-col.izq.r3 .pl-p::before { left: calc(var(--g) / -2 - 1px); }
+  .pl-col.der.r2 .pl-p::before, .pl-col.der.r3 .pl-p::before { right: calc(var(--g) / -2 - 1px); }
+  .pl-col.izq.r3 .pl-p::after, .pl-col.der.r3 .pl-p::after {
+    content: ''; position: absolute; top: 50%; width: var(--g); border-top: 1px solid rgba(79,195,247,0.35); pointer-events: none; }
+  .pl-col.izq.r3 .pl-p::after { right: calc(var(--g) * -1 - 1px); }
+  .pl-col.der.r3 .pl-p::after { left: calc(var(--g) * -1 - 1px); }
+  .pl-col.fin .pl-p { border-color: rgba(245,197,24,0.45); }
+  .pl-col.fin .pl-camp { position: absolute; left: 0; right: 0; bottom: calc(50% + 40px); }
+  .pl-col.fin .pl-trofeo { position: absolute; left: 0; right: 0; top: calc(50% + 46px); }
+  .pl-col.fin .pl-ronda { color: var(--gold); }
+}
+/* celular: una ronda debajo de la otra */
+.pl-m-ronda { margin-bottom: 16px; }
+.pl-m-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* minmax(0,…): los nombres no ensanchan la columna */
+.pl-m-grid.uno { grid-template-columns: minmax(0, 260px); justify-content: center; }
+.pl-mob .pl-camp { margin-bottom: 8px; }
+.pl-mob .pl-trofeo { margin-top: 12px; }
+.pl-mob .pl-trofeo svg { height: 120px; }
+/* selector de equipo */
+.pl-modal { position: fixed; inset: 0; z-index: 200; background: rgba(5,7,15,0.78); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pl-modal[hidden] { display: none; }
+.pl-modal-box { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--dark2);
+  border: 1px solid rgba(79,195,247,0.35); border-radius: 16px; padding: 16px 16px 14px; }
+.pl-modal-tit { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; text-align: center; margin-bottom: 4px; }
+.pl-modal-tit b { color: var(--celeste); font-weight: 400; }
+.pl-modal-nota { text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+.pl-modal-zona { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin: 8px 0 6px; }
+.pl-modal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.pl-op { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 9px; cursor: pointer;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #ddd;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; font-weight: 600; text-align: left; min-width: 0; }
+.pl-op img { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+.pl-op span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-op:hover { border-color: rgba(79,195,247,0.5); background: rgba(79,195,247,0.12); color: #fff; }
+.pl-op.act { border-color: var(--celeste); background: rgba(79,195,247,0.2); color: #fff; }
+.pl-modal-acc { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+
+/* ===== GRILLA DE EQUIPOS ===== */
+.equipos-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px;
+}
+.equipo-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 13px; padding: 13px 6px 11px; gap: 8px; position: relative;
+  cursor: pointer; text-decoration: none;
+  transition: background 0.16s, transform 0.14s, border-color 0.16s, box-shadow 0.16s;
+}
+/* nº de posición en la tabla — sutil, sin cajita, esquina del cuadro */
+.pos-badge {
+  position: absolute; top: 6px; left: 8px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 12px; line-height: 1;
+  color: rgba(255,255,255,0.35); letter-spacing: 0.5px; pointer-events: none;
+}
+/* puntos del equipo — mismo estilo sutil, esquina inferior derecha */
+.pts-badge {
+  position: absolute; bottom: 6px; right: 8px;
+  font-family: 'Bebas Neue', sans-serif; font-size: 11px; line-height: 1;
+  color: rgba(255,255,255,0.35); letter-spacing: 0.5px; pointer-events: none;
+}
+/* solo las cards con badge de puntos reservan lugar abajo (las de copas no lo llevan) */
+.equipo-card:has(.pts-badge) { padding-bottom: 24px; }
+.equipo-card:hover { background: rgba(79,195,247,0.14); border-color: rgba(79,195,247,0.45); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+.equipo-card.lib:hover { background: rgba(27,94,32,0.2); border-color: rgba(102,187,106,0.5); }
+.equipo-card.sud:hover { background: rgba(230,81,0,0.15); border-color: rgba(255,167,38,0.5); }
+
+/* ===== COPAS ===== */
+.sec-ronda { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.sec-ronda.lib { color: var(--lib-light); }
+.sec-ronda.sud { color: var(--sud-light); }
+.copa-fecha { text-align: center; margin: -2px 0 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; }
+.copa-fecha[hidden] { display: none; }
+.copa-fecha.lib { color: var(--lib-light); }
+.copa-fecha.sud { color: var(--sud-light); }
+.copa-fecha small { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; letter-spacing: 1.5px; color: rgba(255,255,255,0.45); }
+.copa-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.copa-grid > .copa-card { flex: 0 1 calc(50% - 5px); }
+.copa-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px; padding: 16px 8px 13px; gap: 8px; cursor: pointer; text-decoration: none;
+  transition: background 0.18s, transform 0.15s, border-color 0.18s, box-shadow 0.18s;
+}
+.copa-card.lib:hover { background: rgba(27,94,32,0.2); border-color: rgba(102,187,106,0.5); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(27,94,32,0.25); }
+.copa-card.sud:hover { background: rgba(230,81,0,0.15); border-color: rgba(255,167,38,0.5); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230,81,0,0.2); }
+.copa-card .escudo-img { width: 44px; height: 44px; }
+.copa-card .equipo-nombre { font-size: 13px; color: rgba(255,255,255,0.9); }
+.copa-rival { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; color: rgba(255,255,255,0.4); text-align: center; }
+.copa-ronda-mini { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.45); text-align: center; }
+.copa-result { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; color: var(--gold); }
+/* Copa terminada: tarjeta del campeón en lugar de los cruces (copaCampeon en js/clubes.js) */
+.copa-campeon { flex: 1 0 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 22px 14px 18px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,213,79,0.55);
+  background: radial-gradient(circle at 50% 35%, rgba(255,213,79,0.20), transparent 62%), rgba(255,255,255,0.04);
+  box-shadow: 0 0 0 1px rgba(255,213,79,0.12) inset, 0 10px 30px rgba(0,0,0,0.25); }
+.copa-campeon.sud { background: radial-gradient(circle at 50% 35%, rgba(255,167,38,0.24), transparent 62%), rgba(230,81,0,0.07); }
+.copa-campeon.lib { background: radial-gradient(circle at 50% 35%, rgba(102,187,106,0.22), transparent 62%), rgba(27,94,32,0.08); }
+/* Copa Argentina (final única 2026, Boca-Platense): celeste, a todo el ancho arriba de Libertadores/Sudamericana */
+.copa-arg { margin-bottom: 30px; }
+.copa-arg .copa-grid { max-width: 520px; margin: 0 auto; }
+.sec-header.arg { gap: 16px; justify-content: center; border-bottom: none; padding-bottom: 0; margin-bottom: 18px; --c: 79,195,247; }
+.sec-header.arg::before, .sec-header.arg::after { content: ''; flex: 1; height: 2px; border-radius: 2px; }
+.sec-header.arg::before { background: linear-gradient(90deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg::after { background: linear-gradient(270deg, transparent, rgba(var(--c),0.75)); }
+.sec-header.arg .sec-box { display: flex; align-items: center; gap: 10px; padding: 9px 22px;
+  border: 1px solid rgba(var(--c),0.5); border-radius: 10px; background: rgba(var(--c),0.10); }
+.sec-header.arg .sec-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; text-shadow: 0 0 14px rgba(var(--c),0.55); }
+.sec-badge.arg { background: rgba(2,119,189,0.22); border: 1px solid rgba(79,195,247,0.4); color: var(--arg-light); }
+.sec-ronda.arg, .copa-fecha.arg { color: var(--arg-light); }
+.copa-card.arg:hover { background: rgba(2,119,189,0.18); border-color: rgba(79,195,247,0.5); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(2,119,189,0.25); }
+.copa-campeon.arg { background: radial-gradient(circle at 50% 35%, rgba(79,195,247,0.22), transparent 62%), rgba(2,119,189,0.08); }
+.live-card.arg { background: rgba(2,119,189,0.08); border-color: rgba(79,195,247,0.4); }
+.live-card.arg:hover { background: rgba(2,119,189,0.14); border-color: rgba(79,195,247,0.65); }
+.live-card.arg .live-card-min { color: var(--arg-light); }
+.live-card.tro { background: rgba(245,197,24,0.07); border-color: rgba(245,197,24,0.4); }
+.live-card.tro:hover { background: rgba(245,197,24,0.13); border-color: rgba(245,197,24,0.65); }
+.live-card.tro .live-card-min { color: var(--gold); }
+@media (max-width: 560px) { .sec-header.arg { gap: 10px; margin-bottom: 14px; } .sec-header.arg .sec-box { padding: 8px 14px; gap: 8px; } }
+.copa-campeon .cc-copa { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 6px rgba(255,193,7,0.45)); }
+.copa-campeon .cc-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; color: #ffd54f; line-height: 1; }
+.copa-campeon .escudo-img { width: 86px; height: 86px; object-fit: contain; margin: 6px 0 2px; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.5)); }
+.copa-campeon .cc-nom { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #fff; line-height: 1; }
+.copa-campeon .cc-final { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.copa-campeon .cc-final b { color: #fff; font-weight: 600; }
+.copa-campeon .cc-fin { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-top: 6px; }
+.copa-empty { text-align: center; padding: 22px 8px; color: rgba(255,255,255,0.3); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; flex: 1 0 100%; }
+.escudo-img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+.equipo-nombre {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.3px; color: rgba(255,255,255,0.85); text-align: center; line-height: 1.15;
+}
+
+
+#loading-state { text-align: center; padding: 60px 20px; }
+.loading-msg { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,0.25); }
+/* Trofeo de Campeones: toda la tarjeta lleva al selector de campañas. */
+.previa-banner {
+  display:flex; align-items:center; gap:clamp(20px,3vw,44px);
+  margin-bottom:22px; padding:0 30px 0 0; overflow:hidden;
+  color:#fff; text-decoration:none; border:1px solid #39415c; border-radius:16px;
+  background:linear-gradient(105deg,#172239,#111425 70%,#202031);
+}
+.pb-duelo {
+  display:flex; align-self:stretch; align-items:center; justify-content:center;
+  gap:14px; width:23%; min-width:186px; padding:18px 0;
+}
+.pb-duelo img {width:30%; max-width:78px; height:80px; object-fit:contain; filter:drop-shadow(0 4px 6px #0006)}
+.pb-duelo b {font:400 22px 'Bebas Neue',sans-serif; text-shadow:0 2px 5px #000}
+.pb-texto {display:grid; gap:4px; padding:17px 0}
+.pb-texto small {color:var(--gold); font:600 15px 'Barlow Condensed',sans-serif; letter-spacing:1.7px; text-transform:uppercase}
+.pb-texto strong {font:400 clamp(33px,3.4vw,44px)/1 'Bebas Neue',sans-serif}
+.pb-texto span {color:#d0d7e6; font-size:14px}
+.pb-cta {
+  margin-left:auto; background:var(--gold); color:var(--dark); padding:13px 24px;
+  border-radius:9px; font:600 21px 'Barlow Condensed',sans-serif; white-space:nowrap; text-align:center;
+}
+.previa-banner:is(:hover,:focus-visible) {border-color:var(--gold)}
+.previa-banner:is(:hover,:focus-visible) .pb-cta {background:#ffdc58}
+/* "Armá tu formación" del Trofeo: mismo cuadro y mismo tamaño que el de la previa, debajo, en verde cancha. */
+.previa-banner[hidden] {display:none}
+.previa-banner:has(+ .pb-armar:not([hidden])) {margin-bottom:12px}
+.pb-armar {border-color:#2d5643; background:linear-gradient(105deg,#123024,#0f1a18 70%,#1a2b24)}
+.pb-armar .pb-texto small {color:#5fe39a}
+.pb-armar .pb-texto small i {font-style:normal}
+.pb-armar .pb-cta {background:#2ad572}
+.pb-armar:is(:hover,:focus-visible) {border-color:#2ad572}
+.pb-armar:is(:hover,:focus-visible) .pb-cta {background:#5fe39a}
+@media(max-width:760px) {
+  .previa-banner {display:grid; grid-template-columns:35% 1fr; gap:0; padding:0; margin-bottom:16px}
+  .pb-duelo {min-width:0; width:auto; gap:4px; padding:10px 4px}
+  .pb-duelo img {width:36%; height:58px}
+  .pb-duelo b {font-size:16px}
+  .pb-texto {padding:14px 10px 13px 14px}
+  .pb-texto small {font-size:13px; letter-spacing:1px}
+  .pb-texto strong {font-size:clamp(24px,6.7vw,33px)}
+  .pb-texto span {font-size:12px}
+  .pb-cta {grid-column:1/-1; margin:0; padding:10px; border-radius:0; font-size:20px}
+  .pb-armar .ab-comp {display:none}
+}
+
+/* ===== Banner "Puntuá las semifinales" (o la instancia de playoffs que se acaba de jugar) ===== */
+.puntuar-banner[hidden] { display: none; }
+.puntuar-banner {
+  max-width: 780px; margin: 0 auto 26px; padding: 18px 16px 16px; border-radius: 14px; text-align: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(245,197,24,0.13), transparent 70%), rgba(255,255,255,0.025);
+  border: 1px solid rgba(245,197,24,0.35);
+}
+.ptb-tit { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--gold); line-height: 1; padding-left: 3px; }
+.ptb-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin: 6px auto 14px; max-width: 520px; line-height: 1.4; }
+.ptb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 420px)); justify-content: center; gap: 12px; }
+.ptb-card {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 12px; border-radius: 12px;
+  text-decoration: none; color: #fff; background: rgba(8,12,24,0.55); border: 1px solid rgba(255,255,255,0.09);
+  transition: border-color 0.2s, transform 0.15s;
+}
+.ptb-card:hover { border-color: rgba(245,197,24,0.55); transform: translateY(-1px); }
+.ptb-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.ptb-eq { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.ptb-eq img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.5)); }
+.ptb-eq .nom { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.1; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,0.88); }
+.ptb-eq.gano .nom { color: #fff; }
+.ptb-eq.gano .nom::after { content: ' 🏆'; }
+.ptb-res { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px; }
+.ptb-res .gol { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 2px; line-height: 1; color: #fff; padding-left: 2px; }
+.ptb-res .pen { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; color: rgba(255,255,255,0.55); white-space: nowrap; }
+.ptb-cta { display: block; padding: 10px 12px 9px; border-radius: 9px; background: var(--gold); color: #0d0d1a;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
+.ptb-card:hover .ptb-cta { background: #ffd84d; }
+.pie-sitio{max-width:1280px;margin:auto;padding:24px 16px 36px;border-top:1px solid rgba(255,255,255,.13);color:#bec0d4;font-size:14px;line-height:1.55}
+.pie-sitio strong{color:#fff}
+.pie-sitio nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.pie-sitio a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
+.pie-sitio a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="site-header">
+  <a class="logo-wrap" href="index.html">
+    <img src="logo-header.png" alt="TribunApp">
+  </a>
+  <div class="header-actions">
+    <a class="header-pill" href="fixture.html" data-help="Fixture: todos los partidos por fecha, con resultados y la ficha de cada partido.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="header-pill-label">Fixture</span>
+    </a>
+    <a class="header-pill" href="tablas.html" data-help="Tablas: posiciones del torneo en curso, tabla anual y promedios, en tiempo real.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span class="header-pill-label">Tablas</span>
+    </a>
+    <a class="header-pill" href="estadisticas-torneo.html" data-help="Estadísticas del torneo: goleadores, asistidores y los datos de cada equipo y partido.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="header-pill-label">Estadísticas</span>
+    </a>
+    <a class="header-pill" href="estadisticas-tribunapp.html" data-help="Estadísticas de la comunidad: las formaciones más votadas y los puntajes que los hinchas le pusieron a cada jugador.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="header-pill-label">TribunApp</span>
+    </a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main">
+  <div id="loading-state"><div class="loading-msg">CARGANDO...</div></div>
+
+  <div id="contenido" style="display:none;">
+    <!-- Partidos en curso (liga + copas). Oculto si no hay ninguno. -->
+    <div id="live-strip" style="display:none;">
+      <div class="live-strip-title"><span class="live-dot"></span>EN JUEGO</div>
+      <div class="live-cards" id="live-cards"></div>
+      <div class="live-ficha" id="live-ficha" hidden></div>
+    </div>
+
+    <!-- Banner "Puntuá las semifinales": mientras estén abiertos los puntajes de la instancia de
+         playoffs que se acaba de jugar (semis, final...). Lo arma el script "PUNTUAR" de abajo. -->
+    <section class="puntuar-banner" id="puntuar-banner" hidden>
+      <div class="ptb-tit" id="ptb-tit"></div>
+      <div class="ptb-sub" id="ptb-sub"></div>
+      <div class="ptb-grid" id="ptb-grid"></div>
+    </section>
+
+    <!-- El cartel de la previa del Trofeo ("¿Te acordás del 11?" → previa.html) se sacó el 19/12, el día del
+         partido (pedido de Fede). Para otra previa, recuperarlo del historial de index.html (versión 03fa22c). -->
+
+    <!-- "Armá tu formación" del Trofeo de Campeones (pedido de Fede del 17/12). Lleva a la landing
+         /armar del partido; el script "ARMAR" de abajo toma día y hora de copas.json y lo saca al kickoff. -->
+    <a class="previa-banner pb-armar" id="armar-banner" href="puntuar.html?p=riverplate-belgrano&amp;modo=armar"
+       data-ko="2026-12-19T22:30:00Z">
+      <span class="pb-duelo" aria-hidden="true">
+        <img src="escudos/riverplate.png" alt=""><b>VS</b><img src="escudos/belgrano.png" alt="">
+      </span>
+      <span class="pb-texto">
+        <small><i class="ab-comp">Trofeo de Campeones · </i><i id="armar-cuando">Sábado 19/12 · 19:30</i></small>
+        <strong>Armá tu formación</strong>
+        <span>Elegí el 11 de River o de Belgrano para la final en el Kempes</span>
+      </span>
+      <span class="pb-cta">Elegí tu equipo <span aria-hidden="true">→</span></span>
+    </a>
+
+    <!-- toggle -->
+    <div class="vista-toggle">
+      <button class="vista-btn active" id="btn-local" onclick="cambiarVista('local')">Torneo Local</button>
+      <button class="vista-btn" id="btn-copas" onclick="cambiarVista('copas')">Copas</button>
+    </div>
+
+    <!-- Torneo local 2027 y archivo de 2026 -->
+    <div id="vista-local">
+      <div class="equipos-grid" id="clubes-2027" aria-label="Clubes 2027"></div>
+      <details id="archivo-2026">
+      <summary>Tablas y playoffs 2026</summary>
+      <div class="dos-cols">
+        <section>
+          <div class="sec-header zonaA">
+            <span class="sec-title">ZONA A</span>
+          </div>
+          <div class="tz" id="tabla-A"></div>
+        </section>
+        <section>
+          <div class="sec-header zonaB">
+            <span class="sec-title">ZONA B</span>
+          </div>
+          <div class="tz" id="tabla-B"></div>
+        </section>
+      </div>
+
+      <!-- CUADRO DE PLAYOFFS: se arma con la tabla actual y el hincha lo edita -->
+      <div class="pl" id="playoffs" hidden>
+        <div class="sec-header zonaA"><span class="sec-title">CUADRO DE PLAYOFFS</span></div>
+        <div class="pl-acc"><button class="pl-btn" id="pl-reset">Volver a la tabla actual</button></div>
+        <div id="pl-cuadro"></div>
+      </div>
+      </details>
+    </div>
+
+    <!-- COPAS: Libertadores | Sudamericana (clasificados de data/copas_clasificados.json; sin él, copas.json con la Copa Argentina arriba) -->
+    <div id="vista-copas" style="display:none;">
+      <section class="copa-arg" id="arg-sec" hidden>
+        <div class="sec-header arg">
+          <span class="sec-box">
+            <span class="sec-title">COPA ARGENTINA</span>
+            <span class="sec-ronda arg" id="arg-ronda"></span>
+            <span class="sec-badge arg">2026</span>
+          </span>
+        </div>
+        <div class="copa-fecha arg" id="arg-fecha" hidden></div>
+        <div class="copa-grid" id="arg-grid"></div>
+      </section>
+      <div class="dos-cols">
+        <section>
+          <div class="sec-header lib">
+            <span class="sec-box">
+              <span class="sec-title">LIBERTADORES</span>
+              <span class="sec-ronda lib" id="lib-ronda"></span>
+              <span class="sec-badge lib">2026</span>
+            </span>
+          </div>
+          <div class="copa-fecha lib" id="lib-fecha" hidden></div>
+          <div class="copa-grid" id="lib-grid"></div>
+        </section>
+        <section>
+          <div class="sec-header sud">
+            <span class="sec-box">
+              <span class="sec-title">SUDAMERICANA</span>
+              <span class="sec-ronda sud" id="sud-ronda"></span>
+              <span class="sec-badge sud">2026</span>
+            </span>
+          </div>
+          <div class="copa-fecha sud" id="sud-fecha" hidden></div>
+          <div class="copa-grid" id="sud-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="pie-sitio">
+  <p><strong>TribunApp</strong> · Armá la formación de tu club, seguí el partido en vivo y puntuá a los jugadores cuando termine.</p>
+  <nav aria-label="Información de TribunApp">
+    <a href="/privacidad.html">Política de privacidad</a>
+    <a href="/condiciones.html">Términos y condiciones</a>
+  </nav>
+</footer>
+
+<!-- selector de equipo para el cuadro de playoffs -->
+<div class="pl-modal" id="pl-modal" hidden>
+  <div class="pl-modal-box">
+    <div class="pl-modal-tit">Equipo para el <b id="pl-modal-seed"></b></div>
+    <div class="pl-modal-nota">Si elegís un equipo que ya está en el cuadro, intercambian lugares.</div>
+    <div id="pl-modal-lista"></div>
+    <div class="pl-modal-acc">
+      <button class="pl-btn" id="pl-modal-rest">Usar el de la tabla</button>
+      <button class="pl-btn" id="pl-modal-cerrar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/clubes.js"></script>
+<script src="js/standings-fix.js"></script>
+<script src="js/club-colors.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/ficha-cancha.js"></script>
+<script src="js/match-live.js"></script>
+<script>
+
+// ── ARMAR: cuadro "Armá tu formación" del Trofeo de Campeones. Se ve hasta el kickoff (después
+// están la tira EN JUEGO y el banner de puntajes). El HTML trae el horario conocido en data-ko para
+// no mostrarlo ni un instante de más; copas.json (clave trofeo) manda si el partido se mueve.
+(() => {
+  const a = document.getElementById('armar-banner');
+  if (!a) return;
+  let ko = Date.parse(a.dataset.ko || '');
+  let timer = null;
+  const ocultarAlKickoff = () => {
+    clearTimeout(timer);
+    if (!(ko > Date.now())) { a.hidden = true; return; }
+    a.hidden = false;
+    timer = setTimeout(ocultarAlKickoff, Math.min(ko - Date.now() + 1000, 2 ** 31 - 1));
+  };
+  ocultarAlKickoff();
+  a.addEventListener('click', () => {
+    try { if (typeof window.gtag === 'function') window.gtag('event', 'armar_banner_click', { partido: 'riverplate-belgrano', desde: 'inicio' }); } catch (e) {}
+  });
+  fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(copas => {
+    const p = ((((copas || {}).trofeo || {}).partidos) || []).find(q => q.utcTime && q.home && q.away && q.home.slug && q.away.slug);
+    if (!p) return;
+    ko = Date.parse(p.utcTime);
+    a.href = `puntuar.html?p=${encodeURIComponent(p.home.slug)}-${encodeURIComponent(p.away.slug)}&modo=armar`;
+    const tz = { timeZone: 'America/Argentina/Buenos_Aires' };
+    const d = new Date(ko);
+    const dia = d.toLocaleDateString('es-AR', { ...tz, weekday: 'long' });
+    const dm = d.toLocaleDateString('es-AR', { ...tz, day: 'numeric', month: 'numeric' });
+    const hora = d.toLocaleTimeString('es-AR', { ...tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    document.getElementById('armar-cuando').textContent = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${dm} · ${hora}`;
+    ocultarAlKickoff();
+  });
+})();
+
+// Zonas de la Liga Profesional (fijas para la temporada — Apertura y Clausura comparten división)
+const ZONA_A = ['estudiantes','bocajuniors','velezsarsfield','talleres','independiente','lanus','sanlorenzo','union','instituto','defensayjusticia','gimnasiamendoza','clubatleticoplatense','centralcordobadesantiago','newellsoldboys','deportivoriestra'];
+const ZONA_B = ['independienterivadavia','riverplate','argentinosjuniors','rosariocentral','belgrano','gimnasialp','huracan','racingclub','barracascentral','tigre','sarmiento','banfield','atleticotucuman','aldosivi','estudiantesderiocuarto'];
+function nombreCorto(slug) {
+  const c = CLUBES_2027[slug] || CLUBES_CONFIG[slug];
+  return (c && c.nombreCorto) || slug;
+}
+
+function renderGrid(slugs, containerId) {
+  const grid = document.getElementById(containerId);
+  grid.replaceChildren();
+  slugs.slice().sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es')).forEach(slug => {
+    const nombre = nombreCorto(slug);
+    const a = document.createElement('a');
+    a.className = 'equipo-card';
+    a.href = `club.html?c=${slug}`;
+    a.innerHTML =
+      `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
+      `<div class="equipo-nombre">${nombre}</div>`;
+    grid.appendChild(a);
+  });
+}
+
+function cambiarVista(v) {
+  const local = v === 'local';
+  document.getElementById('vista-local').style.display = local ? '' : 'none';
+  document.getElementById('vista-copas').style.display = local ? 'none' : '';
+  document.getElementById('btn-local').classList.toggle('active', local);
+  document.getElementById('btn-copas').classList.toggle('active', !local);
+}
+
+// ── COPAS: equipos en carrera con rival + resultado + ronda (desde copas.json) ──
+function copaInfoEquipos(copa) {
+  const info = {};
+  // Copa Argentina: los dos lados son argentinos y cada uno lleva su tarjeta.
+  (copa.partidos || []).forEach(p => [p.home, p.away].filter(t => t.slug).forEach(arg => {
+    const argIsHome = p.home === arg;
+    const riv = argIsHome ? p.away : p.home;
+    const rivNom = riv.slug ? nombreCorto(riv.slug) : riv.name;
+    const it = info[arg.slug] || { rival: rivNom, resultados: [] };
+    if (rivNom !== it.rival) { it.rival = rivNom; it.resultados = []; }
+    if (p.ronda) it.ronda = p.ronda;
+    if (p.home_score != null && p.away_score != null) {
+      const gf = argIsHome ? p.home_score : p.away_score;
+      const gc = argIsHome ? p.away_score : p.home_score;
+      it.resultados.push(`${gf}-${gc}`);
+    }
+    info[arg.slug] = it;
+  }));
+  return info;
+}
+// Fecha de la final (hora argentina), cuando la copa ya está en esa instancia.
+function fechaFinalCopa(copaObj) {
+  if (!/^final$/i.test((copaObj && copaObj.ronda) || '')) return '';
+  const ps = ((copaObj.partidos) || []).filter(p => p.utcTime).sort((a, b) => a.utcTime.localeCompare(b.utcTime));
+  if (!ps.length) return '';
+  const d = new Date(ps[0].utcTime);
+  const opt = { timeZone: 'America/Argentina/Buenos_Aires' };
+  const dia = new Intl.DateTimeFormat('es-AR', { ...opt, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  const hora = new Intl.DateTimeFormat('es-AR', { ...opt, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  return `${dia}<small>${hora} hs · hora argentina</small>`;
+}
+function renderCopaGrid(copaObj, cls, gridId, rondaId) {
+  copaObj = copaObj || {};
+  // Con rondas solapadas (un club ya en la siguiente, otro debiendo la revancha
+  // de la anterior) el header no puede nombrar una sola: queda vacío y cada
+  // card muestra la ronda de SU serie.
+  const rondas = [...new Set((copaObj.partidos || []).map(p => p.ronda || copaObj.ronda).filter(Boolean))];
+  const mixtas = rondas.length > 1;
+  document.getElementById(rondaId).textContent = mixtas ? '' : (copaObj.ronda || '');
+  const fEl = document.getElementById(gridId.replace('-grid', '-fecha'));
+  // Copa terminada → solo el campeón (sin link: formación y puntajes de la copa ya cerraron)
+  const camp = copaCampeon(copaObj);
+  if (camp) {
+    document.getElementById(rondaId).textContent = 'Campeón';
+    if (fEl) { fEl.innerHTML = ''; fEl.hidden = true; }
+    const g = document.getElementById(gridId);
+    const nom = t => t.slug ? nombreCorto(t.slug) : nombreCopa(t.name);
+    const escSrc = t => {
+      if (t.slug) return `escudos/${t.slug}.png`;
+      const m = /\/(\d+)\.png/.exec(t.logo || '');
+      return m ? `escudos/copa/${m[1]}.png` : (t.logo || '');
+    };
+    const d = new Date(camp.final.utcTime);
+    const dia = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'long' }).format(d);
+    const pen = camp.pen ? ` (${camp.pen[0]}-${camp.pen[1]} pen.)` : '';
+    g.innerHTML = `<div class="copa-campeon ${cls}">` +
+      `<div class="cc-copa">🏆</div><div class="cc-tit">CAMPEÓN</div>` +
+      `<img class="escudo-img" src="${escSrc(camp.campeon)}" alt="${nom(camp.campeon)}" onerror="this.style.opacity=0.3">` +
+      `<div class="cc-nom">${nom(camp.campeon).toUpperCase()}</div>` +
+      `<div class="cc-final">Final · ${dia} · <b>${nom(camp.campeon)} ${camp.gc}-${camp.gs} ${nom(camp.subcampeon)}</b>${pen}</div>` +
+      `<div class="cc-fin">Torneo finalizado</div></div>`;
+    return;
+  }
+  const fTxt = mixtas ? '' : fechaFinalCopa(copaObj);
+  if (fEl) { fEl.innerHTML = fTxt; fEl.hidden = !fTxt; }
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  const slugs = [...new Set((copaObj.partidos || []).flatMap(p => [p.home.slug, p.away.slug]).filter(Boolean))];
+  if (!slugs.length) { grid.innerHTML = '<div class="copa-empty">Sin equipos en carrera</div>'; return; }
+  const info = copaInfoEquipos(copaObj);
+  slugs.sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es')).forEach(slug => {
+    const nombre = nombreCorto(slug);
+    const i = info[slug] || {};
+    const ronda = (mixtas && (i.ronda || copaObj.ronda)) ? `<div class="copa-ronda-mini">${i.ronda || copaObj.ronda}</div>` : '';
+    const rival = i.rival ? `<div class="copa-rival">vs ${i.rival}</div>` : '';
+    const res = (i.resultados && i.resultados.length) ? `<div class="copa-result">${i.resultados.join('  ·  ')}</div>` : '';
+    const a = document.createElement('a');
+    a.className = `copa-card ${cls}`;
+    a.href = `club.html?c=${slug}&copa=${COPAS_KEYS.find(k => COPAS_INFO[k].cls === cls)}`;
+    a.innerHTML =
+      `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
+      `<div class="equipo-nombre">${nombre}</div>${ronda}${rival}${res}`;
+    grid.appendChild(a);
+  });
+}
+
+renderGrid(Object.keys(CLUBES_2027), 'clubes-2027');
+// Clasificados a las copas de la temporada que viene (data/copas_clasificados.json, a mano): con el
+// archivo, COPAS muestra solo Libertadores y Sudamericana con esos clubes y cada uno lleva a su
+// club.html de la liga (pedido de Fede del 14/12: por ahora solo visual, sin formación ni puntajes
+// de copa). Sin el archivo, la vista vuelve a armarse desde copas.json como siempre.
+function renderClasificados(lista, cls, gridId, rondaId, temporada) {
+  const grid = document.getElementById(gridId);
+  document.getElementById(rondaId).textContent = 'Clasificados';
+  const fEl = document.getElementById(gridId.replace('-grid', '-fecha'));
+  if (fEl) { fEl.innerHTML = ''; fEl.hidden = true; }
+  const badge = grid.parentElement.querySelector('.sec-badge');
+  if (badge && temporada) badge.textContent = temporada;
+  grid.innerHTML = '';
+  (lista || []).forEach(c => {
+    if (!c || !c.slug) return;
+    const a = document.createElement('a');
+    a.className = `copa-card ${cls}`;
+    a.href = `club.html?c=${encodeURIComponent(c.slug)}`;
+    const nombre = nombreCorto(c.slug);
+    a.innerHTML = `<img class="escudo-img" src="escudos/${c.slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
+      `<div class="equipo-nombre">${nombre}</div>` + (c.motivo ? `<div class="copa-rival">${c.motivo}</div>` : '');
+    grid.appendChild(a);
+  });
+}
+(async () => {
+  let clasif = null;
+  try { const r = await fetch(`data/copas_clasificados.json?t=${Date.now()}`); if (r.ok) clasif = await r.json(); } catch (e) {}
+  if (clasif && (clasif.libertadores || clasif.sudamericana)) {
+    renderClasificados(clasif.libertadores, 'lib', 'lib-grid', 'lib-ronda', clasif.temporada);
+    renderClasificados(clasif.sudamericana, 'sud', 'sud-grid', 'sud-ronda', clasif.temporada);
+    return;   // sin Copa Argentina ni tarjetas de campeón 2026
+  }
+  let copas = {};
+  try { copas = await (await fetch(`data/fixtures/copas.json?t=${Date.now()}`)).json(); } catch (e) {}
+  renderCopaGrid(copas.libertadores, 'lib', 'lib-grid', 'lib-ronda');
+  renderCopaGrid(copas.sudamericana, 'sud', 'sud-grid', 'sud-ronda');
+  if (copas.copaargentina) {
+    document.getElementById('arg-sec').hidden = false;
+    renderCopaGrid(copas.copaargentina, 'arg', 'arg-grid', 'arg-ronda');
+  }
+})();
+
+// ── PUNTUAR: banner "Puntuá las semifinales" (pedido de Fede, 7/12). Toma de liga.json los partidos
+// de playoffs (`fase`) terminados con los puntajes todavía abiertos (PUNTAJES_VENTANA_H desde el
+// kickoff, o la extensión de data/puntajes_abiertos.json) y con ficha en data/partidos/index.json.
+// Muestra la instancia más avanzada que cumpla: sirve igual para la final. Sin ninguno, no ocupa lugar.
+(async () => {
+  const box = document.getElementById('puntuar-banner');
+  if (!box) return;
+  let liga = [], idx = [], ext = {}, copas = {};
+  try {
+    [liga, idx, ext, copas] = await Promise.all([
+      fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/puntajes_abiertos.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
+  } catch (e) {}
+  // El Trofeo de Campeones (copas.json) entra con la misma forma que un partido de playoffs de liga.json,
+  // con una "fecha" más alta que la final para que gane si los dos estuvieran abiertos.
+  const fin = s => ['FT', 'AET', 'PEN'].includes(s);
+  (((copas || {}).trofeo || {}).partidos || []).forEach(q => {
+    if (!q.home || !q.away || !q.home.slug || !q.away.slug) return;
+    liga = (liga || []).concat([{ fase: 'Trofeo de Campeones', fecha: 99, home: q.home, away: q.away,
+      home_score: q.home_score, away_score: q.away_score, home_pen: q.home_pen, away_pen: q.away_pen,
+      winner: q.winner === 'home' ? q.home.slug : q.winner === 'away' ? q.away.slug : null,
+      status: { finished: fin(q.short), utcTime: q.utcTime } }]);
+  });
+  const ahora = Date.now(), H = (typeof PUNTAJES_VENTANA_H !== 'undefined' ? PUNTAJES_VENTANA_H : 48) * 3600e3;
+  const conFicha = p => (idx || []).some(e => e.local === p.home.slug && e.visitante === p.away.slug && e.fecha &&
+    Math.abs(Date.parse(e.fecha + 'T12:00:00Z') - Date.parse(p.status.utcTime)) <= 36 * 3600e3);
+  const abiertos = (liga || []).filter(p => {
+    if (!p.fase || !p.status || !p.status.finished || !p.status.utcTime || !p.home.slug || !p.away.slug) return false;
+    const ko = Date.parse(p.status.utcTime);
+    const hasta = Math.max(ko + H, Date.parse((ext || {})[`${p.home.slug}-${p.away.slug}`] || '') || 0);
+    return ahora < hasta && conFicha(p) && !puntajesCerrados(`${p.home.slug}-${p.away.slug}`);
+  });
+  if (!abiertos.length) return;
+  const fecha = Math.max(...abiertos.map(p => p.fecha || 0));
+  const partidos = abiertos.filter(p => (p.fecha || 0) === fecha).sort((a, b) => a.status.utcTime.localeCompare(b.status.utcTime));
+  const fase = partidos[0].fase || '';
+  const TITULOS = { 'Trofeo de Campeones': 'Puntuá el Trofeo de Campeones', 'Final': 'Puntuá la final', 'Semifinal': 'Puntuá las semifinales',
+                    'Cuartos de final': 'Puntuá los cuartos de final', 'Octavos de final': 'Puntuá los octavos de final' };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('ptb-tit').textContent = TITULOS[fase] || `Puntuá ${fase}`;
+  document.getElementById('ptb-sub').textContent = 'Poné tu nota a cada jugador y mirá cómo los puntuó el resto de la gente.';
+  // Nombre para mostrar: el corto, salvo que venga abreviado ("Rosario C" → "Rosario Central").
+  const nom = s => {
+    const c = (typeof CLUBES_CONFIG !== 'undefined') ? CLUBES_CONFIG[s] : null;
+    if (!c) return s;
+    const corto = c.nombreCorto || c.nombre;
+    return (/\./.test(corto) || /\s[A-Z]{1,2}$/.test(corto)) ? (c.nombre || corto) : corto;
+  };
+  const CTA = { 'Trofeo de Campeones': 'Puntuar el Trofeo', 'Final': 'Puntuar la final', 'Semifinal': 'Puntuar la semi' };
+  document.getElementById('ptb-grid').innerHTML = partidos.map(p => {
+    const pen = p.home_pen != null && p.away_pen != null ? `<span class="pen">Penales ${p.home_pen}-${p.away_pen}</span>` : '';
+    const eq = (t) => `<span class="ptb-eq${p.winner === t.slug && (fase === 'Final' || fase === 'Trofeo de Campeones') ? ' gano' : ''}">` +
+      `<img src="escudos/${esc(t.slug)}.png" alt="" onerror="this.style.opacity=0.3"><span class="nom">${esc(nom(t.slug))}</span></span>`;
+    return `<a class="ptb-card" href="puntuar.html?p=${esc(p.home.slug)}-${esc(p.away.slug)}&modo=puntuar" data-partido="${esc(p.home.slug)}-${esc(p.away.slug)}">` +
+      `<span class="ptb-match">${eq(p.home)}<span class="ptb-res"><span class="gol">${p.home_score} - ${p.away_score}</span>${pen}</span>${eq(p.away)}</span>` +
+      `<span class="ptb-cta">${CTA[fase] || 'Puntuar'} →</span></a>`;
+  }).join('');
+  box.hidden = false;
+  // Google Analytics: cuántos entran a puntuar desde el banner.
+  box.addEventListener('click', ev => {
+    const a = ev.target.closest('a.ptb-card');
+    try { if (a && typeof window.gtag === 'function') window.gtag('event', 'puntuar_banner_click', { partido: a.dataset.partido, fase }); } catch (e) {}
+  });
+})();
+
+// ── EN JUEGO: partidos en curso (liga + copas), poll de 60s a live=all ──
+// Se matchea live=all contra los api_id de liga.json/copas.json: así solo
+// aparecen NUESTROS partidos (live=all trae todas las ligas del mundo) y de paso
+// tenemos slugs/etiquetas locales. El proxy solo existe en prod; si falla, la
+// tira queda oculta y el resto del index no se entera.
+(async () => {
+  const strip = document.getElementById('live-strip');
+  const cardsEl = document.getElementById('live-cards');
+  const fichaEl = document.getElementById('live-ficha');
+  if (!strip || !cardsEl) return;
+
+  // ── ficha desplegable bajo la tira: tabs Formaciones | Estadísticas ──
+  let fichaOpen = null;                       // api_id desplegado (o null)
+  let fichaTab = 'cancha';                    // 'cancha' | 'stats' (persiste entre partidos)
+  let fichaData = null;                       // último payload cargado (para cambiar de tab sin refetch)
+  const fcNom = (slug, nombre) => (typeof CLUBES_CONFIG !== 'undefined' && CLUBES_CONFIG[slug])
+    ? nombreCorto(slug) : (nombre || slug);
+  function pintarFicha() {
+    if (!fichaData) { fichaEl.innerHTML = '<div class="live-ficha-loading">Sin datos del partido todavía</div>'; return; }
+    const cuerpo = fichaTab === 'stats'
+      ? fcStatsHTML(fichaData, { nomFn: fcNom })
+      : (fcCanchaHTML(fichaData, { nomFn: fcNom, layout: 'horizontal' })
+         || '<div class="live-ficha-loading">Formaciones aún no confirmadas</div>');
+    fichaEl.innerHTML =
+      `<div class="live-ficha-tabs">
+         <button class="live-ficha-tab${fichaTab === 'cancha' ? ' active' : ''}" data-tab="cancha">Formaciones</button>
+         <button class="live-ficha-tab${fichaTab === 'stats' ? ' active' : ''}" data-tab="stats">Estadísticas</button>
+       </div>${cuerpo}`;
+    fichaEl.querySelectorAll('.live-ficha-tab').forEach(b =>
+      b.addEventListener('click', () => { fichaTab = b.dataset.tab; pintarFicha(); }));
+  }
+  async function cargarFicha(fid, silencioso) {
+    if (!silencioso) fichaEl.innerHTML = '<div class="live-ficha-loading">Cargando…</div>';
+    let built = null;
+    try { built = await buildPayloadLive(fid); } catch (e) {}
+    if (fichaOpen !== fid) return;            // se cerró/cambió mientras cargaba
+    fichaData = built ? built.data : null;
+    pintarFicha();
+  }
+  function toggleFicha(fid) {
+    if (fichaOpen === fid) { fichaOpen = null; fichaData = null; fichaEl.hidden = true; fichaEl.innerHTML = ''; }
+    else { fichaOpen = fid; fichaData = null; fichaEl.hidden = false; cargarFicha(fid, false); }
+    cardsEl.querySelectorAll('.live-card').forEach(c => c.classList.toggle('open', c.dataset.fid === fichaOpen));
+  }
+
+  // api_id → metadatos del partido (etiqueta + lados con slug/nombre/logo)
+  const MATCHES = {};
+  try {
+    const [liga, copas] = await Promise.all([
+      fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    (liga || []).forEach(p => {
+      if (!p.api_id) return;
+      MATCHES[String(p.api_id)] = {
+        etiqueta: p.fecha ? etiquetaFecha(p.fecha) : 'Liga', href: 'fixture.html',
+        home: { slug: p.home.slug, name: p.home.name }, away: { slug: p.away.slug, name: p.away.name },
+      };
+    });
+    COPAS_KEYS.map(k => [k, COPAS_INFO[k].corto]).forEach(([key, lbl]) => {
+      ((((copas || {})[key]) || {}).partidos || []).forEach(p => {
+        if (!p.api_id) return;
+        MATCHES[String(p.api_id)] = {
+          etiqueta: lbl, href: `fixture.html?copa=${key}`,
+          cls: key === 'libertadores' ? '' : COPAS_INFO[key].cls,
+          home: { slug: p.home.slug, name: p.home.name, logo: p.home.logo },
+          away: { slug: p.away.slug, name: p.away.name, logo: p.away.logo },
+        };
+      });
+    });
+  } catch (e) {}
+  if (!Object.keys(MATCHES).length) return;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const escudo = t => {
+    if (t.slug) return `<img src="escudos/${t.slug}.png" alt="" onerror="this.style.opacity=0.2">`;
+    const ini = (t.name || '').split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase();
+    if (t.logo) return `<img src="${esc(t.logo)}" alt="" onerror="this.outerHTML='<span class=&quot;escudo-ini&quot;>${esc(ini)}</span>'">`;
+    return `<span class="escudo-ini">${esc(ini)}</span>`;
+  };
+  const nom = t => t.slug ? nombreCorto(t.slug) : (t.name || '');
+  const minTxt = st => st.short === 'HT' ? 'ET' : (st.short === 'SUSP' ? 'SUSP' : (st.elapsed != null ? `${st.elapsed}'` : 'VIVO'));
+
+  let autoAbierta = false, abrirAuto = null;
+  async function pollLive() {
+    let vivos = [];
+    try {
+      const res = await fetch('/api/apisports/fixtures?live=all', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        vivos = (data.response || []).filter(r => MATCHES[String(r.fixture.id)]);
+      }
+    } catch (e) {}
+    if (!vivos.length) { strip.style.display = 'none'; return; }
+    // Con un solo partido en juego, la ficha (formaciones / estadísticas) se abre sola la primera vez
+    // para seguirlo en tiempo real desde el inicio (pedido de Fede del 19/12). Si el hincha la cierra,
+    // no se vuelve a abrir.
+    if (!autoAbierta && !fichaOpen && vivos.length === 1) { autoAbierta = true; abrirAuto = String(vivos[0].fixture.id); }
+    // Goleadores por lado, de los events que live=all trae en cada fixture.
+    // "J. Álvarez 15'" + apóstrofe del minuto; gol en contra marcado (e/c) y
+    // penal (p). Si la API no manda events (a veces tarda), no se muestra nada.
+    const golesDe = (r, teamId) => (r.events || [])
+      .filter(ev => ev.type === 'Goal' && ev.detail !== 'Missed Penalty'
+                    && ev.team && ev.team.id === teamId && ev.player && ev.player.name)
+      .map(ev => {
+        const min = ev.time && ev.time.elapsed != null
+          ? `${ev.time.elapsed}${ev.time.extra ? '+' + ev.time.extra : ''}'` : '';
+        const sufijo = ev.detail === 'Own Goal' ? ' (e/c)' : (ev.detail === 'Penalty' ? ' (p)' : '');
+        return `<div class="gol">⚽ ${esc(ev.player.name)}${sufijo} ${esc(min)}</div>`;
+      }).join('');
+    cardsEl.innerHTML = vivos.map(r => {
+      const m = MATCHES[String(r.fixture.id)];
+      const gH = golesDe(r, r.teams && r.teams.home && r.teams.home.id);
+      const gA = golesDe(r, r.teams && r.teams.away && r.teams.away.id);
+      const goles = (gH || gA)
+        ? `<div class="live-card-goles"><div>${gH}</div><div class="gol-away">${gA}</div></div>` : '';
+      const fid = String(r.fixture.id);
+      return `<div class="live-card${m.cls ? ' ' + m.cls : ''}${fid === fichaOpen ? ' open' : ''}" data-fid="${fid}" role="button" tabindex="0" aria-label="Ver formaciones">
+        <div class="live-card-meta"><span>${esc(m.etiqueta)}</span><span class="live-card-min">● ${esc(minTxt(r.fixture.status))}</span></div>
+        <div class="live-card-fila">
+          <div class="live-card-lado">${escudo(m.home)}<span class="nom">${esc(nom(m.home))}</span></div>
+          <div class="live-card-score">${r.goals.home ?? 0} - ${r.goals.away ?? 0}</div>
+          <div class="live-card-lado away"><span class="nom">${esc(nom(m.away))}</span>${escudo(m.away)}</div>
+        </div>
+        ${goles}
+        <div class="live-card-toggle">▾</div>
+      </div>`;
+    }).join('');
+    // Toda la card despliega/cierra las formaciones (ya no linkea al fixture:
+    // era redundante teniendo la ficha acá mismo).
+    cardsEl.querySelectorAll('.live-card').forEach(card =>
+      card.addEventListener('click', () => toggleFicha(card.dataset.fid)));
+    if (abrirAuto) { const f = abrirAuto; abrirAuto = null; toggleFicha(f); }
+    // Ficha abierta: refrescarla con el poll (cambios/goles entran solos); si el
+    // partido salió de la tira, se cierra.
+    if (fichaOpen) {
+      if (vivos.some(r => String(r.fixture.id) === fichaOpen)) cargarFicha(fichaOpen, true);
+      else toggleFicha(fichaOpen);
+    }
+    strip.style.display = '';
+  }
+  const tick = () => { if (!document.hidden) pollLive(); };
+  tick();
+  setInterval(tick, 60000);
+})();
+
+// Archivo de tablas y playoffs de 2026, independiente de la grilla 2027.
+const _LEAGUE = 128;
+// Prototipo de tablas por zona: ?v=1 (a los costados) o ?v=2 (abajo). Sin parámetro = home de siempre.
+const TZ_PLAYOFFS = 8;   // los 8 primeros de cada zona clasifican (igual que tablas.html)
+let _tzZonas = null;
+function _slugDeId(id) { return (typeof ESCUDO_MAP !== 'undefined' && ESCUDO_MAP[id]) || null; }
+async function fetchPosiciones() {
+  try {
+    let groups = [];
+    try {
+      const res = await fetch(`/api/apisports/standings?league=${_LEAGUE}&season=2026`, { cache: 'no-store' });
+      const json = res.ok ? await res.json() : {};
+      const resp = json.response && json.response[0];
+      groups = (resp && resp.league && resp.league.standings) || [];
+    } catch (e) { groups = []; }
+    // sin respuesta de la API: la copia guardada (data/fixtures/standings.json)
+    if (!sfZonasTemporada(groups) && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
+    if (!groups.length) return null;
+    // /standings se actualiza con lag (tras IndRiv-Racing F7 seguía dando la
+    // tabla vieja): se completa con los FT que ya están en liga.json.
+    if (typeof sfCorregirConLiga === 'function') groups = await sfCorregirConLiga(groups);
+    const zonas = sfZonasTemporada(groups);
+    if (!zonas) return null;
+    const { zonaA: zA, zonaB: zB } = zonas;
+    _tzZonas = { A: zA, B: zB };
+    return Object.keys(map).length ? map : null;
+  } catch (e) { return null; }
+}
+function renderTablaZona(letra, teams) {
+  const cont = document.getElementById('tabla-' + letra);
+  if (!cont || !teams || !teams.length) return;
+  cont.style.setProperty('--tz-cols', '22px 22px minmax(0, 1fr) 26px 30px 32px');
+  let html = '<div class="tz-wrap"><div class="tz-row tz-head"><div class="r">#</div><div></div><div>Equipo</div>' +
+    '<div class="n">PJ</div><div class="n">DG</div><div class="p">Pts</div></div>';
+  teams.forEach((t, i) => {
+    if (i === TZ_PLAYOFFS) html += '<div class="tz-corte"><span>Corte de playoffs</span></div>';
+    const slug = _slugDeId(t.team.id);
+    const a = t.all || {};
+    const dg = t.goalsDiff != null ? t.goalsDiff : 0;
+    const nombre = slug ? nombreCorto(slug) : t.team.name;
+    html += `<div class="tz-row ${i < TZ_PLAYOFFS ? 'dentro' : 'fuera'}">` +
+      `<div class="tz-rank">${t.rank || (i + 1)}</div>` +
+      `<div class="tz-esc">${slug ? `<img src="escudos/${slug}.png" alt="">` : ''}</div>` +
+      `<div class="tz-name">${nombre}</div>` +
+      `<div class="tz-num">${a.played != null ? a.played : 0}</div>` +
+      `<div class="tz-num ${dg > 0 ? 'dg-pos' : dg < 0 ? 'dg-neg' : 'dg-zero'}">${dg > 0 ? '+' + dg : dg}</div>` +
+      `<div class="tz-pts">${t.points != null ? t.points : 0}</div></div>`;
+  });
+  html += '</div>';
+  cont.innerHTML = html;
+}
+// ── Cuadro de playoffs: pronóstico del hincha ──
+// Formato del torneo (el mismo del Apertura 2026, reconstruido de api-sports):
+// octavos 1A-8B, 4B-5A, 2B-7A, 3A-6B | 1B-8A, 4A-5B, 2A-7B, 3B-6A. Cada par
+// adyacente se cruza en cuartos y las dos llaves de cada mitad, en semis.
+// Arranca con los 8 primeros de cada zona; el hincha elige quién pasa (tocando
+// el equipo) y puede cambiar cualquier equipo del cuadro (✎). La simulación vive
+// solo en memoria (pedido de Fede): al recargar, el cuadro vuelve a la tabla.
+// Si la tabla se mueve con la página abierta, los pronósticos que ya no aplican
+// se caen solos.
+const PL_OCTAVOS = { o1: ['A1', 'B8'], o2: ['B4', 'A5'], o3: ['B2', 'A7'], o4: ['A3', 'B6'],
+                     o5: ['B1', 'A8'], o6: ['A4', 'B5'], o7: ['A2', 'B7'], o8: ['B3', 'A6'] };
+const PL_HIJOS = { q1: ['o1', 'o2'], q2: ['o3', 'o4'], q3: ['o5', 'o6'], q4: ['o7', 'o8'],
+                   s1: ['q1', 'q2'], s2: ['q3', 'q4'], f: ['s1', 's2'] };
+const PL_SEEDS = Object.values(PL_OCTAVOS).flat();
+let _plBase = null, _plFirma = '';
+let _plSt = { ov: {}, picks: {} };
+try { localStorage.removeItem('tribunapp_playoffs_v1'); } catch (e) {}   // lo que guardaba la versión anterior
+// Resultados REALES de los playoffs (liga.json, partidos con `fase`): una llave ya
+// jugada muestra el marcador (y los penales) y su ganador pasa solo a la ronda
+// siguiente; esa llave no se puede tocar. Lo que falta jugar sigue simulable.
+let _plReales = {};   // 'slugA|slugB' (ordenados) → partido de liga.json
+fetch(`data/fixtures/liga.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []).then(liga => {
+  _plReales = {};
+  (liga || []).filter(p => p.fase).forEach(p => { _plReales[[p.home.slug, p.away.slug].sort().join('|')] = p; });
+  if (_plBase) plRender();
+}).catch(() => {});
+function _plReal(m) {           // partido real de la llave m, si los dos equipos ya están definidos
+  const eq = _plEquipos(m);
+  if (!eq[0] || !eq[1] || !eq[0].slug || !eq[1].slug) return null;
+  return _plReales[[eq[0].slug, eq[1].slug].sort().join('|')] || null;
+}
+function _plSeed(k) { return _plSt.ov[k] || (_plBase && _plBase[k]) || null; }
+function _plEquipos(m) {
+  if (PL_OCTAVOS[m]) return PL_OCTAVOS[m].map(k => ({ slug: _plSeed(k), seed: k }));
+  return PL_HIJOS[m].map(_plGanador);
+}
+function _plGanador(m) {
+  const r = _plReal(m);
+  if (r && r.status && r.status.finished && r.winner) return _plEquipos(m).find(e => e && e.slug === r.winner) || null;
+  const p = _plSt.picks[m];
+  return p ? (_plEquipos(m).find(e => e && e.slug === p) || null) : null;
+}
+function _plFila(m, e, g) {
+  if (!e || !e.slug) return '<div class="pl-eq vacio"><span class="pl-seed"></span><span class="pl-nom">A definir</span></div>';
+  const cls = (g ? (g.slug === e.slug ? ' gana' : ' pierde') : '') + (_plSt.ov[e.seed] ? ' mod' : '');
+  const r = _plReal(m), jugado = r && r.status && r.status.finished;
+  const edit = (PL_OCTAVOS[m] && !jugado) ? `<button class="pl-edit" data-seed="${e.seed}" title="Cambiar equipo" aria-label="Cambiar equipo">✎</button>` : '';
+  let gol = '';
+  if (r && (jugado || r.status.started) && r.home_score != null) {
+    const local = r.home.slug === e.slug;
+    const g = local ? r.home_score : r.away_score, pen = local ? r.home_pen : r.away_pen;
+    gol = `<span class="pl-gol">${g}${pen != null ? `<i>(${pen})</i>` : ''}</span>`;
+  }
+  return `<div class="pl-eq${cls}${jugado ? ' real' : ''}" data-m="${m}" data-slug="${e.slug}">` +
+    `<span class="pl-seed">${e.seed[1]}${e.seed[0]}</span><img src="escudos/${e.slug}.png" alt="">` +
+    `<span class="pl-nom">${nombreCorto(e.slug)}</span>${gol}${edit}</div>`;
+}
+function _plPartido(m) {
+  const eq = _plEquipos(m), g = _plGanador(m);
+  return `<div class="pl-p">${_plFila(m, eq[0], g)}${_plFila(m, eq[1], g)}</div>`;
+}
+function _plCampeon() {
+  const c = _plGanador('f');
+  return '<div class="pl-camp">' + (c ? `<img class="pl-camp-esc" src="escudos/${c.slug}.png" alt="${nombreCorto(c.slug)}" title="${nombreCorto(c.slug)}">` : '') +
+    '<div class="pl-camp-lab">Campeón</div></div>';
+}
+// Silueta del trofeo de la Liga Profesional (pelota arriba, cuello con aros,
+// cuerpo de jarrón que se afina hacia abajo, dos asas largas unidas al cuerpo
+// por dos brazos cortos y base cúbica),
+// plana en gris claro como en Planeta Bicho; se enciende cuando hay campeón.
+function _plTrofeo(id) {
+  const g = `url(#${id})`;
+  return `<div class="pl-trofeo${_plGanador('f') ? ' ok' : ''}"><svg viewBox="0 0 120 194" aria-hidden="true" fill="${g}">` +
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset="1" stop-color="#aeb4bf"/></linearGradient></defs>` +
+    `<circle cx="60" cy="20" r="13"/>` +
+    `<path d="M60.00 15.40 L64.37 18.58 L62.70 23.72 L57.30 23.72 L55.63 18.58 Z M60.00 15.40 L60.00 11.40 M60.00 11.40 L54.30 8.32 M60.00 11.40 L65.70 8.32 M64.37 18.58 L68.18 17.34 M68.18 17.34 L69.35 10.97 M68.18 17.34 L72.87 21.81 M62.70 23.72 L65.05 26.96 M65.05 26.96 L71.48 26.10 M65.05 26.96 L62.26 32.80 M57.30 23.72 L54.95 26.96 M54.95 26.96 L57.74 32.80 M54.95 26.96 L48.52 26.10 M55.63 18.58 L51.82 17.34 M51.82 17.34 L47.13 21.81 M51.82 17.34 L50.65 10.97" fill="none" stroke="#0d0d1a" stroke-opacity=".45" stroke-width=".9" stroke-linejoin="round"/>` +
+    `<path d="M50 33 H70 L73 41 H47 Z"/><rect x="41" y="41" width="38" height="4" rx="2"/><rect x="46" y="46" width="28" height="5" rx="1"/>` +
+    `<path d="M44 51 C36 53 32 58 32 67 C32 93 44 122 52 142 L48 151 H72 L68 142 C76 122 88 93 88 67 C88 58 84 53 76 51 Z"/>` +
+    `<path d="M50 131 C27 120 7 101 8 72 C8.5 56 11 45 14.2 36.8 C15.6 35.4 18.4 35.6 19.4 37.2 C17 47 14 58 14 72 C14 97 31 114 51 122 Z"/><path d="M 70 131 C 93 120 113 101 112 72 C 111.5 56 109 45 105.8 36.8 C 104.4 35.4 101.6 35.6 100.6 37.2 C 103 47 106 58 106 72 C 106 97 89 114 69 122 Z"/><path d="M36 58 C29 54 21 52 12 52 L12 55.5 C21 55.5 28 57.5 34 62 Z"/><path d="M 84 58 C 91 54 99 52 108 52 L 108 55.5 C 99 55.5 92 57.5 86 62 Z"/>` +
+    `<rect x="38" y="153" width="44" height="40" rx="2"/></svg></div>`;
+}
+function plRender() {
+  const cont = document.getElementById('pl-cuadro');
+  if (!cont || !_plBase) return;
+  const par = (a, b) => `<div class="pl-par">${_plPartido(a)}${_plPartido(b)}</div>`;
+  const uno = a => `<div class="pl-par uno">${_plPartido(a)}</div>`;
+  const col = (t, cls, inner) => `<div class="pl-col ${cls}"><div class="pl-ronda">${t}</div><div class="pl-col-in">${inner}</div></div>`;
+  const desk = col('Octavos', 'izq r1', par('o1', 'o2') + par('o3', 'o4')) +
+    col('Cuartos', 'izq r2', par('q1', 'q2')) + col('Semis', 'izq r3', uno('s1')) +
+    col('Final', 'fin', _plCampeon() + uno('f') + _plTrofeo('plOroD')) +
+    col('Semis', 'der r3', uno('s2')) + col('Cuartos', 'der r2', par('q3', 'q4')) +
+    col('Octavos', 'der r1', par('o5', 'o6') + par('o7', 'o8'));
+  const bloque = (t, ids, antes, despues) => `<div class="pl-m-ronda"><div class="pl-ronda">${t}</div>${antes || ''}` +
+    `<div class="pl-m-grid${ids.length === 1 ? ' uno' : ''}">${ids.map(_plPartido).join('')}</div>${despues || ''}</div>`;
+  const mob = bloque('Octavos de final', ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8']) +
+    bloque('Cuartos de final', ['q1', 'q2', 'q3', 'q4']) + bloque('Semifinales', ['s1', 's2']) +
+    bloque('Final', ['f'], _plCampeon(), _plTrofeo('plOroM'));
+  cont.innerHTML = `<div class="pl-desk">${desk}</div><div class="pl-mob">${mob}</div>`;
+  document.getElementById('pl-reset').disabled = !Object.keys(_plSt.ov).length && !Object.keys(_plSt.picks).length;
+}
+function plActualizar(zonas) {
+  const base = {};
+  ['A', 'B'].forEach(z => (zonas[z] || []).slice(0, TZ_PLAYOFFS).forEach((t, i) => {
+    const s = _slugDeId(t.team.id); if (s) base[z + (i + 1)] = s;
+  }));
+  if (PL_SEEDS.some(k => !base[k])) return;
+  const firma = JSON.stringify(base);
+  if (firma === _plFirma) return;           // la tabla no cambió: no se toca lo que el hincha está armando
+  _plFirma = firma; _plBase = base;
+  document.getElementById('playoffs').hidden = false;
+  plRender();
+}
+let _plModalSeed = null;
+function plAbrirModal(seed) {
+  _plModalSeed = seed;
+  const act = _plSeed(seed);
+  document.getElementById('pl-modal-seed').textContent = `${seed[1]}° de la Zona ${seed[0]}`;
+  const ops = lista => lista.slice().sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es'))
+    .map(s => `<button class="pl-op${s === act ? ' act' : ''}" data-slug="${s}"><img src="escudos/${s}.png" alt=""><span>${nombreCorto(s)}</span></button>`).join('');
+  document.getElementById('pl-modal-lista').innerHTML =
+    `<div class="pl-modal-zona">Zona A</div><div class="pl-modal-grid">${ops(ZONA_A)}</div>` +
+    `<div class="pl-modal-zona">Zona B</div><div class="pl-modal-grid">${ops(ZONA_B)}</div>`;
+  document.getElementById('pl-modal-rest').disabled = !_plSt.ov[seed];
+  document.getElementById('pl-modal').hidden = false;
+}
+function plCerrarModal() { document.getElementById('pl-modal').hidden = true; _plModalSeed = null; }
+function _plPoner(seed, slug) {
+  const antes = _plSeed(seed);
+  if (!slug || slug === antes) return;
+  const otro = PL_SEEDS.find(k => k !== seed && _plSeed(k) === slug);
+  _plSt.ov[seed] = slug;
+  if (otro) _plSt.ov[otro] = antes;            // ya estaba en el cuadro: intercambian lugares
+  PL_SEEDS.forEach(k => { if (_plSt.ov[k] === _plBase[k]) delete _plSt.ov[k]; });
+}
+document.getElementById('pl-cuadro').addEventListener('click', ev => {
+  const ed = ev.target.closest('.pl-edit');
+  if (ed) { plAbrirModal(ed.dataset.seed); return; }
+  const f = ev.target.closest('.pl-eq[data-slug]');
+  if (!f) return;
+  const m = f.dataset.m, s = f.dataset.slug;
+  const r = _plReal(m);
+  if (r && r.status && r.status.finished) return;      // llave ya jugada: el resultado manda
+  if (_plSt.picks[m] === s) delete _plSt.picks[m]; else _plSt.picks[m] = s;
+  plRender();
+});
+document.getElementById('pl-modal-lista').addEventListener('click', ev => {
+  const b = ev.target.closest('.pl-op');
+  if (!b || !_plModalSeed) return;
+  _plPoner(_plModalSeed, b.dataset.slug);
+  plCerrarModal(); plRender();
+});
+document.getElementById('pl-modal-rest').addEventListener('click', () => {
+  if (!_plModalSeed) return;
+  _plPoner(_plModalSeed, _plBase[_plModalSeed]);
+  plCerrarModal(); plRender();
+});
+document.getElementById('pl-modal-cerrar').addEventListener('click', plCerrarModal);
+document.getElementById('pl-modal').addEventListener('click', ev => { if (ev.target.id === 'pl-modal') plCerrarModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !document.getElementById('pl-modal').hidden) plCerrarModal(); });
+document.getElementById('pl-reset').addEventListener('click', () => {
+  _plSt = { ov: {}, picks: {} }; plRender();
+});
+
+document.getElementById('archivo-2026').addEventListener('toggle', async ev => {
+  if (!ev.target.open || _tzZonas) return;
+  await fetchPosiciones();
+  if (_tzZonas) {
+    renderTablaZona('A', _tzZonas.A);
+    renderTablaZona('B', _tzZonas.B);
+    plActualizar(_tzZonas);
+  }
+});
+document.getElementById('loading-state').style.display = 'none';
+document.getElementById('contenido').style.display = '';
+</script>
+<script src="js/ui-help.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
+<script src="js/header-menu.js" defer></script>
+</body>
+</html>
