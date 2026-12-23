@@ -55,11 +55,6 @@
     const d = dias(hoy(), iso);
     return d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : mayus(fechaLarga(iso));
   }
-  function actualizado(iso) {
-    const d = dias(hoy(), iso);
-    return d <= 0 ? 'Actualizado hoy' : d === 1 ? 'Actualizado ayer' : `Actualizado hace ${d} días`;
-  }
-
   const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
   function balance(c) {
     const lista = datos.movimientos;
@@ -261,22 +256,21 @@
     if (!lista.length) { ultimo.hidden = true; return; }
     const cab = el(ultimo, 'div', 'mk-u-cab');
     const t = el(cab, 'div', 'mk-eyebrow');
-    el(t, 'span', 'mk-vivo');
     el(t, 'b', null, 'Mercado de pases');
-    el(t, 'span', null, actualizado(datos.corte));
-    const controles = el(cab, 'div', 'mk-u-controles');
-    const anterior = el(controles, 'button', 'mk-u-flecha', '‹');
+    const controles = el(ultimo, 'div', 'mk-u-controles');
+    const anterior = el(controles, 'button', 'mk-u-flecha', '←');
     anterior.type = 'button';
     anterior.setAttribute('aria-label', 'Noticias anteriores');
     anterior.disabled = true;
-    const siguiente = el(controles, 'button', 'mk-u-flecha', '›');
+    const siguiente = el(controles, 'button', 'mk-u-flecha', '→');
     siguiente.type = 'button';
     siguiente.setAttribute('aria-label', 'Noticias siguientes');
-    const ver = el(controles, 'a', 'mk-vertodo', 'Ver todo');
+    const ver = el(cab, 'a', 'mk-vertodo', 'Ver todo');
     ver.hidden = true;
     ver.href = '#mercado';
     ver.onclick = () => track('mercado_desde_inicio', { a: 'todo' });
-    const fila = el(ultimo, 'div', 'mk-u-fila');
+    const fila = el(controles, 'div', 'mk-u-fila');
+    controles.append(siguiente);
     for (const m of lista) {
       const a = el(fila, 'a', 'mk-mini ' + ESTADOS[m.estado].cls);
       a.href = '#mercado/n/' + m.id;
@@ -287,10 +281,11 @@
     }
     let vistos = 0;
     function actualizarCarrusel() {
+      if (!fila.clientWidth) return;
       const primera = fila.querySelector('.mk-mini');
       const paso = primera ? primera.getBoundingClientRect().width + 10 : 1;
       const pos = Math.round(fila.scrollLeft / paso);
-      vistos = Math.max(vistos, pos + Math.max(1, Math.floor(fila.clientWidth / paso)));
+      vistos = Math.max(vistos, pos + Math.max(1, Math.floor((fila.clientWidth + 10) / paso)));
       anterior.disabled = pos === 0;
       siguiente.disabled = fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 2;
       ver.hidden = vistos < Math.min(6, lista.length);
@@ -302,7 +297,7 @@
     anterior.onclick = () => mover(-1);
     siguiente.onclick = () => mover(1);
     fila.addEventListener('scroll', actualizarCarrusel, { passive: true });
-    requestAnimationFrame(actualizarCarrusel);
+    new ResizeObserver(actualizarCarrusel).observe(fila);
     ultimo.hidden = false;
   }
 
@@ -324,9 +319,6 @@
 
     // Encabezado
     const hero = el(panel, 'header', 'mk-hero');
-    const eb = el(hero, 'div', 'mk-eyebrow');
-    el(eb, 'span', 'mk-vivo');
-    el(eb, 'span', null, actualizado(datos.corte));
     el(hero, 'h1', null, 'Mercado de pases');
     el(hero, 'p', null, 'Altas, bajas, renovaciones y negociaciones de los 30 clubes de la Liga.');
 
@@ -433,11 +425,9 @@
 
   function pintarColumnas(club, seleccion) {
     panel.querySelector('.mk-columnas')?.remove();
-    for (const nodo of [...panel.children]) {
-      if (nodo.classList.contains('mk-dest') || nodo.classList.contains('mk-dia') || nodo.classList.contains('mk-mas')) nodo.hidden = true;
-    }
+    panel.querySelectorAll(':scope > :is(.mk-dia, .mk-dest, .mk-mas, .mk-vacio)').forEach(n => n.remove());
     const balance = panel.querySelector('.mk-balance');
-    const volver = el(balance, 'button', 'mk-volver-lista', '← Volver a noticias por día');
+    const volver = balance.querySelector('.mk-volver-lista') || el(balance, 'button', 'mk-volver-lista', '← Volver a noticias por día');
     volver.type = 'button';
     volver.onclick = () => pintar();
     const columnas = el(panel, 'div', 'mk-columnas');
@@ -470,9 +460,7 @@
         if (enMercado) panel.replaceChildren(el(null, 'p', 'mk-cargando', 'Cargando el mercado…'));
         await cargar();
         pintarUltimo();
-        contarHoy();
       }
-      nav.querySelector('.mk-badge')?.toggleAttribute('hidden', enMercado);
       if (!enMercado) return;
       st.club = h.club && LIGA.has(h.club) ? h.club : '';
       st.estado = '';
@@ -491,12 +479,6 @@
   }
 
   // Cartelito con las novedades del día en la solapa (solo si hay del día de hoy).
-  function contarHoy() {
-    const n = datos.movimientos.filter(m => m.fecha === hoy()).length;
-    const a = nav.querySelector('a[href="#mercado"]');
-    a.querySelector('.mk-badge')?.remove();
-    if (n) el(a, 'span', 'mk-badge', String(n)).title = n === 1 ? '1 novedad hoy' : n + ' novedades hoy';
-  }
 
   if (nav && panel && home) {
     nav.hidden = false;

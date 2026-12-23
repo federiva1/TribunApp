@@ -145,6 +145,11 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     await page.click('.mk-numeros .llega');
     assert.equal(await page.locator('.mk-columnas .llega .mk-nota').count(), balance('atleticotucuman').llegan);
     assert.equal(await page.locator('.mk-columnas .sale .mk-nota').count(), balance('atleticotucuman').salen);
+    for (const grupo of ['sale', 'llega', 'sale']) await page.click('.mk-numeros .' + grupo);
+    assert.equal(await page.locator('.mk-volver-lista').count(), 1);
+    const fondos = await page.locator('.mk-columna').evaluateAll(cols => cols.map(c => getComputedStyle(c).backgroundImage));
+    assert.equal(new Set(fondos).size, 3);
+    assert.equal(await page.locator('.mk-vivo, .mk-badge').count(), 0);
     await page.click('.mk-volver-lista');
     assert.equal(await page.locator('.mk-columnas').count(), 0);
     await page.click('.mk-todos');

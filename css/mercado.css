@@ -37,10 +37,6 @@
   background: var(--acento); box-shadow: 0 0 14px var(--acento);
 }
 #ta-secciones a:focus-visible { outline: 2px solid var(--acento); outline-offset: -4px; border-radius: 10px; }
-.mk-badge {
-  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center;
-  background: rgba(85,225,165,.16); color: var(--mk-ok); font: 700 11px/1 'DM Sans', sans-serif;
-}
 #ta-secciones .mk-largo { margin-left: -5px; }
 @media (max-width: 520px) {
   #ta-secciones:not([hidden]) { gap: 0; }
@@ -54,11 +50,6 @@
   font: 700 11px/1.2 'DM Sans', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mk-tenue);
 }
 .mk-eyebrow b { color: #fff; }
-.mk-vivo {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--mk-ok); flex: none;
-  box-shadow: 0 0 0 0 rgba(85,225,165,.55); animation: mk-latido 2.4s infinite;
-}
-@keyframes mk-latido { 70% { box-shadow: 0 0 0 7px rgba(85,225,165,0); } 100% { box-shadow: 0 0 0 0 rgba(85,225,165,0); } }
 
 .mk-meta {
   display: flex; align-items: center; gap: 8px; min-height: 22px;
@@ -199,17 +190,25 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-numeros button { text-align: center; border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 6px 10px; cursor: pointer; }
 .mk-numeros button:hover, .mk-numeros button[aria-pressed=true] { border-color: var(--mk-borde); background: rgba(255,255,255,.06); }
 .mk-numeros button:disabled { opacity: .45; cursor: default; }
-.mk-numeros button:focus-visible, .mk-u-flecha:focus-visible, .mk-volver-lista:focus-visible { outline: 2px solid var(--mk-ok); outline-offset: 2px; }
+.mk-numeros button:focus-visible, .mk-u-flecha:focus-visible, .mk-volver-lista:focus-visible { outline: 2px solid var(--acento, white); outline-offset: 2px; }
 .mk-numeros strong { display: block; font: 36px/1 'Bebas Neue', sans-serif; }
 .mk-numeros span { font: 700 10.5px/1.2 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--mk-tenue); }
-.mk-numeros .llega strong { color: var(--mk-ok); }
-.mk-numeros .sale strong { color: var(--mk-sale); }
-.mk-numeros .neg strong { color: var(--mk-neg); }
+.mk-columna.llega, .mk-numeros .llega { --acento: var(--mk-ok); }
+.mk-columna.neg, .mk-numeros .neg { --acento: var(--mk-neg); }
+.mk-columna.sale, .mk-numeros .sale { --acento: var(--mk-sale); }
+.mk-numeros strong { color: var(--acento); }
+.mk-numeros button[aria-pressed=true] { border-color: var(--acento); }
 .mk-volver-lista { grid-column: 1 / -1; justify-self: start; border: 1px solid var(--mk-borde); border-radius: 8px; background: #161a2f; color: #fff; padding: 9px 12px; cursor: pointer; }
 .mk-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.mk-columna { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.mk-columna h3 { font: 24px/1 'Bebas Neue', sans-serif; color: #fff; }
+.mk-columna {
+  min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--acento) 35%, var(--mk-borde));
+  border-top: 4px solid var(--acento); border-radius: 16px;
+  background: linear-gradient(color-mix(in srgb, var(--acento) 15%, var(--mk-card)), color-mix(in srgb, var(--acento) 6%, var(--mk-card)));
+}
+.mk-columna > h3 { margin: 4px; font: 24px/1 'Bebas Neue', sans-serif; color: var(--acento); }
 .mk-columna .mk-nota { padding: 13px; }
+.mk-columna .mk-meta { flex-wrap: wrap; }
 .mk-col-vacia { color: var(--mk-tenue); padding: 18px 8px; }
 @media (max-width: 760px) { .mk-columnas { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
@@ -289,10 +288,11 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 /* ---------- "Lo último" arriba de Clubes ---------- */
 #ta-ultimo { margin: 0 0 28px; }
 .mk-u-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.mk-vertodo { color: var(--mk-ok); font: 600 13.5px 'DM Sans', sans-serif; text-decoration: none; white-space: nowrap; }
-.mk-vertodo[hidden], .mk-badge[hidden] { display: none; }
-.mk-u-controles { display: flex; align-items: center; gap: 8px; }
-.mk-u-flecha { width: 32px; height: 32px; border: 1px solid var(--mk-borde); border-radius: 50%; background: var(--mk-card); color: #fff; font-size: 25px; line-height: 1; cursor: pointer; }
+.mk-vertodo { color: white; font: 600 13.5px 'DM Sans', sans-serif; text-decoration: none; white-space: nowrap; }
+.mk-vertodo[hidden] { display: none; }
+.mk-u-controles { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.mk-u-flecha { height: 40px; padding: 0; border: 1px solid var(--mk-borde); border-radius: 50%; background: var(--mk-card); color: #fff; font: 22px/1 sans-serif; cursor: pointer; }
+.mk-u-flecha:enabled:hover { border-color: white; }
 .mk-u-flecha:disabled { opacity: .35; cursor: default; }
 .mk-u-fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 10px; }
 .mk-u-fila::-webkit-scrollbar { display: none; }
@@ -311,12 +311,10 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-mini .mk-club { font-size: 13px; gap: 6px; }
 .mk-mini .mk-club img, .mk-mini .mk-nada { width: 22px; height: 22px; }
 @media (max-width: 900px) {
-  .mk-u-fila {
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin: 0 -16px; padding: 0 16px 4px; scroll-padding: 0 16px;
-  }
-  .mk-u-fila::-webkit-scrollbar { display: none; }
   .mk-mini { flex: 0 0 min(86%, 320px); scroll-snap-align: start; }
+  .mk-u-controles { grid-template-columns: 32px minmax(0, 1fr) 32px; gap: 5px; }
+  .mk-u-flecha { height: 32px; font-size: 18px; }
+  @media (max-width: 540px) { .mk-mini { flex-basis: 100%; padding: 10px; } }
 }
 
 /* Aviso "Link copiado" */
@@ -329,7 +327,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .mk-vivo, .mk-pista::before, .mk-pista::after, .mk-viaje, .mk-viaje .mk-kit + .mk-kit, .mk-foco { animation: none !important; }
+  .mk-pista::before, .mk-pista::after, .mk-viaje, .mk-viaje .mk-kit + .mk-kit, .mk-foco { animation: none !important; }
   .mk-viaje { left: calc(100% - 62px); }
   .mk-mini, .mk-clubes button { transition: none; }
 }
