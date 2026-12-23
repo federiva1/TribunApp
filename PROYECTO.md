@@ -934,7 +934,7 @@ El inicio muestra los 30 clubes de 2027 por orden alfabético. Se retiró el enl
 
 ## Interfaz de noticias y mercado · temporada 2027
 
-En Clubes, el carrusel muestra hasta 12 noticias con una flecha a cada lado. Ver todo aparece al recorrer seis tarjetas o llegar al final. Se quitaron el contador diario, el indicador verde, la leyenda de actualización y los botones de compartir. El balance abre tres columnas con llegadas en verde, negociaciones en amarillo y salidas en rojo. Hay un único botón para volver a las noticias por día.
+En Clubes, el carrusel muestra hasta 12 noticias con una flecha a cada lado. Ver todo aparece al recorrer seis tarjetas o llegar al final. Se quitaron el contador diario, el indicador verde, la leyenda de actualización y los botones de compartir. El balance abre tres columnas con llegadas en verde, negociaciones y seguimientos en la columna amarilla «En carpeta» con su estado en cada ficha y salidas en rojo. Hay un único botón para volver a las noticias por día.
 
 Se integró el diseño elegido de la rama noticias (50e8179) sobre la temporada 2027. Se mantiene el inicio sin zonas ni playoffs y con los 30 clubes de 2027. El encabezado compartido tiene los accesos agrupados. En Clubes aparecen cuatro novedades que se pueden deslizar en el celular. Mercado de pases abre una lista por día con una destacada, doce noticias más y la opción de ver todas. Para ver las noticias y el balance de un club, se elige su escudo dentro de Mercado de pases. Se retiraron las noticias de las páginas individuales de los clubes.
 

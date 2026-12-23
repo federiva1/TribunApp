@@ -56,12 +56,13 @@
     return d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : mayus(fechaLarga(iso));
   }
   const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
+  const enCarpeta = (m, c) => (m.estado === 'negociación' || m.estado === 'seguimiento') && toca(m, c);
   function balance(c) {
     const lista = datos.movimientos;
     return {
       llegan: lista.filter(m => m.estado === 'confirmado' && m.destino === c).length,
       salen: lista.filter(m => m.estado === 'confirmado' && m.origen === c).length,
-      negocia: lista.filter(m => m.estado === 'negociación' && (m.origen === c || m.destino === c)).length,
+      carpeta: lista.filter(m => enCarpeta(m, c)).length,
     };
   }
 
@@ -370,7 +371,7 @@
       const ir = el(t, 'a', null, 'Ir al club');
       ir.href = 'club.html?c=' + encodeURIComponent(club);
       const nums = el(caja, 'div', 'mk-numeros');
-      for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.negocia, 'Negocia', 'neg'], [bal.salen, 'Se fueron', 'sale']]) {
+      for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.carpeta, 'En carpeta', 'neg'], [bal.salen, 'Se fueron', 'sale']]) {
         const d = el(nums, 'button', cls);
         d.type = 'button';
         d.disabled = !n;
@@ -433,7 +434,7 @@
     const columnas = el(panel, 'div', 'mk-columnas');
     const grupos = [
       ['llega', 'Llegaron', m => m.estado === 'confirmado' && m.destino === club],
-      ['neg', 'Negocian', m => m.estado === 'negociación' && (m.origen === club || m.destino === club)],
+      ['neg', 'En carpeta', m => enCarpeta(m, club)],
       ['sale', 'Se fueron', m => m.estado === 'confirmado' && m.origen === club]
     ];
     for (const [cls, titulo, incluir] of grupos) {

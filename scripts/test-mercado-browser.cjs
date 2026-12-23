@@ -26,7 +26,7 @@ const sinNovedades = porClub.find(e => !e.n);
 const balance = c => ({
   llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
   salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
-  negocia: movs.filter(m => m.estado === 'negociación' && (m.origen === c || m.destino === c)).length,
+  carpeta: movs.filter(m => ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
 });
 
 async function abrir(browser, ruta, opciones = {}) {
@@ -135,7 +135,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(await notas(page), conNovedades.n, 'novedades del club (incluye relacionados)');
     const b = balance(conNovedades.slug);
     assert.deepEqual(await page.locator('.mk-balance .mk-numeros strong').allTextContents(),
-      [b.llegan, b.negocia, b.salen].map(String), 'balance del club');
+      [b.llegan, b.carpeta, b.salen].map(String), 'balance del club');
     assert.ok(/#mercado\/[a-z]+$/.test(page.url()), 'club en la URL');
     await page.click('.mk-todos');
     assert.ok(page.url().endsWith('#mercado'), 'Todos vuelve a #mercado');
@@ -192,6 +192,17 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       assert.ok(titulo.y > 0 && titulo.y < 380, 'columna elegida visible en celular');
       assert.equal(await movil.page.locator('.mk-volver-lista').count(), 1);
     }
+    assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    await movil.page.click('.mk-clubes button[aria-label^="Racing"]');
+    const amarillo = movil.page.locator('.mk-numeros .neg');
+    assert.equal(await amarillo.locator('span').textContent(), 'En carpeta');
+    assert.equal(await amarillo.locator('strong').textContent(), String(balance('racingclub').carpeta));
+    await amarillo.click();
+    const columna = movil.page.locator('.mk-columna.neg');
+    assert.equal(await columna.locator('h3').first().textContent(), 'En carpeta');
+    const etiquetas = await columna.locator('.mk-estado').allTextContents();
+    assert.deepEqual(etiquetas, movs.filter(m => toca(m, 'racingclub') && m.estado !== 'confirmado')
+      .map(m => m.estado === 'seguimiento' ? 'En seguimiento' : 'En negociación'));
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     await movil.ctx.close();
 

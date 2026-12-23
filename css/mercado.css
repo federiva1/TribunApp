@@ -217,8 +217,9 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 }
 @media (max-width: 600px) {
   .mk-balance { grid-template-columns: auto 1fr; gap: 14px 16px; padding: 16px; }
+  .mk-numeros button { padding-inline: 3px; }
   .mk-balance > img { width: 52px; height: 52px; }
-  .mk-balance .mk-numeros { grid-column: 1 / -1; justify-content: space-around; padding-top: 12px; border-top: 1px solid var(--mk-borde); }
+  .mk-balance .mk-numeros { grid-column: 1 / -1; justify-content: space-around; gap: 4px; padding-top: 12px; border-top: 1px solid var(--mk-borde); }
 }
 
 /* Destacada */
