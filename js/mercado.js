@@ -444,7 +444,13 @@
       for (const m of fichas) tarjeta(seccion, m, { club, filtrar: filtrarClub, fecha: true });
     }
     panel.querySelectorAll('.mk-numeros button').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains(seleccion))));
-    columnas.querySelector('.' + seleccion)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const elegida = columnas.querySelector('.mk-columna.' + seleccion);
+    elegida.classList.add('seleccionada');
+    if (matchMedia('(max-width: 760px)').matches) {
+      balance.querySelector('.mk-numeros').scrollIntoView({ block: 'start', behavior: 'instant' });
+    } else {
+      elegida.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   async function abrir() {

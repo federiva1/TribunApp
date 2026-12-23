@@ -315,10 +315,6 @@
       "nombre": "Tiago Serrago",
       "rol": "Volante"
     },
-    "lucio-valdez": {
-      "nombre": "Lucio Valdez",
-      "rol": "Defensor"
-    },
     "TA-J-000223": {
       "nombre": "Rodrigo Battaglia",
       "rol": "Volante"
@@ -355,10 +351,6 @@
       "nombre": "Cristian Pavón",
       "rol": "Delantero"
     },
-    "fernando-cinto": {
-      "nombre": "Fernando Cinto",
-      "rol": "Coordinador juvenil"
-    },
     "diego-tarzia": {
       "nombre": "Diego Tarzia",
       "rol": "Delantero"
@@ -374,10 +366,6 @@
     "TA-J-000496": {
       "nombre": "Renzo Giampaoli",
       "rol": "Defensor"
-    },
-    "mauro-trucco": {
-      "nombre": "Mauro Trucco",
-      "rol": "Entrenador de arqueros"
     },
     "nahuel-bustos": {
       "nombre": "Nahuel Bustos",
@@ -398,6 +386,54 @@
     "jose-garcia-bucaramanga": {
       "nombre": "José García",
       "rol": "Defensor"
+    },
+    "gustavo-quinteros": {
+      "nombre": "Gustavo Quinteros",
+      "rol": "DT"
+    },
+    "leonel-mosevich": {
+      "nombre": "Leonel Mosevich",
+      "rol": "Defensor"
+    },
+    "miguel-merentiel": {
+      "nombre": "Miguel Merentiel",
+      "rol": "Delantero"
+    },
+    "enzo-diaz": {
+      "nombre": "Enzo Díaz",
+      "rol": "Defensor"
+    },
+    "marcelino-moreno": {
+      "nombre": "Marcelino Moreno",
+      "rol": "Volante"
+    },
+    "brahian-cuello": {
+      "nombre": "Brahian Cuello",
+      "rol": "Volante"
+    },
+    "gonzalo-morales": {
+      "nombre": "Gonzalo Morales",
+      "rol": "Delantero"
+    },
+    "alex-arce": {
+      "nombre": "Álex Arce",
+      "rol": "Delantero"
+    },
+    "agustin-marchesin": {
+      "nombre": "Agustín Marchesín",
+      "rol": "Arquero"
+    },
+    "ivan-marcone": {
+      "nombre": "Iván Marcone",
+      "rol": "Volante"
+    },
+    "ulises-sanchez": {
+      "nombre": "Ulises Sánchez",
+      "rol": "Volante"
+    },
+    "nicolas-tripichio": {
+      "nombre": "Nicolás Tripichio",
+      "rol": "Volante"
     }
   },
   "movimientos": [
@@ -1030,17 +1066,26 @@
       "persona": "TA-J-000783",
       "origen": "racingclub",
       "destino": "defensayjusticia",
-      "fecha": "2026-12-14",
+      "fecha": "2026-12-23",
       "estado": "seguimiento",
-      "etiqueta": "Fin de préstamo",
-      "detalle": "Racing habría decidido no comprar su pase. El lateral debería volver a Defensa cuando termine la cesión.",
+      "etiqueta": "Despedida",
+      "detalle": "Cannavo se despidió de Racing. El club no ejecutaría la opción de compra y el lateral debe volver a Defensa y Justicia.",
       "fuentes": [
         {
           "medio": "Racing Sur",
           "url": "https://portal.racingsur.com/articulos/racing-decidio-no-comprar-a-ezequiel-cannavo-y-el-defensor-vuelve-a-defensa-y-justicia"
+        },
+        {
+          "medio": "@elprimer_grande",
+          "url": "https://x.com/elprimer_grande/status/2135873088739004824"
+        },
+        {
+          "medio": "selloracing.com",
+          "url": "https://selloracing.com/racing-busca-lateral-derecho-ezequiel-cannavo-primera-baja/"
         }
       ],
-      "dorsalOrigen": 4
+      "dorsalOrigen": 4,
+      "horaRevision": "20:05"
     },
     {
       "id": "mercado-2027-dt-ponzio",
@@ -1697,25 +1742,6 @@
       ]
     },
     {
-      "id": "N-20261222-34",
-      "persona": "lucio-valdez",
-      "club": "velezsarsfield",
-      "fecha": "2026-12-21",
-      "estado": "confirmado",
-      "etiqueta": "Primer contrato",
-      "detalle": "El defensor de las inferiores de Vélez firmó su primer contrato profesional hasta fines de 2028.",
-      "fuentes": [
-        {
-          "medio": "@Velez",
-          "url": "https://x.com/Velez/status/2135125799631987173"
-        },
-        {
-          "medio": "Vélez",
-          "url": "https://velez.com.ar/futbol/amateur/divisiones/4ta"
-        }
-      ]
-    },
-    {
       "id": "N-20261222-35",
       "persona": "TA-J-000223",
       "club": "bocajuniors",
@@ -1775,33 +1801,7 @@
           "medio": "Olé",
           "url": "https://juegos.ole.com.ar/independiente/federicomancuello-independiente-carlosmatheu-gustavoalvarez_0_vlFD7Mvt0n.html"
         }
-      ],
-      "vinculado": "N-20261223-02"
-    },
-    {
-      "id": "N-20261223-02",
-      "persona": "TA-J-000053",
-      "rol": "DT de Reserva",
-      "club": "independiente",
-      "fecha": "2026-12-21",
-      "estado": "seguimiento",
-      "etiqueta": "Reserva",
-      "detalle": "Independiente eligió a Mancuello para dirigir la Reserva en lugar de Carlos Matheu. Todavía no se confirmó la firma.",
-      "fuentes": [
-        {
-          "medio": "@InfiernoRojo",
-          "url": "https://x.com/InfiernoRojo/status/2135030647257456685"
-        },
-        {
-          "medio": "TyC Sports",
-          "url": "https://www.tycsports.com/independiente/mancuello-se-retiro-y-vuelve-a-independiente-su-nuevo-rol-id776012.html"
-        },
-        {
-          "medio": "Olé",
-          "url": "https://juegos.ole.com.ar/independiente/federicomancuello-independiente-carlosmatheu-gustavoalvarez_0_vlFD7Mvt0n.html"
-        }
-      ],
-      "vinculado": "N-20261223-01"
+      ]
     },
     {
       "id": "N-20261223-03",
@@ -1942,25 +1942,6 @@
       ]
     },
     {
-      "id": "N-20261223-12",
-      "persona": "fernando-cinto",
-      "club": "banfield",
-      "fecha": "2026-12-23",
-      "estado": "confirmado",
-      "etiqueta": "Inferiores",
-      "detalle": "Banfield anunció que Cinto dejará la coordinación del fútbol juvenil a partir de 2027.",
-      "fuentes": [
-        {
-          "medio": "Banfield",
-          "url": "https://clubabanfield.org/fernando-tano-cinto-dejara-de-ser-el-coordinador-del-futbol-juvenil-del-club-a-partir-de-2027/"
-        },
-        {
-          "medio": "@CodigoBanfield",
-          "url": "https://x.com/CodigoBanfield/status/2135476620815180043"
-        }
-      ]
-    },
-    {
       "id": "N-20261223-13",
       "persona": "diego-tarzia",
       "origen": "independiente",
@@ -2076,26 +2057,6 @@
         }
       ],
       "vinculado": "N-20261222-11"
-    },
-    {
-      "id": "N-20261223-18",
-      "persona": "mauro-trucco",
-      "club": "union",
-      "fecha": "2026-12-23",
-      "horaRevision": "13:42",
-      "estado": "seguimiento",
-      "etiqueta": "Cuerpo técnico",
-      "detalle": "Mauro Trucco se sumaría al cuerpo técnico de Diego Dabove en Unión como entrenador de arqueros.",
-      "fuentes": [
-        {
-          "medio": "@MaxiBravo17",
-          "url": "https://x.com/MaxiBravo17/status/2135540658479984829"
-        },
-        {
-          "medio": "El Litoral",
-          "url": "https://www.ellitoral.com/actualidad-tatengue/union-inicio-pretemporada-dt-colaboradores-refuerzos_0_M7LmPWuawG.html"
-        }
-      ]
     },
     {
       "id": "N-20261223-19",
@@ -2220,6 +2181,293 @@
         {
           "medio": "Los Profes del Fútbol",
           "url": "https://www.losprofesdelfutbol.com/2026/12/19/los-5-equipos-que-luchan-por-fichar-a-jose-garcia-del-bucaramanga/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-41",
+      "persona": "dt-kudelka",
+      "origen": null,
+      "destino": "talleres",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Regreso",
+      "detalle": "Kudelka tiene encaminado su regreso a Talleres tras salir de Newell’s. Falta el anuncio del club cordobés.",
+      "fuentes": [
+        {
+          "medio": "@nachocaste_",
+          "url": "https://x.com/nachocaste_/status/2135859681272737853"
+        },
+        {
+          "medio": "viapais.com.ar",
+          "url": "https://viapais.com.ar/cordoba/bomba-talleres-sigue-omar-felippe-kudelka-elegido-regreso-dt_0_Fz7kqjxN8D.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-27",
+      "persona": "gustavo-quinteros",
+      "origen": null,
+      "destino": "velezsarsfield",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "confirmado",
+      "etiqueta": "Regreso",
+      "detalle": "Vélez anunció el regreso de Gustavo Quinteros, campeón con el Fortín en 2024.",
+      "fuentes": [
+        {
+          "medio": "@filonewsOK",
+          "url": "https://x.com/filonewsOK/status/2135856100746350657"
+        },
+        {
+          "medio": "cooperativa.cl",
+          "url": "https://www.cooperativa.cl/noticias/deportes/futbol/liga-argentina/velez-sarsfield-confirmo-el-regreso-de-gustavo-quinteros/2026-12-23/184835.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-28",
+      "persona": "leonel-mosevich",
+      "club": "instituto",
+      "relacionados": [
+        "argentinosjuniors"
+      ],
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "confirmado",
+      "etiqueta": "Opción de compra",
+      "detalle": "Instituto ejerció la opción de compra por el defensor de Argentinos Juniors. El nuevo vínculo llega hasta diciembre de 2029.",
+      "fuentes": [
+        {
+          "medio": "@ShowsportCanal",
+          "url": "https://x.com/ShowsportCanal/status/2135822474587652388"
+        },
+        {
+          "medio": "lasnoticias.com.ar",
+          "url": "https://lasnoticias.com.ar/instituto-compro-el-pase-de-leonel-mosevich-y-lo-aseguro-hasta-2029/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-30",
+      "persona": "miguel-merentiel",
+      "club": "bocajuniors",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "seguimiento",
+      "etiqueta": "Oferta rechazada",
+      "detalle": "Tigres ofertó por Merentiel. César Merlo informó que Boca rechazó la propuesta. Las versiones difieren sobre el porcentaje del pase.",
+      "fuentes": [
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2135858764209160192"
+        },
+        {
+          "medio": "diariopopular.com.ar",
+          "url": "https://www.diariopopular.com.ar/futbol/la-continuidad-merentiel-boca-duda-hace-un-ano-y-medio-que-la-planteo-n933654"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2135853193498124645"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-31",
+      "persona": "enzo-diaz",
+      "origen": null,
+      "destino": "racingclub",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "García Grova informó un acuerdo verbal de Enzo Díaz con Racing por dos años. Falta confirmar la firma.",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2135868404439396862"
+        },
+        {
+          "medio": "@_lanumerouno",
+          "url": "https://x.com/_lanumerouno/status/2135845644816253404"
+        },
+        {
+          "medio": "elintransigente.com",
+          "url": "https://elintransigente.com/2026/12/23/racing-descarto-mateo-blanco-porque-prioriza-boca-avanza-elias-gomez/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-32",
+      "persona": "marcelino-moreno",
+      "club": "lanus",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Renovación",
+      "detalle": "Lanús acordó la continuidad de Marcelino Moreno hasta 2029, según Merlo. Falta verificar la firma.",
+      "fuentes": [
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2135848133582020967"
+        },
+        {
+          "medio": "launion.com.ar",
+          "url": "https://launion.com.ar/deportes/lanus-y-banfield-abrieron-charlas-que-el-clasico-del-sur-se-juegue-visitantes-n5448595"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-33",
+      "persona": "brahian-cuello",
+      "club": "union",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Continuidad",
+      "detalle": "Unión y Brahian Cuello acercaron posiciones para que siga en 2027. Queda por definir la duración del contrato.",
+      "fuentes": [
+        {
+          "medio": "@NicoMai10",
+          "url": "https://x.com/NicoMai10/status/2135785500170453100"
+        },
+        {
+          "medio": "unosantafe.com.ar",
+          "url": "https://www.unosantafe.com.ar/union/se-limaron-las-diferencias-y-brahian-cuello-continuara-union-n10299268.html"
+        },
+        {
+          "medio": "@riverofederico_",
+          "url": "https://x.com/riverofederico_/status/2135851916370571495"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-34",
+      "persona": "gonzalo-morales",
+      "origen": "bocajuniors",
+      "destino": "centralcordobadesantiago",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Préstamo",
+      "detalle": "Central Córdoba avanzó con Boca por la cesión de Gonzalo Morales por un año con opción de compra. Falta verificar el anuncio oficial.",
+      "fuentes": [
+        {
+          "medio": "@Nicolas_muuOk",
+          "url": "https://x.com/Nicolas_muuOk/status/2135802721076961460"
+        },
+        {
+          "medio": "elliberal.com.ar",
+          "url": "https://www.elliberal.com.ar/amp/2026/12/23/102048-gonzalo-morales-a-un-paso-de-convertirse-en-refuerzo-de-central-cordoba.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-35",
+      "persona": "alex-arce",
+      "origen": "independienterivadavia",
+      "destino": "riverplate",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Gestiones",
+      "detalle": "River abrió negociaciones con Independiente Rivadavia por el delantero paraguayo Álex Arce.",
+      "fuentes": [
+        {
+          "medio": "@notasdeactual",
+          "url": "https://x.com/notasdeactual/status/2135819748214497472"
+        },
+        {
+          "medio": "infobae.com",
+          "url": "https://www.infobae.com/deportes/2026/12/23/river-plate-busca-dar-otro-golpe-en-el-mercado-de-pases-inicio-gestiones-por-un-goleador-que-disputo-el-mundial-2026/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-36",
+      "persona": "agustin-marchesin",
+      "origen": "bocajuniors",
+      "destino": "estudiantes",
+      "fecha": "2026-12-23",
+      "horaRevision": "19:50",
+      "estado": "negociación",
+      "etiqueta": "Gestiones",
+      "detalle": "Estudiantes avanzó por Marchesín. Los reportes difieren sobre el plazo y todavía no se verificó la firma.",
+      "fuentes": [
+        {
+          "medio": "@LuisFregossi",
+          "url": "https://x.com/LuisFregossi/status/2135867549334057239"
+        },
+        {
+          "medio": "@Mateaccornero",
+          "url": "https://x.com/Mateaccornero/status/2135867462612627765"
+        },
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/estudiantes-mueve-el-tablero-antes-de-volver-a-los-entrenamientos-deportes_1797830772"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-42",
+      "persona": "ivan-marcone",
+      "club": "independiente",
+      "fecha": "2026-12-23",
+      "horaRevision": "20:05",
+      "estado": "negociación",
+      "etiqueta": "Renovación",
+      "detalle": "Independiente avanza para renovar el contrato de Iván Marcone hasta diciembre de 2027. Todavía falta la firma.",
+      "fuentes": [
+        {
+          "medio": "@_LaVozDelRojo_",
+          "url": "https://x.com/_LaVozDelRojo_/status/2135873284109476170"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/independiente/ivan-marcone-cerca-de-renovar-en-independiente-id775471.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-43",
+      "persona": "ulises-sanchez",
+      "origen": "gimnasiamendoza",
+      "destino": "belgrano",
+      "fecha": "2026-12-23",
+      "horaRevision": "20:05",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Ulises Sánchez debe regresar a Belgrano tras su préstamo en Gimnasia de Mendoza. Su lugar en el equipo de 2027 sigue por definirse.",
+      "fuentes": [
+        {
+          "medio": "@Facu_Priante",
+          "url": "https://x.com/Facu_Priante/status/2135873117729767492"
+        },
+        {
+          "medio": "deportv.gob.ar",
+          "url": "https://www.deportv.gob.ar/futbol/mercado-pases-2027-club-club-movimientos-liga-profesional-nid%3A19754"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-44",
+      "persona": "nicolas-tripichio",
+      "origen": "sanlorenzo",
+      "destino": "independiente",
+      "fecha": "2026-12-23",
+      "horaRevision": "20:05",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Independiente se interesó en Nicolás Tripichio, de San Lorenzo. No hay una oferta formal confirmada.",
+      "fuentes": [
+        {
+          "medio": "@lea_alves",
+          "url": "https://x.com/lea_alves/status/2135870648928883079"
+        },
+        {
+          "medio": "mundoazulgrana.com.ar",
+          "url": "https://mundoazulgrana.com.ar/independiente-vuelve-a-la-carga-por-un-jugador-de-san-lorenzo/"
         }
       ]
     }

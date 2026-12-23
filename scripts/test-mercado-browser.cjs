@@ -185,6 +185,14 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     await movil.page.goto(BASE + '/index.html#mercado/deportivomadryn');
     await movil.page.waitForFunction(() => document.querySelector('.mk-balance h2')?.textContent === 'Deportivo Madryn');
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    await movil.page.goto(BASE + '/index.html#mercado/atleticotucuman');
+    for (const grupo of ['sale', 'llega', 'sale']) {
+      await movil.page.click('.mk-numeros .' + grupo);
+      const titulo = await movil.page.locator('.mk-columna.' + grupo + ' > h3').boundingBox();
+      assert.ok(titulo.y > 0 && titulo.y < 380, 'columna elegida visible en celular');
+      assert.equal(await movil.page.locator('.mk-volver-lista').count(), 1);
+    }
+    assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     await movil.ctx.close();
 
     // Incluso los clubes con novedades tienen el mercado solo en el inicio.
