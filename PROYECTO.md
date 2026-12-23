@@ -915,3 +915,7 @@ debajo del cartel «Jugar la previa» del inicio, un cuadro «Armá tu formació
   de la previa si Fede lo pide. El proxy `api/apisports.js` no se tocó: en vivo usa `live=all` e `id`, que ya
   sirven para cualquier liga.
 
+
+
+### Planteles 2027 · 22/12/2026
+Desde el inicio se puede elegir cualquiera de los 30 clubes de 2027 en Armá tu plantel. Godoy Cruz y Deportivo Madryn reemplazan a Aldosivi y Estudiantes de Río Cuarto también en refuerzos. Se conserva el torneo 2026 y sus datos. Los dos ascendidos guardan en el dispositivo hasta habilitarlos en cuentas.

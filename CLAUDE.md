@@ -801,3 +801,7 @@ Se conservan los enlaces directos por club y partido.
   Probar con `node scripts/test-ranking.cjs` (PGlite y Playwright externos al repo mediante NODE_PATH),
   `node --test scripts/test-previa.cjs` y `node scripts/test-previa-browser.cjs` con servidor local.
   El login y las escrituras siguen deshabilitados en previews de Vercel. Probar sesiones reales en entorno aislado.
+
+
+### Planteles 2027 · 22/12/2026
+plantel.html usa CLUBES_PLANTEL para 2027 sin modificar CLUBES_CONFIG de 2026. ASCENDIDOS usa SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general aún apunta a la liga 2026.

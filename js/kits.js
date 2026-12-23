@@ -10,6 +10,8 @@
 //   - sash  : banda diagonal del 2º color ↘ (arriba-izq → abajo-der).
 //   - sashR : banda diagonal del 2º color ↙ (arriba-der → abajo-izq).
 var KITS = {
+  godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
+  deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Ya definidos
   sarmiento:                { type: 'solid',    colors: ['#1b8a3e'] },
   argentinosjuniors:        { type: 'sash',     colors: ['#e12026', '#ffffff'] },
