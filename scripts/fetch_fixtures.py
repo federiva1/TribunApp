@@ -18,73 +18,17 @@ import urllib.request
 from pathlib import Path
 
 from apikey import api_headers
-SEASON     = 2026
+SEASON = 2027
 OUTPUT_DIR = Path(__file__).parent.parent / 'data' / 'fixtures'
 
-CLUBES = {
-    'velezsarsfield':           438,
-    'estudiantes':              450,
-    'bocajuniors':              451,
-    'defensayjusticia':         442,
-    'union':                    441,
-    'lanus':                    446,
-    'talleres':                 456,
-    'independiente':            453,
-    'sanlorenzo':               460,
-    'clubatleticoplatense':     1064,
-    'gimnasiamendoza':          1066,
-    'centralcordobadesantiago': 1065,
-    'instituto':                478,
-    'deportivoriestra':         476,
-    'newellsoldboys':           457,
-    'independienterivadavia':   473,
-    'riverplate':               435,
-    'argentinosjuniors':        458,
-    'belgrano':                 440,
-    'racingclub':               436,
-    'rosariocentral':           437,
-    'tigre':                    452,
-    'barracascentral':          2432,
-    'sarmiento':                474,
-    'huracan':                  445,
-    'gimnasialp':               434,
-    'banfield':                 449,
-    'atleticotucuman':          455,
-    'aldosivi':                 463,
-    'estudiantesderiocuarto':   2424,
-}
+from clubes_map import CLUBES as PADRON
+from temporada_2027 import guardar_clubes
 
+CLUBES = {slug: c['apisports'] for slug, c in PADRON.items()}
 SLUG_POR_ID = {v: k for k, v in CLUBES.items()}
-
-# league_id → suffix
-COPAS = {
-    13: {  # Libertadores
-        'suffix': 'libertadores',
-        'slugs': [
-            'estudiantes', 'independienterivadavia', 'bocajuniors',
-            'clubatleticoplatense', 'lanus', 'rosariocentral',
-        ],
-    },
-    11: {  # Sudamericana
-        'suffix': 'sudamericana',
-        'slugs': [
-            'tigre', 'sanlorenzo', 'racingclub',
-            'deportivoriestra', 'riverplate', 'barracascentral',
-            # Tercero del grupo de Libertadores → cruza a octavos de Sudamericana.
-            # Mantiene también su archivo _libertadores (historia de la fase de grupos).
-            'bocajuniors',
-        ],
-    },
-    130: {  # Copa Argentina (solo la final 2026: Boca-Platense)
-        'suffix': 'copaargentina',
-        'slugs': ['bocajuniors', 'clubatleticoplatense'],
-    },
-    517: {  # Trofeo de Campeones (River-Belgrano, 19/12/2026); en api-sports es la season 2027
-        'suffix': 'trofeo',
-        'slugs': ['riverplate', 'belgrano'],
-        'season': 2027,
-    },
-}
+clasificados = json.loads((OUTPUT_DIR.parent / 'copas_clasificados.json').read_text(encoding='utf8'))
+COPAS = {league: {'suffix': nombre, 'slugs': [c['slug'] for c in clasificados[nombre]]}
+         for league, nombre in [(13, 'libertadores'), (11, 'sudamericana')]}
 
 
 def fetch_fixtures(team_id, league_id, season=SEASON):
@@ -139,24 +83,10 @@ def write_json(path, entries):
 
 
 def run_liga():
-    print('=== LIGA PROFESIONAL (league=128) ===')
-    total = len(CLUBES)
-    for i, (slug, team_id) in enumerate(CLUBES.items(), 1):
-        if slug == 'argentinosjuniors':
-            print(f'[{i}/{total}] {slug} — skipped (manual file)')
-            if i < total: time.sleep(7)
-            continue
-        print(f'[{i}/{total}] {slug} (id={team_id})... ', end='', flush=True)
-        try:
-            fixtures = fetch_fixtures(team_id, 128)
-            entries  = build_entries(fixtures, team_id)
-            write_json(OUTPUT_DIR / f'{slug}.json', entries)
-            played = sum(1 for e in entries if e['goles'] is not None)
-            print(f'{len(entries)} partidos ({played} jugados)')
-        except Exception as e:
-            print(f'ERROR: {e}')
-        if i < total:
-            time.sleep(7)
+    # La LPF ya publicó los 450 cruces aunque el proveedor aún no tenga horarios.
+    liga = json.loads((OUTPUT_DIR / 'liga.json').read_text(encoding='utf8'))
+    guardar_clubes(liga)
+    print(f'Calendarios de liga por club actualizados desde {len(liga)} partidos')
 
 
 def run_copas():
@@ -174,6 +104,8 @@ def run_copas():
             try:
                 fixtures = fetch_fixtures(team_id, league_id, info.get('season', SEASON))
                 entries  = build_entries(fixtures, team_id)
+                if not entries:
+                    continue
                 write_json(OUTPUT_DIR / f'{slug}_{suffix}.json', entries)
                 played = sum(1 for e in entries if e['goles'] is not None)
                 print(f'{len(entries)} partidos ({played} jugados)')

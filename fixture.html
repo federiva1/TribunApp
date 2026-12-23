@@ -129,7 +129,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-subtab.lib.active { color: #fff; background: rgba(27,94,32,0.35); border-color: rgba(102,187,106,0.6); }
 .copa-subtab.sud.active { color: #fff; background: rgba(230,81,0,0.25); border-color: rgba(255,167,38,0.6); }
 .copa-subtab.arg.active { color: #fff; background: rgba(2,119,189,0.3); border-color: rgba(79,195,247,0.6); }
-.copa-subtab.tro.active { color: #fff; background: rgba(245,197,24,0.16); border-color: rgba(245,197,24,0.6); }
 
 /* ===== ACORDEÓN DE FECHA ===== */
 /* vista por hoja: flechas ← FECHA N → + botón "Ver todas" */
@@ -166,7 +165,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .copa-ronda-title.lib { color: var(--lib-light); }
 .copa-ronda-title.sud { color: var(--sud-light); }
 .copa-ronda-title.arg { color: var(--arg-light); }
-.copa-ronda-title.tro { color: var(--tro-light); }
 .lista-plana + .copa-ronda-title { margin-top: 18px; }
 
 /* ===== TARJETA DE PARTIDO ===== */
@@ -174,7 +172,6 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .partido-card.lib { border-left-color: rgba(102,187,106,0.55); }
 .partido-card.sud { border-left-color: rgba(255,167,38,0.55); }
 .partido-card.arg { border-left-color: rgba(79,195,247,0.55); }
-.partido-card.tro { border-left-color: rgba(245,197,24,0.55); }
 .partido-meta { display: flex; align-items: center; gap: 8px; }
 .partido-meta .etq { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
 .partido-meta .etq.leg { padding: 1px 7px; border-radius: 10px; background: rgba(255,255,255,0.06); }
@@ -268,7 +265,7 @@ a.ficha-toggle { text-decoration: none; box-sizing: border-box; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span class="header-pill-label">Fixture</span>
     </a>
-    <a class="header-pill" href="tablas.html" data-help="Tablas: posiciones del torneo en curso, tabla anual y promedios, en tiempo real.">
+    <a class="header-pill" href="tablas.html" data-help="Posiciones del Apertura y promedios.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
       <span class="header-pill-label">Tablas</span>
     </a>
@@ -296,8 +293,8 @@ a.ficha-toggle { text-decoration: none; box-sizing: border-box; }
       <button class="copa-subtab lib active" data-copa="libertadores">Libertadores</button>
       <button class="copa-subtab sud" data-copa="sudamericana">Sudamericana</button>
       <button class="copa-subtab arg" data-copa="copaargentina">Copa Argentina</button>
-      <button class="copa-subtab tro" data-copa="trofeo">Trofeo de Campeones</button>
     </div>
+    <p id="aviso-fechas" style="text-align:center;color:#b4c3d6;font-size:13px;margin:0 auto 16px">Liga 2027 · Las fechas son de referencia hasta que se confirmen los días y horarios.</p>
     <div id="partidos-wrap"></div>
   </div>
 </main>
@@ -313,21 +310,20 @@ const MESES_ES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','N
 const EN_CURSO = new Set(['1H','HT','2H','ET','BT','P','SUSP']);
 
 let LIGA = [], COPAS = {}, STATS_IDX = {}, STATS_RAW = [];
-let faseActiva = 'clausura';   // 'clausura' | 'copas'
+let faseActiva = 'apertura';
 let copaActiva = 'libertadores';
-// Deep-link desde el index (tira EN JUEGO / COPAS): ?copa=libertadores|sudamericana|copaargentina|trofeo
-// abre directo en el tab COPAS con esa copa seleccionada.
-{
-  const _copaQS = new URLSearchParams(location.search).get('copa');
-  if (COPAS_INFO[_copaQS]) {
-    faseActiva = 'copas'; copaActiva = _copaQS;
-  }
+// Las mismas copas para las pestañas, los enlaces y el seguimiento en vivo.
+const copasFixture = Array.from(document.querySelectorAll('.copa-subtab'), b => b.dataset.copa);
+const copaPedida = new URLSearchParams(location.search).get('copa');
+if (copasFixture.includes(copaPedida)) {
+  faseActiva = 'copas';
+  copaActiva = copaPedida;
 }
 let teamFilter = '';           // slug o ''
 let fechaSel = null;           // "hoja" de fecha seleccionada con las flechas (null = la actual)
 let verTodas = false;          // true = fixture completo en acordeones (vista clásica)
 
-const FASES = [{ key: 'clausura', label: 'Clausura' }, { key: 'copas', label: 'Copas' }];
+const FASES = [{ key: 'apertura', label: 'Apertura' }, { key: 'clausura', label: 'Clausura' }, { key: 'copas', label: 'Copas' }];
 
 function nombreCorto(slug) {
   const c = (typeof CLUBES_CONFIG !== 'undefined') ? CLUBES_CONFIG[slug] : null;
@@ -349,8 +345,9 @@ function fechaAR(utc) { const d = new Date(utc); d.setHours(d.getHours()-3); ret
 // ganadores de la anterior (si ya se jugó) o con "Instituto o Huracán" / "Ganador cuartos 1".
 function playoffsProvisorios(po, liga) {
   const out = [];
+  liga = liga.filter(p => p.torneo === po.torneo);
   const jugado = (a, b) => liga.find(p => p.fase && ((p.home.slug === a && p.away.slug === b) || (p.home.slug === b && p.away.slug === a)));
-  const NOMBRE_RONDA = { 18: 'cuartos', 19: 'semi' };
+  const NOMBRE_RONDA = { 17: 'cuartos', 18: 'semi' };
   let previas = null;              // llaves de la instancia anterior: [{a, b, ganador}]
   for (const ins of (po.instancias || []).sort((x, y) => x.fecha - y.fecha)) {
     let llaves;
@@ -377,7 +374,7 @@ function playoffsProvisorios(po, liga) {
     const enLiga = new Set(liga.filter(p => p.fase && p.fecha === ins.fecha)
       .flatMap(p => [p.home.slug, p.away.slug]));
     llaves.filter(ll => !enLiga.has(ll.a) && !enLiga.has(ll.b)).forEach(ll => out.push({
-      provisorio: true, cuando: ll.cuando || ins.cuando, fecha: ins.fecha, fase: ins.fase, round: '', api_id: '',
+      provisorio: true, torneo: po.torneo, cuando: ll.cuando || ins.cuando, fecha: ins.fecha, fase: ins.fase, round: '', api_id: '',
       home: { slug: ll.a, name: '', desc: ll.da }, away: { slug: ll.b, name: '', desc: ll.db },
       home_score: null, away_score: null, home_pen: null, away_pen: null, winner: null,
       status: { utcTime: '', started: false, finished: false, short: 'TBD', elapsed: null },
@@ -399,14 +396,12 @@ async function cargar() {
     LIGA = await rl.json();
     try { if (rpo && rpo.ok) LIGA = LIGA.concat(playoffsProvisorios(await rpo.json(), LIGA)); } catch (e) {}
     COPAS = rc && rc.ok ? await rc.json() : {};
-    // Sin ?copa=, el tab Copas abre en la primera copa con un partido por jugar
-    // (con Libertadores y Sudamericana terminadas, la Copa Argentina). Y si el torneo
-    // local no tiene nada por jugar (terminó el Clausura), la página abre directo en
-    // Copas: así, entre la final y el Trofeo de Campeones, el fixture muestra el Trofeo.
-    if (!COPAS_INFO[new URLSearchParams(location.search).get('copa')]) {
-      const viva = COPAS_KEYS.find(k => (((COPAS[k] || {}).partidos) || []).some(q => !['FT', 'AET', 'PEN'].includes(q.short)));
+    // Sin una copa válida, elegir la primera que tenga partidos pendientes.
+    if (!copasFixture.includes(copaPedida)) {
+      const viva = copasFixture.find(k => (((COPAS[k] || {}).partidos) || []).some(q => !['FT', 'AET', 'PEN'].includes(q.short)));
       if (viva) copaActiva = viva;
       const ligaPendiente = LIGA.some(p => p.status && !p.status.finished);
+      if (ligaPendiente && !LIGA.some(p => p.torneo === 'Apertura' && !p.status.finished) && Date.now() >= Date.parse('2027-07-01T03:00:00Z')) faseActiva = 'clausura';
       if (viva && !ligaPendiente) faseActiva = 'copas';
     }
     // Extensión manual de la ventana de puntajes por partido (misma fuente que club.html).
@@ -452,7 +447,7 @@ async function actualizarEnVivo() {
       cambio = true; hayEnVivo = true;
     });
     // Copas: mismo merge. Su shape es plano (short/elapsed al tope, sin objeto status).
-    const copaPartidos = COPAS_KEYS
+    const copaPartidos = copasFixture
       .flatMap(k => ((COPAS[k] || {}).partidos) || []);
     const _mergeCopa = (p, fx) => {
       const st = fx.fixture.status;
@@ -547,7 +542,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'fase-tab' + (f.key === faseActiva ? ' active' : '');
     b.textContent = f.label;
-    b.onclick = () => { faseActiva = f.key; poblarFiltro(); renderTabs(); render(); };
+    b.onclick = () => { faseActiva = f.key; fechaSel = null; verTodas = false; poblarFiltro(); renderTabs(); render(); };
     wrap.appendChild(b);
   });
   // sub-tabs de copa
@@ -559,16 +554,17 @@ function renderTabs() {
 
 function render() {
   document.getElementById('copa-subtabs').style.display = (faseActiva === 'copas') ? 'flex' : 'none';
+  document.getElementById('aviso-fechas').hidden = faseActiva === 'copas' || !LIGA.some(p => p.torneo?.toLowerCase() === faseActiva && p.referencia && !p.status.utcTime);
   if (faseActiva === 'copas') renderCopas();
-  else renderClausura();
+  else renderLiga();
   _restoreSections();   // reabrir la sección (ficha/stats) desplegada antes del re-render
 }
 
-// ── CLAUSURA ──────────────────────────────────────────────────────────────
-function renderClausura() {
+// ── LIGA ──────────────────────────────────────────────────────────────
+function renderLiga() {
   const wrap = document.getElementById('partidos-wrap');
   wrap.innerHTML = '';
-  let partidos = LIGA;
+  let partidos = LIGA.filter(p => p.torneo?.toLowerCase() === faseActiva);
   if (teamFilter) partidos = partidos.filter(p => p.home.slug === teamFilter || p.away.slug === teamFilter);
   if (!partidos.length) { wrap.innerHTML = '<div class="empty-msg">Sin partidos</div>'; return; }
 
@@ -579,7 +575,7 @@ function renderClausura() {
     // Orden CRONOLÓGICO (por fecha real), no por número de fecha: un partido
     // pospuesto (ej. F2) puede quedar entre otras fechas (F3/F4) y no debe salir antes.
     // los playoffs sin horario (provisorios) van al final
-    const k = p => p.status.utcTime || ('9999-' + String(p.fecha).padStart(2, '0'));
+    const k = p => p.status.utcTime || p.referencia || ('9999-' + String(p.fecha).padStart(2, '0'));
     partidos.slice().sort((a, b) => k(a).localeCompare(k(b)))
       .forEach(p => lista.appendChild(cardLiga(p, etiquetaFecha(p.fecha))));
     wrap.appendChild(lista);
@@ -593,7 +589,7 @@ function renderClausura() {
   // Fecha "actual" = la del próximo partido por fecha REAL (no el menor número de fecha):
   // con una postergación, la F2 puede ser posterior a la F3, así que se elige por utcTime.
   // (los playoffs provisorios, sin horario, van detrás de los que ya tienen día)
-  const kUtc = p => p.status.utcTime || ('9999-' + String(p.fecha).padStart(2, '0'));
+  const kUtc = p => p.status.utcTime || p.referencia || ('9999-' + String(p.fecha).padStart(2, '0'));
   const proxNoFin = partidos.filter(p => !p.status.finished)
     .sort((a, b) => kUtc(a).localeCompare(kUtc(b)))[0];
   const fechaActual = proxNoFin ? proxNoFin.fecha : fechas[fechas.length - 1];
@@ -751,6 +747,10 @@ function metaHora(p) {
     else if (short === 'SUSP') txt = 'SUSPENDIDO';
     else if (el != null) txt = `${el}'`;
     return `<span class="partido-hora en-curso">● ${txt}</span>`;
+  }
+  if (!utc) {
+    const dia = p.referencia ? 'Fecha base ' + p.referencia.slice(5).split('-').reverse().join('/') + ' · ' : '';
+    return `<span class="partido-hora">${_fEsc(dia)}A confirmar</span>`;
   }
   if (finished)     return `<span class="partido-hora fin">FIN · ${fechaAR(utc)}</span>`;
   return `<span class="partido-hora">${fechaAR(utc)} · ${horaAR(utc)} hs</span>`;
@@ -949,12 +949,12 @@ function escudoTagCopa(t) {
   if (t.slug) return `<img src="escudos/${t.slug}.png" alt="" onerror="this.style.opacity=0.2">`;
   const ini = (t.name || '').split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase();
   if (t.logo) return `<img src="${t.logo}" data-ini="${ini}" alt="" onerror="_logoFallback(this)">`;
-  return `<span class="escudo-ph">${ini}</span>`;
+  return `<span class="escudo-ph">${_fEsc(ini)}</span>`;
 }
 function ladoCopa(t, cls) {
   const nom = t.slug ? nombreCorto(t.slug) : t.name;
   const imgTag = escudoTagCopa(t);
-  const nomTag = `<span class="nom">${nom}</span>`;
+  const nomTag = `<span class="nom">${_fEsc(nom)}</span>`;
   const inner = cls.includes('home') ? `${nomTag}${imgTag}` : `${imgTag}${nomTag}`;
   return `<div class="${cls}">${inner}</div>`;
 }

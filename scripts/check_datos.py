@@ -40,6 +40,34 @@ def en_base(base: str, rel: str):
         return None
 
 
+def cambio_de_temporada(base: str) -> bool:
+    """Comparar la temporada saliente contra su copia íntegra, nunca contra ceros.
+
+    Solo se acepta la transición 2026 → 2027. En cuanto la base ya tiene
+    calendario 2027 se aplican todas las comparaciones normales.
+    """
+    if git('ls-tree', base, 'data/calendario_2027.json').strip():
+        return False
+    if not (ROOT / 'data/calendario_2027.json').is_file():
+        return False
+    liga = en_base(base, 'data/fixtures/liga.json')
+    if not liga or not all((p.get('status', {}).get('utcTime') or '').startswith('2026-') for p in liga):
+        raise ValueError('La base no corresponde a Liga 2026')
+    # Comparar los blobs completos (no solo cantidades). Se exige que la copia
+    # esté en Git y que no haya ediciones locales sin guardar en el respaldo.
+    archivados = {}
+    for linea in git('ls-files', '--stage', '--', '2026/data').splitlines():
+        meta, ruta = linea.split('\t', 1)
+        archivados[ruta] = meta.split()[1]
+    for linea in git('ls-tree', '-r', base, 'data').splitlines():
+        meta, ruta = linea.split('\t', 1)
+        if archivados.get('2026/' + ruta) != meta.split()[2]:
+            raise ValueError(f'Falta la copia idéntica de {ruta} en 2026/')
+    if git('diff', '--name-only', '--', '2026/data').strip():
+        raise ValueError('El respaldo 2026 tiene cambios sin comprobar')
+    return True
+
+
 def main() -> int:
     # En Windows, con la salida por pipe, stdout es cp1252 y los '→'/'✗' tiran
     # UnicodeEncodeError: el chequeo se caía (exit 1) sin haber encontrado nada.
@@ -52,12 +80,23 @@ def main() -> int:
     problemas: list[str] = []
     avisos: list[str] = []
 
+    from temporada_2027 import validar
+    try:
+        validar()
+        transicion = cambio_de_temporada(base)
+        if transicion:
+            avisos.append('Cambio de temporada: copia completa de data/ 2026 verificada en Git y fixture 2027 validado')
+    except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
+        print(f'NO COMMITEAR — calendario o respaldo incorrecto: {e}')
+        return 1
+
     # 1) Borrados: fichas de partidos, planteles y fixtures nunca deberían desaparecer.
     borrados = [l[3:].strip().strip('"') for l in git('status', '--porcelain').splitlines() if l[:2].strip() == 'D']
     borrados += git('diff', '--name-only', '--diff-filter=D', base).split()
     for rel in sorted(set(borrados)):
         if rel.startswith(('data/partidos/', 'data/planteles/', 'data/fixtures/')):
-            problemas.append(f'BORRADO  {rel}')
+            if not transicion or not (ROOT / '2026' / rel).is_file():
+                problemas.append(f'BORRADO  {rel}')
 
     # 2) JSON válido en todo lo tocado bajo data/.
     tocados = set(git('diff', '--name-only', base).split())
@@ -75,7 +114,7 @@ def main() -> int:
     comparados = 0
     for p in sorted((ROOT / 'data' / 'fixtures').glob('*.json')):
         rel = p.relative_to(ROOT).as_posix()
-        viejo = en_base(base, rel)
+        viejo = None if transicion else en_base(base, rel)
         if viejo is None:
             continue
         try:
@@ -111,7 +150,7 @@ def main() -> int:
 
     # 4) Índice de fichas: no pierde entradas.
     rel = 'data/partidos/index.json'
-    viejo = en_base(base, rel)
+    viejo = None if transicion else en_base(base, rel)
     if viejo is not None and (ROOT / rel).exists():
         try:
             nuevo = json.loads((ROOT / rel).read_text(encoding='utf-8'))
@@ -133,7 +172,8 @@ def main() -> int:
         problemas.append(f'No se pudieron verificar los destacados de liga: {error}')
     for a in avisos:
         print('  ·', a)
-    print(f'{comparados} fixtures comparados contra {base}')
+    if not transicion:
+        print(f'{comparados} fixtures comparados contra {base}')
     if problemas:
         print('\nNO COMMITEAR — se perderían datos:')
         for x in problemas:

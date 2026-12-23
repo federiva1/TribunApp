@@ -43,8 +43,8 @@ CLUBES = {
     'gimnasialp':               {'apisports': 434,  'fotmob': 10103,  'nombre': 'Gimnasia La Plata'},
     'banfield':                 {'apisports': 449,  'fotmob': 10087,  'nombre': 'Banfield'},
     'atleticotucuman':          {'apisports': 455,  'fotmob': 161727,  'nombre': 'Atlético Tucumán'},
-    'aldosivi':                 {'apisports': 463,  'fotmob': 161728,  'nombre': 'Aldosivi'},
-    'estudiantesderiocuarto':   {'apisports': 2424, 'fotmob': 213591,  'nombre': 'Est. de Río Cuarto'},
+    'godoycruz':                {'apisports': 439,  'fotmob': 10227, 'nombre': 'Godoy Cruz'},
+    'deportivomadryn':          {'apisports': 1929, 'fotmob': 568706, 'nombre': 'Deportivo Madryn'},
 }
 
 # Liga ID api-sports
@@ -93,9 +93,8 @@ ALIAS = {
     'centralcordobadesantiago': 'centralcordoba', 'estudiantes': 'estudiantes',
     'gimnasialp': 'gimnasia', 'gimnasiamendoza': 'gimnasiamendoza',
     'deportivoriestra': 'riestra', 'barracascentral': 'barracas',
-    'aldosivi': 'aldosivi', 'atleticotucuman': 'atleticotucuman',
+    'atleticotucuman': 'atleticotucuman',
     'defensayjusticia': 'defensa', 'independienterivadavia': 'indrivadavia',
-    'estudiantesderiocuarto': 'erc',
 }
 
 

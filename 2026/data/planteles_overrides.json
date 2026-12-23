@@ -1,0 +1,548 @@
+{
+  "_comentario": "Ajustes manuales que se aplican DESPUES de scrapear FotMob, para casos que FotMob no refleja bien (pases recientes, dorsales viejos). Los aplica scripts/fetch_planteles_liga.py, asi sobreviven a cada refresco. 'agregar' = jugadores que faltan; 'quitar' = nombres a sacar (substring, sin tildes); 'numeros' = corregir dorsal {nombre: num} (num '' = sin numero); 'nombres' = corregir la grafia {substring actual: nombre correcto}; 'posiciones' = corregir el puesto {nombre: keepers|defenders|midfielders|attackers} cuando FotMob lo agrupa mal (substring, sin tildes).",
+  "barracascentral": {
+    "agregar": [
+      {
+        "num": "77",
+        "name": "Facundo Bruera",
+        "fid": 971264,
+        "nationality": "ARG",
+        "position": "attackers"
+      },
+      {
+        "num": "35",
+        "name": "Esteban Rolón",
+        "fid": 683535,
+        "nationality": "ARG",
+        "position": "midfielders"
+      }
+    ],
+    "quitar": [],
+    "numeros": {
+      "Nicolás Orsini": "34"
+    },
+    "posiciones": {
+      "Rodrigo Insúa": "defenders",
+      "Damián Martínez": "defenders"
+    }
+  },
+  "riverplate": {
+    "agregar": [
+      {
+        "num": "3",
+        "name": "Francisco Ortega",
+        "fid": 902969,
+        "nationality": "ARG",
+        "position": "defenders"
+      },
+      {
+        "num": "23",
+        "name": "Thiago Almada",
+        "fid": 955271,
+        "nationality": "ARG",
+        "position": "midfielders"
+      }
+    ],
+    "quitar": [
+      "Maximiliano Salas",
+      "Matías Viña",
+      "Germán Pezzella",
+      "Kendry Páez",
+      "Fabricio Bustos",
+      "Matías Galarza",
+      "Kevin Castaño",
+      "Giuliano Galoppo",
+      "Facundo Colidio",
+      "Ian Subiabre",
+      "Santiago Lencina",
+      "Alex Woiski",
+      "Alexis González",
+      "Tobias Goytia"
+    ],
+    "numeros": {
+      "Tobías Andrada": "50"
+    },
+    "posiciones": {
+      "Tobías Andrada": "midfielders",
+      "Tomás Galván": "midfielders",
+      "Juan Meza": "midfielders",
+      "Ángel Correa": "attackers",
+      "Thiago Almada": "attackers"
+    }
+  },
+  "independienterivadavia": {
+    "agregar": [
+      {
+        "num": "17",
+        "name": "Maximiliano Salas",
+        "fid": 730647,
+        "nationality": "ARG",
+        "position": "attackers"
+      },
+      {
+        "num": "",
+        "name": "Luis Díaz",
+        "fid": 1433139,
+        "nationality": "COL",
+        "position": "attackers"
+      },
+      {
+        "num": "28",
+        "name": "Alex Vigo",
+        "fid": 1017707,
+        "nationality": "ARG",
+        "position": "defenders"
+      }
+    ],
+    "quitar": [],
+    "numeros": {
+      "Kevin Pagliaroli": "59",
+      "Agustín Rognoni": "65",
+      "Alex Aguado": "62",
+      "Tobías Ganduglia": "56",
+      "Román Ruiz": "64",
+      "Luis Díaz": "23",
+      "Nicolás Bolcato": "30"
+    },
+    "posiciones": {
+      "Diego Crego": "defenders",
+      "Matías Fernández": "attackers",
+      "Luis Díaz": "attackers"
+    }
+  },
+  "bocajuniors": {
+    "agregar": [
+      {
+        "num": "46",
+        "name": "Matías Satas",
+        "fid": 1950642,
+        "nationality": "ARG",
+        "position": "defenders"
+      }
+    ],
+    "quitar": [
+      "Exequiel Zeballos",
+      "Kevin Zenón",
+      "Lautaro Bianco"
+    ],
+    "numeros": {
+      "Tomás Aranda": "10",
+      "Camilo Rey Domenech": "23",
+      "Dylan Gorosito": "24",
+      "Leonel Flores": "19",
+      "Enner Valencia": "13",
+      "Belmonte": "8",
+      "Palacios": "7"
+    },
+    "nombres": {
+      "Battaglia": "Rodrigo Battaglia"
+    },
+    "posiciones": {
+      "Tomás Aranda": "attackers"
+    }
+  },
+  "independiente": {
+    "agregar": [
+      {
+        "num": "6",
+        "name": "Chimy Ávila",
+        "fid": 361724,
+        "nationality": "ARG",
+        "position": "attackers"
+      },
+      {
+        "num": "9",
+        "name": "Iván Morales",
+        "fid": 785840,
+        "nationality": "CHI",
+        "position": "attackers"
+      }
+    ],
+    "quitar": [
+      "Gabriel Ávalos",
+      "Maximiliano Gutiérrez"
+    ],
+    "numeros": {
+      "Lautaro Millán": "14",
+      "Maximiliano Meza": "8",
+      "Lucas Lavagnino": "",
+      "Juan Miguel Arrayago": "35",
+      "Ramiro Martino": "39"
+    }
+  },
+  "talleres": {
+    "agregar": [],
+    "quitar": [
+      "Alex Vigo",
+      "Ronaldo Martínez"
+    ],
+    "numeros": {
+      "Franco Cristaldo": "19",
+      "Timoteo Chamorro": "2",
+      "Agustín Álvarez": "9",
+      "Lucio Ferrari": "",
+      "Juan Sforza": "15",
+      "José Palomino": "",
+      "Ezequiel Unsain": "32",
+      "Valentín Fascendini": "13",
+      "Lautaro Ortíz": "39"
+    }
+  },
+  "argentinosjuniors": {
+    "agregar": [
+      {
+        "num": "30",
+        "name": "Alan Núñez",
+        "fid": 0,
+        "nationality": "PAR",
+        "position": "defenders"
+      },
+      {
+        "num": "23",
+        "name": "Mateo Mendoza",
+        "fid": 0,
+        "nationality": "ARG",
+        "position": "defenders"
+      },
+      {
+        "num": "1",
+        "name": "Agustín Mangiaut",
+        "fid": 0,
+        "nationality": "ARG",
+        "position": "keepers"
+      },
+      {
+        "num": "45",
+        "name": "Benjamín Rey",
+        "fid": 1937605,
+        "nationality": "ARG",
+        "position": "attackers"
+      }
+    ],
+    "quitar": [
+      "Alan Lescano",
+      "Diego Rodríguez",
+      "Iván Morales"
+    ],
+    "numeros": {
+      "Franco Vázquez": "6",
+      "Facundo Carrizo": "5",
+      "Hernán López": "8",
+      "Santino Gianini": "13",
+      "Francisco Álvarez": "16",
+      "Kevin Coronel": "22",
+      "Federico Mancuello": "18",
+      "Gabriel Florentín": "10",
+      "Diego Porcel": "7"
+    },
+    "nombres": {
+      "Kida": "Ryouga Kida",
+      "Matías Giménez": "Matías Giménez Rojas"
+    },
+    "posiciones": {
+      "Alan Alcaraz": "attackers"
+    }
+  },
+  "rosariocentral": {
+    "agregar": [
+      {
+        "num": "88",
+        "name": "Alan Rodríguez",
+        "fid": 1035611,
+        "nationality": "URU",
+        "position": "midfielders"
+      }
+    ],
+    "quitar": [
+      "Santiago Burgos"
+    ],
+    "numeros": {
+      "Marco Ruben": "9",
+      "Felipe Carnicero": "55"
+    },
+    "posiciones": {
+      "Alan Rodríguez": "midfielders",
+      "Ángel Di María": "attackers"
+    }
+  },
+  "aldosivi": {
+    "agregar": [
+      {
+        "num": "13",
+        "name": "Braian Cufré",
+        "fid": 684991,
+        "nationality": "ARG",
+        "position": "defenders"
+      }
+    ],
+    "quitar": [
+      "Guillermo Enrique",
+      "Roberto Bochi",
+      "Esteban Rolón"
+    ],
+    "numeros": {
+      "Alan Sosa": "22",
+      "Federico Laurelli": "17",
+      "Sebastián Moyano": "",
+      "Federico Gino": "",
+      "Martín García": "8",
+      "Franco Leys": "",
+      "Lucas Rodríguez": "",
+      "Joaquín Pombo": "32",
+      "Andrés Chávez": "18"
+    },
+    "posiciones": {
+      "Agustín Palavecino": "midfielders",
+      "Matías Godoy": "attackers"
+    }
+  },
+  "banfield": {
+    "agregar": [],
+    "quitar": [
+      "Tiziano Perrotta"
+    ],
+    "numeros": {
+      "Santiago Daniele": "2",
+      "Renzo Malanca": "37",
+      "Santiago Esquivel": "5"
+    }
+  },
+  "defensayjusticia": {
+    "agregar": [
+      {
+        "num": "",
+        "name": "Tiziano Perrotta",
+        "fid": 1778729,
+        "nationality": "ARG",
+        "position": "attackers"
+      }
+    ],
+    "quitar": [],
+    "numeros": {
+      "Nicolás Palavecino": "",
+      "Tiziano Perrotta": "11",
+      "Éver Banega": ""
+    },
+    "posiciones": {
+      "Jeremías Lucco": "midfielders"
+    }
+  },
+  "sanlorenzo": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {
+      "Emiliano Amor": "19",
+      "Martín Río": "27",
+      "Juan Pablo Álvarez": "22",
+      "Branco Salinardi": ""
+    },
+    "posiciones": {
+      "Juan Pablo Álvarez": "attackers"
+    }
+  },
+  "tigre": {
+    "agregar": [
+      {
+        "num": "33",
+        "name": "Mauro Méndez",
+        "fid": 1054259,
+        "nationality": "URU",
+        "position": "attackers"
+      }
+    ],
+    "quitar": [
+      "David Romero",
+      "Sebastián Sánchez"
+    ],
+    "numeros": {
+      "Lautaro Morales": "26",
+      "Tomás Sultani": "",
+      "Elías Cabrera": "",
+      "Nicolás Dubersarsky": "16"
+    }
+  },
+  "estudiantes": {
+    "agregar": [
+      {
+        "num": "31",
+        "name": "Baltasar Rodríguez",
+        "fid": 1362433,
+        "nationality": "ARG",
+        "position": "midfielders"
+      }
+    ],
+    "quitar": [
+      "Mauro Méndez",
+      "Alexis Manyoma"
+    ],
+    "posiciones": {
+      "Joaquín Tobio Burgos": "midfielders"
+    }
+  },
+  "racingclub": {
+    "agregar": [],
+    "quitar": [
+      "Baltasar Rodriguez",
+      "Santiago Solari"
+    ],
+    "numeros": {
+      "Gastón Lodico": "20",
+      "Leonel Pérez": "33",
+      "Francisco Gómez": "1"
+    }
+  },
+  "sarmiento": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {
+      "Mauricio Martínez": "16",
+      "Elián Giménez": "23"
+    },
+    "posiciones": {
+      "Jhon Rentería": "attackers"
+    }
+  },
+  "huracan": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {
+      "Facundo Kalinger": "24",
+      "Rodrigo Fernández Cedrés": "5"
+    },
+    "posiciones": {
+      "Facundo Kalinger": "midfielders"
+    }
+  },
+  "centralcordobadesantiago": {
+    "agregar": [
+      {
+        "num": "23",
+        "name": "Darío Cáceres",
+        "fid": 922919,
+        "nationality": "ARG",
+        "position": "defenders"
+      }
+    ],
+    "quitar": [],
+    "numeros": {
+      "Leonardo Sequeira": "28"
+    },
+    "posiciones": {
+      "Fernando Martínez": "defenders",
+      "Marco Iacobellis": "attackers",
+      "Horacio Tijanovich": "attackers"
+    }
+  },
+  "newellsoldboys": {
+    "numeros": {
+      "Lucas Carrizo": "16",
+      "Mateo García": "18"
+    },
+    "agregar": [
+      {
+        "num": "32",
+        "name": "Santiago Solari",
+        "fid": 1357993,
+        "nationality": "ARG",
+        "position": "attackers"
+      }
+    ]
+  },
+  "union": {
+    "numeros": {
+      "Emilio Giaccone": "8",
+      "Mauro Luna Diale": "11",
+      "Eric Ramírez": "43"
+    }
+  },
+  "belgrano": {
+    "numeros": {
+      "Agustin Bono": "58",
+      "Ramiro Hernandes": "8"
+    }
+  },
+  "atleticotucuman": {
+    "quitar": [
+      "Javier Dominguez"
+    ]
+  },
+  "velezsarsfield": {
+    "quitar": [
+      "Maximiliano Porcel"
+    ],
+    "agregar": [
+      {
+        "num": "77",
+        "name": "Ronaldo Martínez",
+        "fid": 659738,
+        "nationality": "PAR",
+        "position": "attackers"
+      }
+    ],
+    "posiciones": {
+      "Juan Policella": "midfielders",
+      "Simón Escobar": "midfielders"
+    }
+  },
+  "clubatleticoplatense": {
+    "numeros": {
+      "Agustín Maglione": "",
+      "Nicolás Retamar": "43",
+      "Juan Pablo Cozzani": "30",
+      "Lucas Testa": ""
+    },
+    "posiciones": {
+      "Gastón Togni": "midfielders"
+    }
+  },
+  "estudiantesderiocuarto": {
+    "numeros": {
+      "Mauro Molina": "",
+      "Agustín Quiroga": "29"
+    },
+    "posiciones": {
+      "Gabriel Alanís": "attackers"
+    }
+  },
+  "gimnasialp": {
+    "numeros": {
+      "Maximiliano Zalazar": "9"
+    },
+    "quitar": [
+      "Ivo Mammini"
+    ]
+  },
+  "gimnasiamendoza": {
+    "numeros": {
+      "Agustín Módica": "9"
+    },
+    "posiciones": {
+      "Esteban Fernández": "attackers"
+    }
+  },
+  "lanus": {
+    "agregar": [],
+    "quitar": [
+      "Dylan Aquino"
+    ],
+    "numeros": {}
+  },
+  "deportivoriestra": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {},
+    "posiciones": {
+      "Antony Alonso": "attackers"
+    }
+  },
+  "instituto": {
+    "agregar": [],
+    "quitar": [],
+    "numeros": {},
+    "posiciones": {
+      "Diego Sosa": "defenders",
+      "Giuliano Cerato": "defenders",
+      "Hernán de la Fuente": "defenders"
+    }
+  }
+}

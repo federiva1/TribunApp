@@ -5,29 +5,34 @@ import vm from 'node:vm';
 const read = f => readFileSync(f,'utf8').replaceAll('\r','');
 const json = f => JSON.parse(read(f));
 const tables = read('tablas.html');
+assert.deepEqual([...tables.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]), ['apertura','promedios']);
+assert.match(tables, /class="tab active" data-tab="apertura"/);
 const ctx = vm.createContext({});
 ctx.window = ctx;
-for (const f of ['js/clubes.js','js/standings-fix.js']) vm.runInContext(read(f), ctx);
-const header = tables.indexOf('const LEAGUE =');
-const tail = tables.indexOf('\n}', tables.indexOf('async function loadAll()')) + 2;
+vm.runInContext(read('js/clubes.js'), ctx);
+const header = tables.indexOf('const BASE_PROMEDIOS');
+const tail = tables.indexOf('function slugFromId');
 assert.ok(header > 0 && tail > header);
 vm.runInContext(tables.slice(header,tail),ctx);
-const src = json('data/fixtures/standings.json').response[0].league.standings;
-const mixed = [[{group:'Tabla Anual',team:{id:451},points:63,all:{played:32}}], ...src.slice().reverse(),src[0]];
-assert.equal(ctx.sfZonasTemporada(mixed).temporada.length,4);
-assert.equal(ctx.sfZonasTemporada(src.slice(0,3)),null);
-async function calculate(input) {
-  ctx.fetch = async url => url.includes('/api/') ? Response.json({ response: [{league:{standings:input}}] }) : Response.json(json(url.split('?')[0]));
-  const d = await ctx.loadAll();
-  assert.equal(d.torneoLabel,'Clausura');
-  assert.equal(d.anual.length,30);
-  assert.equal(d.zonaA.length,15);
-  assert.equal(d.zonaB.length,15);
-  for (const row of d.anual) assert.ok(row.all.played <= 32 && row.all.played === row.all.win + row.all.draw + row.all.lose);
-  return JSON.stringify(d);
+const ejemplo = (torneo, h, a, fase = null) => ({
+  torneo, fase, home:{slug:'godoycruz'}, away:{slug:'deportivomadryn'},
+  home_score:h, away_score:a, status:{finished:true,utcTime:'2027-02-01T20:00:00Z'}
+});
+ctx.fetch = async () => Response.json([ejemplo('Apertura',1,0),ejemplo('Clausura',1,1),ejemplo('Apertura',2,0,'Final')]);
+const d = await ctx.loadAll();
+for (const rows of Object.values(d)) {
+  assert.equal(rows.length,30);
+  assert.equal(new Set(rows.map(t => t.team.id)).size, 30);
+  assert.ok(!rows.some(t => ['aldosivi','estudiantesderiocuarto'].includes(t.slug)));
 }
-assert.equal(await calculate(mixed),await calculate(src));
-assert.equal(await calculate([]),await calculate(src));
+const pts = (tab, slug) => d[tab].find(t => t.slug === slug).points;
+assert.equal(pts('apertura','godoycruz'),3);
+assert.deepEqual([...read('fixture.html').matchAll(/data-copa="([^"]+)"/g)].map(m => m[1]),
+  ['libertadores','sudamericana','copaargentina']);
+assert.equal(pts('anual','godoycruz'),4);
+assert.equal(pts('promedios','deportivomadryn'),1);
+assert.equal(pts('promedios','lanus'),100);
+assert.ok(ctx.tablaRegular([]).every(t => !t.all.played && !t.points));
 const ranking = json('data/lideres_liga.json');
 const matches = json('data/partidos/index.json').filter(p=>p.competicion===ranking.torneo);
 assert.equal(matches.length,ranking.partidos);
@@ -62,7 +67,7 @@ assert.equal(calls,1);assert.equal(saves,1);assert.equal(map.test,true);assert.e
 votos.enviar = async()=>Response.json([{liked:false,likes:5}]);
 await button.click();
 assert.equal(map.test,undefined);assert.equal(row.likes,5);
-console.log('OK · cuatro zonas, agregados, respaldo, ranking de liga y confirmación de likes');
+console.log('OK · torneos 2027, anual y promedios, ranking de liga y confirmación de likes');
 
 const clubHtml = read('club.html');
 const aviso = clubHtml.slice(clubHtml.indexOf('function partidoEnJuego('),clubHtml.indexOf('// ---- Navegación ----'));

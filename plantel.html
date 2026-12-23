@@ -431,8 +431,8 @@ body.arrastrando .zona.colapsada { min-height: 64px; border-color: rgba(255,255,
 <script>
 const params = new URLSearchParams(location.search);
 const SLUG = (params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-const CLUB = Object.hasOwn(CLUBES_2027, SLUG) && CLUBES_2027[SLUG];
-const SOLO_LOCAL = Object.hasOwn(ASCENDIDOS_2027, SLUG);
+const CLUB = Object.hasOwn(CLUBES_CONFIG, SLUG) && CLUBES_CONFIG[SLUG];
+const SOLO_LOCAL = ['godoycruz', 'deportivomadryn'].includes(SLUG);
 const TEMPORADA = '2027';
 // Zonas de la cancha. Cada línea tiene filas de zonas, de arriba (ataque) a abajo (arco).
 const ZONAS = {
@@ -499,7 +499,7 @@ const TODOS = {};              // slug -> plantel (lazy, para el buscador)
 // ---------- Kit en <canvas> (html2canvas no pinta los gradientes de kits.js) ----------
 const KIT_GENERICO = { type: 'band', colors: ['#59627a', '#8a93a8'] };   // sin club conocido (las fichas usan siempre la camiseta del club)
 function kitCanvas(slug, size) {
-  const kit = slug && CLUBES_2027[slug] ? clubKit(slug) : KIT_GENERICO;
+  const kit = slug && CLUBES_CONFIG[slug] ? clubKit(slug) : KIT_GENERICO;
   const S = size * 2, c = document.createElement('canvas');
   c.width = c.height = S;
   const g = c.getContext('2d');
@@ -620,9 +620,9 @@ function chipEl(j, imagen) {
   k.appendChild(kitCanvas(SLUG, 40));          // todos con la camiseta del club: es SU plantel
   const n = document.createElement('span'); n.textContent = j.num || ''; n.style.textShadow = NUM_OUTLINE;
   k.appendChild(n); d.appendChild(k);
-  if (j.origen === 'refuerzo' && j.club && j.club !== SLUG && CLUBES_2027[j.club]) {   // de dónde viene
+  if (j.origen === 'refuerzo' && j.club && j.club !== SLUG && CLUBES_CONFIG[j.club]) {   // de dónde viene
     const o = document.createElement('img'); o.className = 'origen'; o.src = `escudos/${j.club}.png`; o.alt = '';
-    o.title = 'Viene de ' + CLUBES_2027[j.club].nombreCorto; d.appendChild(o);
+    o.title = 'Viene de ' + CLUBES_CONFIG[j.club].nombreCorto; d.appendChild(o);
   }
   if (!imagen && j.estado === 'cancha') {
     const x = document.createElement('button'); x.className = 'xbtn'; x.textContent = '✕'; x.title = 'Sacar del plantel';
@@ -825,13 +825,13 @@ document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e =>
 // ---------- Buscador (los 30 planteles, a demanda) ----------
 let cargandoTodos = null;
 function cargarTodos() {
-  if (!cargandoTodos) cargandoTodos = Promise.all(Object.keys(CLUBES_2027).map(s =>
+  if (!cargandoTodos) cargandoTodos = Promise.all(Object.keys(CLUBES_CONFIG).map(s =>
     fetch(`data/planteles/${s}.json`).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { TODOS[s] = Array.isArray(a) ? a : []; })));
   return cargandoTodos;
 }
 function clubesQueCoinciden(q) {
   const out = new Set();
-  Object.entries(CLUBES_2027).forEach(([s, c]) => {
+  Object.entries(CLUBES_CONFIG).forEach(([s, c]) => {
     if ([c.nombre, c.nombreCorto, s].some(n => norm(n).includes(q))) out.add(s);
   });
   Object.entries(typeof URL_ALIAS !== 'undefined' ? URL_ALIAS : {}).forEach(([a, s]) => { if (norm(a) === q) out.add(s); });
@@ -866,7 +866,7 @@ async function buscar() {
     const n = document.createElement('span'); n.textContent = p.num || ''; n.style.textShadow = NUM_OUTLINE; n.style.fontSize = '16px'; k.appendChild(n);
     kit.appendChild(k); row.appendChild(kit);
     const nm = document.createElement('div'); nm.className = 'nm';
-    nm.innerHTML = `<div>${esc(p.name)}</div><span><img src="escudos/${s}.png" alt="">${esc(CLUBES_2027[s].nombreCorto)} · <span class="pos-tag">${ZONAS[zonaDe(p, s)].corto}</span></span>`;
+    nm.innerHTML = `<div>${esc(p.name)}</div><span><img src="escudos/${s}.png" alt="">${esc(CLUBES_CONFIG[s].nombreCorto)} · <span class="pos-tag">${ZONAS[zonaDe(p, s)].corto}</span></span>`;
     row.appendChild(nm);
     const b = document.createElement('button');
     if (propio && jPropio) {
@@ -880,7 +880,7 @@ async function buscar() {
       b.onclick = () => {
         ST.jugadores.push({ key: 'r' + p.fid, fid: p.fid, num: String(p.num || ''), name: p.name,
           pos: zonaDe(p, s), club: s, origen: 'refuerzo', estado: 'cancha' });
-        render(); trasSumar(porNombre); toast(`${apellido(p.name)} se suma desde ${CLUBES_2027[s].nombreCorto}`);
+        render(); trasSumar(porNombre); toast(`${apellido(p.name)} se suma desde ${CLUBES_CONFIG[s].nombreCorto}`);
       };
     }
     row.appendChild(b);
@@ -1618,10 +1618,10 @@ window.addEventListener('resize', () => { clearTimeout(tResize); tResize = setTi
 function elegirClub() {
   ['vistas', 'nube', 'vista-plantel', 'vista-equipo'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = true; });
   document.getElementById('club-sub').textContent = `Elegí tu club · temporada ${TEMPORADA}`;
-  const slugs = Object.keys(CLUBES_2027).sort((a, b) => CLUBES_2027[a].nombreCorto.localeCompare(CLUBES_2027[b].nombreCorto, 'es'));
+  const slugs = Object.keys(CLUBES_CONFIG).sort((a, b) => CLUBES_CONFIG[a].nombreCorto.localeCompare(CLUBES_CONFIG[b].nombreCorto, 'es'));
   const box = document.createElement('div'); box.id = 'elegir';
   box.innerHTML = '<p>¿De qué club querés armar el plantel?</p><div class="clubes">'
-    + slugs.map(s => `<a href="plantel.html?c=${s}"><img src="escudos/${s}.png" alt="" onerror="this.style.visibility='hidden'">${esc(CLUBES_2027[s].nombreCorto)}</a>`).join('')
+    + slugs.map(s => `<a href="plantel.html?c=${s}"><img src="escudos/${s}.png" alt="" onerror="this.style.visibility='hidden'">${esc(CLUBES_CONFIG[s].nombreCorto)}</a>`).join('')
     + '</div>';
   document.querySelector('.club-bar').after(box);
 }

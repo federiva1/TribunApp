@@ -1,5 +1,15 @@
 # CLAUDE.md
 
+## Temporada vigente 2027 · 22/12/2026
+
+Esta sección reemplaza las instrucciones de temporada 2026 que se conservan como referencia histórica.
+
+- Padrón de Liga en js/clubes.js, scripts/clubes_map.py y data/equipos.json. La lista de perfiles de data/clubes_cuentas.json continúa vinculada a db/002_cuentas.sql. No cambiar permisos en producción. Las vistas de votos aplican FILTRO_VOTOS_TEMPORADA de js/config.js sobre match_date.
+- data/calendario_2027.json es el sorteo publicado por la LPF. Las referencias son días de jornada. En data/fixtures/liga.json cada partido distingue torneo, fecha (1–15), fase, referencia y status.utcTime (vacío hasta confirmar). No asignar un ID de proveedor por cuenta propia. Los playoffs siguen con 16–19 por torneo. Sin hora no se vota. La Copa Argentina está en data/fixtures/copas.json. El Trofeo marcado como 2027 por el proveedor pertenece a 2026.
+- Refresco de liga con python scripts/fetch_liga_fixtures.py. Cruza por torneo, fecha, local y visitante, conservando cruces ausentes en el proveedor. python scripts/fetch_fixtures.py --liga deriva los 30 calendarios locales. Para fichas usar python scripts/fetch_liga_partidos.py --torneo all o --torneo apertura, incluso si una guía vieja dice clausura. Regenerar líderes y xG. Al cambiar de torneo ajustar TORNEO en scripts/build_lideres.py. Mantener la validación python scripts/check_datos.py y node scripts/check_web.mjs.
+- En la transición, check_datos compara todos los blobs de data/ de la base con 2026/data/ en Git y verifica los 450 partidos, los 30 clubes y la Copa. Cuando la base contiene calendario_2027.json vuelve a comparar resultados e índice dentro del año. No editar el respaldo.
+- index.html no muestra zonas ni playoffs. tablas.html usa solo resultados finales de fase regular de liga.json, abre en Apertura y ofrece Promedios. fixture.html conserva el Clausura y solo admite las copas con pestaña visible, incluso por URL. El acumulado anual queda solo para calcular el descenso con BASE_PROMEDIOS. js/standings-fix.js queda como referencia histórica.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
@@ -804,6 +814,6 @@ Se conservan los enlaces directos por club y partido.
 
 
 ### Planteles 2027 · 22/12/2026
-plantel.html usa CLUBES_2027 para 2027 sin modificar CLUBES_CONFIG de 2026. ASCENDIDOS_2027 usa SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general aún apunta a la liga 2026.
+plantel.html usa CLUBES_CONFIG de 2027. Los ascendidos usan SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general usa el padrón de 2027.
 
-js/clubes.js define CLUBES_2027 y ASCENDIDOS_2027 para index.html, plantel.html y la ficha del ascendido en club.html. Las zonas del index solo alimentan el archivo 2026.
+El inicio, plantel y club comparten CLUBES_CONFIG. La copia de 2026 conserva los datos anteriores.

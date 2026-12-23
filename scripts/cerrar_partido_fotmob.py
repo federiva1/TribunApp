@@ -41,10 +41,10 @@ def competicion_de(round_str: str) -> str:
     from clubes_map import ronda_liga
     r = ronda_liga(round_str).lower()
     if 'clausura' in r:
-        return 'Clausura 2026'
+        return 'Clausura 2027'
     if 'apertura' in r:
-        return 'Apertura 2026'
-    return round_str or 'Liga Profesional 2026'
+        return 'Apertura 2027'
+    return round_str or 'Liga Profesional 2027'
 
 
 def _nd_del_partido(m):
@@ -187,6 +187,8 @@ def cerrar(m, forzar=False) -> str:
             x['home_score'], x['away_score'] = gl, gv
             x['winner'] = ls if gl > gv else (vs if gv > gl else None)
             x['status'].update({'started': True, 'finished': True, 'short': 'FT', 'elapsed': 90})
+    from temporada_2027 import guardar_clubes
+    guardar_clubes(liga)
     LIGA.write_text(json.dumps(liga, ensure_ascii=False, indent=2), encoding='utf-8')
     return f'ok {gl}-{gv}'
 

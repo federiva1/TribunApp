@@ -5,7 +5,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / 'data'
 SALIDA = DATA / 'lideres_liga.json'
-TORNEO = 'Clausura 2026'
+TORNEO = 'Apertura 2027'
 
 
 def resumen():

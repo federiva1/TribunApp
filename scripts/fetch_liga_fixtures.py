@@ -1,9 +1,9 @@
 """
 fetch_liga_fixtures.py
-Genera data/fixtures/liga.json con los partidos del Torneo Clausura 2026 de la
+Genera data/fixtures/liga.json con los partidos del Apertura y Clausura 2027 de la
 Liga Profesional argentina (api-sports league=128).
 
-Solo se toma **Clausura en adelante** (Apertura queda afuera).
+Conserva el calendario oficial de la LPF si el proveedor todavía no lo tiene completo.
 Formato análogo a data/fixtures/mundial.json (para que fixture.html lo consuma
 con la misma estructura): array de partidos con home/away (slug de club),
 scores, penales, ganador y estado.
@@ -17,7 +17,8 @@ from collections import Counter
 
 ROOT = Path(__file__).parent.parent
 OUT  = ROOT / 'data' / 'fixtures' / 'liga.json'
-LEAGUE, SEASON = 128, 2026
+LEAGUE, SEASON = 128, 2027
+from temporada_2027 import TORNEOS, calendario, clave, guardar_clubes
 
 from apikey import get_api_key, api_headers
 API_KEY = get_api_key()   # env API_SPORTS_KEY o scripts/.apikey (gitignored); nunca hardcodeada
@@ -47,14 +48,14 @@ def get(path):
 
 # Playoffs: api-sports los nombra "Clausura - Round of 16", "- Quarter-finals",
 # "- Semi-finals", "- Final". Siguen la numeración de las fechas (la fase regular
-# tiene 16) para que el frontend los ordene y agrupe igual; `fase` lleva el nombre
+# tiene 15) para que el frontend los ordene y agrupe igual; `fase` lleva el nombre
 # y es lo que excluye a esos partidos de la tabla (js/standings-fix.js).
-FASES = (('round of 16', 17, 'Octavos de final'), ('quarter', 18, 'Cuartos de final'),
-         ('semi', 19, 'Semifinal'), ('final', 20, 'Final'))
+FASES = (('round of 16', 16, 'Octavos de final'), ('quarter', 17, 'Cuartos de final'),
+         ('semi', 18, 'Semifinal'), ('final', 19, 'Final'))
 
 
 def fecha_y_fase(round_s):
-    """'Clausura - 7' -> (7, None); 'Clausura - Round of 16' -> (17, 'Octavos de final')."""
+    """'Clausura - 7' -> (7, None); 'Clausura - Round of 16' -> (16, 'Octavos de final')."""
     suf = round_s.split('-', 1)[1].strip() if '-' in round_s else round_s
     if suf.isdigit():
         return int(suf), None
@@ -99,6 +100,7 @@ def build(f):
     elif teams['away'].get('winner'): winner = SLUG.get(aid)
     return {
         'round':    round_s,
+        'torneo':   round_s.split(' - ')[0],
         'fecha':    fecha,
         'fase':     fase,
         'api_id':   str(fix['id']),
@@ -184,12 +186,15 @@ def agregar_manuales(entries):
         po = json.loads((ROOT / 'data' / 'playoffs.json').read_text(encoding='utf-8'))
     except FileNotFoundError:
         return []
+    if po.get('torneo') not in TORNEOS:
+        return []
+    entries_torneo = [e for e in entries if e['torneo'] == po['torneo']]
     equipos = {}
     for e in entries:
         for lado in ('home', 'away'):
             equipos.setdefault(e[lado]['slug'], {k: e[lado][k] for k in ('name', 'id', 'slug')})
-    presentes = {(e['fecha'], e['home']['slug']) for e in entries} | {(e['fecha'], e['away']['slug']) for e in entries}
-    ronda_api = {17: 'Round of 16', 18: 'Quarter-finals', 19: 'Semi-finals', 20: 'Final'}
+    presentes = {(e['fecha'], e['home']['slug']) for e in entries_torneo} | {(e['fecha'], e['away']['slug']) for e in entries_torneo}
+    ronda_api = {16: 'Round of 16', 17: 'Quarter-finals', 18: 'Semi-finals', 19: 'Final'}
     out = []
     for ins in po.get('instancias') or []:
         for m in ins.get('partidos') or []:
@@ -200,7 +205,8 @@ def agregar_manuales(entries):
                 continue
             utc = datetime.fromisoformat(hora).astimezone(timezone.utc).isoformat()
             entries.append({
-                'round': f"Clausura - {ronda_api.get(ins['fecha'], ins.get('fase') or '')}",
+                'torneo': po['torneo'],
+                'round': f"{po['torneo']} - {ronda_api.get(ins['fecha'], ins.get('fase') or '')}",
                 'fecha': ins['fecha'], 'fase': ins.get('fase'), 'api_id': '', 'manual': True,
                 'home': dict(equipos[l]), 'away': dict(equipos[v]),
                 'home_score': None, 'away_score': None, 'home_pen': None, 'away_pen': None, 'winner': None,
@@ -210,19 +216,44 @@ def agregar_manuales(entries):
     return out
 
 
+def integrar(recibidos, anteriores):
+    # La referencia de LPF se conserva aparte de la hora real. No emparejar
+    # solo por equipos: un playoff puede repetir un cruce de fase regular.
+    base = {clave(p): p for p in calendario()}
+    vigentes = {clave(p): p for p in anteriores}
+    for k, p in base.items():
+        vigentes.setdefault(k, p)
+    for p in recibidos:
+        k = clave(p)
+        if p['fase'] is None and k not in base:
+            raise ValueError(f'Cruce distinto de LPF: {k}. Revisar antes de actualizar')
+        if p['fecha'] is None or not all(p[l]['slug'] in SLUG.values() for l in ('home', 'away')):
+            raise ValueError(f'Ronda o clubes no identificados: {k}')
+        previo = vigentes.get(k)
+        if previo and previo['status']['finished'] and not p['status']['finished']:
+            continue
+        if k in base:
+            p['referencia'] = base[k]['referencia']
+        if p['status']['short'] in ('TBD', 'PST', 'CANC'):
+            p['status']['utcTime'] = ''
+        vigentes[k] = p
+    return list(vigentes.values())
+
+
 def main():
     print(f'Fetching Liga (league={LEAGUE} season={SEASON})...')
     resp = get(f'/fixtures?league={LEAGUE}&season={SEASON}').get('response', [])
     if not resp:
         print('Sin respuesta de la API'); sys.exit(1)
-    # Solo Clausura (con sus playoffs, que la API publica como "Round of 16" a secas)
     from clubes_map import ronda_liga
+    entradas_api = []
     for f in resp:
         f['league']['round'] = ronda_liga(f['league']['round'])
-    clausura = [f for f in resp if f['league']['round'].startswith('Clausura')]
-    entries = [build(f) for f in clausura]
-    for c in inferir_fase_playoffs(entries):
-        print(f'  Instancia deducida (la API la dio como ronda genérica): {c}')
+        if f['league']['round'].startswith(TORNEOS):
+            entradas_api.append(build(f))
+    for torneo in TORNEOS:
+        inferir_fase_playoffs([e for e in entradas_api if e['torneo'] == torneo])
+    entries = integrar(entradas_api, json.loads(OUT.read_text(encoding='utf8')))
     # Horarios confirmados por la AFA que la API todavía no trae (data/horarios_overrides.json)
     import horarios_overrides as ho
     for e in entries:
@@ -240,9 +271,10 @@ def main():
         print(f'  Completados desde data/partidos ({len(reparados)}, el agregado los daba en curso):')
         for r in reparados:
             print(f'    · {r}')
-    entries.sort(key=lambda e: (e['fecha'] or 0, e['status']['utcTime']))
+    entries.sort(key=lambda e: (TORNEOS.index(e['torneo']), e['fecha'], e['status']['utcTime']))
+    guardar_clubes(entries)
     OUT.write_text(json.dumps(entries, indent=2, ensure_ascii=False), encoding='utf-8')
-    print(f'  Guardado: {OUT} ({len(entries)} partidos de Clausura)')
+    print(f'  Guardado: {OUT} ({len(entries)} partidos de Liga)')
     print('  Estados:', dict(Counter(e['status']['short'] for e in entries)))
     print('  Fechas:', len(set(e['fecha'] for e in entries)))
 

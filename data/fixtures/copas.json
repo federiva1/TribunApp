@@ -1,113 +1,775 @@
 {
-  "libertadores": {
-    "ronda": "Final",
-    "partidos": [
-      {
-        "api_id": "1647178",
-        "utcTime": "2026-11-28T20:00:00+00:00",
-        "short": "FT",
-        "home": {
-          "name": "Palmeiras",
-          "slug": null,
-          "logo": "https://media.api-sports.io/football/teams/121.png",
-          "arg": false
-        },
-        "away": {
-          "name": "Estudiantes L.P.",
-          "slug": "estudiantes",
-          "logo": null,
-          "arg": true
-        },
-        "home_score": 1,
-        "away_score": 0,
-        "home_pen": null,
-        "away_pen": null,
-        "winner": "home",
-        "ronda": "Final"
-      }
-    ]
-  },
-  "sudamericana": {
-    "ronda": "Final",
-    "partidos": [
-      {
-        "api_id": "1647047",
-        "utcTime": "2026-11-21T22:30:00+00:00",
-        "short": "FT",
-        "home": {
-          "name": "Atletico-MG",
-          "slug": null,
-          "logo": "https://media.api-sports.io/football/teams/1062.png",
-          "arg": false
-        },
-        "away": {
-          "name": "Boca Juniors",
-          "slug": "bocajuniors",
-          "logo": null,
-          "arg": true
-        },
-        "home_score": 0,
-        "away_score": 2,
-        "home_pen": null,
-        "away_pen": null,
-        "winner": "away",
-        "ronda": "Final"
-      }
-    ]
-  },
   "copaargentina": {
-    "ronda": "Final",
+    "ronda": "32avos de final",
+    "fuente": "https://www.copaargentina.org/es/news/12025_Se-sorteo-la-Fase-Final-de-la-decimoquinta-edicion.html",
     "partidos": [
       {
-        "api_id": "1650306",
-        "utcTime": "2026-12-02T23:00:00+00:00",
-        "short": "FT",
+        "cruce": 1,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
         "home": {
-          "name": "Boca Juniors",
+          "name": "San Lorenzo",
+          "slug": "sanlorenzo",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Kimberley de Mar del Plata",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 2,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Huracán",
+          "slug": "huracan",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Gimnasia de Chivilcoy",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 3,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Boca",
           "slug": "bocajuniors",
           "logo": null,
           "arg": true
         },
         "away": {
-          "name": "Platense",
-          "slug": "clubatleticoplatense",
+          "name": "Atenas de Río Cuarto",
+          "slug": null,
           "logo": null,
-          "arg": true
+          "arg": false
         },
-        "home_score": 3,
-        "away_score": 0,
+        "home_score": null,
+        "away_score": null,
         "home_pen": null,
         "away_pen": null,
-        "winner": "home",
-        "ronda": "Final"
-      }
-    ]
-  },
-  "trofeo": {
-    "ronda": "Final",
-    "partidos": [
+        "winner": null,
+        "ronda": "32avos de final"
+      },
       {
-        "api_id": "1657303",
-        "utcTime": "2026-12-19T22:30:00+00:00",
-        "short": "FT",
+        "cruce": 4,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
         "home": {
-          "name": "River Plate",
+          "name": "River",
           "slug": "riverplate",
           "logo": null,
           "arg": true
         },
         "away": {
-          "name": "Belgrano Cordoba",
+          "name": "Sol de América (Formosa)",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 5,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Racing",
+          "slug": "racingclub",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Cipolletti",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 6,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Independiente",
+          "slug": "independiente",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Defensores de Villa Ramallo",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 7,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Argentinos Juniors",
+          "slug": "argentinosjuniors",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Sportivo Italiano",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 8,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Platense",
+          "slug": "clubatleticoplatense",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Berazategui",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 9,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Lanús",
+          "slug": "lanus",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Olimpo",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 10,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Banfield",
+          "slug": "banfield",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Talleres de Remedios de Escalada",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 11,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Estudiantes de La Plata",
+          "slug": "estudiantes",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Arsenal",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 12,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Gimnasia La Plata",
+          "slug": "gimnasialp",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Excursionistas",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 13,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Belgrano de Córdoba",
           "slug": "belgrano",
           "logo": null,
           "arg": true
         },
-        "home_score": 4,
-        "away_score": 0,
+        "away": {
+          "name": "Sacachispas",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
         "home_pen": null,
         "away_pen": null,
-        "winner": "home",
-        "ronda": "Final"
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 14,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Talleres de Córdoba",
+          "slug": "talleres",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Luján",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 15,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Newell’s",
+          "slug": "newellsoldboys",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Cañuelas",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 16,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Rosario Central",
+          "slug": "rosariocentral",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Douglas Haig",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 17,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Vélez Sarsfield",
+          "slug": "velezsarsfield",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "San Martín de Formosa",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 18,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Tigre",
+          "slug": "tigre",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Alvarado",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 19,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Godoy Cruz",
+          "slug": "godoycruz",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Colegiales",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 20,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Unión de Santa Fe",
+          "slug": "union",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Temperley",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 21,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Sarmiento de Junín",
+          "slug": "sarmiento",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Deportivo Maipú",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 22,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Aldosivi",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "away": {
+          "name": "Almirante Brown",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 23,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Deportivo Madryn",
+          "slug": "deportivomadryn",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Gimnasia y Tiro de Salta",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 24,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Defensa y Justicia",
+          "slug": "defensayjusticia",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Colón",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 25,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Deportivo Riestra",
+          "slug": "deportivoriestra",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Gimnasia de Jujuy",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 26,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Barracas Central",
+          "slug": "barracascentral",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Atlanta",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 27,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Independiente Rivadavia",
+          "slug": "independienterivadavia",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Tristán Suárez",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 28,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Gimnasia de Mendoza",
+          "slug": "gimnasiamendoza",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Ferrocarril Midland",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 29,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Central Córdoba (SdE)",
+          "slug": "centralcordobadesantiago",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Deportivo Camioneros",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 30,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Atlético Tucumán",
+          "slug": "atleticotucuman",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Ciudad de Bolívar",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 31,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Estudiantes de Río Cuarto",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "away": {
+          "name": "Ferro",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
+      },
+      {
+        "cruce": 32,
+        "api_id": "",
+        "utcTime": "",
+        "short": "TBD",
+        "home": {
+          "name": "Instituto de Córdoba",
+          "slug": "instituto",
+          "logo": null,
+          "arg": true
+        },
+        "away": {
+          "name": "Deportivo Morón",
+          "slug": null,
+          "logo": null,
+          "arg": false
+        },
+        "home_score": null,
+        "away_score": null,
+        "home_pen": null,
+        "away_pen": null,
+        "winner": null,
+        "ronda": "32avos de final"
       }
     ]
   }

@@ -6,7 +6,7 @@ import { checkRequest, matches, problem } from '../lib/edge.js';
 
 const UPSTREAM = 'https://v3.football.api-sports.io';
 const id = /^[1-9]\d{0,8}$/;
-const season = /^2026$/;
+const season = /^2027$/;
 
 function allowed(path, params) {
   switch (path) {

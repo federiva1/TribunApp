@@ -1,7 +1,7 @@
 # TribunApp — Documento del proyecto
 
-> Estado al **18 de septiembre de 2026** (Clausura 2026 con la Fecha 9 cerrada; cuartos de
-> Libertadores y Sudamericana en juego).
+> **Temporada 2027 · actualización del 22/12/2026**. La liga empieza con 30 clubes y 450 partidos.
+> El detalle vigente está en “Cambio de temporada 2027”, al final. Las secciones de 2026 son históricas.
 >
 > **Qué es cada documento:**
 > - **`PROYECTO.md`** (este): la foto completa — objetivos, cómo funciona, procesos, skills,
@@ -920,4 +920,12 @@ debajo del cartel «Jugar la previa» del inicio, un cuadro «Armá tu formació
 ### Planteles 2027 · 22/12/2026
 Godoy Cruz y Deportivo Madryn reemplazan a Aldosivi y Estudiantes de Río Cuarto también en refuerzos. Se conserva el torneo 2026 y sus datos. Los dos ascendidos guardan en el dispositivo hasta habilitarlos en cuentas.
 
-El inicio muestra los 30 clubes de 2027 por orden alfabético. Se retiró el enlace adicional a Armá tu plantel. Las tablas y playoffs de 2026 se consultan al desplegar el archivo.
+El inicio muestra los 30 clubes de 2027 por orden alfabético. Se retiró el enlace adicional a Armá tu plantel. El inicio ya no tiene el archivo de tablas ni playoffs de 2026.
+
+## Cambio de temporada 2027
+
+- Se retiraron el cuadro de 2026 y el banner del Trofeo. El inicio mantiene las 30 tarjetas por orden alfabético, con Godoy Cruz y Deportivo Madryn. La rama noticias sigue aparte.
+- Fixture muestra las 15 fechas del Apertura y las 15 del Clausura, con filtro por club. Se cargaron los [450 cruces de la LPF](https://www.ligaprofesional.ar/notas/primera/2026/12/22/se-conocio-el-fixture-2027/) y los [32 de la Copa Argentina](https://www.copaargentina.org/es/news/12025_Se-sorteo-la-Fase-Final-de-la-decimoquinta-edicion.html). Las fechas de referencia de LPF no habilitan votos. Los dos descendidos participan en Copa Argentina y no en la Liga.
+- Tablas muestra Apertura y Promedios. Clausura y Anual quedan ocultas por ahora. Fixture conserva el calendario del Clausura y ofrece Libertadores, Sudamericana y Copa Argentina. Promedios incorpora [la base 2025 y 2026](https://www.elgrafico.com.ar/articulo/primera-division/103841/promedios-2027-la-pesadilla-del-descenso-acecha-a-cinco-clubes-y-rosario-central-rompe-un-record-historico). El empate Lanús–Central Córdoba completa los partidos que faltaban en el respaldo de posiciones. Los ascendidos dividen solo por sus partidos de 2027.
+- Estadísticas empieza sin fichas ni destacados. Est. TribunApp muestra las votaciones de partidos de 2027. Se conserva el historial personal. No se ejecutó SQL. El guardado de los ascendidos sigue en el dispositivo hasta habilitarlos en las cuentas.
+- El directorio 2026 contiene la copia de los datos del proyecto previa al cambio. No es un volcado de Supabase. Las campañas históricas y los jugadores de los clubes vigentes que necesita el sitio se mantienen disponibles.

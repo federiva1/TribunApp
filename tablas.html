@@ -25,11 +25,11 @@
 <meta name="apple-mobile-web-app-title" content="TribunApp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>TribunApp — Tablas</title>
-<meta name="description" content="Tablas de la Liga Profesional Argentina en tiempo real: posiciones del torneo, tabla anual y promedios.">
+<meta name="description" content="Tablas de la Liga Profesional Argentina 2027. Apertura y promedios.">
 <link rel="canonical" href="https://www.tribunapp.com.ar/tablas.html">
 <meta property="og:url" content="https://www.tribunapp.com.ar/tablas.html">
 <meta property="og:title" content="TribunApp — Tablas">
-<meta property="og:description" content="Tablas de la Liga Profesional Argentina en tiempo real: posiciones del torneo, tabla anual y promedios.">
+<meta property="og:description" content="Tablas de la Liga Profesional Argentina 2027. Apertura y promedios.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
@@ -151,6 +151,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 
 /* ---- Responsivo: en pantallas chicas ocultamos columnas secundarias ---- */
 @media (max-width: 480px) {
+  .tabs { flex-wrap: wrap; gap: 5px; }
+  .tabs .tab { padding: 7px 8px; font-size: 13px; letter-spacing: 0.5px; }
   .col-hide-sm { display: none !important; }
   /* Además de ocultar la celda hay que sacar su PISTA de la grilla: si no, el
      track de 78px de "Forma" queda reservado, aparece un hueco antes de Pts y
@@ -173,7 +175,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span class="header-pill-label">Fixture</span>
     </a>
-    <a class="header-pill active" href="tablas.html" data-help="Tablas: posiciones del torneo en curso, tabla anual y promedios, en tiempo real.">
+    <a class="header-pill active" href="tablas.html" data-help="Posiciones del Apertura y promedios.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
       <span class="header-pill-label">Tablas</span>
     </a>
@@ -192,19 +194,12 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 <main id="main">
   <div class="page-title">
     <h1>Tabla de posiciones</h1>
-    <div class="sub" id="page-sub">Liga Profesional Argentina 2026</div>
+    <div class="sub" id="page-sub">Liga Profesional Argentina 2027</div>
   </div>
 
   <div class="tabs">
-    <div class="tab" data-tab="actual" onclick="switchTab('actual', this)">Torneo actual</div>
-    <div class="tab active" data-tab="anual" onclick="switchTab('anual', this)">Anual</div>
+    <div class="tab active" data-tab="apertura" onclick="switchTab('apertura', this)">Apertura</div>
     <div class="tab" data-tab="promedios" onclick="switchTab('promedios', this)">Promedios</div>
-  </div>
-
-  <!-- Zona A / Zona B (solo en tab actual; la página abre en Anual, porque la home ya muestra las zonas) -->
-  <div class="subtabs" id="zona-subtabs" style="display:none;">
-    <div class="subtab active" id="zona-btn-A" onclick="switchZona('A')">Zona A</div>
-    <div class="subtab" id="zona-btn-B" onclick="switchZona('B')">Zona B</div>
   </div>
 
   <div id="loading-state"><div class="loading-msg">CARGANDO TABLA...</div></div>
@@ -213,56 +208,61 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 </main>
 
 <script src="js/clubes.js"></script>
-<script src="js/standings-fix.js"></script>
 <script src="js/ui-help.js"></script>
 <script>
-const LEAGUE = 128;
-
-// ── Promedios (descenso): totales CONGELADOS de 2024 + 2025 por equipo ──────────
-// El promedio del descenso 2026 es el coeficiente pts/PJ de las temporadas
-// 2024, 2025 y 2026. Las dos primeras ya terminaron: sus totales (puntos y PJ
-// jugados) son fijos y se guardan acá (fuente: promiedos.com.ar). El aporte del
-// 2026 se suma EN VIVO desde api-sports (tabla anual), así el promedio se
-// actualiza solo con cada fecha. Los ascendidos de 2026 no tienen historia (0/0).
-// ⚠️ Válido para la temporada 2026. En 2027 hay que recalcular (pasa a 25+26+27).
-const PROMEDIO_HIST = {
-  bocajuniors:              { pts: 129, pj: 73 },
-  riverplate:               { pts: 123, pj: 73 },
-  velezsarsfield:           { pts: 116, pj: 73 },
-  racingclub:               { pts: 123, pj: 73 },
-  argentinosjuniors:        { pts: 113, pj: 73 },
-  rosariocentral:           { pts: 113, pj: 73 },
-  independiente:            { pts: 110, pj: 73 },
-  estudiantes:              { pts: 105, pj: 73 },
-  lanus:                    { pts: 109, pj: 73 },
-  huracan:                  { pts: 109, pj: 73 },
-  talleres:                 { pts: 106, pj: 73 },
-  independienterivadavia:   { pts: 89,  pj: 73 },
-  barracascentral:          { pts: 98,  pj: 73 },
-  union:                    { pts: 99,  pj: 73 },
-  sanlorenzo:               { pts: 96,  pj: 73 },
-  gimnasiamendoza:          { pts: 0,   pj: 0  },
-  defensayjusticia:         { pts: 96,  pj: 73 },
-  belgrano:                 { pts: 86,  pj: 73 },
-  deportivoriestra:         { pts: 100, pj: 73 },
-  gimnasialp:               { pts: 86,  pj: 73 },
-  clubatleticoplatense:     { pts: 92,  pj: 73 },
-  instituto:                { pts: 87,  pj: 73 },
-  tigre:                    { pts: 88,  pj: 73 },
-  newellsoldboys:           { pts: 82,  pj: 73 },
-  centralcordobadesantiago: { pts: 84,  pj: 73 },
-  atleticotucuman:          { pts: 84,  pj: 73 },
-  banfield:                 { pts: 76,  pj: 73 },
-  sarmiento:                { pts: 70,  pj: 73 },
-  aldosivi:                 { pts: 33,  pj: 32 },
-  estudiantesderiocuarto:   { pts: 0,   pj: 0  }
+// Liga 2027. Para el descenso se arrastran puntos y PJ de 2025 y 2026.
+// El Gráfico, 103841 (promedios 2027), contrastado con el cierre local de 2026.
+// Gimnasia Mza. solo jugó en 2026. Los ascendidos empiezan sin divisor.
+const BASE_PROMEDIOS = {
+  rosariocentral: 128, bocajuniors: 125, argentinosjuniors: 117, riverplate: 108,
+  independienterivadavia: 100, lanus: 100, barracascentral: 96, velezsarsfield: 96,
+  gimnasialp: 95, independiente: 94, sanlorenzo: 92, huracan: 91, instituto: 89,
+  racingclub: 89, estudiantes: 89, tigre: 88, belgrano: 86, defensayjusticia: 85,
+  gimnasiamendoza: 41, union: 81, sarmiento: 75, deportivoriestra: 75, talleres: 73,
+  newellsoldboys: 71, clubatleticoplatense: 71, centralcordobadesantiago: 69,
+  banfield: 68, atleticotucuman: 66
 };
+let DATA = null;
+let tab = 'apertura';
 
-// Estado del módulo
-let DATA = null;          // { zonaA, zonaB, anual, promedios, torneoLabel }
-let tab = 'anual';        // 'actual' | 'anual' | 'promedios' (abre en Anual: las zonas ya están en la home)
-let zona = 'A';           // 'A' | 'B' — aplica al tab actual
-// ---- Helpers ----
+function tablaRegular(partidos) {
+  const filas = new Map(Object.entries(CLUBES_CONFIG).map(([slug, c]) => [slug, {
+    team: { id: c.id, name: c.nombreCorto }, slug, points: 0, goalsDiff: 0, gf: 0, form: '',
+    all: { played: 0, win: 0, draw: 0, lose: 0 }
+  }]));
+  for (const p of partidos) {
+    if (p.fase || !p.status.finished || p.home_score == null || p.away_score == null) continue;
+    for (const lado of ['home', 'away']) {
+      const t = filas.get(p[lado].slug);
+      const gf = lado === 'home' ? p.home_score : p.away_score;
+      const gc = lado === 'home' ? p.away_score : p.home_score;
+      t.all.played++;
+      t.gf += gf;
+      t.goalsDiff += gf - gc;
+      if (gf > gc) { t.all.win++; t.points += 3; t.form += 'W'; }
+      else if (gf === gc) { t.all.draw++; t.points++; t.form += 'D'; }
+      else { t.all.lose++; t.form += 'L'; }
+    }
+  }
+  return [...filas.values()].sort((a, b) => b.points - a.points || b.goalsDiff - a.goalsDiff ||
+    b.gf - a.gf || a.team.name.localeCompare(b.team.name, 'es'));
+}
+
+async function loadAll() {
+  const res = await fetch('data/fixtures/liga.json', {cache: 'no-cache'});
+  if (!res.ok) throw new Error('Fixture no disponible');
+  const liga = (await res.json()).sort((a, b) => a.status.utcTime.localeCompare(b.status.utcTime));
+  const anual = tablaRegular(liga);
+  const promedios = anual.map(t => {
+    const base = BASE_PROMEDIOS[t.slug];
+    const played = t.all.played + (base == null ? 0 : t.slug === 'gimnasiamendoza' ? 32 : 64);
+    const points = t.points + (base || 0);
+    return {...t, points, all: {played}, coef: played ? points / played : -1};
+  }).sort((a, b) => b.coef - a.coef || a.team.name.localeCompare(b.team.name, 'es'));
+  return {anual, promedios,
+    apertura: tablaRegular(liga.filter(p => p.torneo === 'Apertura'))};
+}
+
 function slugFromId(id) { return (typeof ESCUDO_MAP !== 'undefined' && ESCUDO_MAP[id]) || null; }
 function nombreCorto(id, fallback) { return (typeof NOMBRE_CORTO_T !== 'undefined' && NOMBRE_CORTO_T[id]) || fallback || ('#' + id); }
 
@@ -276,86 +276,10 @@ function formChip(c) {
 }
 
 // ---- Fetch standings de una temporada (proxy solo en prod) ----
-async function fetchSeason(season) {
-  let groups = [];
-  try {
-    const res = await fetch(`/api/apisports/standings?league=${LEAGUE}&season=${season}`, { cache: 'no-store' });
-    const json = res.ok ? await res.json() : {};
-    const resp = json.response && json.response[0];
-    groups = (resp && resp.league && resp.league.standings) || [];
-  } catch (e) { groups = []; }
-  // sin respuesta de la API: la copia guardada (data/fixtures/standings.json, js/standings-fix.js)
-  if (!sfZonasTemporada(groups) && season === 2026 && typeof sfStandingsRespaldo === 'function') groups = await sfStandingsRespaldo();
-  if (!groups.length) throw new Error('sin tabla');
-  return groups;
-}
-
-function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
-
-// Suma las estadísticas de cada equipo a lo largo de varios grupos/temporadas.
-function accStats(map, groups) {
-  (groups || []).forEach(g => g.forEach(t => {
-    const a = t.all || {};
-    const e = map[t.team.id] || (map[t.team.id] = {
-      team: t.team, points: 0, played: 0, win: 0, draw: 0, lose: 0, gf: 0, ga: 0
-    });
-    e.points += t.points || 0;
-    e.played += a.played || 0;
-    e.win  += a.win  || 0;
-    e.draw += a.draw || 0;
-    e.lose += a.lose || 0;
-    e.gf += (a.goals && a.goals.for) || 0;
-    e.ga += (a.goals && a.goals.against) || 0;
-  }));
-  return map;
-}
-function toRow(e) {
-  return {
-    team: e.team, points: e.points, goalsDiff: e.gf - e.ga,
-    all: { played: e.played, win: e.win, draw: e.draw, lose: e.lose, goals: { for: e.gf, against: e.ga } }
-  };
-}
-
-// El proveedor puede incluir agregados. Solo se suman las zonas de fase regular.
-//   - Torneo actual  = la última competencia con grupos (Clausura).
-//   - Anual          = suma de todas las competencias del año (Apertura + Clausura).
-//   - Promedios      = coeficiente pts/PJ sobre las últimas 3 temporadas (descenso).
-async function loadAll() {
-  let s2026 = await fetchSeason(2026);
-  if (!s2026.length) throw new Error('sin datos 2026');
-  // /standings se actualiza con lag: se completan los FT que la API aún no
-  // cuenta con los resultados de liga.json (zonas, anual y promedios salen de acá).
-  if (typeof sfCorregirConLiga === 'function') s2026 = await sfCorregirConLiga(s2026);
-
-  // ── Torneo en curso ──
-  const zonas = sfZonasTemporada(s2026);
-  if (!zonas) throw new Error('Faltan zonas del torneo');
-  const { actual: current, zonaA, zonaB, temporada } = zonas;
-  const torneoLabel = cap(current);
-
-  // ── Anual del año en curso ──
-  const anual = Object.values(accStats({}, temporada)).map(toRow)
-    .sort((a, b) => b.points - a.points || b.goalsDiff - a.goalsDiff || b.all.goals.for - a.all.goals.for);
-
-  // ── Promedios (descenso): histórico congelado (2024+2025) + 2026 en vivo ──
-  const promedios = anual.map(r => {
-    const slug = (typeof ESCUDO_MAP !== 'undefined' && ESCUDO_MAP[r.team.id]) || null;
-    const h = (slug && PROMEDIO_HIST[slug]) || { pts: 0, pj: 0 };
-    return {
-      team: r.team,
-      points: h.pts + r.points,
-      all: { played: h.pj + (r.all.played || 0) }
-    };
-  }).sort((a, b) => (b.points / (b.all.played || 1)) - (a.points / (a.all.played || 1)));
-
-  return { zonaA, zonaB, anual, promedios, torneoLabel };
-}
-
 // ---- Definición de columnas por tipo de tabla ----
 // grid: rank | escudo | nombre | ...cols... | pts
 const LAYOUTS = {
-  actual:    { cols: '26px 26px 1fr 26px 24px 24px 24px 34px 78px 34px', cut: 8, cutType: 'playoff' },
-  anual:     { cols: '26px 26px 1fr 26px 24px 24px 24px 34px 34px',       cut: 0, cutType: null },
+  actual:    { cols: '26px 26px 1fr 26px 24px 24px 24px 34px 78px 34px', cut: 16, cutType: 'playoff' },
   promedios: { cols: '26px 26px 1fr 34px 34px 60px',                       cut: 0, cutType: null }
 };
 
@@ -364,10 +288,10 @@ function renderTable() {
   const leyenda = document.getElementById('leyenda');
   cont.innerHTML = '';
 
-  let teams, kind;
-  if (tab === 'actual') { teams = DATA && (zona === 'A' ? DATA.zonaA : DATA.zonaB); kind = 'actual'; }
-  else if (tab === 'anual') { teams = DATA && DATA.anual; kind = 'anual'; }
-  else { teams = DATA && DATA.promedios; kind = 'promedios'; }
+  const teams = DATA?.[tab];
+  const kind = tab === 'apertura' ? 'actual' : tab;
+  const iniciada = teams?.some(t => t.all.played > 0);
+  const conDivisor = teams?.every(t => t.all.played > 0);
 
   if (!teams || !teams.length) {
     cont.innerHTML = '<div class="empty-msg">Todavía no hay datos para esta tabla.</div>';
@@ -399,8 +323,8 @@ function renderTable() {
   wrap.appendChild(head);
 
   teams.forEach((t, i) => {
-    // Divisor de corte (ej. top 8 clasifican a playoffs en el torneo actual)
-    if (layout.cut && i === layout.cut) {
+    // Divisor de corte (ej. top 16 clasifican a playoffs en el torneo actual)
+    if (iniciada && layout.cut && i === layout.cut) {
       const div = document.createElement('div');
       div.className = 'cut-divider';
       wrap.appendChild(div);
@@ -408,14 +332,14 @@ function renderTable() {
 
     const slug = slugFromId(t.team.id);
     const rank = t.rank || (i + 1);
-    const relegPos = kind === 'promedios' && i >= teams.length - 2; // últimos 2 = descenso
+    const relegPos = kind === 'promedios' && conDivisor && i === teams.length - 1;
 
     // Las filas NO linkean a club.html: al scrollear la tabla se disparaban toques accidentales.
     const row = document.createElement('div');
-    row.className = 'tabla-row tabla-body-row layout-' + kind + (rank <= 3 ? ' top3' : '') + (relegPos ? ' releg' : '');
+    row.className = 'tabla-row tabla-body-row layout-' + kind + (iniciada && rank <= 3 ? ' top3' : '') + (relegPos ? ' releg' : '');
     row.style.gridTemplateColumns = layout.cols;
 
-    const rankEl = document.createElement('div'); rankEl.className = 'col-rank'; rankEl.textContent = rank;
+    const rankEl = document.createElement('div'); rankEl.className = 'col-rank'; rankEl.textContent = !iniciada || (kind === 'promedios' && !t.all.played) ? '–' : rank;
 
     const escEl = document.createElement('div'); escEl.className = 'col-esc';
     if (slug) {
@@ -468,9 +392,13 @@ function renderTable() {
 
   // Leyenda contextual
   const items = [];
-  items.push({ color: 'var(--gold)', txt: 'Líderes' });
-  if (kind === 'actual') items.push({ color: 'rgba(79,195,247,0.7)', txt: 'Clasifican a playoffs (línea)' });
-  if (kind === 'promedios') items.push({ color: 'var(--rojo)', txt: 'Zona de descenso' });
+  if (!iniciada) items.push({ color: 'var(--celeste)', txt: 'Sin partidos jugados · orden alfabético' });
+  else items.push({ color: 'var(--gold)', txt: 'Líderes' });
+  if (iniciada && kind === 'actual') items.push({ color: 'rgba(79,195,247,0.7)', txt: 'Clasifican a playoffs (línea)' });
+  if (kind === 'promedios') {
+    items.push({color: 'var(--celeste)', txt: 'Temporadas 2025 a 2027 · los ascendidos empiezan sin promedio'});
+    if (conDivisor) items.push({ color: 'var(--rojo)', txt: 'Zona de descenso' });
+  }
   leyenda.innerHTML = items.map(it =>
     `<div class="item"><span class="dot" style="background:${it.color}"></span>${it.txt}</div>`
   ).join('');
@@ -484,13 +412,6 @@ function switchTab(t, btn) {
   tab = t;
   document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  document.getElementById('zona-subtabs').style.display = t === 'actual' ? 'flex' : 'none';
-  renderTable();
-}
-function switchZona(z) {
-  zona = z;
-  document.getElementById('zona-btn-A').classList.toggle('active', z === 'A');
-  document.getElementById('zona-btn-B').classList.toggle('active', z === 'B');
   renderTable();
 }
 
@@ -498,15 +419,13 @@ function switchZona(z) {
 (async () => {
   try {
     DATA = await loadAll();
-    document.getElementById('page-sub').textContent =
-      'Liga Profesional Argentina 2026' + (DATA.torneoLabel ? ' · ' + DATA.torneoLabel : '');
     document.getElementById('loading-state').style.display = 'none';
     document.getElementById('tabla-container').style.display = '';
     renderTable();
   } catch (e) {
     console.error(e);
     document.getElementById('loading-state').innerHTML =
-      '<div class="loading-msg">No se pudo cargar la tabla en vivo.</div>' +
+      '<div class="loading-msg">No se pudo cargar la tabla.</div>' +
       '<div style="font-family:Barlow Condensed,sans-serif;font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px;letter-spacing:1px;">Probá de nuevo en unos segundos.</div>';
   }
 })();

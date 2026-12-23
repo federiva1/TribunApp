@@ -67,8 +67,8 @@ EQUIPOS = [
     {"name": "Gimnasia LP",                  "fid": 10103,  "slug": "gimnasia-lp"},
     {"name": "Banfield",                     "fid": 10087,  "slug": "banfield"},
     {"name": "Atletico Tucuman",             "fid": 161727, "slug": "atletico-tucuman"},
-    {"name": "Aldosivi",                     "fid": 161728, "slug": "aldosivi"},
-    {"name": "Estudiantes de Rio Cuarto",    "fid": 213591, "slug": "estudiantes-de-rio-cuarto"},
+    {"name": "Godoy Cruz",                   "fid": 10227,  "slug": "godoy-cruz"},
+    {"name": "Deportivo Madryn",             "fid": 568706, "slug": "deportivo-madryn"},
 ]
 
 # ── URL de imagen de jugador en FotMob ────────────────────────────────────────

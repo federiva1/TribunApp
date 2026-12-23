@@ -379,7 +379,8 @@
   }
 
   (async () => {
-    try { EQUIPOS = await (await fetch('data/equipos.json')).json(); } catch (e) { EQUIPOS = []; }
+    // Perfiles admitidos por la política de cuentas. No depende de los ascensos de la Liga.
+    try { EQUIPOS = await (await fetch('data/clubes_cuentas.json')).json(); } catch (e) { EQUIPOS = []; }
     EQUIPOS.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     armarBloques();
     await C()?.listo;

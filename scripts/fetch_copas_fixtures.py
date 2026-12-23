@@ -1,7 +1,7 @@
 """
 fetch_copas_fixtures.py
 Genera data/fixtures/copas.json con los partidos de la instancia ACTUAL de
-Copa Libertadores (league=13) y Copa Sudamericana (league=11) 2026 en los que
+Copa Libertadores (league=13) y Copa Sudamericana (league=11) 2027 en los que
 juega un equipo argentino.
 
 - Solo fase de eliminación (knockout). Incluye la serie ACTUAL de cada club
@@ -26,21 +26,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 OUT  = ROOT / 'data' / 'fixtures' / 'copas.json'
-SEASON = 2026
-# Copa Argentina (130): se sumó para la final Boca-Platense (2/12/2026). Los dos
-# equipos son argentinos, así que cada partido tiene slug de los dos lados.
-# Trofeo de Campeones (517): River-Belgrano del 19/12/2026, partido único; api-sports
-# lo tiene en la season 2027 (la del torneo que arranca), de ahí el tercer campo.
-COPAS = [('libertadores', 13, SEASON), ('sudamericana', 11, SEASON), ('copaargentina', 130, SEASON),
-         ('trofeo', 517, 2027)]
+SEASON = 2027
+# El Trofeo identificado como 2027 por API-Sports es el que se jugó en 2026.
+COPAS = [('libertadores', 13, SEASON), ('sudamericana', 11, SEASON), ('copaargentina', 130, SEASON)]
 
 from apikey import get_api_key, api_headers
 API_KEY = get_api_key()   # env API_SPORTS_KEY o scripts/.apikey (gitignored); nunca hardcodeada
 
 # Rondas de eliminación en orden + etiqueta en español
-KO_ORDER = ['Round of 32', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final']
+KO_ORDER = ['Round of 64', 'Round of 32', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final']
 RONDA_ES = {
-    'Round of 32': 'Dieciseisavos', 'Round of 16': 'Octavos de Final',
+    'Round of 64': '32avos de final', 'Round of 32': 'Dieciseisavos', 'Round of 16': 'Octavos de Final',
     'Quarter-finals': 'Cuartos de Final', 'Semi-finals': 'Semifinales', 'Final': 'Final',
 }
 STATUS_FIN = {'FT', 'AET', 'PEN'}
@@ -74,7 +70,7 @@ def build(f, ronda=None):
     winner = None
     if teams['home'].get('winner'):   winner = 'home'
     elif teams['away'].get('winner'): winner = 'away'
-    utc = fix['date']
+    utc = '' if fix['status']['short'] in ('TBD', 'PST') else fix['date']
     hl, ha = side(teams['home']).get('slug'), side(teams['away']).get('slug')
     if hl and ha:
         # Horario confirmado que la API todavía no trae (data/horarios_overrides.json),
@@ -142,15 +138,30 @@ def ronda_actual(fixtures):
     return label, list(elegidos.values())
 
 def main():
-    out = {}
+    out = json.loads(OUT.read_text(encoding='utf8'))
     for nombre, lg, season in COPAS:
         print('Fetching %s (league=%d, season=%d)...' % (nombre, lg, season))
         fx = get(lg, season)
         ronda, partidos = ronda_actual(fx)
         if not ronda:
-            print('  sin partidos argentinos en KO'); out[nombre] = {'ronda': None, 'partidos': []}; continue
+            print('  sin cruces nuevos, se conserva el calendario local')
+            continue
         partidos = sorted(partidos, key=lambda rf: rf[1]['fixture']['date'])
-        out[nombre] = {'ronda': RONDA_ES.get(ronda, ronda), 'partidos': [build(f, r) for r, f in partidos]}
+        nuevos = [build(f, r) for r, f in partidos]
+        anterior = out.get(nombre, {})
+        if nombre == 'copaargentina' and ronda == 'Round of 64' and anterior.get('fuente'):
+            # El sorteo incluye dos cruces sin clubes de Primera. Actualizar por club
+            # de Liga sin perder partidos que el proveedor todavía no cargó.
+            for nuevo in nuevos:
+                clubes = {nuevo[l]['slug'] for l in ('home', 'away')} - {None}
+                if len(clubes) != 1:
+                    raise ValueError('Revisar el emparejamiento de Copa Argentina')
+                for partido in anterior['partidos']:
+                    if any(partido[l]['slug'] in clubes for l in ('home', 'away')):
+                        partido.update(nuevo)
+                        break
+        else:
+            out[nombre] = {'ronda': RONDA_ES.get(ronda, ronda), 'partidos': nuevos}
         print('  ronda: %s (%d partidos argentinos)' % (RONDA_ES.get(ronda, ronda), len(partidos)))
     OUT.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding='utf-8')
     print('  Guardado:', OUT)

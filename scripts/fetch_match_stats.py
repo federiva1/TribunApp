@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from clubes_map import lookup, league_id, estadisticas_path  # noqa: E402
 
 from apikey import api_headers
-SEASON = 2026
+SEASON = 2027
 
 # Default: rivales con votos migrados de Formaaajcion (solo AAAJ).
 TARGET_RIVALS_AAAJ = {
@@ -227,7 +227,7 @@ def main() -> int:
         payload = json.loads(json_file.read_text(encoding='utf-8'))
     else:
         json_file.parent.mkdir(parents=True, exist_ok=True)
-        temporada = 'Apertura 2026' if args.copa == '' else f'Copa {args.copa.title()} 2026'
+        temporada = 'Apertura 2027' if args.copa == '' else f'Copa {args.copa.title()} 2027'
         payload = {'club': args.slug, 'temporada': temporada, 'partidos': [], 'acumulado': []}
 
     partidos = payload.get('partidos', [])
