@@ -5,6 +5,8 @@ import vm from 'node:vm';
 const read = f => readFileSync(f,'utf8').replaceAll('\r','');
 const json = f => JSON.parse(read(f));
 const tables = read('tablas.html');
+assert.deepEqual([...tables.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]), ['apertura','clausura','promedios']);
+assert.match(tables, /class="tab active" data-tab="apertura"/);
 const ctx = vm.createContext({});
 ctx.window = ctx;
 vm.runInContext(read('js/clubes.js'), ctx);

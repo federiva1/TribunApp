@@ -25,11 +25,11 @@
 <meta name="apple-mobile-web-app-title" content="TribunApp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>TribunApp — Tablas</title>
-<meta name="description" content="Tablas de la Liga Profesional Argentina 2027. Apertura, Clausura, tabla anual y promedios.">
+<meta name="description" content="Tablas de la Liga Profesional Argentina 2027. Apertura, Clausura y promedios.">
 <link rel="canonical" href="https://www.tribunapp.com.ar/tablas.html">
 <meta property="og:url" content="https://www.tribunapp.com.ar/tablas.html">
 <meta property="og:title" content="TribunApp — Tablas">
-<meta property="og:description" content="Tablas de la Liga Profesional Argentina 2027. Apertura, Clausura, tabla anual y promedios.">
+<meta property="og:description" content="Tablas de la Liga Profesional Argentina 2027. Apertura, Clausura y promedios.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
@@ -175,7 +175,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span class="header-pill-label">Fixture</span>
     </a>
-    <a class="header-pill active" href="tablas.html" data-help="Tablas: posiciones del torneo en curso, tabla anual y promedios, en tiempo real.">
+    <a class="header-pill active" href="tablas.html" data-help="Posiciones del Apertura y del Clausura, y promedios.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
       <span class="header-pill-label">Tablas</span>
     </a>
@@ -198,9 +198,8 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   </div>
 
   <div class="tabs">
-    <div class="tab" data-tab="apertura" onclick="switchTab('apertura', this)">Apertura</div>
+    <div class="tab active" data-tab="apertura" onclick="switchTab('apertura', this)">Apertura</div>
     <div class="tab" data-tab="clausura" onclick="switchTab('clausura', this)">Clausura</div>
-    <div class="tab active" data-tab="anual" onclick="switchTab('anual', this)">Anual</div>
     <div class="tab" data-tab="promedios" onclick="switchTab('promedios', this)">Promedios</div>
   </div>
 
@@ -225,7 +224,7 @@ const BASE_PROMEDIOS = {
   banfield: 68, atleticotucuman: 66
 };
 let DATA = null;
-let tab = 'anual';
+let tab = 'apertura';
 
 function tablaRegular(partidos) {
   const filas = new Map(Object.entries(CLUBES_CONFIG).map(([slug, c]) => [slug, {
@@ -283,7 +282,6 @@ function formChip(c) {
 // grid: rank | escudo | nombre | ...cols... | pts
 const LAYOUTS = {
   actual:    { cols: '26px 26px 1fr 26px 24px 24px 24px 34px 78px 34px', cut: 16, cutType: 'playoff' },
-  anual:     { cols: '26px 26px 1fr 26px 24px 24px 24px 34px 34px',       cut: 0, cutType: null },
   promedios: { cols: '26px 26px 1fr 34px 34px 60px',                       cut: 0, cutType: null }
 };
 
