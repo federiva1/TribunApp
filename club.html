@@ -1250,7 +1250,7 @@ const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
 const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
 const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina' | 'Trofeo de Campeones'
 const COPA_ART  = COPA ? (COPAS_INFO[COPA].art || 'la') : 'la';   // "la Sudamericana", "el Trofeo de Campeones"
-const CLUB = CLUBES_CONFIG[CLUB_SLUG];
+const CLUB = CLUBES_CONFIG[CLUB_SLUG] || ASCENDIDOS_2027[CLUB_SLUG];
 
 // Nomenclatura única: si se entró por la URL vieja (club.html?c=...) en el
 // dominio con rewrites (Vercel), la barra se reescribe a la amigable. En el
@@ -1304,7 +1304,7 @@ if (/^#f/i.test(CLUB.colorEtiqueta || '')) document.documentElement.style.setPro
 })();
 document.documentElement.style.setProperty('--club-color2', CLUB.colorSecundario);
 document.title = `TribunApp — ${CLUB.nombre}`;
-const COMPETENCIA_LABEL = COPA ? COPAS_INFO[COPA].nombre + ' 2026' : 'Liga Profesional Argentina 2026';
+const COMPETENCIA_LABEL = COPA ? COPAS_INFO[COPA].nombre + ' 2026' : 'Liga Profesional Argentina ' + (ASCENDIDOS_2027[CLUB_SLUG] ? '2027' : '2026');
 const COMPETENCIA_SHORT = COPA ? COPAS_INFO[COPA].nombre : 'Apertura · Liga Profesional';
 document.getElementById('club-sub-header').textContent = COMPETENCIA_LABEL;
 document.getElementById('fechas-screen-title').textContent = '📅 ' + COMPETENCIA_LABEL.replace(' 2026','') + ' 2026';

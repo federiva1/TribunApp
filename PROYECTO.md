@@ -918,4 +918,6 @@ debajo del cartel «Jugar la previa» del inicio, un cuadro «Armá tu formació
 
 
 ### Planteles 2027 · 22/12/2026
-Desde el inicio se puede elegir cualquiera de los 30 clubes de 2027 en Armá tu plantel. Godoy Cruz y Deportivo Madryn reemplazan a Aldosivi y Estudiantes de Río Cuarto también en refuerzos. Se conserva el torneo 2026 y sus datos. Los dos ascendidos guardan en el dispositivo hasta habilitarlos en cuentas.
+Godoy Cruz y Deportivo Madryn reemplazan a Aldosivi y Estudiantes de Río Cuarto también en refuerzos. Se conserva el torneo 2026 y sus datos. Los dos ascendidos guardan en el dispositivo hasta habilitarlos en cuentas.
+
+El inicio muestra los 30 clubes de 2027 por orden alfabético. Se retiró el enlace adicional a Armá tu plantel. Las tablas y playoffs de 2026 se consultan al desplegar el archivo.

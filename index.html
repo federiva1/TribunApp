@@ -213,16 +213,11 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tz-corte { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 16px; background: rgba(0,0,0,0.18); }
 .tz-corte::before, .tz-corte::after { content: ''; flex: 1; border-top: 1px dashed rgba(79,195,247,0.55); }
 .tz-corte span { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(79,195,247,0.85); white-space: nowrap; }
-/* la tabla a un costado de la grilla (A: tabla | equipos — B: equipos | tabla) */
 #main { max-width: 1280px; }
-@media (min-width: 901px) {
-  #vista-local section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "cab cab" "tab gri"; column-gap: 16px; align-items: start; }
-  #vista-local section:nth-child(2) { grid-template-areas: "cab cab" "gri tab"; }
-  #vista-local section .sec-header { grid-area: cab; }
-  #vista-local section .equipos-grid { grid-area: gri; grid-template-columns: repeat(3, 1fr); }
-  #vista-local section .tz { grid-area: tab; }
-}
+#clubes-2027 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 900px) { #clubes-2027 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #clubes-2027 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#archivo-2026 summary { cursor: pointer; text-align: center; margin: 24px auto; color: var(--celeste); }
 @media (max-width: 900px) { .tz { margin-top: 18px; } }
 
 /* ===== TÍTULOS: pestañas en cápsula y cabeceras de zona con líneas laterales ===== */
@@ -648,30 +643,28 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
       <span class="pb-cta">Elegí tu equipo <span aria-hidden="true">→</span></span>
     </a>
 
-    <div style="text-align:center;margin:0 0 18px">
-      <a href="plantel.html" style="color:#4fc3f7;font-weight:700">Armá tu plantel 2027 →</a>
-    </div>
     <!-- toggle -->
     <div class="vista-toggle">
       <button class="vista-btn active" id="btn-local" onclick="cambiarVista('local')">Torneo Local</button>
       <button class="vista-btn" id="btn-copas" onclick="cambiarVista('copas')">Copas</button>
     </div>
 
-    <!-- TORNEO LOCAL: Zona A | Zona B -->
+    <!-- Torneo local 2027 y archivo de 2026 -->
     <div id="vista-local">
+      <div class="equipos-grid" id="clubes-2027" aria-label="Clubes 2027"></div>
+      <details id="archivo-2026">
+      <summary>Tablas y playoffs 2026</summary>
       <div class="dos-cols">
         <section>
           <div class="sec-header zonaA">
             <span class="sec-title">ZONA A</span>
           </div>
-          <div class="equipos-grid" id="zonaA-grid"></div>
           <div class="tz" id="tabla-A"></div>
         </section>
         <section>
           <div class="sec-header zonaB">
             <span class="sec-title">ZONA B</span>
           </div>
-          <div class="equipos-grid" id="zonaB-grid"></div>
           <div class="tz" id="tabla-B"></div>
         </section>
       </div>
@@ -682,6 +675,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
         <div class="pl-acc"><button class="pl-btn" id="pl-reset">Volver a la tabla actual</button></div>
         <div id="pl-cuadro"></div>
       </div>
+      </details>
     </div>
 
     <!-- COPAS: Libertadores | Sudamericana (clasificados de data/copas_clasificados.json; sin él, copas.json con la Copa Argentina arriba) -->
@@ -791,32 +785,19 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 const ZONA_A = ['estudiantes','bocajuniors','velezsarsfield','talleres','independiente','lanus','sanlorenzo','union','instituto','defensayjusticia','gimnasiamendoza','clubatleticoplatense','centralcordobadesantiago','newellsoldboys','deportivoriestra'];
 const ZONA_B = ['independienterivadavia','riverplate','argentinosjuniors','rosariocentral','belgrano','gimnasialp','huracan','racingclub','barracascentral','tigre','sarmiento','banfield','atleticotucuman','aldosivi','estudiantesderiocuarto'];
 function nombreCorto(slug) {
-  const c = (typeof CLUBES_CONFIG !== 'undefined') ? CLUBES_CONFIG[slug] : null;
+  const c = CLUBES_2027[slug] || CLUBES_CONFIG[slug];
   return (c && c.nombreCorto) || slug;
 }
 
-// Renderiza una grilla de equipos. Por defecto alfabético; si se pasa opts.posMap
-// (slug -> posición en la tabla), ordena por posición (en tiempo real).
-function renderGrid(slugs, containerId, opts) {
-  opts = opts || {};
+function renderGrid(slugs, containerId) {
   const grid = document.getElementById(containerId);
-  grid.innerHTML = '';
-  const pos = opts.posMap;
-  const ordenados = slugs.slice().sort((a, b) => {
-    if (pos && pos[a] && pos[b]) return pos[a].rank - pos[b].rank;
-    return nombreCorto(a).localeCompare(nombreCorto(b), 'es');
-  });
-  ordenados.forEach(slug => {
+  grid.replaceChildren();
+  slugs.slice().sort((a, b) => nombreCorto(a).localeCompare(nombreCorto(b), 'es')).forEach(slug => {
     const nombre = nombreCorto(slug);
     const a = document.createElement('a');
-    a.className = 'equipo-card' + (opts.cls ? ' ' + opts.cls : '');
-    a.href = `club.html?c=${slug}${opts.hrefExtra || ''}`;
-    const info = pos && pos[slug];
-    const rank = info && info.rank;
-    const pts  = info && info.pts;
+    a.className = 'equipo-card';
+    a.href = `club.html?c=${slug}`;
     a.innerHTML =
-      (rank ? `<span class="pos-badge">${rank}°</span>` : '') +
-      (pts != null ? `<span class="pts-badge">${pts} Pts</span>` : '') +
       `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
       `<div class="equipo-nombre">${nombre}</div>`;
     grid.appendChild(a);
@@ -917,9 +898,7 @@ function renderCopaGrid(copaObj, cls, gridId, rondaId) {
   });
 }
 
-// Render inicial (alfabético hasta que lleguen las posiciones)
-renderGrid(ZONA_A, 'zonaA-grid');
-renderGrid(ZONA_B, 'zonaB-grid');
+renderGrid(Object.keys(CLUBES_2027), 'clubes-2027');
 // Clasificados a las copas de la temporada que viene (data/copas_clasificados.json, a mano): con el
 // archivo, COPAS muestra solo Libertadores y Sudamericana con esos clubes y cada uno lleva a su
 // club.html de la liga (pedido de Fede del 14/12: por ahora solo visual, sin formación ni puntajes
@@ -1175,9 +1154,7 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
   setInterval(tick, 60000);
 })();
 
-// ── Ordenar cada zona por su posición en la tabla, en tiempo real ──
-// Standings del torneo en curso vía el proxy api-sports (solo prod). Si falla
-// (ej. local sin proxy) se mantiene el orden alfabético.
+// Archivo de tablas y playoffs de 2026, independiente de la grilla 2027.
 const _LEAGUE = 128;
 // Prototipo de tablas por zona: ?v=1 (a los costados) o ?v=2 (abajo). Sin parámetro = home de siempre.
 const TZ_PLAYOFFS = 8;   // los 8 primeros de cada zona clasifican (igual que tablas.html)
@@ -1201,12 +1178,6 @@ async function fetchPosiciones() {
     const zonas = sfZonasTemporada(groups);
     if (!zonas) return null;
     const { zonaA: zA, zonaB: zB } = zonas;
-    const map = {};
-    const add = teams => teams.forEach((t, i) => {
-      const s = _slugDeId(t.team.id);
-      if (s) map[s] = { rank: t.rank || (i + 1), pts: t.points != null ? t.points : null };
-    });
-    add(zA); add(zB);
     _tzZonas = { A: zA, B: zB };
     return Object.keys(map).length ? map : null;
   } catch (e) { return null; }
@@ -1397,16 +1368,15 @@ document.getElementById('pl-reset').addEventListener('click', () => {
   _plSt = { ov: {}, picks: {} }; plRender();
 });
 
-async function actualizarPosiciones() {
-  const pos = await fetchPosiciones();
-  if (pos) {
-    renderGrid(ZONA_A, 'zonaA-grid', { posMap: pos });
-    renderGrid(ZONA_B, 'zonaB-grid', { posMap: pos });
-    if (_tzZonas) { renderTablaZona('A', _tzZonas.A); renderTablaZona('B', _tzZonas.B); plActualizar(_tzZonas); }
+document.getElementById('archivo-2026').addEventListener('toggle', async ev => {
+  if (!ev.target.open || _tzZonas) return;
+  await fetchPosiciones();
+  if (_tzZonas) {
+    renderTablaZona('A', _tzZonas.A);
+    renderTablaZona('B', _tzZonas.B);
+    plActualizar(_tzZonas);
   }
-}
-actualizarPosiciones();
-setInterval(actualizarPosiciones, 60000);   // refresco en vivo cada 60s
+});
 document.getElementById('loading-state').style.display = 'none';
 document.getElementById('contenido').style.display = '';
 </script>

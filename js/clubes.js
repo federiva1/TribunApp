@@ -363,3 +363,12 @@ function apellidoDe(name) {
   if (i < t.length - 1) return t.slice(i).join(' ');
   return APELLIDO_PILA.has(_apSinTilde(t[t.length - 2])) ? t[t.length - 1] : t.slice(-2).join(' ');
 }
+
+// El torneo 2026 y sus resultados siguen usando CLUBES_CONFIG.
+const ASCENDIDOS_2027 = {
+  godoycruz: { nombre: 'Godoy Cruz', nombreCorto: 'Godoy Cruz', id: 439, color: '#154ba6', colorSecundario: '#fff', colores: ['#154ba6', '#fff'], rivalActual: 'Por definir', squad: [] },
+  deportivomadryn: { nombre: 'Deportivo Madryn', nombreCorto: 'Dep. Madryn', id: 1929, color: '#e4aa16', colorSecundario: '#171717', colores: ['#171717', '#e4aa16'], rivalActual: 'Por definir', squad: [] }
+};
+const CLUBES_2027 = { ...CLUBES_CONFIG, ...ASCENDIDOS_2027 };
+delete CLUBES_2027.aldosivi;
+delete CLUBES_2027.estudiantesderiocuarto;

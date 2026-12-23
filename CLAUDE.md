@@ -804,4 +804,6 @@ Se conservan los enlaces directos por club y partido.
 
 
 ### Planteles 2027 · 22/12/2026
-plantel.html usa CLUBES_PLANTEL para 2027 sin modificar CLUBES_CONFIG de 2026. ASCENDIDOS usa SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general aún apunta a la liga 2026.
+plantel.html usa CLUBES_2027 para 2027 sin modificar CLUBES_CONFIG de 2026. ASCENDIDOS_2027 usa SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general aún apunta a la liga 2026.
+
+js/clubes.js define CLUBES_2027 y ASCENDIDOS_2027 para index.html, plantel.html y la ficha del ascendido en club.html. Las zonas del index solo alimentan el archivo 2026.
