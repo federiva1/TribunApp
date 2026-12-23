@@ -1545,8 +1545,8 @@ async function showFormacionResults() {
     const md = estadoMundial.formacion_match_date || estadoMundial.match_date;
     const sel = 'id,jugadores,likes,created_at';
     const url = md
-      ? `${SUPABASE_URL}/rest/v1/formaciones?select=${sel}&club=eq.${slug}&match_date=eq.${md}`
-      : `${SUPABASE_URL}/rest/v1/formaciones?select=${sel}&club=eq.${slug}`;
+      ? `${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=${sel}&club=eq.${slug}&match_date=eq.${md}`
+      : `${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=${sel}&club=eq.${slug}`;
     const res  = await fetch(url, { headers: TA_CUENTA.cabecerasPublicas() });
     const data = await res.json();
     const total = data.length;
@@ -2129,8 +2129,8 @@ async function showScoresResults() {
   try {
     const md2 = estadoMundial.match_date;
     const urlP = md2
-      ? `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&club=eq.${slug}&match_date=eq.${md2}`
-      : `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&club=eq.${slug}`;
+      ? `${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes&club=eq.${slug}&match_date=eq.${md2}`
+      : `${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes&club=eq.${slug}`;
     const res  = await fetch(urlP, { headers: TA_CUENTA.cabecerasPublicas() });
     const data = await res.json();
     if (!data.length) { list.innerHTML = '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:20px;">Sin resultados aún.</div>'; totalEl.textContent = ''; return; }
@@ -2888,7 +2888,7 @@ async function _eqExport(btn) {
   const cols = EQ_COLS.filter(c => !_eqSt.hiddenCols.has(c.key) && (c.key === 'pj' ? !unico : rows.some(r => r[c.key] != null)));
 
   // Leyenda (qué se exporta), concisa cuando no hay filtro.
-  const ley = [`${nombreEquipo || 'Equipo'} · Estadísticas de jugadores`, `${_eqSt.comp} · Temporada 2026`];
+  const ley = [`${nombreEquipo || 'Equipo'} · Estadísticas de jugadores`, `${_eqSt.comp} · Temporada 2027`];
   const allP = _eqSt.fechas.size === compData.length;
   ley.push(allP ? `Todos los partidos (${compData.length})`
                 : `Partidos: ${selected.map(x => _eqPartidoLabel(x.p)).join('  ·  ')}`);

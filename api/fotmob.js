@@ -21,8 +21,8 @@ const FOTMOB_IDS = {
   newellsoldboys: 10201, independienterivadavia: 161729, riverplate: 10076,
   belgrano: 10092, racingclub: 10080, rosariocentral: 10084, tigre: 89396,
   barracascentral: 213534, sarmiento: 202757, huracan: 10081, gimnasialp: 10103,
-  banfield: 10087, atleticotucuman: 161727, aldosivi: 161728,
-  estudiantesderiocuarto: 213591,
+  banfield: 10087, atleticotucuman: 161727, godoycruz: 10227,
+  deportivomadryn: 568706,
 };
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
@@ -144,7 +144,7 @@ async function fixture(req) {
   const away = (url.searchParams.get('away') || '').toLowerCase();
   const date = url.searchParams.get('date') || '';
   const slug = /^[a-z0-9_-]{0,64}$/i;
-  if (!matches(url.searchParams, { home: slug, away: slug, date: /^2026-\d{2}-\d{2}$/ }) ||
+  if (!matches(url.searchParams, { home: slug, away: slug, date: /^2027-\d{2}-\d{2}$/ }) ||
       home === away || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date) {
     return problem(400, 'Consulta no permitida');
   }

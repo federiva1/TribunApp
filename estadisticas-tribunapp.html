@@ -154,7 +154,7 @@ html,body{min-height:100%;font-family:'DM Sans',sans-serif;background:var(--dark
 
 <div id="main">
   <div class="sec-title">ESTADÍSTICAS TRIBUNAPP</div>
-  <div class="sec-sub">Elecciones y puntajes de la comunidad</div>
+  <div class="sec-sub">Elecciones y puntajes de la comunidad · 2027</div>
 
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
@@ -194,8 +194,8 @@ async function init() {
     try {
       // Un solo query agrupado para saber qué clubs tienen filas
       const [rF, rP] = await Promise.all([
-        fetch(`${_SUPABASE_URL}/rest/v1/formaciones?select=club&limit=500`, { headers: TA_CUENTA.cabecerasPublicas() }),
-        fetch(`${_SUPABASE_URL}/rest/v1/puntajes?select=club&limit=500`,    { headers: TA_CUENTA.cabecerasPublicas() }),
+        fetch(`${_SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=club&limit=500`, { headers: TA_CUENTA.cabecerasPublicas() }),
+        fetch(`${_SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=club&limit=500`,    { headers: TA_CUENTA.cabecerasPublicas() }),
       ]);
       const [fRows, pRows] = await Promise.all([rF.json(), rP.json()]);
       [...fRows, ...pRows].forEach(r => { if (r.club) equiposConDatos.add(r.club); });

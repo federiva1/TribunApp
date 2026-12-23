@@ -1,4 +1,4 @@
-"""Genera data/tabla_xg.json — la "tabla moral" del Clausura por zona.
+"""Genera data/tabla_xg.json — la "tabla moral" del torneo vigente.
 
 Resultado moral de cada partido = parte entera del xG de cada equipo
 (0.98 vs 0.57 → 0-0 empate; 0.98 vs 1.02 → 0-1). El xG sale de los
@@ -22,20 +22,12 @@ OUT = ROOT / 'data' / 'tabla_xg.json'
 sys.path.insert(0, str(ROOT / 'scripts'))
 from clubes_map import CLUBES  # noqa: E402
 
-# Zonas fijas de la temporada (mismas listas que index.html).
-ZONA_A = ['estudiantes', 'bocajuniors', 'velezsarsfield', 'talleres', 'independiente',
-          'lanus', 'sanlorenzo', 'union', 'instituto', 'defensayjusticia',
-          'gimnasiamendoza', 'clubatleticoplatense', 'centralcordobadesantiago',
-          'newellsoldboys', 'deportivoriestra']
-ZONA_B = ['independienterivadavia', 'riverplate', 'argentinosjuniors', 'rosariocentral',
-          'belgrano', 'gimnasialp', 'huracan', 'racingclub', 'barracascentral',
-          'tigre', 'sarmiento', 'banfield', 'atleticotucuman', 'aldosivi',
-          'estudiantesderiocuarto']
+from build_lideres import TORNEO
 
 
 def main() -> int:
     tabla = {s: dict(pj=0, g=0, e=0, p=0, gf=0, gc=0, pts=0, xgf=0.0, xgc=0.0)
-             for s in ZONA_A + ZONA_B}
+             for s in CLUBES}
     fechas = set()
     saltados = []
 
@@ -47,7 +39,7 @@ def main() -> int:
         except Exception:
             continue
         p = d.get('partido') or {}
-        if 'clausura' not in (p.get('competicion') or '').lower():
+        if p.get('competicion') != TORNEO:
             continue
         if p.get('ronda'):          # playoffs: no son la fase regular
             continue
@@ -102,10 +94,9 @@ def main() -> int:
                                      -(r['xgf'] - r['xgc'])))
 
     out = {
-        'torneo': 'Clausura 2026',
+        'torneo': TORNEO,
         'ultima_fecha': max(fechas) if fechas else None,
-        'zonaA': zona(ZONA_A),
-        'zonaB': zona(ZONA_B),
+        'tabla': zona(CLUBES),
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
     pjs = sorted({t['pj'] for t in tabla.values()})

@@ -971,7 +971,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
     <img class="club-header-escudo" id="club-escudo-header" src="" alt="" onerror="this.style.display='none'">
     <div class="club-header-info">
       <div class="club-header-nombre" id="club-nombre-header">Cargando...</div>
-      <div class="club-header-sub" id="club-sub-header">Liga Profesional Argentina 2026</div>
+      <div class="club-header-sub" id="club-sub-header">Liga Profesional Argentina 2027</div>
     </div>
     <div id="club-color-dots" style="display:flex;gap:5px;align-items:center;margin-left:4px;"></div>
   </header>
@@ -1132,7 +1132,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 <div class="overlay-inner">
   <div class="ov-bar"><button class="ov-back" onclick="volverClub('fechas')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FECHAS</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
-    <h1 id="fechas-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📅 Apertura 2026</h1>
+    <h1 id="fechas-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📅 Apertura 2027</h1>
     <div style="font-size:11px;color:#888;margin-top:3px;">Seleccioná una fecha</div>
   </div>
   <div id="fechas-list"></div>
@@ -1158,7 +1158,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
 <div class="overlay-inner">
   <div class="ov-bar"><button class="ov-back" onclick="volverClub('fixture')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">FIXTURE</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
-    <h1 id="fixture-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📋 FIXTURE 2026</h1>
+    <h1 id="fixture-screen-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📋 FIXTURE 2027</h1>
     <div id="fixture-screen-sub" style="font-size:11px;color:#888;margin-top:3px;">Apertura · Liga Profesional</div>
   </div>
   <div id="fixture-torneo-toggle" class="stats-tabs" style="max-width:280px;margin:0 auto 14px;display:none;">
@@ -1175,7 +1175,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   <div class="ov-bar"><button class="ov-back" onclick="volverClub('stats')" aria-label="Volver"><span class="ar">←</span><img class="ov-esc" alt=""><span class="ov-club"></span></button><div class="ov-title">ESTADÍSTICAS</div><a class="ov-home" href="index.html" title="Volver a TribunApp" aria-label="Volver a TribunApp"><img src="logo-emblema.png" alt="TribunApp"></a></div>
   <div style="text-align:center;margin-bottom:18px;">
     <h1 style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;">📊 ESTADÍSTICAS</h1>
-    <div id="stats-season-label" style="font-size:11px;color:#888;margin-top:3px;">Temporada 2026</div>
+    <div id="stats-season-label" style="font-size:11px;color:#888;margin-top:3px;">Temporada 2027</div>
   </div>
   <div id="stats-content"><div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div></div>
 </div>
@@ -1250,7 +1250,7 @@ const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
 const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
 const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina' | 'Trofeo de Campeones'
 const COPA_ART  = COPA ? (COPAS_INFO[COPA].art || 'la') : 'la';   // "la Sudamericana", "el Trofeo de Campeones"
-const CLUB = CLUBES_CONFIG[CLUB_SLUG] || ASCENDIDOS_2027[CLUB_SLUG];
+const CLUB = Object.hasOwn(CLUBES_CONFIG, CLUB_SLUG) && CLUBES_CONFIG[CLUB_SLUG];
 
 // Nomenclatura única: si se entró por la URL vieja (club.html?c=...) en el
 // dominio con rewrites (Vercel), la barra se reescribe a la amigable. En el
@@ -1304,13 +1304,13 @@ if (/^#f/i.test(CLUB.colorEtiqueta || '')) document.documentElement.style.setPro
 })();
 document.documentElement.style.setProperty('--club-color2', CLUB.colorSecundario);
 document.title = `TribunApp — ${CLUB.nombre}`;
-const COMPETENCIA_LABEL = COPA ? COPAS_INFO[COPA].nombre + ' 2026' : 'Liga Profesional Argentina ' + (ASCENDIDOS_2027[CLUB_SLUG] ? '2027' : '2026');
+const COMPETENCIA_LABEL = (COPA ? COPAS_INFO[COPA].nombre : 'Liga Profesional Argentina') + ' 2027';
 const COMPETENCIA_SHORT = COPA ? COPAS_INFO[COPA].nombre : 'Apertura · Liga Profesional';
 document.getElementById('club-sub-header').textContent = COMPETENCIA_LABEL;
-document.getElementById('fechas-screen-title').textContent = '📅 ' + COMPETENCIA_LABEL.replace(' 2026','') + ' 2026';
-document.getElementById('fixture-screen-title').textContent = '📋 FIXTURE 2026';
+document.getElementById('fechas-screen-title').textContent = '📅 ' + COMPETENCIA_LABEL;
+document.getElementById('fixture-screen-title').textContent = '📋 FIXTURE 2027';
 document.getElementById('fixture-screen-sub').textContent = COMPETENCIA_SHORT;
-document.getElementById('stats-season-label').textContent = COMPETENCIA_SHORT + ' · Temporada 2026';
+document.getElementById('stats-season-label').textContent = COMPETENCIA_SHORT + ' · Temporada 2027';
 
 // ---- Config dinámica de la fecha ----
 // Estos datos se actualiza cada fecha. El squad de "quien jugó" se toma de CLUB.squad cuando exista playedSquad.
@@ -1319,12 +1319,7 @@ document.getElementById('stats-season-label').textContent = COMPETENCIA_SHORT + 
 // que los tiles del home). Copa mantiene rivalActual + fixture por-club.
 // Valor inicial = fallback; se resuelve en resolveMatchContext() más abajo (debe
 // correr después de que clubLigaMatches/_ligaMine estén inicializados, no acá).
-let RIVAL = (
-  COPA === 'libertadores' ? CLUB.rivalLibertadores :
-  COPA === 'sudamericana' ? CLUB.rivalSudamericana :
-  COPA ? '' :
-  CLUB.rivalActual
-) || 'Por definir';
+let RIVAL = 'Por definir';
 
 // Fecha del partido actual (match_date canónico) — se resuelve async.
 let FECHA_ACTUAL = '';
@@ -2656,7 +2651,7 @@ async function showResults() {
   list.innerHTML = '<div style="text-align:center;color:#666;padding:20px;font-size:13px;">Cargando...</div>'; totalEl.textContent = ''; feed.innerHTML = '';
   try {
     // Una sola consulta alimenta las barras de % y los equipos de la gente de abajo.
-    let url = `${SUPABASE_URL}/rest/v1/formaciones?select=id,jugadores,likes,created_at&order=likes.desc,created_at.desc&rival=eq.${encodeURIComponent(RIVAL)}&club=eq.${CLUB_SLUG}`;
+    let url = `${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=id,jugadores,likes,created_at&order=likes.desc,created_at.desc&rival=eq.${encodeURIComponent(RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (FECHA_ACTUAL) url += `&match_date=eq.${FECHA_ACTUAL}`;
     const res = await fetch(url, { headers: TA_CUENTA.cabecerasPublicas() });
     const data = await res.json();
@@ -3086,7 +3081,7 @@ async function showScoresResults() {
   const totalEl = document.getElementById('scores-total-votes');
   list.innerHTML = '<div style="color:#555;text-align:center;padding:20px;">Cargando...</div>';
   try {
-    let url = `${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(SCORES_RIVAL)}&club=eq.${CLUB_SLUG}`;
+    let url = `${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes&rival=eq.${encodeURIComponent(SCORES_RIVAL)}&club=eq.${CLUB_SLUG}`;
     if (SCORES_MATCH_DATE) url += `&match_date=eq.${SCORES_MATCH_DATE}`;
     const data = DEMO_PUNTAJES ? _puntajesFicticios()
       : await (await fetch(url, { headers: TA_CUENTA.cabecerasPublicas() })).json();
@@ -3272,8 +3267,8 @@ async function renderCurrentFechaGuest() {
   `;
   try {
     const [fRes, sRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=5&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() })
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=5&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes&rival=eq.${encodeURIComponent(rival)}&club=eq.${CLUB_SLUG}${FECHA_ACTUAL ? '&match_date=eq.' + FECHA_ACTUAL : ''}`, { headers: TA_CUENTA.cabecerasPublicas() })
     ]);
     const fData = await fRes.json();
     const sData = await sRes.json();
@@ -3329,8 +3324,7 @@ function _detectTorneo(f) {
 
 function _defaultTorneo() {
   // Torneo en curso según la fecha de hoy (Argentina: Apertura ene–jun, Clausura jul–dic)
-  const m = new Date().getMonth() + 1;
-  return m <= 6 ? 'apertura' : 'clausura';
+  return Date.now() < Date.parse('2027-07-01T03:00:00Z') ? 'apertura' : 'clausura';
 }
 
 function _setFixtureTorneo(t) {
@@ -3357,11 +3351,21 @@ async function renderFixture() {
     if (sub) sub.textContent = (_fixtureTorneo === 'apertura' ? 'Apertura' : 'Clausura') + ' · Liga Profesional';
   }
 
+  if (!COPA) {
+    const {mine} = await clubLigaMatches();
+    const fechas = mine.map(p => ({
+      teams: {home: {...p.home, id: Number(p.home.id)}, away: {...p.away, id: Number(p.away.id)}},
+      league: {round: p.round}, fixture: {date: p.status.utcTime || p.referencia, status: p.status},
+      provisoria: !p.status.utcTime, goals: {home: p.home_score, away: p.away_score}
+    }));
+    _renderFixtureList(_filterByTorneo(fechas), cont);
+    return;
+  }
   if (_fixtureCache) { _renderFixtureList(_filterByTorneo(_fixtureCache), cont); return; }
   cont.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div>';
   const leagueId = COPA ? COPAS_INFO[COPA].league : 128;
   try {
-    const res = await fetch(`/api/apisports/fixtures?team=${CLUB.id}&season=2026&league=${leagueId}`);
+    const res = await fetch(`/api/apisports/fixtures?team=${CLUB.id}&season=2027&league=${leagueId}`);
     const d = await res.json();
     _fixtureCache = d.response || [];
     _renderFixtureList(_filterByTorneo(_fixtureCache), cont);
@@ -3388,7 +3392,9 @@ function _renderFixtureList(fixtures, cont) {
     const dateEl = document.createElement('div');
     dateEl.className = 'fixture-date';
     const dd = new Date(f.fixture.date);
-    dateEl.textContent = `${dd.getDate()}/${dd.getMonth() + 1}`;
+    dateEl.textContent = f.provisoria
+      ? (f.fixture.date || '').slice(5).split('-').reverse().join('/')
+      : dd.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', timeZone:'America/Argentina/Buenos_Aires'});
     row.appendChild(dateEl);
 
     const teamsEl = document.createElement('div');
@@ -3413,7 +3419,7 @@ function _renderFixtureList(fixtures, cont) {
       scoreEl.textContent = `${gA}-${gR}`;
     } else {
       scoreEl.className = 'fixture-score next';
-      scoreEl.textContent = 'PRÓXIMO';
+      scoreEl.textContent = f.provisoria ? 'A CONFIRMAR' : 'PRÓXIMO';
     }
     row.appendChild(scoreEl);
     cont.appendChild(row);
@@ -3529,8 +3535,8 @@ async function renderStats() {
       return;
     }
     const [formRes, puntRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=jugadores,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes,rival,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
     ]);
     _stats.data = await statsRes.json();
     _stats.formaciones = formRes.ok ? await formRes.json() : [];
@@ -4284,8 +4290,8 @@ async function openPrevFecha(f) {
   try {
     const dateFilter = f.fecha ? `&match_date=eq.${f.fecha}` : '';
     const [fRes, sRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=20&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() })
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=jugadores,likes,created_at&order=likes.desc,created_at.desc&limit=20&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes&rival=eq.${encodeURIComponent(f.rival)}&club=eq.${CLUB_SLUG}${dateFilter}`, { headers: TA_CUENTA.cabecerasPublicas() })
     ]);
     const fData = await fRes.json(); const sData = await sRes.json();
     // Formaciones
@@ -4345,7 +4351,7 @@ async function clubLigaMatches() {
     // Orden CRONOLÓGICO (por fecha real), no por número de fecha: un partido pospuesto
     // (ej. F2) puede quedar entre otras fechas, y el "próximo" debe ser el más cercano en el tiempo.
     const mine = liga.filter(p => p.home.slug === CLUB_SLUG || p.away.slug === CLUB_SLUG)
-                     .sort((a, b) => (a.status.utcTime || '').localeCompare(b.status.utcTime || ''));
+                     .sort((a, b) => (a.status.utcTime || a.referencia || '9999').localeCompare(b.status.utcTime || b.referencia || '9999'));
     const proximo = mine.find(p => !p.status.finished);
     const finished = mine.filter(p => p.status.finished);
     _ligaMine = { mine, proximo, ultimo: finished[finished.length - 1] || null };
@@ -4391,7 +4397,7 @@ async function renderFichaClub() {
       const { proximo } = await clubLigaMatches();
       if (proximo) {
         prox = { utc: proximo.status && proximo.status.utcTime, home: proximo.home, away: proximo.away };
-        cab = `${etiquetaFecha(proximo.fecha)} · Torneo local`;
+        cab = `${etiquetaFecha(proximo.fecha)} · ${proximo.torneo}`;
       }
     } else {
       const copas = await fetch(`data/fixtures/copas.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -4564,7 +4570,7 @@ function acomodarMenuClub(compitiendo) {
     t.innerHTML = '<div class="club-tile-photo"></div><div class="tile-nuevo">NUEVO</div>'
       + '<div class="club-tile-body"><div class="club-tile-title">ARMÁ TU PLANTEL</div>'
       + '<div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>'
-      + '<div class="club-tile-desc">El plantel que querés para el año que viene, y tu 11</div></div>';
+      + '<div class="club-tile-desc">El plantel que querés para 2027 y tu 11</div></div>';
   }
   if (compitiendo) grid.appendChild(t);
   else grid.prepend(t);   // sin formación ni puntajes: Armá tu plantel primero (en la compu, a lo ancho)
@@ -4770,7 +4776,7 @@ function applyGating() {
   const extendido = !!hasta && Date.now() < Date.parse(hasta);
   _ventanaUltimo = (dentroVentana || extendido) && !puntajesCerrados(scoresMatchId);   // cierre anticipado (js/clubes.js)
   PUNTAJES_OPEN = override || (hasData && _ventanaUltimo);
-  FORMACION_OPEN = fOverride || !!(RIVAL && RIVAL !== 'Por definir');
+  FORMACION_OPEN = fOverride || !!(FECHA_ACTUAL && RIVAL && RIVAL !== 'Por definir');
   if (DEMO_PUNTAJES && hasData) PUNTAJES_OPEN = true;
   if (COPA_FIN && !_copaFinOverride()) FORMACION_OPEN = false;   // puntajes: ventana normal (la final se puntúa)
 }
@@ -5040,8 +5046,8 @@ async function renderTribunApp() {
   cont.innerHTML = '<div style="text-align:center;color:#555;padding:30px;font-size:13px;">Cargando...</div>';
   try {
     const [fr, pr] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date&club=eq.${CLUB_SLUG}&order=likes.desc,created_at.desc`, { headers: TA_CUENTA.cabecerasPublicas() }),
-      fetch(`${SUPABASE_URL}/rest/v1/puntajes?select=puntajes,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/formaciones?${FILTRO_VOTOS_TEMPORADA}&select=id,jugadores,likes,created_at,match_date&club=eq.${CLUB_SLUG}&order=likes.desc,created_at.desc`, { headers: TA_CUENTA.cabecerasPublicas() }),
+      fetch(`${SUPABASE_URL}/rest/v1/puntajes?${FILTRO_VOTOS_TEMPORADA}&select=puntajes,match_date&club=eq.${CLUB_SLUG}`, { headers: TA_CUENTA.cabecerasPublicas() }),
     ]);
     _ta.forms = fr.ok ? await fr.json() : [];
     _ta.punts = pr.ok ? await pr.json() : [];

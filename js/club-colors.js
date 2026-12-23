@@ -2,9 +2,9 @@
 // { slug: { primary, alt } }. En colisión (dos equipos con primary parecido)
 // el frontend usa el alt del visitante. Editá OVERRIDES en el script si alguno queda mal.
 window.CLUB_COLORS = {
-  "aldosivi": {
-    "primary": "#f3dc21",
-    "alt": "#3aa56f"
+  "godoycruz": {
+    "primary": "#154ba6",
+    "alt": "#ffffff"
   },
   "argentinosjuniors": {
     "primary": "#015da4",
@@ -50,9 +50,9 @@ window.CLUB_COLORS = {
     "primary": "#ed141e",
     "alt": "#aa986d"
   },
-  "estudiantesderiocuarto": {
-    "primary": "#009dde",
-    "alt": "#02557a"
+  "deportivomadryn": {
+    "primary": "#e4aa16",
+    "alt": "#171717"
   },
   "gimnasialp": {
     "primary": "#272762",

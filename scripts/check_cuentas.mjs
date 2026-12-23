@@ -123,7 +123,7 @@ const extract = (a,b) => {
   assert.ok(start >= 0 && end > start);
   return html.slice(start,end);
 };
-const sync = extract('const firma = s =>','// Un estado guardado') +
+const sync = extract('const SOLO_LOCAL =','const TEMPORADA =') + extract('const firma = s =>','// Un estado guardado') +
   extract('const NUBE =','function nubePintar()') +
   extract('function vigente()', '// Si cierra la pestaña');
 const guestDraft = {jugadores:[{name:'invitado'}],xi:[]};
@@ -141,13 +141,18 @@ async function plantel(user, remote, change=false, estado={}) {
   };
   const c = {estadoListo:true,client:db,user,...estado};
   const ctx = vm.createContext({
-    window:{TA_CUENTA:c},SLUG:'club',LS_KEY:'club',ST:null,PLANTEL_ACTUAL:[],
+    window:{TA_CUENTA:c},SLUG:estado.slug || 'club',LS_KEY:'club',ST:null,PLANTEL_ACTUAL:[],
     nubePintar(){},normalizar:s=>s,desdePlantel:s=>s,
     clearTimeout(){},setTimeout(fn,ms){ if(estado.simularEspera && ms===12000) fn(); },localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)}
   });
   vm.runInContext(sync,ctx);
   await ctx.nubeIniciar();
   return {ctx,ops,db,c};
+}
+for (const slug of ['godoycruz', 'deportivomadryn']) {
+  const prueba = await plantel(A.user, saved, false, {slug});
+  assert.equal(vm.runInContext('NUBE.estado', prueba.ctx),'local');
+  assert.equal(prueba.ops.length,0);
 }
 const local = await plantel(null,null,false,(await browser(null,{fail:true})).c);
 assert.equal(vm.runInContext('NUBE.estado',local.ctx),'local');

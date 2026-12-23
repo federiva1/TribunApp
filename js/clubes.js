@@ -1,4 +1,4 @@
-// TribunApp — Configuración de todos los clubes de la Liga Profesional Argentina 2026
+// TribunApp — Configuración de todos los clubes de la Liga Profesional Argentina 2027
 // squad: [] — se completa con el scraper; cada jugador tendrá {num, name, fid}
 
 const CLUBES_CONFIG = {
@@ -6,68 +6,54 @@ const CLUBES_CONFIG = {
     id: 438, nombre: 'Vélez Sarsfield', nombreCorto: 'Vélez',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#fff', '#003087'],
-    rivalActual: 'San Lorenzo',
     squad: []
   },
   estudiantes: {
     id: 450, nombre: 'Estudiantes de La Plata', nombreCorto: 'Estudiantes',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935', '#fff'],
-    rivalLibertadores: 'U. Catolica',
-    rivalActual: 'Talleres',
     squad: []
   },
   bocajuniors: {
     id: 451, nombre: 'Boca Juniors', nombreCorto: 'Boca',
     color: '#003087', colorSecundario: '#f5c518',
     colores: ['#003087', '#f5c518'],
-    rivalLibertadores: 'Cruzeiro',
-    rivalSudamericana: 'Atl. Mineiro',
-    rivalActual: 'Def. Justicia',
     squad: []
   },
   defensayjusticia: {
     id: 442, nombre: 'Defensa y Justicia', nombreCorto: 'Def. Justicia',
     color: '#f5c518', colorSecundario: '#003087',
     colores: ['#2e7d32', '#f5c518'],
-    rivalActual: 'Boca',
     squad: []
   },
   union: {
     id: 441, nombre: 'Unión de Santa Fe', nombreCorto: 'Unión SF',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935', '#fff'],
-    rivalActual: 'Vélez',
     squad: []
   },
   lanus: {
     id: 446, nombre: 'Lanús', nombreCorto: 'Lanús',
     color: '#006847', colorSecundario: '#fff',
     colores: ['#7b1c1c'],
-    rivalLibertadores: 'LDU de Quito',
-    rivalActual: 'Gimnasia M',
     squad: []
   },
   talleres: {
     id: 456, nombre: 'Talleres de Córdoba', nombreCorto: 'Talleres',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#1a237e', '#fff'],
-    rivalActual: 'Riestra',
     squad: []
   },
   independiente: {
     id: 453, nombre: 'Independiente', nombreCorto: 'Independiente',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935'],
-    rivalActual: 'Riestra',
     squad: []
   },
   sanlorenzo: {
     id: 460, nombre: 'San Lorenzo', nombreCorto: 'San Lorenzo',
     color: '#003087', colorSecundario: '#e53935',
     colores: ['#003087', '#e53935'],
-    rivalSudamericana: 'Santos',
-    rivalActual: 'Vélez',
     squad: []
   },
   clubatleticoplatense: {
@@ -77,74 +63,60 @@ const CLUBES_CONFIG = {
     // Etiqueta del nombre en la cancha (formación/placas): blanca con letra negra.
     // El azul de `color` es un placeholder y sobre el kit marrón no quedaba (pedido de Fede).
     colorEtiqueta: '#ffffff',
-    rivalLibertadores: 'Coquimbo Unido',
-    rivalActual: 'Cen. Córdoba',
     squad: []
   },
   gimnasiamendoza: {
     id: 1066, nombre: 'Gimnasia y Esgrima de Mendoza', nombreCorto: 'Gimnasia M',
     color: '#2e7d32', colorSecundario: '#fff',
     colores: ['#1a1a1a', '#fff'],
-    rivalActual: 'Lanús',
     squad: []
   },
   centralcordobadesantiago: {
     id: 1065, nombre: 'Central Córdoba de Santiago', nombreCorto: 'Cen. Córdoba',
     color: '#1a1a1a', colorSecundario: '#e53935',
     colores: ['#1a1a1a', '#e53935'],
-    rivalActual: 'Platense',
     squad: []
   },
   instituto: {
     id: 478, nombre: 'Instituto de Córdoba', nombreCorto: 'Instituto',
     color: '#003087', colorSecundario: '#e53935',
     colores: ['#e53935', '#fff'],
-    rivalActual: 'Newell\'s',
     squad: []
   },
   deportivoriestra: {
     id: 476, nombre: 'Deportivo Riestra', nombreCorto: 'Riestra',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#fff', '#1a1a1a'],
-    rivalSudamericana: 'Atletico Torque',
-    rivalActual: 'Talleres',
     squad: []
   },
   newellsoldboys: {
     id: 457, nombre: "Newell's Old Boys", nombreCorto: "Newell's",
     color: '#e53935', colorSecundario: '#000',
     colores: ['#e53935', '#1a1a1a'],
-    rivalActual: 'Instituto',
     squad: []
   },
   independienterivadavia: {
     id: 473, nombre: 'Independiente Rivadavia', nombreCorto: 'Ind. Rivadavia',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#1a237e', '#fff'],
-    rivalLibertadores: 'Fluminense',
-    rivalActual: 'Banfield',
     squad: []
   },
   riverplate: {
     id: 435, nombre: 'River Plate', nombreCorto: 'River',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935', '#fff'],
-    rivalSudamericana: 'Santa Fe',
-    rivalActual: 'Aldosivi',
     squad: []
   },
   argentinosjuniors: {
     id: 458, nombre: 'Argentinos Juniors', nombreCorto: 'Argentinos',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935', '#fff'],
-    rivalActual: 'Huracán',
     squad: []
   },
   belgrano: {
     id: 440, nombre: 'Belgrano', nombreCorto: 'Belgrano',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#29b6f6'],
-    rivalActual: 'Barracas C',
     squad: []
   },
   racingclub: {
@@ -153,82 +125,63 @@ const CLUBES_CONFIG = {
     id: 436, nombre: 'Racing Club', nombreCorto: 'Racing',
     color: '#1a1a1a', colorSecundario: '#e53935',
     colores: ['#29b6f6', '#fff'],
-    rivalSudamericana: 'Caracas FC',
-    rivalActual: 'Barracas C',
     squad: []
   },
   rosariocentral: {
     id: 437, nombre: 'Rosario Central', nombreCorto: 'Rosario C',
     color: '#f5c518', colorSecundario: '#1a1a1a',
     colores: ['#003087', '#f5c518'],
-    rivalLibertadores: 'Corinthians',
-    rivalActual: 'Sarmiento',
     squad: []
   },
   tigre: {
     id: 452, nombre: 'Tigre', nombreCorto: 'Tigre',
     color: '#e53935', colorSecundario: '#f5c518',
     colores: ['#e53935', '#003087'],
-    rivalSudamericana: 'Atletico Torque',
-    rivalActual: 'Huracán',
     squad: []
   },
   barracascentral: {
     id: 2432, nombre: 'Barracas Central', nombreCorto: 'Barracas C',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#e53935', '#fff'],
-    rivalSudamericana: 'A. Italiano',
-    rivalActual: 'Belgrano',
     squad: []
   },
   sarmiento: {
     id: 474, nombre: 'Sarmiento de Junín', nombreCorto: 'Sarmiento',
     color: '#2e7d32', colorSecundario: '#fff',
     colores: ['#2e7d32'],
-    rivalActual: 'Rosario C',
     squad: []
   },
   huracan: {
     id: 445, nombre: 'Huracán', nombreCorto: 'Huracán',
     color: '#e53935', colorSecundario: '#fff',
     colores: ['#fff', '#e53935'],
-    rivalActual: 'Tigre',
     squad: []
   },
   gimnasialp: {
     id: 434, nombre: 'Gimnasia y Esgrima LP', nombreCorto: 'Gimnasia LP',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#003087', '#fff'],
-    rivalActual: 'Belgrano',
     squad: []
   },
   banfield: {
     id: 449, nombre: 'Banfield', nombreCorto: 'Banfield',
     color: '#2e7d32', colorSecundario: '#fff',
     colores: ['#2e7d32', '#fff'],
-    rivalActual: 'Ind. Rivadavia',
     squad: []
   },
   atleticotucuman: {
     id: 455, nombre: 'Atlético Tucumán', nombreCorto: 'Atl. Tucumán',
     color: '#003087', colorSecundario: '#fff',
     colores: ['#29b6f6', '#fff'],
-    rivalActual: 'Banfield',
     squad: []
   },
-  aldosivi: {
-    id: 463, nombre: 'Aldosivi', nombreCorto: 'Aldosivi',
-    color: '#006847', colorSecundario: '#f5c518',
-    colores: ['#2e7d32', '#f5c518'],
-    rivalActual: 'River',
-    squad: []
+  godoycruz: {
+    id: 439, nombre: 'Godoy Cruz', nombreCorto: 'Godoy Cruz',
+    color: '#154ba6', colorSecundario: '#fff', colores: ['#154ba6', '#fff'], squad: []
   },
-  estudiantesderiocuarto: {
-    id: 2424, nombre: 'Estudiantes de Río Cuarto', nombreCorto: 'Est. Río Cuarto',
-    color: '#e53935', colorSecundario: '#000',
-    colores: ['#29b6f6', '#fff'],
-    rivalActual: 'Rosario C',
-    squad: []
+  deportivomadryn: {
+    id: 1929, nombre: 'Deportivo Madryn', nombreCorto: 'Dep. Madryn',
+    color: '#e4aa16', colorSecundario: '#171717', colores: ['#171717', '#e4aa16'], squad: []
   }
 };
 
@@ -241,7 +194,7 @@ const ESCUDO_MAP = {
   435:'riverplate', 458:'argentinosjuniors', 440:'belgrano', 436:'racingclub',
   437:'rosariocentral', 452:'tigre', 2432:'barracascentral', 474:'sarmiento',
   445:'huracan', 434:'gimnasialp', 449:'banfield', 455:'atleticotucuman',
-  463:'aldosivi', 2424:'estudiantesderiocuarto'
+  439:'godoycruz', 1929:'deportivomadryn'
 };
 
 const NOMBRE_CORTO_T = {
@@ -250,7 +203,7 @@ const NOMBRE_CORTO_T = {
   1066:'Gimnasia M', 1065:'Cen. Córdoba', 478:'Instituto', 476:'Riestra', 457:"Newell's",
   473:'Ind. Rivadavia', 435:'River', 458:'Argentinos', 440:'Belgrano', 436:'Racing',
   437:'Rosario C', 452:'Tigre', 2432:'Barracas C', 474:'Sarmiento', 445:'Huracán',
-  434:'Gimnasia LP', 449:'Banfield', 455:'Atl. Tucumán', 463:'Aldosivi', 2424:'Est. Río Cuarto'
+  434:'Gimnasia LP', 449:'Banfield', 455:'Atl. Tucumán', 439:'Godoy Cruz', 1929:'Dep. Madryn'
 };
 
 // URL amigable → slug (espejo de los rewrites de vercel.json). Lo usan club.html
@@ -283,15 +236,15 @@ var PUNTAJES_VENTANA_H = 48;
 // puntajes se cierran antes de que venza la ventana. Lo respetan club.html (applyGating y el menú
 // del club), fixture.html, puntuar.html y el banner del inicio. Se puede sacar cuando la ventana
 // ya venció. Caso: la final del Clausura 2026, cerrada el 14/12 a pedido de Fede.
-var PUNTAJES_CERRADOS = ['rosariocentral-riverplate'];
+var PUNTAJES_CERRADOS = [];
 function puntajesCerrados(id) { return !!id && PUNTAJES_CERRADOS.indexOf(id) >= 0; }
 
 // Playoffs del torneo local. En liga.json las instancias siguen la numeración de las
-// fechas (la fase regular tiene 16): 17 = octavos, 18 = cuartos, 19 = semis, 20 = final,
+// fechas (la fase regular tiene 15): 16 = octavos, 17 = cuartos, 18 = semis, 19 = final,
 // y traen `fase` con el nombre (scripts/fetch_liga_fixtures.py). Así todo lo que ordena
 // o agrupa por número de fecha sigue andando, y los textos salen de etiquetaFecha().
-var FASES_PLAYOFF = { 17: 'Octavos de final', 18: 'Cuartos de final', 19: 'Semifinal', 20: 'Final' };
-var FASES_PLAYOFF_CORTAS = { 17: 'Octavos', 18: 'Cuartos', 19: 'Semis', 20: 'Final' };
+var FASES_PLAYOFF = { 16: 'Octavos de final', 17: 'Cuartos de final', 18: 'Semifinal', 19: 'Final' };
+var FASES_PLAYOFF_CORTAS = { 16: 'Octavos', 17: 'Cuartos', 18: 'Semis', 19: 'Final' };
 function etiquetaFecha(n, corta) {
   if (n == null || n === '') return '';
   if (FASES_PLAYOFF[n]) return corta ? FASES_PLAYOFF_CORTAS[n] : FASES_PLAYOFF[n];
@@ -363,12 +316,3 @@ function apellidoDe(name) {
   if (i < t.length - 1) return t.slice(i).join(' ');
   return APELLIDO_PILA.has(_apSinTilde(t[t.length - 2])) ? t[t.length - 1] : t.slice(-2).join(' ');
 }
-
-// El torneo 2026 y sus resultados siguen usando CLUBES_CONFIG.
-const ASCENDIDOS_2027 = {
-  godoycruz: { nombre: 'Godoy Cruz', nombreCorto: 'Godoy Cruz', id: 439, color: '#154ba6', colorSecundario: '#fff', colores: ['#154ba6', '#fff'], rivalActual: 'Por definir', squad: [] },
-  deportivomadryn: { nombre: 'Deportivo Madryn', nombreCorto: 'Dep. Madryn', id: 1929, color: '#e4aa16', colorSecundario: '#171717', colores: ['#171717', '#e4aa16'], rivalActual: 'Por definir', squad: [] }
-};
-const CLUBES_2027 = { ...CLUBES_CONFIG, ...ASCENDIDOS_2027 };
-delete CLUBES_2027.aldosivi;
-delete CLUBES_2027.estudiantesderiocuarto;

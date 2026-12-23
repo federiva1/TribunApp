@@ -185,6 +185,8 @@ def main():
             print(f'  link para compartir: {puntuar_url(e["home"].get("slug") or e["home"]["name"], e["away"].get("slug") or e["away"]["name"])}')
 
     if cerrados_liga:
+        from temporada_2027 import guardar_clubes
+        guardar_clubes(liga)
         (FIXDIR / 'liga.json').write_text(
             json.dumps(liga, ensure_ascii=False, indent=1), encoding='utf-8')
 
@@ -193,7 +195,7 @@ def main():
     # script lo saltea y la próxima corrida (10 min) lo reintenta.
     for dia in sorted(fechas):
         subprocess.run([sys.executable, 'scripts/fetch_liga_partidos.py',
-                        '--torneo', 'clausura', '--date', dia], cwd=ROOT, check=False)
+                        '--torneo', 'all', '--date', dia], cwd=ROOT, check=False)
     if hay_copa:
         subprocess.run([sys.executable, 'scripts/fetch_liga_partidos.py',
                         '--competicion', 'copas'], cwd=ROOT, check=False)

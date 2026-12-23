@@ -645,8 +645,8 @@ async function init() {
 
   var allForms = [], allPunts = [];
   try {
-    var fUrl = SB_URL + '/rest/v1/formaciones?select=id,jugadores,likes,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
-    var pUrl = SB_URL + '/rest/v1/puntajes?select=puntajes,match_date,rival&club=eq.'    + slug + '&order=match_date.desc';
+    var fUrl = SB_URL + '/rest/v1/formaciones?' + FILTRO_VOTOS_TEMPORADA + '&select=id,jugadores,likes,created_at,match_date,rival&club=eq.' + slug + '&order=match_date.desc';
+    var pUrl = SB_URL + '/rest/v1/puntajes?' + FILTRO_VOTOS_TEMPORADA + '&select=puntajes,match_date,rival&club=eq.'    + slug + '&order=match_date.desc';
     var results = await Promise.all([fetch(fUrl, {headers: SB_H}), fetch(pUrl, {headers: SB_H})]);
     allForms = await results[0].json() || [];
     allPunts = await results[1].json() || [];

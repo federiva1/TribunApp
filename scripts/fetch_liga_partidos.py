@@ -12,7 +12,7 @@ Uso:
     python scripts/fetch_liga_partidos.py --force         # reprocesa también los hechos
     python scripts/fetch_liga_partidos.py --torneo apertura
     python scripts/fetch_liga_partidos.py --torneo all
-    python scripts/fetch_liga_partidos.py --date 2026-07-26
+    python scripts/fetch_liga_partidos.py --date 2027-01-24
     python scripts/fetch_liga_partidos.py --limit 3       # solo los primeros N (probar)
 """
 from __future__ import annotations
@@ -32,25 +32,10 @@ import fetch_mundial_match as fmm       # noqa: E402
 import scrape_fotmob_mundial as sfm     # noqa: E402
 from clubes_map import CLUBES           # noqa: E402
 
-SEASON = 2026
+SEASON = 2027
 FINISHED = ('FT', 'AET', 'PEN')
-
-# Copa: NADA de recorrido histórico. Solo se cargan partidos de esta fecha en
-# adelante (octavos y siguientes); la fase de grupos ya jugada NO se backfillea.
-# Overridable con --desde.
-COPA_DESDE = '2026-08-01'
-
-# Clubes argentinos vivos en la copa (octavos). Doble filtro con COPA_DESDE:
-# solo estos clubes y solo de la fecha de corte en adelante. Los eliminados no
-# aparecen con sección de copa. Actualizar si cambia el set de clasificados.
-COPA_CLUBS = {
-    # Libertadores — octavos
-    'rosariocentral', 'independienterivadavia', 'clubatleticoplatense', 'estudiantes',
-    # Sudamericana — octavos
-    'bocajuniors', 'tigre', 'riverplate',
-    # Trofeo de Campeones 2026 (River-Belgrano, 19/12)
-    'belgrano',
-}
+COPA_DESDE = '2027-01-01'
+COPA_CLUBS = set(CLUBES)
 
 # Competiciones soportadas → league id de api-sports + label + si es copa.
 # En copa solo se procesan los partidos que involucran a un club argentino
@@ -58,11 +43,10 @@ COPA_CLUBS = {
 # del club argentino).
 COMPS = {
     'liga':         {'league': 128, 'label': None,                       'copa': False},
-    'libertadores': {'league': 13,  'label': 'Copa Libertadores 2026',   'copa': True},
-    'sudamericana': {'league': 11,  'label': 'Copa Sudamericana 2026',    'copa': True},
-    'copaargentina': {'league': 130, 'label': 'Copa Argentina 2026',      'copa': True},
-    # Partido único entre argentinos, como la Copa Argentina; api-sports lo tiene en la season 2027.
-    'trofeo':       {'league': 517, 'label': 'Trofeo de Campeones 2026', 'copa': True, 'season': 2027},
+    'libertadores': {'league': 13,  'label': 'Copa Libertadores 2027',   'copa': True},
+    'sudamericana': {'league': 11,  'label': 'Copa Sudamericana 2027',    'copa': True},
+    'copaargentina': {'league': 130, 'label': 'Copa Argentina 2027',      'copa': True},
+
 }
 
 
@@ -148,10 +132,10 @@ def competicion_de(round_str: str) -> str:
     from clubes_map import ronda_liga
     r = ronda_liga(round_str).lower()
     if 'clausura' in r:
-        return 'Clausura 2026'
+        return 'Clausura 2027'
     if 'apertura' in r:
-        return 'Apertura 2026'
-    return round_str or 'Liga Profesional 2026'
+        return 'Apertura 2027'
+    return round_str or 'Liga Profesional 2027'
 
 
 def _norm_nombre(s):
@@ -359,9 +343,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true', help='Reprocesar aunque ya tenga stats FotMob')
     ap.add_argument('--date', default=None, help='Solo el/los partido(s) de esta fecha YYYY-MM-DD')
-    ap.add_argument('--torneo', default='clausura', help='(liga) clausura | apertura | all')
+    ap.add_argument('--torneo', default='all', help='(liga) clausura | apertura | all')
     ap.add_argument('--competicion', default='liga',
-                    help='liga | libertadores | sudamericana | copaargentina | trofeo | copas | all')
+                    help='liga | libertadores | sudamericana | copaargentina | copas | all')
     ap.add_argument('--desde', default=COPA_DESDE,
                     help=f'(copa) fecha mínima YYYY-MM-DD; no carga partidos anteriores (default {COPA_DESDE})')
     ap.add_argument('--limit', type=int, default=0, help='Procesar solo los primeros N (probar)')
@@ -370,7 +354,7 @@ def main() -> int:
     if args.competicion == 'all':
         comps = list(COMPS.keys())
     elif args.competicion == 'copas':
-        comps = ['libertadores', 'sudamericana', 'copaargentina', 'trofeo']
+        comps = [k for k, v in COMPS.items() if v['copa']]
     else:
         comps = [args.competicion]
 
@@ -392,6 +376,8 @@ def main() -> int:
             if not cfg['copa'] and args.torneo != 'all' and args.torneo not in rnd.lower():
                 continue
             date = f['fixture']['date'][:10]
+            if not date.startswith('2027-'):
+                continue
             if args.date and date != args.date:
                 continue
             # Copa: solo de --desde en adelante (no backfillear fase de grupos vieja).

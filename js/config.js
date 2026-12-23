@@ -9,3 +9,6 @@ const _SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 var currentUser = null;
 const SUPABASE_URL = _SUPABASE_URL;
 const SUPABASE_KEY = _SUPABASE_KEY;
+
+// Los votos se conservan. Las vistas de temporada se acotan por el día del partido en Argentina.
+const FILTRO_VOTOS_TEMPORADA = 'match_date=gte.2027-01-01&match_date=lt.2028-01-01';
