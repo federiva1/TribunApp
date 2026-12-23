@@ -16,7 +16,7 @@ const PRIMERAS = 12;   // igual que js/mercado.js
 const ORDEN = { 'confirmado': 0, 'negociación': 1, 'seguimiento': 2 };
 const movs = mercado.movimientos.filter(m => Object.hasOwn(ORDEN, m.estado)).sort((a, b) => (b.fecha + (b.horaRevision || '')).localeCompare(a.fecha + (a.horaRevision || '')) || ORDEN[a.estado] - ORDEN[b.estado]);
 const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
-const esDestacada = m => m.estado === 'confirmado' && m.origen && m.destino;
+const esDestacada = m => m.estado === 'confirmado' && (m.origen || m.clubAnterior) && m.destino;
 const dest = movs.find(esDestacada);
 const primeraPagina = (dest ? 1 : 0) + Math.min(movs.length - (dest ? 1 : 0), PRIMERAS);
 const enUltimo = movs.filter(m => m.estado !== 'seguimiento').slice(0, 12);
@@ -24,7 +24,7 @@ const porClub = equipos.map(e => ({ ...e, n: movs.filter(m => toca(m, e.slug)).l
 const conNovedades = porClub[0];
 const sinNovedades = porClub.find(e => !e.n);
 const balance = c => ({
-  llegan: movs.filter(m => m.estado === 'confirmado' && (m.destino === c || (m.compraTrasPrestamo && m.club === c))).length,
+  llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
   salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
   carpeta: movs.filter(m => ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
 });
@@ -53,6 +53,22 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     // --- Inicio: solapa Clubes con "Lo último del mercado" ---
     const { ctx, page, errores } = await abrir(browser, '/index.html');
     todos.push(errores);
+    const clubes = [...equipos.map(e => e.slug), ...Object.keys(mercado.externos)];
+    for (const m of movs) {
+      for (const slug of [m.origen, m.destino, m.clubAnterior, m.club, ...(m.relacionados || [])].filter(Boolean))
+        assert.ok(clubes.includes(slug), 'Falta registrar ' + slug);
+      if (m.compraTrasPrestamo) assert.ok(m.origen && m.destino && m.origen !== m.destino, m.id);
+    }
+    const faltantes = await page.evaluate(async slugs => {
+      const resultados = await Promise.all(slugs.map(async slug => {
+        const img = new Image();
+        img.src = '/escudos/' + slug + '.png';
+        try { await img.decode(); } catch { return slug + ' sin escudo'; }
+        if (!KITS[slug] || !CSS.supports('background', kitBackground(KITS[slug], 46))) return slug + ' sin camiseta';
+      }));
+      return resultados.filter(Boolean);
+    }, clubes);
+    assert.deepEqual(faltantes, []);
     await page.waitForSelector('#ta-ultimo .mk-mini');
     assert.equal(await page.locator('#ta-ultimo .mk-mini').count(), enUltimo.length, 'Lo último: cantidad');
     assert.equal(await page.locator('#ta-ultimo .mk-mini.seg').count(), 0, 'Lo último no muestra seguimientos');
@@ -213,6 +229,20 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(kits.length, 2);
     assert.ok(kits[0] && kits[1] && kits[0] !== kits[1]);
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    for (const [slug, grupo, id] of [
+      ['argentinosjuniors', 'sale', 'N-20261223-28'],
+      ['atleticotucuman', 'llega', 'N-20261222-21'],
+      ['defensayjusticia', 'llega', 'borgogno-defensa-2027']
+    ]) {
+      await movil.page.goto(BASE + '/index.html#mercado/' + slug);
+      await movil.page.waitForSelector('.mk-balance > img[src$="/' + slug + '.png"]');
+      await movil.page.click('.mk-numeros .' + grupo);
+      const ficha = movil.page.locator('.mk-columna.' + grupo + ' #nota-' + id);
+      assert.equal(await ficha.locator('.mk-club img').count(), 2);
+      const fondos = await ficha.locator('.mk-cambio .mk-kit').evaluateAll(ns => ns.map(n => n.style.background));
+      assert.equal(new Set(fondos.filter(Boolean)).size, 2);
+      assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    }
     await movil.ctx.close();
 
     // Incluso los clubes con novedades tienen el mercado solo en el inicio.

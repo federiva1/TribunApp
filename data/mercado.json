@@ -1,6 +1,10 @@
 {
   "corte": "2026-12-23",
   "externos": {
+    "sanmartindesanjuan": [
+      "San Martín de San Juan",
+      "SMSJ"
+    ],
     "sanmartindetucuman": [
       "San Martín de Tucumán",
       "SMT"
@@ -1582,13 +1586,18 @@
     {
       "id": "N-20261222-21",
       "persona": "TA-J-000071",
-      "club": "atleticotucuman",
+      "clubAnterior": "gimnasialp",
+      "destino": "atleticotucuman",
       "fecha": "2026-12-21",
       "estado": "confirmado",
-      "compraTrasPrestamo": true,
+      "compraAlJugador": true,
       "etiqueta": "Compra y renovación",
-      "detalle": "Atlético Tucumán ejerció la opción de compra por el 50 % del pase de Ingolotti. El arquero renovó hasta 2029.",
+      "detalle": "Ingolotti llegó libre desde Gimnasia de La Plata a comienzos de 2026. Atlético Tucumán compró el 50 % del pase que pertenecía al arquero y renovó su contrato hasta 2029.",
       "fuentes": [
+        {
+          "medio": "La Gaceta",
+          "url": "https://www.lagaceta.com.ar/nota/1119125/numeros-oro/numeros-oro-la-gaceta.html"
+        },
         {
           "medio": "@Siemprelaliga2",
           "url": "https://x.com/Siemprelaliga2/status/2135186046262354201"
@@ -1606,7 +1615,8 @@
     {
       "id": "borgogno-defensa-2027",
       "persona": "TA-J-000331",
-      "club": "defensayjusticia",
+      "origen": "sanmartindesanjuan",
+      "destino": "defensayjusticia",
       "fecha": "2026-12-21",
       "estado": "confirmado",
       "compraTrasPrestamo": true,

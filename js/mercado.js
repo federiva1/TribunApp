@@ -57,8 +57,9 @@
   }
   const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
   const enCarpeta = (m, c) => (m.estado === 'negociación' || m.estado === 'seguimiento') && toca(m, c);
-  const llega = (m, c) => m.estado === 'confirmado' &&
-    (m.destino === c || (m.compraTrasPrestamo && m.club === c));
+  const llega = (m, c) => m.estado === 'confirmado' && m.destino === c;
+  // La procedencia histórica solo ilustra el recorrido. El balance usa el vendedor real.
+  const procedencia = m => m.origen || m.clubAnterior;
   function balance(c) {
     const lista = datos.movimientos;
     return {
@@ -108,7 +109,7 @@
 
   // Un lado del recorrido: escudo + nombre. Con `filtrar`, los clubes de la liga son botones.
   function lado(padre, m, cual, opts) {
-    const slug = m[cual];
+    const slug = cual === 'origen' ? procedencia(m) : m[cual];
     const boton = slug && LIGA.has(slug) && opts.filtrar;
     const c = el(padre, boton ? 'button' : 'span', 'mk-club' + (cual === 'destino' ? ' mk-club-dest' : ''));
     if (boton) {
@@ -140,11 +141,11 @@
     lado(r, m, 'origen', opts);
     const f = el(r, 'span', 'mk-flecha');
     f.setAttribute('role', 'img');
-    f.setAttribute('aria-label', m.estado === 'seguimiento' ? 'vinculado con' : 'pasa a');
-    if (!opts.mini && m.compraTrasPrestamo && m.estado === 'confirmado' && m.origen && m.destino) {
+    f.setAttribute('aria-label', m.clubAnterior ? 'club anterior a su llegada a' : m.estado === 'seguimiento' ? 'vinculado con' : 'pasa a');
+    if (!opts.mini && (m.compraTrasPrestamo || m.compraAlJugador) && m.estado === 'confirmado' && procedencia(m) && m.destino) {
       f.classList.add('mk-compra');
       const cambio = el(f, 'span', 'mk-cambio');
-      cambio.append(kit(m.origen, m.dorsalOrigen, 24), kit(m.destino, '', 24));
+      cambio.append(kit(procedencia(m), m.dorsalOrigen, 24), kit(m.destino, '', 24));
     }
     lado(r, m, 'destino', opts);
     return r;
@@ -183,7 +184,7 @@
     const p = persona(m);
     const a = el(padre, 'article', 'mk-dest ok');
     a.id = 'nota-' + m.id;
-    a.style.setProperty('--c1', colorClub(m.origen));
+    a.style.setProperty('--c1', colorClub(procedencia(m)));
     a.style.setProperty('--c2', colorClub(m.destino));
     meta(a, m, { ...opts, fecha: true });
     const esc = el(a, 'div', 'mk-escena');
@@ -192,7 +193,7 @@
     pista.setAttribute('aria-hidden', 'true');
     const viaje = el(pista, 'span', 'mk-viaje');
     const dt = p.rol === 'DT' ? 'DT' : '';
-    viaje.append(kit(m.origen, dt || m.dorsalOrigen, 46), kit(m.destino, dt, 46));
+    viaje.append(kit(procedencia(m), dt || m.dorsalOrigen, 46), kit(m.destino, dt, 46));
     lado(esc, m, 'destino', { ...opts, px: 72, largo: true });
     const txt = el(a, 'div', 'mk-dest-txt');
     el(txt, 'h3', null, p.nombre);
@@ -400,7 +401,7 @@
 
     const opts = { club, filtrar: filtrarClub };
     // Destacada: el último pase confirmado con los dos clubes (no se repite abajo).
-    const dest = lista.find(m => m.estado === 'confirmado' && m.origen && m.destino);
+    const dest = lista.find(m => m.estado === 'confirmado' && procedencia(m) && m.destino);
     if (dest) destacada(panel, dest, opts);
 
     const resto = lista.filter(m => m !== dest);
