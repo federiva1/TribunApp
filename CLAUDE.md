@@ -7,6 +7,7 @@
 - Editar data/mercado.json. Mantener IDs estables por operación y las fuentes previas con medio y URL HTTPS. Fechas de corte y de cada movimiento en AAAA-MM-DD, sin inventar hora. Los clubes activos salen de data/equipos.json. Para un club externo añadir el nombre en externos, el escudo local y el kit en js/kits.js.
 - Confirmado, negociación y seguimiento son estados distintos. El seguimiento no suma al balance ni aparece en las cuatro novedades del inicio. La destacada requiere confirmado con origen y destino. Una baja confirmada sin destino figura por definir. Usar dorsalOrigen solo en origen. Renderizar datos con textContent.
 - Si no hay cambio de club (renovación, compra para retener al jugador o primer contrato), usar solo `club` con el slug en lugar de `origen` y `destino`. La ficha aparece en el filtro del club y no afecta el balance ni la destacada. La fecha es la del reporte, no necesariamente la de la firma.
+- Para un retiro y una nueva función, conservar una misma `persona` y dos noticias con IDs distintos unidos por `vinculado` en ambos sentidos. Cada una usa `club` y admite `rol` propio. Los retiros y cambios de Reserva o inferiores no suman pases de Primera. Verificar homónimos por rol y nacionalidad antes de reutilizar IDs.
 - Probar con python -m http.server 3031 --bind 127.0.0.1 y node scripts/test-mercado-browser.cjs (Playwright, CHANNEL=msedge en Windows), además de los controles de datos y web.
 
 ## Temporada vigente 2027 · 22/12/2026

@@ -38,7 +38,11 @@
   const alias = s => (typeof SLUG_ALIAS !== 'undefined' && SLUG_ALIAS[s]) || s;
   const deAlias = a => (typeof URL_ALIAS !== 'undefined' && URL_ALIAS[a]) || a;
   const colorClub = s => (window.CLUB_COLORS && CLUB_COLORS[s]?.primary) || '#3b4766';
-  const persona = m => datos.personas[m.persona] || { nombre: 'Sin nombre', rol: '' };
+  function persona(m) {
+    // El rol pertenece a la noticia cuando la misma persona cambia de función.
+    const p = datos.personas[m.persona] || { nombre: 'Sin nombre', rol: '' };
+    return m.rol ? { ...p, rol: m.rol } : p;
+  }
   const track = (n, p) => { try { if (typeof gtag === 'function') gtag('event', n, p || {}); } catch (e) { /* sin GA */ } };
 
   const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
@@ -126,7 +130,7 @@
   // una aclaración o un interés no es un pase (regla editorial del piloto).
   function recorrido(padre, m, opts = {}) {
     const r = el(padre, 'div', 'mk-ruta');
-    // Renovaciones y primeros contratos no tienen pase ni suman altas o bajas.
+    // Las noticias sin pase llevan un solo escudo y no suman altas ni bajas.
     if (m.club) {
       lado(r, m, 'club', opts);
       if (opts.mini) el(r, 'span', 'mk-continua', m.etiqueta);
@@ -155,7 +159,7 @@
       const b = el(der, 'button', 'mk-compartir');
       b.type = 'button';
       b.title = 'Compartir';
-      b.setAttribute('aria-label', 'Compartir la noticia de ' + persona(m).nombre);
+      b.setAttribute('aria-label', 'Compartir la noticia de ' + persona(m).nombre + (m.vinculado ? ' · ' + m.etiqueta : ''));
       b.innerHTML = ICONO_COMPARTIR;
       b.onclick = () => compartir(m);
     }

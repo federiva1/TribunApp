@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-22",
+  "corte": "2026-12-23",
   "externos": {
     "sanmartindetucuman": [
       "San Martín de Tucumán",
@@ -60,6 +60,26 @@
     "atleticonacional": [
       "Atlético Nacional",
       "NAC"
+    ],
+    "olimpia": [
+      "Olimpia",
+      "OLI"
+    ],
+    "guarani": [
+      "Guaraní",
+      "GUA"
+    ],
+    "nacionaluy": [
+      "Nacional de Montevideo",
+      "NAC"
+    ],
+    "gremio": [
+      "Grêmio",
+      "GRE"
+    ],
+    "vitoria": [
+      "Vitória",
+      "VIT"
     ]
   },
   "personas": {
@@ -297,6 +317,54 @@
     },
     "TA-J-000254": {
       "nombre": "Fernando Martínez",
+      "rol": "Defensor"
+    },
+    "TA-J-000053": {
+      "nombre": "Federico Mancuello",
+      "rol": "Volante"
+    },
+    "TA-J-000418": {
+      "nombre": "José Sosa",
+      "rol": "Volante"
+    },
+    "TA-J-000376": {
+      "nombre": "Nicolás Sansotre",
+      "rol": "Defensor"
+    },
+    "alan-rodriguez-coyote": {
+      "nombre": "Alan Rodríguez",
+      "rol": "Defensor"
+    },
+    "marcelo-acosta": {
+      "nombre": "Marcelo Acosta",
+      "rol": "Volante"
+    },
+    "TA-J-000855": {
+      "nombre": "Facundo Mallo",
+      "rol": "Defensor"
+    },
+    "cristian-pavon": {
+      "nombre": "Cristian Pavón",
+      "rol": "Delantero"
+    },
+    "fernando-cinto": {
+      "nombre": "Fernando Cinto",
+      "rol": "Coordinador juvenil"
+    },
+    "diego-tarzia": {
+      "nombre": "Diego Tarzia",
+      "rol": "Delantero"
+    },
+    "TA-J-000617": {
+      "nombre": "Iván Morales",
+      "rol": "Delantero"
+    },
+    "TA-J-000498": {
+      "nombre": "Gonzalo Errecalde",
+      "rol": "Defensor"
+    },
+    "TA-J-000496": {
+      "nombre": "Renzo Giampaoli",
       "rol": "Defensor"
     }
   },
@@ -883,22 +951,39 @@
     {
       "id": "mercado-2027-TA-J-000945",
       "persona": "TA-J-000945",
-      "origen": null,
-      "destino": "sarmiento",
-      "fecha": "2026-12-14",
+      "club": "sarmiento",
+      "fecha": "2026-12-23",
       "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Gimnasia de Mendoza, Independiente Rivadavia y Lanús siguen al volante. Está cedido en Sarmiento y Belgrano tiene una opción de repesca.",
+      "etiqueta": "Posibles ofertas",
+      "detalle": "Mavilla sigue a préstamo en Sarmiento hasta diciembre de 2027. Belgrano puede repescarlo. Las ofertas de Lanús y Gimnasia de Mendoza aún no están confirmadas.",
       "fuentes": [
         {
           "medio": "Cadena 3",
           "url": "https://www.cadena3.com/amp/noticia/futbol/belgrano-tres-clubes-interesados-en-mavilla_621975"
+        },
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2135728492155130188"
+        },
+        {
+          "medio": "Cadena 3",
+          "url": "https://www.cadena3.com/noticia/belgrano/julian-mavilla-entre-belgrano-sarmiento-y-gimnasia-de-mendoza_624094"
+        },
+        {
+          "medio": "Cadena 3",
+          "url": "https://www.cadena3.com/noticia/futbol/belgrano-tres-clubes-interesados-en-mavilla_621975"
+        },
+        {
+          "medio": "@Info_Celeste01",
+          "url": "https://x.com/Info_Celeste01/status/2135732460780392453"
         }
       ],
+      "propietario": "belgrano",
+      "clubDeportivo": "sarmiento",
+      "vencimiento": "2027-12",
       "relacionados": [
         "belgrano",
         "gimnasiamendoza",
-        "independienterivadavia",
         "lanus"
       ]
     },
@@ -971,10 +1056,10 @@
       "persona": "gonzalo-carneiro",
       "origen": null,
       "destino": "atleticotucuman",
-      "fecha": "2026-12-22",
+      "fecha": "2026-12-23",
       "estado": "confirmado",
-      "etiqueta": "Llegó libre",
-      "detalle": "El uruguayo firmó con Atlético Tucumán hasta diciembre de 2027. Estaba libre desde su salida de Nacional de Montevideo.",
+      "etiqueta": "Presentado",
+      "detalle": "Atlético Tucumán presentó al delantero uruguayo, que llegó libre tras su paso por Nacional de Montevideo y firmó hasta diciembre de 2027.",
       "fuentes": [
         {
           "medio": "@CLMerlo",
@@ -987,6 +1072,14 @@
         {
           "medio": "LV12",
           "url": "https://www.lv12.com.ar/gonzalo-carneiro/gonzalo-carneiro-puso-la-firma-y-es-el-segundo-refuerzo-atletico-n208469"
+        },
+        {
+          "medio": "@Siemprelaliga2",
+          "url": "https://x.com/Siemprelaliga2/status/2135731031386755570"
+        },
+        {
+          "medio": "Montevideo Portal",
+          "url": "https://www.montevideo.com.uy/Deportes/Gonzalo-Carneiro-tras-su-salida-de-Nacional-fue-presentado-en-Atletico-Tucuman-uc986499"
         }
       ]
     },
@@ -1485,10 +1578,10 @@
       "persona": "TA-J-000408",
       "origen": "estudiantes",
       "destino": "libertad",
-      "fecha": "2026-12-22",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Libertad de Paraguay busca al lateral de Estudiantes. Por ahora no hay acuerdo.",
+      "fecha": "2026-12-23",
+      "estado": "negociación",
+      "etiqueta": "Posible préstamo",
+      "detalle": "Libertad busca a Arzamendia a préstamo. Hay versiones cruzadas sobre el acuerdo y Estudiantes todavía no dio el visto bueno.",
       "fuentes": [
         {
           "medio": "@Info_EDLP_",
@@ -1497,6 +1590,22 @@
         {
           "medio": "Popular",
           "url": "https://www.popular.com.py/2026/12/22/el-apellido-arzamendia-suena-fuerte-sobre-la-avenida-artigas/"
+        },
+        {
+          "medio": "@MundoFutbol4321",
+          "url": "https://x.com/MundoFutbol4321/status/2135730146522898700"
+        },
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/estudiantes/la-verdad-el-futuro-santiago-arzamendia-estudiantes-y-el-interes-libertad-n139406"
+        },
+        {
+          "medio": "ABC Color",
+          "url": "https://www.abc.com.py/deportes/futbol/libertad/2026/12/22/libertad-acuerda-el-fichaje-de-santiago-arzamendia/"
+        },
+        {
+          "medio": "@0221comar",
+          "url": "https://x.com/0221comar/status/2135710434577481890"
         }
       ]
     },
@@ -1597,6 +1706,293 @@
           "url": "https://tribuna.com/es/news/2026-12-17-argentinos-juniors-tiene-acuerdo-de-palabra-para-sumar-al-lateral-fernando-martinez/"
         }
       ]
+    },
+    {
+      "id": "N-20261223-01",
+      "persona": "TA-J-000053",
+      "club": "argentinosjuniors",
+      "fecha": "2026-12-21",
+      "estado": "confirmado",
+      "etiqueta": "Retiro",
+      "detalle": "Mancuello se retiró del fútbol profesional. Argentinos Juniors fue su último club como jugador.",
+      "fuentes": [
+        {
+          "medio": "@InfiernoRojo",
+          "url": "https://x.com/InfiernoRojo/status/2135030647257456685"
+        },
+        {
+          "medio": "TyC Sports",
+          "url": "https://www.tycsports.com/independiente/mancuello-se-retiro-y-vuelve-a-independiente-su-nuevo-rol-id776012.html"
+        },
+        {
+          "medio": "Olé",
+          "url": "https://juegos.ole.com.ar/independiente/federicomancuello-independiente-carlosmatheu-gustavoalvarez_0_vlFD7Mvt0n.html"
+        }
+      ],
+      "vinculado": "N-20261223-02"
+    },
+    {
+      "id": "N-20261223-02",
+      "persona": "TA-J-000053",
+      "rol": "DT de Reserva",
+      "club": "independiente",
+      "fecha": "2026-12-21",
+      "estado": "seguimiento",
+      "etiqueta": "Reserva",
+      "detalle": "Independiente eligió a Mancuello para dirigir la Reserva en lugar de Carlos Matheu. Todavía no se confirmó la firma.",
+      "fuentes": [
+        {
+          "medio": "@InfiernoRojo",
+          "url": "https://x.com/InfiernoRojo/status/2135030647257456685"
+        },
+        {
+          "medio": "TyC Sports",
+          "url": "https://www.tycsports.com/independiente/mancuello-se-retiro-y-vuelve-a-independiente-su-nuevo-rol-id776012.html"
+        },
+        {
+          "medio": "Olé",
+          "url": "https://juegos.ole.com.ar/independiente/federicomancuello-independiente-carlosmatheu-gustavoalvarez_0_vlFD7Mvt0n.html"
+        }
+      ],
+      "vinculado": "N-20261223-01"
+    },
+    {
+      "id": "N-20261223-03",
+      "persona": "TA-J-000418",
+      "club": "estudiantes",
+      "fecha": "2026-12-16",
+      "estado": "confirmado",
+      "etiqueta": "Renovación",
+      "detalle": "Sosa renovó con Estudiantes hasta diciembre de 2027. En junio, el volante y el club volverán a evaluar su continuidad.",
+      "fuentes": [
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/estudiantes/jose-sosa-renovo-su-contrato-estudiantes-y-seguira-jugando-el-pincha-los-41-anos-n139085"
+        },
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/ya-es-oficial-sosa-renovo-con-estudiantes-deportes_1797483678/amp"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-04",
+      "persona": "TA-J-000376",
+      "club": "deportivoriestra",
+      "fecha": "2026-12-20",
+      "estado": "confirmado",
+      "etiqueta": "Renovación",
+      "detalle": "Sansotre seguirá en Riestra. El lateral derecho renovó hasta el 31 de diciembre de 2027.",
+      "fuentes": [
+        {
+          "medio": "Deportivo Riestra",
+          "url": "https://deportivoriestra.com.ar/noticias/nicolas-sansotre-renovo-su-contrato-con-deportivo-riestra"
+        },
+        {
+          "medio": "El Gráfico",
+          "url": "https://www.elgrafico.com.ar/articulo/primera-division/104550/mercado-de-pases-verano-2027"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-08",
+      "persona": "alan-rodriguez-coyote",
+      "origen": "rosariocentral",
+      "destino": "olimpia",
+      "fecha": "2026-12-23",
+      "estado": "negociación",
+      "etiqueta": "Compra del pase",
+      "detalle": "Olimpia negocia con Rosario Central la compra del 50 % del pase de Alan “Coyote” Rodríguez. El lateral paraguayo ya jugó en Olimpia en 2026.",
+      "fuentes": [
+        {
+          "medio": "@TransferCanalla",
+          "url": "https://x.com/TransferCanalla/status/2135738170431987864"
+        },
+        {
+          "medio": "Versus",
+          "url": "https://www.vssports.com.py/versus/2026/12/21/olimpia-avanza-para-comprar-a-uno-de-los-jugadores-mas-utilizados-por-vitamina"
+        },
+        {
+          "medio": "Rosario Central",
+          "url": "https://rosariocentral.com/noticia/alan-rodriguez-ya-es-jugador-canalla/"
+        }
+      ],
+      "propietario": "rosariocentral",
+      "clubDeportivo": "olimpia"
+    },
+    {
+      "id": "N-20261223-09",
+      "persona": "marcelo-acosta",
+      "origen": "rosariocentral",
+      "destino": "guarani",
+      "fecha": "2026-12-23",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Guaraní se interesó por el volante de Rosario Central, que viene de jugar en Rubio Ñu. El préstamo todavía no está confirmado.",
+      "fuentes": [
+        {
+          "medio": "@TransferCanalla",
+          "url": "https://x.com/TransferCanalla/status/2135738170431987864"
+        },
+        {
+          "medio": "Versus",
+          "url": "https://www.vssports.com.py/versus/2026/12/09/guarani-se-sienta-a-negociar-con-rosario-central"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-10",
+      "persona": "TA-J-000855",
+      "origen": "rosariocentral",
+      "destino": "nacionaluy",
+      "fecha": "2026-12-23",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Nacional de Montevideo sigue a Mallo. El central uruguayo todavía no acordó su salida de Rosario Central.",
+      "fuentes": [
+        {
+          "medio": "@TransferCanalla",
+          "url": "https://x.com/TransferCanalla/status/2135738170431987864"
+        },
+        {
+          "medio": "La Gaceta Santafesina",
+          "url": "https://lagacetasantafesina.com/2026/12/17/central-facundo-mallo-interesa-nacional-montevideo/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-11",
+      "persona": "cristian-pavon",
+      "origen": "gremio",
+      "destino": "talleres",
+      "fecha": "2026-12-20",
+      "estado": "confirmado",
+      "etiqueta": "Regreso",
+      "detalle": "Pavón volvió a Talleres, el club donde se formó, después de su paso por Grêmio. Firmó por tres años.",
+      "fuentes": [
+        {
+          "medio": "Talleres",
+          "url": "https://www.clubtalleres.com.ar/bienvenido-a-casa-kichan/"
+        },
+        {
+          "medio": "@DatoFutboleroar",
+          "url": "https://x.com/DatoFutboleroar/status/2135729960094453837"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-12",
+      "persona": "fernando-cinto",
+      "club": "banfield",
+      "fecha": "2026-12-23",
+      "estado": "confirmado",
+      "etiqueta": "Inferiores",
+      "detalle": "Banfield anunció que Cinto dejará la coordinación del fútbol juvenil a partir de 2027.",
+      "fuentes": [
+        {
+          "medio": "Banfield",
+          "url": "https://clubabanfield.org/fernando-tano-cinto-dejara-de-ser-el-coordinador-del-futbol-juvenil-del-club-a-partir-de-2027/"
+        },
+        {
+          "medio": "@CodigoBanfield",
+          "url": "https://x.com/CodigoBanfield/status/2135476620815180043"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-13",
+      "persona": "diego-tarzia",
+      "origen": "independiente",
+      "destino": "vitoria",
+      "fecha": "2026-12-23",
+      "estado": "negociación",
+      "etiqueta": "Principio de acuerdo",
+      "detalle": "Vitória e Independiente avanzaron en la compra del pase de Tarzia. El delantero ya jugó a préstamo en el club brasileño. Falta el anuncio oficial.",
+      "fuentes": [
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2135564509742092551"
+        },
+        {
+          "medio": "De la Cuna al Infierno",
+          "url": "https://www.delacunaalinfierno.com.ar/2026/12/independiente-esta-muy-cerca-de.html"
+        },
+        {
+          "medio": "A Tarde",
+          "url": "https://atarde.com.br/esportes/ecvitoria/vitoria-acerta-a-compra-em-definitivo-de-diego-tarzia-1413508?_=amp"
+        }
+      ],
+      "propietario": "independiente",
+      "clubDeportivo": "vitoria"
+    },
+    {
+      "id": "N-20261223-14",
+      "persona": "TA-J-000617",
+      "origen": "independiente",
+      "destino": "argentinosjuniors",
+      "fecha": "2026-12-23",
+      "estado": "seguimiento",
+      "etiqueta": "Posible regreso",
+      "detalle": "Independiente evalúa devolver a Morales antes de tiempo. Argentinos es dueño del pase y lo cedió al Rojo hasta junio de 2027.",
+      "fuentes": [
+        {
+          "medio": "@Tod0Rojo",
+          "url": "https://x.com/Tod0Rojo/status/2135735924763795907"
+        },
+        {
+          "medio": "ADN Radio",
+          "url": "https://www.adnradio.cl/2026/12/22/exdelantero-de-colo-colo-es-sondeado-por-tres-clubes-chilenos-la-uc-aparece-entre-los-candidatos/"
+        }
+      ],
+      "propietario": "argentinosjuniors",
+      "clubDeportivo": "independiente",
+      "vencimiento": "2027-06"
+    },
+    {
+      "id": "N-20261223-15",
+      "persona": "TA-J-000498",
+      "origen": "gimnasialp",
+      "destino": null,
+      "fecha": "2026-12-23",
+      "estado": "confirmado",
+      "etiqueta": "Despedida",
+      "detalle": "Errecalde se despidió de Gimnasia de La Plata. El defensor no seguirá en el Lobo y aún no confirmó su próximo club.",
+      "fuentes": [
+        {
+          "medio": "@LoboEsta22",
+          "url": "https://x.com/LoboEsta22/status/2135468385202815361"
+        },
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/gimnasia/los-refuerzos-que-busca-gimnasia-satisfacer-el-pedido-ariel-pereyra-n139194"
+        },
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/mercado-y-juveniles-temas-de-agenda-tripera-deportes_1796447287/amp"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-16",
+      "persona": "TA-J-000496",
+      "origen": "gimnasialp",
+      "destino": "bocajuniors",
+      "fecha": "2026-12-23",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Giampaoli no seguirá en Gimnasia de La Plata. Tiene que volver a Boca al terminar su préstamo y definir dónde jugará en 2027.",
+      "fuentes": [
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/gimnasia/los-refuerzos-que-busca-gimnasia-satisfacer-el-pedido-ariel-pereyra-n139194"
+        },
+        {
+          "medio": "El Día",
+          "url": "https://www.eldia.com/deportes/mercado-y-juveniles-temas-de-agenda-tripera-deportes_1796447287/amp"
+        }
+      ],
+      "propietario": "bocajuniors",
+      "clubDeportivo": "gimnasialp"
     }
   ]
 }

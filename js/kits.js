@@ -13,6 +13,11 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  olimpia:                  { type: 'band', colors: ['#fff','#181818'] },
+  guarani:                  { type: 'stripesV', colors: ['#ffce00','#121212'], div: 5 },
+  nacionaluy:               { type: 'solid', colors: ['#fff'] },
+  gremio:                   { type: 'svg', colors: ['#fff'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#1398d7" d="M0 0H8V40H0ZM20 0H28V40H20Z"/><path fill="#121212" d="M10 0H18V40H10ZM30 0H38V40H30Z"/></svg>' },
+  vitoria:                  { type: 'stripesH', colors: ['#db1d26','#151515'], div: 7 },
   necaxa:                   { type: 'stripesV', colors: ['#e60025','#fff'], div: 7 },
   leonesdelnorte:           { type: 'stripesV', colors: ['#d71e21','#191919'], div: 5 },
   juventuddelaspiedras:     { type: 'stripesV', colors: ['#175291','#fff'], div: 5 },

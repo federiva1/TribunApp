@@ -91,7 +91,13 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     }
 
     for (const m of movs.filter(m => m.club)) {
-      assert.ok(!m.origen && !m.destino, 'una continuidad no cambia de club');
+      assert.ok(!m.origen && !m.destino, 'una noticia sin pase lleva un solo club');
+      if (m.vinculado) {
+        const otro = movs.find(n => n.id === m.vinculado);
+        assert.ok(otro && otro.id !== m.id && otro.vinculado === m.id && otro.persona === m.persona);
+        const rol = m.rol || mercado.personas[m.persona].rol;
+        assert.equal(await page.locator('#nota-' + m.id + ' .mk-rol').textContent(), rol);
+      }
       const ruta = page.locator('#nota-' + m.id + ' .mk-ruta');
       assert.equal(await ruta.locator('img').count(), 1);
       assert.equal(await ruta.locator('img').getAttribute('src'), '/escudos/' + m.club + '.png');
