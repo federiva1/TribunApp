@@ -1,5 +1,4 @@
-/* Mercado de pases: solapas del inicio, la portada #mercado, "Lo último" arriba de Clubes
-   y el bloque del club (club.html). Lo arma js/mercado.js. */
+/* Mercado de pases del inicio. Incluye las solapas, la portada y las novedades de Clubes. */
 :root {
   --mk-ok: #55e1a5;      /* confirmado / llega */
   --mk-neg: #ffd458;     /* en negociación */
@@ -303,12 +302,6 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   .mk-u-fila::-webkit-scrollbar { display: none; }
   .mk-mini { flex: 0 0 min(86%, 320px); scroll-snap-align: start; }
 }
-
-/* ---------- Bloque del club (club.html) ---------- */
-.ch-merc { margin: 2px 14px 18px; padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.025); }
-.ch-merc .mk-numeros-club { justify-content: space-around; padding: 4px 0 14px; }
-.ch-merc .mk-grilla { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.ch-merc .mk-nota { background: #12152a; }
 
 /* Aviso "Link copiado" */
 .mk-toast {

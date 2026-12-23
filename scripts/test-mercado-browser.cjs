@@ -1,8 +1,8 @@
-// Recorre el mercado de pases de la rama noticias en el navegador (index.html + club.html → js/mercado.js con
+// Recorre el mercado de pases en el navegador (index.html → js/mercado.js con
 // data/mercado.json): "Lo último del mercado" en la solapa Clubes, la portada del mercado (destacada + 12 y
 // "Ver N noticias más"), el filtro por club y por estado, el club en la URL (#mercado/{alias o slug}), el link
 // de una noticia (#mercado/n/{id}), Compartir, #noticias (links viejos), volver a Clubes, el movimiento reducido,
-// el bloque del club en club.html (con y sin novedades) y, de paso, el header nuevo y el color de las tarjetas.
+// la ausencia del mercado en club.html, el encabezado y el color de las tarjetas.
 // Las cantidades salen del mismo data/mercado.json, así la prueba sigue sirviendo cuando cambia el corte.
 // Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-mercado-browser.cjs
 const assert = require('node:assert/strict');
@@ -167,19 +167,15 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     await movil.ctx.close();
 
-    // --- Página del club: bloque del mercado solo con novedades ---
-    const c1 = await abrir(browser, '/club.html?c=' + conNovedades.slug);
-    todos.push(c1.errores);
-    await c1.page.waitForSelector('#ch-merc:not([hidden])');
-    assert.equal(await c1.page.locator('#ch-merc .mk-nota').count(), Math.min(3, conNovedades.n), 'club: las tres más nuevas');
-    await c1.ctx.close();
-    if (sinNovedades) {
-      const c2 = await abrir(browser, '/club.html?c=' + sinNovedades.slug);
-      todos.push(c2.errores);
-      await c2.page.waitForSelector('#ch-caja, .club-grid');
-      await c2.page.waitForTimeout(1500);
-      assert.ok(await c2.page.isHidden('#ch-merc'), 'club sin novedades: sin bloque');
-      await c2.ctx.close();
+    // Incluso los clubes con novedades tienen el mercado solo en el inicio.
+    for (const equipo of [conNovedades, sinNovedades].filter(Boolean)) {
+      const club = await abrir(browser, '/club.html?c=' + equipo.slug);
+      todos.push(club.errores);
+      await club.page.waitForSelector('.club-grid #tile-plantel');
+      assert.equal(await club.page.locator('#ch-merc, .mk-nota, script[src$="/mercado.js"], link[href$="/mercado.css"]').count(), 0);
+      assert.equal(await club.page.evaluate(() => performance.getEntriesByType('resource')
+        .some(r => new URL(r.name).pathname === '/data/mercado.json')), false, 'el club no pide el mercado');
+      await club.ctx.close();
     }
 
     assert.deepEqual(todos.flat(), [], 'errores de la página');

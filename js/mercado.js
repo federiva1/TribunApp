@@ -1,7 +1,5 @@
-// Mercado de pases (rama noticias).
-// Tres lugares, un mismo archivo de datos (data/mercado.json + data/equipos.json):
-//   · index.html  → la solapa "Mercado de pases" (#mercado) y "Lo último del mercado" arriba de Clubes.
-//   · club.html   → el bloque del mercado del club (#ch-merc), debajo de las secciones.
+// Mercado de pases del inicio. La solapa #mercado y las cuatro novedades de Clubes
+// comparten data/mercado.json y data/equipos.json.
 // Solo lee: no escribe planteles, cuentas ni votos. Todo el texto entra con textContent.
 //
 // Direcciones (hash del inicio):
@@ -447,36 +445,5 @@
     nav.hidden = false;
     window.addEventListener('hashchange', abrir);
     abrir();
-  }
-
-  // ===================================================================
-  // CLUB (club.html): el mercado del club, si tiene novedades
-  // ===================================================================
-  const bloque = document.getElementById('ch-merc');
-  if (bloque && typeof CLUB_SLUG !== 'undefined' && CLUB_SLUG) {
-    cargar().then(() => {
-      const c = CLUB_SLUG;
-      const lista = datos.movimientos.filter(m => toca(m, c));
-      if (!lista.length) return;
-      bloque.replaceChildren();
-      const cab = el(bloque, 'div', 'mk-u-cab');
-      const t = el(cab, 'div', 'mk-eyebrow');
-      el(t, 'span', 'mk-vivo');
-      el(t, 'b', null, 'Mercado de pases');
-      el(t, 'span', null, actualizado(datos.corte));
-      const ver = el(cab, 'a', 'mk-vertodo', lista.length > 3 ? `Ver las ${lista.length}` : 'Ver en el mercado');
-      ver.href = '/#mercado/' + alias(c);
-      ver.onclick = () => track('mercado_desde_club', { club: c });
-      const bal = balance(c);
-      const nums = el(bloque, 'div', 'mk-numeros mk-numeros-club');
-      for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.salen, 'Se fueron', 'sale'], [bal.negocia, 'Negocia', 'neg']]) {
-        const d = el(nums, 'div', cls);
-        el(d, 'strong', null, String(n));
-        el(d, 'span', null, txt);
-      }
-      const grilla = el(bloque, 'div', 'mk-grilla');
-      for (const m of lista.slice(0, 3)) tarjeta(grilla, m, { club: c });
-      bloque.hidden = false;
-    }).catch(() => { /* sin mercado, el club sigue igual */ });
   }
 })();
