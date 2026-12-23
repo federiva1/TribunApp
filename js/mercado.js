@@ -76,9 +76,11 @@
       .then(([equipos, base]) => {
         for (const c of equipos) { LIGA.add(c.slug); NOMBRES.set(c.slug, c.nombre); }
         for (const [s, [n]] of Object.entries(base.externos || {})) NOMBRES.set(s, n);
-        // Lo más nuevo primero; en el mismo día, confirmados, negociaciones y seguimientos.
+        // Cada revisión del día se ordena por estado. La hora corresponde al informe editorial.
         base.movimientos = base.movimientos.filter(m => Object.hasOwn(ESTADOS, m.estado));
-        base.movimientos.sort((a, b) => b.fecha.localeCompare(a.fecha) || ORDEN[a.estado] - ORDEN[b.estado]);
+        base.movimientos.sort((a, b) => b.fecha.localeCompare(a.fecha)
+          || (b.horaRevision || '').localeCompare(a.horaRevision || '')
+          || ORDEN[a.estado] - ORDEN[b.estado]);
         datos = base;
         return base;
       })
@@ -130,9 +132,10 @@
   // una aclaración o un interés no es un pase (regla editorial del piloto).
   function recorrido(padre, m, opts = {}) {
     const r = el(padre, 'div', 'mk-ruta');
-    // Las noticias sin pase llevan un solo escudo y no suman altas ni bajas.
-    if (m.club) {
-      lado(r, m, 'club', opts);
+    // Si el fin de ciclo y la designación se anunciaron por separado,
+    // cada nota muestra su club y conserva su propia fecha y balance.
+    if (m.club || (m.vinculado && (!m.origen || !m.destino))) {
+      lado(r, m, m.club ? 'club' : m.origen ? 'origen' : 'destino', opts);
       if (opts.mini) el(r, 'span', 'mk-continua', m.etiqueta);
       return r;
     }

@@ -8,6 +8,7 @@
 - Confirmado, negociación y seguimiento son estados distintos. El seguimiento no suma al balance ni aparece en las cuatro novedades del inicio. La destacada requiere confirmado con origen y destino. Una baja confirmada sin destino figura por definir. Usar dorsalOrigen solo en origen. Renderizar datos con textContent.
 - Si no hay cambio de club (renovación, compra para retener al jugador o primer contrato), usar solo `club` con el slug en lugar de `origen` y `destino`. La ficha aparece en el filtro del club y no afecta el balance ni la destacada. La fecha es la del reporte, no necesariamente la de la firma.
 - Para un retiro y una nueva función, conservar una misma `persona` y dos noticias con IDs distintos unidos por `vinculado` en ambos sentidos. Cada una usa `club` y admite `rol` propio. Los retiros y cambios de Reserva o inferiores no suman pases de Primera. Verificar homónimos por rol y nacionalidad antes de reutilizar IDs.
+- Si hay varios informes en el día, `horaRevision` opcional en HH:MM de Buenos Aires ordena las fichas de la misma fecha. Usar la hora documentada del informe, sin atribuírsela a la firma. En dos anuncios diferentes de salida y designación de un DT, vincular ambas noticias por ID. Usar solo origen para la baja y solo destino para el alta. Cada una lleva su escudo y cuenta una sola vez en su club.
 - Probar con python -m http.server 3031 --bind 127.0.0.1 y node scripts/test-mercado-browser.cjs (Playwright, CHANNEL=msedge en Windows), además de los controles de datos y web.
 
 ## Temporada vigente 2027 · 22/12/2026

@@ -80,6 +80,14 @@
     "vitoria": [
       "Vitória",
       "VIT"
+    ],
+    "santafe": [
+      "Independiente Santa Fe",
+      "SFE"
+    ],
+    "bucaramanga": [
+      "Atlético Bucaramanga",
+      "BUC"
     ]
   },
   "personas": {
@@ -365,6 +373,30 @@
     },
     "TA-J-000496": {
       "nombre": "Renzo Giampaoli",
+      "rol": "Defensor"
+    },
+    "mauro-trucco": {
+      "nombre": "Mauro Trucco",
+      "rol": "Entrenador de arqueros"
+    },
+    "nahuel-bustos": {
+      "nombre": "Nahuel Bustos",
+      "rol": "Delantero"
+    },
+    "TA-J-000064": {
+      "nombre": "Tomás Molina",
+      "rol": "Delantero"
+    },
+    "TA-J-000177": {
+      "nombre": "Thiago Cardozo",
+      "rol": "Arquero"
+    },
+    "TA-J-000199": {
+      "nombre": "Lucas Passerini",
+      "rol": "Delantero"
+    },
+    "jose-garcia-bucaramanga": {
+      "nombre": "José García",
       "rol": "Defensor"
     }
   },
@@ -840,20 +872,26 @@
     {
       "id": "mercado-2027-TA-J-000436",
       "persona": "TA-J-000436",
-      "origen": null,
-      "destino": "estudiantes",
-      "fecha": "2026-12-15",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Boca tiene en carpeta al jugador de Estudiantes. Sin oferta formal confirmada.",
+      "origen": "estudiantes",
+      "destino": "bocajuniors",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:42",
+      "estado": "negociación",
+      "etiqueta": "Oferta",
+      "detalle": "Boca presentó una oferta por Tiago Palacios. Todavía no hay acuerdo con Estudiantes.",
       "fuentes": [
         {
           "medio": "RiverNews",
           "url": "https://rivernews.com.ar/noticias/boca-tiene-a-tiago-palacios-de-estudiantes-entre-sus-nombres-para-2027/"
+        },
+        {
+          "medio": "@radiodestino979",
+          "url": "https://x.com/radiodestino979/status/2135744737198158044"
+        },
+        {
+          "medio": "Diario Río Negro",
+          "url": "https://www.rionegro.com.ar/deportes/boca-avanza-por-tiago-palacios-y-podria-incluir-un-jugador-en-la-negociacion-con-estudiantes-4845772/"
         }
-      ],
-      "relacionados": [
-        "bocajuniors"
       ]
     },
     {
@@ -1111,7 +1149,7 @@
       "fecha": "2026-12-22",
       "estado": "confirmado",
       "etiqueta": "Fin de ciclo",
-      "detalle": "Guillermo Barros Schelotto acordó su salida de Vélez. Todavía no firmó con otro club.",
+      "detalle": "Guillermo Barros Schelotto acordó su salida de Vélez. Racing lo anunció como su nuevo entrenador al día siguiente.",
       "fuentes": [
         {
           "medio": "@racingdealma",
@@ -1124,8 +1162,17 @@
         {
           "medio": "TyC Sports",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2135769335184375825"
+        },
+        {
+          "medio": "Olé",
+          "url": "https://movil.ole.com.ar/racing/racing-velez-guillermo-barros-schelotto_0_BDIBK4KdSn.html"
         }
-      ]
+      ],
+      "vinculado": "N-20261223-17"
     },
     {
       "id": "N-20261222-12",
@@ -1815,6 +1862,10 @@
         {
           "medio": "Rosario Central",
           "url": "https://rosariocentral.com/noticia/alan-rodriguez-ya-es-jugador-canalla/"
+        },
+        {
+          "medio": "El Nacional",
+          "url": "https://elnacional.com.py/deportes/olimpia-tiene-encaminada-continuidad-tres-futbolistas-n116276/amp"
         }
       ],
       "propietario": "rosariocentral",
@@ -1826,9 +1877,10 @@
       "origen": "rosariocentral",
       "destino": "guarani",
       "fecha": "2026-12-23",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Guaraní se interesó por el volante de Rosario Central, que viene de jugar en Rubio Ñu. El préstamo todavía no está confirmado.",
+      "horaRevision": "13:42",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo reportado",
+      "detalle": "En Paraguay dan por acordada la llegada de Acosta a Guaraní. Falta confirmar con Rosario Central si será un préstamo o una transferencia definitiva.",
       "fuentes": [
         {
           "medio": "@TransferCanalla",
@@ -1837,6 +1889,10 @@
         {
           "medio": "Versus",
           "url": "https://www.vssports.com.py/versus/2026/12/09/guarani-se-sienta-a-negociar-con-rosario-central"
+        },
+        {
+          "medio": "La Nación de Paraguay",
+          "url": "https://www.lanacion.com.py/futboledicion-impresa/2026/12/23/con-cardozo-no-corre-y-busca-dos-refuerzos/"
         }
       ]
     },
@@ -1846,9 +1902,10 @@
       "origen": "rosariocentral",
       "destino": "nacionaluy",
       "fecha": "2026-12-23",
+      "horaRevision": "13:42",
       "estado": "seguimiento",
       "etiqueta": "Interés",
-      "detalle": "Nacional de Montevideo sigue a Mallo. El central uruguayo todavía no acordó su salida de Rosario Central.",
+      "detalle": "Nacional de Montevideo mantiene el interés por Mallo. No se confirmó una oferta de Querétaro ni su salida de Rosario Central.",
       "fuentes": [
         {
           "medio": "@TransferCanalla",
@@ -1857,6 +1914,10 @@
         {
           "medio": "La Gaceta Santafesina",
           "url": "https://lagacetasantafesina.com/2026/12/17/central-facundo-mallo-interesa-nacional-montevideo/"
+        },
+        {
+          "medio": "@Digadoma",
+          "url": "https://x.com/Digadoma/status/2135749098909098033"
         }
       ]
     },
@@ -1993,6 +2054,174 @@
       ],
       "propietario": "bocajuniors",
       "clubDeportivo": "gimnasialp"
+    },
+    {
+      "id": "N-20261223-17",
+      "persona": "dt-guillermo-barros-schelotto",
+      "origen": null,
+      "destino": "racingclub",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:42",
+      "estado": "confirmado",
+      "etiqueta": "Nuevo DT",
+      "detalle": "Racing anunció a Guillermo Barros Schelotto como nuevo entrenador tras su salida de Vélez. El vínculo está previsto hasta diciembre de 2028.",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2135769335184375825"
+        },
+        {
+          "medio": "Olé",
+          "url": "https://movil.ole.com.ar/racing/racing-velez-guillermo-barros-schelotto_0_BDIBK4KdSn.html"
+        }
+      ],
+      "vinculado": "N-20261222-11"
+    },
+    {
+      "id": "N-20261223-18",
+      "persona": "mauro-trucco",
+      "club": "union",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:42",
+      "estado": "seguimiento",
+      "etiqueta": "Cuerpo técnico",
+      "detalle": "Mauro Trucco se sumaría al cuerpo técnico de Diego Dabove en Unión como entrenador de arqueros.",
+      "fuentes": [
+        {
+          "medio": "@MaxiBravo17",
+          "url": "https://x.com/MaxiBravo17/status/2135540658479984829"
+        },
+        {
+          "medio": "El Litoral",
+          "url": "https://www.ellitoral.com/actualidad-tatengue/union-inicio-pretemporada-dt-colaboradores-refuerzos_0_M7LmPWuawG.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-19",
+      "persona": "nahuel-bustos",
+      "origen": "santafe",
+      "destino": "talleres",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:42",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Bustos se despidió de Independiente Santa Fe. Debe volver a Talleres al finalizar el préstamo, pero todavía no definió si seguirá en Córdoba.",
+      "fuentes": [
+        {
+          "medio": "@CaracolDeportes",
+          "url": "https://x.com/CaracolDeportes/status/2135767653155512354"
+        },
+        {
+          "medio": "Infobae",
+          "url": "https://www.infobae.com/colombia/deportes/2026/12/23/santa-fe-perderia-a-una-figura-mientras-trata-de-renovar-a-franco-fagundez-dos-clubes-colombianos-estarian-tras-un-jugador/"
+        }
+      ],
+      "propietario": "talleres",
+      "clubDeportivo": "santafe"
+    },
+    {
+      "id": "N-20261223-20",
+      "persona": "TA-J-000064",
+      "origen": "argentinosjuniors",
+      "destino": "estudiantes",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:42",
+      "estado": "seguimiento",
+      "etiqueta": "Consulta",
+      "detalle": "Estudiantes pidió condiciones por Molina. La deuda de Argentinos con el delantero complica su posible llegada a La Plata.",
+      "fuentes": [
+        {
+          "medio": "@MundoFutbol4321",
+          "url": "https://x.com/MundoFutbol4321/status/2135754519606624320"
+        },
+        {
+          "medio": "0221",
+          "url": "https://www.0221.com.ar/estudiantes/estudiantes-pidio-condiciones-tomas-molina-el-delantero-argentinos-juniors-n138856"
+        },
+        {
+          "medio": "Diario Río Negro",
+          "url": "https://www.rionegro.com.ar/deportes/boca-avanza-por-tiago-palacios-y-podria-incluir-un-jugador-en-la-negociacion-con-estudiantes-4845772/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-24",
+      "persona": "TA-J-000177",
+      "origen": "belgrano",
+      "destino": "union",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:44",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "El préstamo de Cardozo en Belgrano vence a fin de año. El arquero debe definir con Unión, dueño de su pase, dónde jugará en 2027.",
+      "fuentes": [
+        {
+          "medio": "@radiogolsantafe",
+          "url": "https://x.com/radiogolsantafe/status/2135732419705835667"
+        },
+        {
+          "medio": "Santa Fe Deportivo",
+          "url": "https://santafedeportivo.com.ar/2026/12/23/thiago-cardozo-despidio-de-belgrano-y-debera-presentarse-el-26-en-union/"
+        },
+        {
+          "medio": "Montevideo Portal",
+          "url": "https://www.montevideo.com.uy/Deportes/-No-se-si-lo-busca-U-de-Chile-o-U-Catolica--presidente-de-Union-sobre-Thiago-Cardozo-uc985342"
+        }
+      ],
+      "propietario": "union",
+      "clubDeportivo": "belgrano",
+      "vencimiento": "2026-12"
+    },
+    {
+      "id": "N-20261223-25",
+      "persona": "TA-J-000199",
+      "origen": "belgrano",
+      "destino": "racingclub",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:44",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Racing tiene a Passerini entre sus alternativas para el ataque. Por ahora no hay una oferta formal confirmada por el delantero de Belgrano.",
+      "fuentes": [
+        {
+          "medio": "@manpere7",
+          "url": "https://x.com/manpere7/status/2135770087961588084"
+        },
+        {
+          "medio": "El Crack Deportivo",
+          "url": "https://elcrackdeportivo.com.ar/racing/racing-avanzo-por-un-9-por-pedido-de-guillermo-barros-schelotto-que-estuvo-en-carpeta-de-boca-20261216-0010.html"
+        },
+        {
+          "medio": "El Destape",
+          "url": "https://www.eldestapeweb.com/centroatras/futbol/racing-busca-9-suplente-maravilla-martinez-brilla-futbol-argentino-20261216145408"
+        }
+      ]
+    },
+    {
+      "id": "N-20261223-26",
+      "persona": "jose-garcia-bucaramanga",
+      "origen": "bucaramanga",
+      "destino": "instituto",
+      "fecha": "2026-12-23",
+      "horaRevision": "13:44",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Instituto sigue a José García, central de Atlético Bucaramanga. Hasta ahora no hay una oferta formal ni un acuerdo confirmado.",
+      "fuentes": [
+        {
+          "medio": "@MasmanianF",
+          "url": "https://x.com/MasmanianF/status/2135754575990731094"
+        },
+        {
+          "medio": "Canal Showsport",
+          "url": "https://canalshowsport.com.ar/instituto-estaria-tras-los-pasos-de-un-defensor-colombiano/"
+        },
+        {
+          "medio": "Los Profes del Fútbol",
+          "url": "https://www.losprofesdelfutbol.com/2026/12/19/los-5-equipos-que-luchan-por-fichar-a-jose-garcia-del-bucaramanga/"
+        }
+      ]
     }
   ]
 }

@@ -13,6 +13,7 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  bucaramanga:              { type: 'solid', colors: ['#f8da00'] },
   olimpia:                  { type: 'band', colors: ['#fff','#181818'] },
   guarani:                  { type: 'stripesV', colors: ['#ffce00','#121212'], div: 5 },
   nacionaluy:               { type: 'solid', colors: ['#fff'] },

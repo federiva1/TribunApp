@@ -14,7 +14,7 @@ const PRIMERAS = 12;   // igual que js/mercado.js
 
 // Lo que tiene que mostrar la página, calculado con las mismas reglas que js/mercado.js.
 const ORDEN = { 'confirmado': 0, 'negociación': 1, 'seguimiento': 2 };
-const movs = mercado.movimientos.filter(m => Object.hasOwn(ORDEN, m.estado)).sort((a, b) => b.fecha.localeCompare(a.fecha) || ORDEN[a.estado] - ORDEN[b.estado]);
+const movs = mercado.movimientos.filter(m => Object.hasOwn(ORDEN, m.estado)).sort((a, b) => (b.fecha + (b.horaRevision || '')).localeCompare(a.fecha + (a.horaRevision || '')) || ORDEN[a.estado] - ORDEN[b.estado]);
 const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
 const esDestacada = m => m.estado === 'confirmado' && m.origen && m.destino;
 const dest = movs.find(esDestacada);
@@ -56,7 +56,8 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     await page.waitForSelector('#ta-ultimo .mk-mini');
     assert.equal(await page.locator('#ta-ultimo .mk-mini').count(), enUltimo.length, 'Lo último: cantidad');
     assert.equal(await page.locator('#ta-ultimo .mk-mini.seg').count(), 0, 'Lo último no muestra seguimientos');
-    assert.equal(await page.getAttribute('#ta-ultimo .mk-mini >> nth=0', 'href'), '#mercado/n/' + enUltimo[0].id);
+    assert.deepEqual(await page.locator('#ta-ultimo .mk-mini').evaluateAll(ns => ns.map(n => n.getAttribute('href'))),
+      enUltimo.map(m => '#mercado/n/' + m.id), 'Lo último respeta el orden de las revisiones del día');
     // Header nuevo: los botones en la cápsula; tarjetas de Clubes con el color del club.
     await page.waitForSelector('#main .equipo-card');
     assert.equal(await page.locator('#clubes-2027 .equipo-card').count(), 30);
@@ -90,8 +91,9 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       assert.equal(await notas(page), movs.length, 'Ver más: todas');
     }
 
-    for (const m of movs.filter(m => m.club)) {
-      assert.ok(!m.origen && !m.destino, 'una noticia sin pase lleva un solo club');
+    for (const m of movs.filter(m => m.club || m.vinculado)) {
+      const clubes = [m.club, m.origen, m.destino].filter(Boolean);
+      assert.equal(clubes.length, 1, 'cada noticia sin pase o con un cambio de rol identifica a un club');
       if (m.vinculado) {
         const otro = movs.find(n => n.id === m.vinculado);
         assert.ok(otro && otro.id !== m.id && otro.vinculado === m.id && otro.persona === m.persona);
@@ -100,7 +102,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       }
       const ruta = page.locator('#nota-' + m.id + ' .mk-ruta');
       assert.equal(await ruta.locator('img').count(), 1);
-      assert.equal(await ruta.locator('img').getAttribute('src'), '/escudos/' + m.club + '.png');
+      assert.equal(await ruta.locator('img').getAttribute('src'), '/escudos/' + clubes[0] + '.png');
       assert.equal(await ruta.locator('.mk-flecha, .mk-nada').count(), 0);
     }
 
