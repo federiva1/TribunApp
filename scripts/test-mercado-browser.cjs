@@ -15,7 +15,7 @@ const PRIMERAS = 12;   // igual que js/mercado.js
 // Lo que tiene que mostrar la página, calculado con las mismas reglas que js/mercado.js.
 const ORDEN = { 'confirmado': 0, 'negociación': 1, 'seguimiento': 2 };
 const movs = mercado.movimientos.filter(m => Object.hasOwn(ORDEN, m.estado)).sort((a, b) => b.fecha.localeCompare(a.fecha) || ORDEN[a.estado] - ORDEN[b.estado]);
-const toca = (m, c) => m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
+const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
 const esDestacada = m => m.estado === 'confirmado' && m.origen && m.destino;
 const dest = movs.find(esDestacada);
 const primeraPagina = (dest ? 1 : 0) + Math.min(movs.length - (dest ? 1 : 0), PRIMERAS);
@@ -88,6 +88,14 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       assert.equal(await page.textContent('.mk-mas'), `Ver ${movs.length - primeraPagina} noticias más`);
       await page.click('.mk-mas');
       assert.equal(await notas(page), movs.length, 'Ver más: todas');
+    }
+
+    for (const m of movs.filter(m => m.club)) {
+      assert.ok(!m.origen && !m.destino, 'una continuidad no cambia de club');
+      const ruta = page.locator('#nota-' + m.id + ' .mk-ruta');
+      assert.equal(await ruta.locator('img').count(), 1);
+      assert.equal(await ruta.locator('img').getAttribute('src'), '/escudos/' + m.club + '.png');
+      assert.equal(await ruta.locator('.mk-flecha, .mk-nada').count(), 0);
     }
 
     // --- Filtro por estado ---

@@ -58,7 +58,7 @@
     return d <= 0 ? 'Actualizado hoy' : d === 1 ? 'Actualizado ayer' : `Actualizado hace ${d} días`;
   }
 
-  const toca = (m, c) => m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
+  const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
   function balance(c) {
     const lista = datos.movimientos;
     return {
@@ -128,6 +128,12 @@
   // una aclaración o un interés no es un pase (regla editorial del piloto).
   function recorrido(padre, m, opts = {}) {
     const r = el(padre, 'div', 'mk-ruta');
+    // Renovaciones y primeros contratos no tienen pase ni suman altas o bajas.
+    if (m.club) {
+      lado(r, m, 'club', opts);
+      if (opts.mini) el(r, 'span', 'mk-continua', m.etiqueta);
+      return r;
+    }
     lado(r, m, 'origen', opts);
     const f = el(r, 'span', 'mk-flecha');
     f.setAttribute('role', 'img');
@@ -271,7 +277,7 @@
       a.onclick = () => track('mercado_desde_inicio', { a: m.id });
       meta(a, m, { compartir: false });
       el(a, 'h3', null, persona(m).nombre);
-      recorrido(a, m, { px: 22 });
+      recorrido(a, m, { px: 22, mini: true });
     }
     ultimo.hidden = false;
   }
@@ -298,7 +304,7 @@
     el(eb, 'span', 'mk-vivo');
     el(eb, 'span', null, actualizado(datos.corte));
     el(hero, 'h1', null, 'Mercado de pases');
-    el(hero, 'p', null, 'Altas, bajas y negociaciones de los 30 clubes de la Liga.');
+    el(hero, 'p', null, 'Altas, bajas, renovaciones y negociaciones de los 30 clubes de la Liga.');
 
     // Filtros: escudos y estados
     const filtros = el(panel, 'div', 'mk-filtros');
