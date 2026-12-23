@@ -57,10 +57,12 @@
   }
   const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
   const enCarpeta = (m, c) => (m.estado === 'negociación' || m.estado === 'seguimiento') && toca(m, c);
+  const llega = (m, c) => m.estado === 'confirmado' &&
+    (m.destino === c || (m.compraTrasPrestamo && m.club === c));
   function balance(c) {
     const lista = datos.movimientos;
     return {
-      llegan: lista.filter(m => m.estado === 'confirmado' && m.destino === c).length,
+      llegan: lista.filter(m => llega(m, c)).length,
       salen: lista.filter(m => m.estado === 'confirmado' && m.origen === c).length,
       carpeta: lista.filter(m => enCarpeta(m, c)).length,
     };
@@ -139,6 +141,11 @@
     const f = el(r, 'span', 'mk-flecha');
     f.setAttribute('role', 'img');
     f.setAttribute('aria-label', m.estado === 'seguimiento' ? 'vinculado con' : 'pasa a');
+    if (!opts.mini && m.compraTrasPrestamo && m.estado === 'confirmado' && m.origen && m.destino) {
+      f.classList.add('mk-compra');
+      const cambio = el(f, 'span', 'mk-cambio');
+      cambio.append(kit(m.origen, m.dorsalOrigen, 24), kit(m.destino, '', 24));
+    }
     lado(r, m, 'destino', opts);
     return r;
   }
@@ -150,7 +157,7 @@
     if (m.etiqueta) el(fila, 'span', 'mk-etiqueta', m.etiqueta);
     const der = el(fila, 'span', 'mk-der');
     if (opts.club) {
-      const d = m.destino === opts.club ? ['llega', 'Llega'] : m.origen === opts.club ? ['sale', 'Se va'] : null;
+      const d = llega(m, opts.club) ? ['llega', 'Llega'] : m.origen === opts.club ? ['sale', 'Se va'] : null;
       if (d && m.estado === 'confirmado') el(der, 'span', 'mk-dir ' + d[0], d[1]);
     }
     if (opts.fecha) el(der, 'span', 'mk-fecha', cuando(m.fecha));
@@ -433,7 +440,7 @@
     volver.onclick = () => pintar();
     const columnas = el(panel, 'div', 'mk-columnas');
     const grupos = [
-      ['llega', 'Llegaron', m => m.estado === 'confirmado' && m.destino === club],
+      ['llega', 'Llegaron', m => llega(m, club)],
       ['neg', 'En carpeta', m => enCarpeta(m, club)],
       ['sale', 'Se fueron', m => m.estado === 'confirmado' && m.origen === club]
     ];
@@ -441,6 +448,8 @@
       const seccion = el(columnas, 'section', 'mk-columna ' + cls);
       el(seccion, 'h3', null, titulo);
       const fichas = datos.movimientos.filter(incluir);
+      // El orden estable conserva la fecha y la hora dentro de cada estado.
+      if (cls === 'neg') fichas.sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado]);
       if (!fichas.length) el(seccion, 'p', 'mk-col-vacia', 'Todavía no hay noticias.');
       for (const m of fichas) tarjeta(seccion, m, { club, filtrar: filtrarClub, fecha: true });
     }

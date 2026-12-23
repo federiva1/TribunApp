@@ -24,7 +24,7 @@ const porClub = equipos.map(e => ({ ...e, n: movs.filter(m => toca(m, e.slug)).l
 const conNovedades = porClub[0];
 const sinNovedades = porClub.find(e => !e.n);
 const balance = c => ({
-  llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
+  llegan: movs.filter(m => m.estado === 'confirmado' && (m.destino === c || (m.compraTrasPrestamo && m.club === c))).length,
   salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
   carpeta: movs.filter(m => ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
 });
@@ -202,7 +202,16 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(await columna.locator('h3').first().textContent(), 'En carpeta');
     const etiquetas = await columna.locator('.mk-estado').allTextContents();
     assert.deepEqual(etiquetas, movs.filter(m => toca(m, 'racingclub') && m.estado !== 'confirmado')
+      .sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado])
       .map(m => m.estado === 'seguimiento' ? 'En seguimiento' : 'En negociación'));
+    assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    await movil.page.goto(BASE + '/index.html#mercado/instituto');
+    await movil.page.waitForSelector('#nota-N-20261223-28');
+    await movil.page.click('.mk-numeros .llega');
+    const compra = movil.page.locator('.mk-columna.llega #nota-N-20261223-28');
+    const kits = await compra.locator('.mk-cambio .mk-kit').evaluateAll(ns => ns.map(n => n.style.background));
+    assert.equal(kits.length, 2);
+    assert.ok(kits[0] && kits[1] && kits[0] !== kits[1]);
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     await movil.ctx.close();
 

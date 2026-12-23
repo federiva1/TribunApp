@@ -251,7 +251,14 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   position: absolute; top: 50%; left: 0; width: 46px; height: 46px;
   transform: translate(-10%, -50%); animation: mk-viaje 1.6s cubic-bezier(.65,0,.25,1) .35s both;
 }
-.mk-viaje .mk-kit { position: absolute; inset: 0; }
+.mk-compra { min-width: 56px; }
+.mk-cambio { position: absolute; top: -11px; left: calc(100% - 32px); width: 24px; height: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-cambio { animation: mk-cambio 1.6s cubic-bezier(.65,0,.25,1) .35s both; }
+  .mk-cambio .mk-kit + .mk-kit { animation: mk-aparece .35s 1.15s both; }
+}
+@keyframes mk-cambio { from { left: 0; } }
+.mk-cambio .mk-kit, .mk-viaje .mk-kit { position: absolute; inset: 0; }
 .mk-viaje .mk-kit + .mk-kit { animation: mk-aparece .35s 1.15s both; }
 @keyframes mk-viaje { from { left: 0; } to { left: calc(100% - 62px); } }
 @keyframes mk-linea { from { transform: scaleX(0); } to { transform: scaleX(1); } }
