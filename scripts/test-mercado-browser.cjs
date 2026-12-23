@@ -1,0 +1,183 @@
+// Recorre el mercado de pases de la rama noticias en el navegador (index.html + club.html → js/mercado.js con
+// data/mercado.json): "Lo último del mercado" en la solapa Clubes, la portada del mercado (destacada + 12 y
+// "Ver N noticias más"), el filtro por club y por estado, el club en la URL (#mercado/{alias o slug}), el link
+// de una noticia (#mercado/n/{id}), Compartir, #noticias (links viejos), volver a Clubes, el movimiento reducido,
+// el bloque del club en club.html (con y sin novedades) y, de paso, el header nuevo y el color de las tarjetas.
+// Las cantidades salen del mismo data/mercado.json, así la prueba sigue sirviendo cuando cambia el corte.
+// Con un server en la raíz del repo:  python -m http.server 3031  →  node scripts/test-mercado-browser.cjs
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const mercado = require('../data/mercado.json');
+const equipos = require('../data/equipos.json');
+const BASE = process.env.BASE || 'http://127.0.0.1:3031';
+const PRIMERAS = 12;   // igual que js/mercado.js
+
+// Lo que tiene que mostrar la página, calculado con las mismas reglas que js/mercado.js.
+const ORDEN = { 'confirmado': 0, 'negociación': 1, 'seguimiento': 2 };
+const movs = mercado.movimientos.filter(m => Object.hasOwn(ORDEN, m.estado)).sort((a, b) => b.fecha.localeCompare(a.fecha) || ORDEN[a.estado] - ORDEN[b.estado]);
+const toca = (m, c) => m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
+const esDestacada = m => m.estado === 'confirmado' && m.origen && m.destino;
+const dest = movs.find(esDestacada);
+const primeraPagina = (dest ? 1 : 0) + Math.min(movs.length - (dest ? 1 : 0), PRIMERAS);
+const enUltimo = movs.filter(m => m.estado !== 'seguimiento').slice(0, 4);
+const porClub = equipos.map(e => ({ ...e, n: movs.filter(m => toca(m, e.slug)).length })).sort((a, b) => b.n - a.n);
+const conNovedades = porClub[0];
+const sinNovedades = porClub.find(e => !e.n);
+const balance = c => ({
+  llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
+  salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
+  negocia: movs.filter(m => m.estado === 'negociación' && (m.origen === c || m.destino === c)).length,
+});
+
+async function abrir(browser, ruta, opciones = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...opciones });
+  // Sin base, sin GA y sin APIs en vivo: la prueba no escribe nada en producción.
+  await ctx.route('**/*', r => {
+    const url = new URL(r.request().url());
+    if (url.origin !== new URL(BASE).origin || url.pathname.startsWith('/api/') || r.request().method() !== 'GET') return r.abort();
+    return r.continue();
+  });
+  const page = await ctx.newPage();
+  const errores = [];
+  page.on('pageerror', e => errores.push(e.message));
+  await page.goto(BASE + ruta);
+  return { ctx, page, errores };
+}
+const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest').count();
+
+(async () => {
+  assert.ok(movs.length, 'data/mercado.json sin movimientos');
+  const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
+  const todos = [];
+  try {
+    // --- Inicio: solapa Clubes con "Lo último del mercado" ---
+    const { ctx, page, errores } = await abrir(browser, '/index.html');
+    todos.push(errores);
+    await page.waitForSelector('#ta-ultimo .mk-mini');
+    assert.equal(await page.locator('#ta-ultimo .mk-mini').count(), enUltimo.length, 'Lo último: cantidad');
+    assert.equal(await page.locator('#ta-ultimo .mk-mini.seg').count(), 0, 'Lo último no muestra seguimientos');
+    assert.equal(await page.getAttribute('#ta-ultimo .mk-mini >> nth=0', 'href'), '#mercado/n/' + enUltimo[0].id);
+    // Header nuevo: los botones en la cápsula; tarjetas de Clubes con el color del club.
+    await page.waitForSelector('#main .equipo-card');
+    assert.equal(await page.locator('#clubes-2027 .equipo-card').count(), 30);
+    assert.equal(await page.locator('#archivo-2026, #playoffs').count(), 0);
+    const capsula = await page.evaluate(() => getComputedStyle(document.querySelector('#site-header .header-actions')).borderTopStyle);
+    assert.equal(capsula, 'solid', 'header: la cápsula de los botones (css/header.css)');
+    const sinColor = await page.evaluate(() => [...document.querySelectorAll('#main .equipo-card')]
+      .filter(a => !a.style.getPropertyValue('--cc')).length);
+    assert.equal(sinColor, 0, 'cada tarjeta de Clubes lleva --cc');
+
+    // --- Una noticia desde Lo último: abre el mercado y la resalta ---
+    await page.click('#ta-ultimo .mk-mini >> nth=1');
+    await page.waitForSelector('#ta-mercado .mk-foco');
+    assert.ok(page.url().endsWith('#mercado/n/' + enUltimo[1].id), 'link de la noticia en la URL');
+    assert.equal(await page.getAttribute('.mk-foco', 'id'), 'nota-' + enUltimo[1].id);
+    assert.ok(await page.isHidden('#main'), 'Clubes oculto con el mercado abierto');
+    assert.equal(await notas(page), movs.length, 'con una noticia elegida se ven todas');
+
+    // --- Portada del mercado: destacada + 12 y "Ver N noticias más" ---
+    await page.click('#ta-secciones a[href="#mercado"]');
+    await page.waitForFunction(() => !document.querySelector('.mk-foco'));
+    assert.equal(await page.locator('.mk-clubes button[aria-label]').count(), equipos.length);
+    for (const slug of ['deportivomadryn','godoycruz']) {
+      assert.equal(await page.locator(`.mk-clubes img[src$="/${slug}.png"]`).count(), 1);
+    }
+    assert.equal(await notas(page), primeraPagina, 'primera página del mercado');
+    if (dest) assert.equal(await page.getAttribute('#ta-mercado .mk-dest', 'id'), 'nota-' + dest.id, 'destacada');
+    if (movs.length > primeraPagina) {
+      assert.equal(await page.textContent('.mk-mas'), `Ver ${movs.length - primeraPagina} noticias más`);
+      await page.click('.mk-mas');
+      assert.equal(await notas(page), movs.length, 'Ver más: todas');
+    }
+
+    // --- Filtro por estado ---
+    for (const [estado, cls, txt] of [['negociación', 'neg', 'Negociaciones'], ['seguimiento', 'seg', 'En seguimiento']]) {
+      const n = movs.filter(m => m.estado === estado).length;
+      await page.click(`.mk-estados button:has-text("${txt}")`);
+      assert.equal(await page.locator(`#ta-mercado .mk-nota.${cls}`).count(), n, 'filtro ' + estado);
+      assert.equal(await notas(page), n, 'filtro ' + estado + ': solo ese estado');
+      await page.click(`.mk-estados button:has-text("${txt}")`);
+    }
+    // En seguimiento la línea es punteada y sin flecha: no se lee como un pase.
+    if (movs.some(m => m.estado === 'seguimiento')) {
+      await page.click('.mk-estados button:has-text("En seguimiento")');
+      const punta = await page.evaluate(() =>
+        getComputedStyle(document.querySelector('#ta-mercado .mk-nota.seg .mk-flecha'), '::after').display);
+      assert.equal(punta, 'none', 'seguimiento sin punta de flecha');
+      await page.click('.mk-estados button:has-text("En seguimiento")');
+    }
+
+    // --- Club en la URL, balance y "Todos" ---
+    await page.click(`.mk-clubes button[aria-label^="${conNovedades.nombre} ·"]`);
+    await page.waitForSelector('#ta-mercado .mk-balance');
+    assert.equal(await notas(page), conNovedades.n, 'novedades del club (incluye relacionados)');
+    const b = balance(conNovedades.slug);
+    assert.deepEqual(await page.locator('.mk-balance .mk-numeros strong').allTextContents(),
+      [b.llegan, b.salen, b.negocia].map(String), 'balance del club');
+    assert.ok(/#mercado\/[a-z]+$/.test(page.url()), 'club en la URL');
+    await page.click('.mk-todos');
+    assert.ok(page.url().endsWith('#mercado'), 'Todos vuelve a #mercado');
+
+    // Simular el portapapeles sin modificar el del usuario.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { value: undefined });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async v => { window.copiado = v; } } });
+    });
+    await page.click('#ta-mercado .mk-nota .mk-compartir >> nth=0');
+    assert.ok((await page.evaluate(() => window.copiado)).includes('#mercado/n/'), 'compartir');
+
+    // --- Club por slug en la URL y vuelta a Clubes ---
+    await page.goto(BASE + '/index.html#mercado/' + conNovedades.slug);
+    await page.waitForSelector('#ta-mercado .mk-balance');
+    assert.equal(await page.textContent('.mk-balance h2'), conNovedades.nombre);
+    await page.click('#ta-secciones a[href="#clubes"]');
+    await page.waitForSelector('#ta-mercado', { state: 'hidden' });
+    assert.ok(await page.isVisible('#main'), 'vuelve a Clubes');
+
+    // --- Links viejos del piloto ---
+    await page.goto(BASE + '/index.html#noticias');
+    await page.waitForSelector('#ta-mercado .mk-hero');
+    await ctx.close();
+
+    // --- Movimiento reducido: la camiseta de la destacada queda quieta ---
+    if (dest) {
+      const r = await abrir(browser, '/index.html#mercado', { reducedMotion: 'reduce' });
+      todos.push(r.errores);
+      await r.page.waitForSelector('.mk-viaje');
+      assert.equal(await r.page.evaluate(() => getComputedStyle(document.querySelector('.mk-viaje')).animationName), 'none');
+      await r.ctx.close();
+    }
+
+    // El club elegido sigue visible incluso al final de la tira en pantallas pequeñas.
+    const movil = await abrir(browser, '/index.html#mercado/velez', { viewport: {width: 340, height: 760} });
+    todos.push(movil.errores);
+    await movil.page.waitForSelector('.mk-balance');
+    const seleccionado = await movil.page.locator('.mk-clubes [aria-pressed=true]').boundingBox();
+    assert.ok(seleccionado.x >= 0 && seleccionado.x + seleccionado.width <= 340);
+    await movil.page.goto(BASE + '/index.html#mercado/deportivomadryn');
+    await movil.page.waitForFunction(() => document.querySelector('.mk-balance h2')?.textContent === 'Deportivo Madryn');
+    assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    await movil.ctx.close();
+
+    // --- Página del club: bloque del mercado solo con novedades ---
+    const c1 = await abrir(browser, '/club.html?c=' + conNovedades.slug);
+    todos.push(c1.errores);
+    await c1.page.waitForSelector('#ch-merc:not([hidden])');
+    assert.equal(await c1.page.locator('#ch-merc .mk-nota').count(), Math.min(3, conNovedades.n), 'club: las tres más nuevas');
+    await c1.ctx.close();
+    if (sinNovedades) {
+      const c2 = await abrir(browser, '/club.html?c=' + sinNovedades.slug);
+      todos.push(c2.errores);
+      await c2.page.waitForSelector('#ch-caja, .club-grid');
+      await c2.page.waitForTimeout(1500);
+      assert.ok(await c2.page.isHidden('#ch-merc'), 'club sin novedades: sin bloque');
+      await c2.ctx.close();
+    }
+
+    assert.deepEqual(todos.flat(), [], 'errores de la página');
+    console.log(`OK · mercado: ${movs.length} noticias (primera página ${primeraPagina}), Lo último ${enUltimo.length}, ` +
+      `${conNovedades.nombre} ${conNovedades.n}${sinNovedades ? ', ' + sinNovedades.nombre + ' sin novedades' : ''}`);
+  } finally {
+    await browser.close();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

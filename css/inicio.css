@@ -1,0 +1,128 @@
+/* Inicio 2027. El color --cc de cada tarjeta sale de colorTarjeta() en index.html. */
+:root {
+  --in-borde: #232842;
+  --in-texto: #e3e7f3;
+  --in-tenue: #8791ad;
+}
+
+/* Fondo: una luz suave arriba, detrás del header */
+body {
+  background:
+    radial-gradient(1100px 520px at 50% -220px, rgba(79, 195, 247, .10), transparent 70%),
+    var(--dark);
+}
+
+/* ===== TORNEO LOCAL / COPAS ===== */
+.vista-toggle {
+  padding: 4px; gap: 2px; border-radius: 999px;
+  background: rgba(20, 23, 41, .85); border: 1px solid var(--in-borde);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.vista-btn {
+  border-radius: 999px; border: 0; padding: 10px 28px 9px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 2.6px;
+  color: var(--in-tenue); transition: color .2s, background .25s, box-shadow .25s;
+}
+.vista-btn:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.vista-btn.active {
+  color: #08111f;
+  background: linear-gradient(180deg, #9be0ff, #4fc3f7);
+  box-shadow: 0 6px 20px rgba(79, 195, 247, .32), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+.vista-btn:focus-visible { outline: 2px solid #4fc3f7; outline-offset: 2px; }
+
+/* ===== TÍTULOS DE COPAS ===== */
+.sec-header.lib, .sec-header.sud, .sec-header.arg { gap: 18px; }
+.sec-header.lib::before, .sec-header.sud::before, .sec-header.arg::before,
+.sec-header.lib::after, .sec-header.sud::after, .sec-header.arg::after { height: 1px; }
+.sec-header.lib::before, .sec-header.sud::before, .sec-header.arg::before {
+  background: linear-gradient(90deg, transparent, rgba(var(--c), .55)); }
+.sec-header.lib::after, .sec-header.sud::after, .sec-header.arg::after {
+  background: linear-gradient(270deg, transparent, rgba(var(--c), .55)); }
+.sec-header.lib .sec-box, .sec-header.sud .sec-box, .sec-header.arg .sec-box {
+  padding: 0; border: 0; background: none; gap: 12px; }
+.sec-header.lib .sec-title, .sec-header.sud .sec-title, .sec-header.arg .sec-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 27px; font-weight: 400; letter-spacing: 3.5px; line-height: 1;
+  text-shadow: none; }
+.sec-ronda { font-weight: 700; letter-spacing: 1.8px; }
+.sec-badge { margin-left: 0; padding: 4px 10px 3px; font-weight: 700; letter-spacing: 1.6px; }
+
+/* ===== TARJETAS DE LOS EQUIPOS ===== */
+.equipo-card, .copa-card {
+  --cc: #4fc3f7;
+  background: linear-gradient(180deg, #171b31, #12152a);
+  background:
+    radial-gradient(75% 55% at 50% 36%, color-mix(in srgb, var(--cc) 16%, transparent), transparent 72%),
+    linear-gradient(180deg, #171b31, #12152a);
+  border: 1px solid var(--in-borde);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 4px 14px rgba(0, 0, 0, .18);
+  transition: transform .18s, border-color .2s, box-shadow .2s, background .2s;
+}
+.equipo-card:hover, .copa-card:hover,
+.equipo-card.lib:hover, .equipo-card.sud:hover,
+.copa-card.lib:hover, .copa-card.sud:hover, .copa-card.arg:hover {
+  transform: translateY(-3px);
+  background:
+    radial-gradient(80% 60% at 50% 36%, color-mix(in srgb, var(--cc) 28%, transparent), transparent 74%),
+    linear-gradient(180deg, #1a1f38, #13172d);
+  border-color: color-mix(in srgb, var(--cc) 55%, var(--in-borde));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 12px 28px rgba(0, 0, 0, .4),
+    0 0 22px color-mix(in srgb, var(--cc) 18%, transparent);
+}
+.equipo-card:focus-visible, .copa-card:focus-visible { outline: 2px solid #4fc3f7; outline-offset: 2px; }
+.equipo-card .escudo-img, .copa-card .escudo-img {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .55));
+  transition: transform .2s;
+}
+.equipo-card:hover .escudo-img, .copa-card:hover .escudo-img { transform: scale(1.06); }
+.equipo-nombre { color: var(--in-texto); font-size: 12.5px; letter-spacing: .3px; }
+
+/* copas: el brillo es un círculo detrás del escudo (las tarjetas son anchas) con el color del
+   club, y el borde al pasar, el de la competición (--cb) */
+.copa-card.lib { --cb: #66bb6a; }
+.copa-card.sud { --cb: #ffa726; }
+.copa-card.arg { --cb: #4fc3f7; }
+.copa-card {
+  background:
+    radial-gradient(circle 74px at 50% 34%, color-mix(in srgb, var(--cc) 18%, transparent), transparent 100%),
+    linear-gradient(180deg, #171b31, #12152a);
+}
+.copa-card:hover, .copa-card.lib:hover, .copa-card.sud:hover, .copa-card.arg:hover {
+  background:
+    radial-gradient(circle 90px at 50% 34%, color-mix(in srgb, var(--cc) 30%, transparent), transparent 100%),
+    linear-gradient(180deg, #1a1f38, #13172d);
+  border-color: color-mix(in srgb, var(--cb, var(--cc)) 60%, var(--in-borde));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 12px 28px rgba(0, 0, 0, .4),
+    0 0 22px color-mix(in srgb, var(--cb, var(--cc)) 16%, transparent);
+}
+.copa-card .equipo-nombre { font-size: 13.5px; }
+.copa-rival { color: var(--in-tenue); }
+
+/* ===== COPA TERMINADA ===== */
+.copa-campeon { border-radius: 18px; }
+
+/* ===== PIE ===== */
+.pie-sitio { border-top-color: var(--in-borde); color: var(--in-tenue); }
+
+/* ===== ESCRITORIO (que la portada siga entrando en pantallas de poco alto) ===== */
+@media (min-width: 901px) {
+  #vista-local .equipo-card { border-radius: 14px; padding: 12px 6px; gap: 6px; }
+  #vista-local .equipo-card .escudo-img { width: 38px; height: 38px; }
+  #vista-local .equipos-grid { gap: 9px; }
+}
+
+/* ===== CELULAR ===== */
+@media (max-width: 560px) {
+  .vista-btn { font-size: 14px; letter-spacing: 2.2px; padding: 9px 22px 8px; }
+  .sec-header.lib .sec-title, .sec-header.sud .sec-title, .sec-header.arg .sec-title { font-size: 24px; letter-spacing: 3px; }
+  .sec-header.lib, .sec-header.sud, .sec-header.arg { gap: 12px; }
+}
+@media (max-width: 359px) {
+  .vista-btn { font-size: 13px; letter-spacing: 1.4px; padding: 8px 13px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .equipo-card, .copa-card, .equipo-card .escudo-img, .copa-card .escudo-img, .vista-btn { transition: none; }
+  .equipo-card:hover, .copa-card:hover { transform: none; }
+  .equipo-card:hover .escudo-img, .copa-card:hover .escudo-img { transform: none; }
+}

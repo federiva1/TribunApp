@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+## Mercado de pases 2027
+
+- El encabezado de las 13 páginas con #site-header usa css/header.css. Inicio usa css/inicio.css y colorTarjeta() sobre la grilla única de 2027. No recuperar zonas ni playoffs de la rama noticias.
+- index.html y club.html cargan css/mercado.css y js/mercado.js. El inicio admite #clubes, #mercado, #mercado/{alias o slug}, #mercado/n/{id} y el enlace anterior #noticias. El bloque #ch-merc de club.html aparece solo si hay operaciones del club.
+- Editar data/mercado.json. Mantener IDs estables por operación y las fuentes previas con medio y URL HTTPS. Fechas de corte y de cada movimiento en AAAA-MM-DD, sin inventar hora. Los clubes activos salen de data/equipos.json. Para un club externo añadir el nombre en externos, el escudo local y el kit en js/kits.js.
+- Confirmado, negociación y seguimiento son estados distintos. El seguimiento no suma al balance ni aparece en las cuatro novedades del inicio. La destacada requiere confirmado con origen y destino. Una baja confirmada sin destino figura por definir. Usar dorsalOrigen solo en origen. Renderizar datos con textContent.
+- Probar con python -m http.server 3031 --bind 127.0.0.1 y node scripts/test-mercado-browser.cjs (Playwright, CHANNEL=msedge en Windows), además de los controles de datos y web.
+
 ## Temporada vigente 2027 · 22/12/2026
 
 Esta sección reemplaza las instrucciones de temporada 2026 que se conservan como referencia histórica.
