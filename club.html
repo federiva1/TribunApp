@@ -192,6 +192,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .club-tile.bloqueado:hover { border-color: rgba(255,255,255,0.08); }
 .club-tile.bloqueado:active { transform: none; }
 .club-tile.bloqueado .club-tile-title::after { content: ' 🔒'; font-size: 0.8em; }
+.club-grid[hidden] { display: none; }
 .club-grid {
   display: grid; grid-template-columns: 1fr; gap: 12px;   /* una sola columna: las fotos se ven completas y grandes */
   padding: 14px; max-width: 560px; margin: 0 auto;
@@ -204,7 +205,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
   .club-grid { max-width: 920px; grid-template-columns: 1fr 1fr; gap: 14px; }
   /* Con 5 secciones (Armá tu plantel) la que queda sola abajo va centrada, del mismo tamaño */
   .club-grid:not(.sin-formacion) > .club-tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
-  /* Club que ya no juega (acomodarMenuClub): sin formación ni puntajes, Armá tu plantel ocupa la fila de
+  /* Sin horario confirmado ni puntajes abiertos (acomodarMenuClub): sin formación ni puntajes, Armá tu plantel ocupa la fila de
      arriba (las dos columnas, mismo alto que un cuadro) y abajo Estadísticas y Est. TribunApp. */
   .club-grid.sin-formacion > .tile-plantel { grid-column: 1 / -1; aspect-ratio: 3.62; }
   .club-grid.sin-formacion > .tile-plantel .club-tile-photo { background-position: center 40%; }
@@ -981,8 +982,8 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
   <div class="ch-prox" id="ch-prox" hidden></div>
   <div class="ch-forma" id="ch-forma" hidden></div>
 
-  <!-- MENÚ PRINCIPAL — 4 SECCIONES; en la liga las acomoda acomodarMenuClub() (Armá tu plantel, puntajes solo si el club sigue jugando) -->
-  <div class="club-grid">
+  <!-- La liga arranca con el plantel hasta resolver los horarios y puntajes. -->
+  <div class="club-grid" hidden>
     <div class="club-tile tile-formacion" onclick="openSection('formation')">
       <div class="club-tile-photo"></div>
       <div class="club-tile-body">
@@ -4504,10 +4505,10 @@ async function resolveMatchContext() {
       // Puntajes → último partido jugado (rival, fecha y plantel que jugó)
       await resolveScoresContext(ultimo);
       applyGating();
+      acomodarMenuClub(FORMACION_OPEN || _ventanaUltimo || PUNTAJES_OPEN);
       refreshMatchTags();
       updateTilesGating();
       updateCounter();
-      acomodarMenuClub(!!proximo || _ventanaUltimo);
       return;
     }
     // Copa: mismo esquema que la liga — formación para el próximo partido y
@@ -4532,17 +4533,11 @@ async function resolveMatchContext() {
     refreshMatchTags();
     updateCopaTiles();
     updateCounter();
-  } catch(e) { acomodarMenuClub(true); }   // sin contexto: queda todo, con el plantel al final
+  } catch(e) { acomodarMenuClub(false); }
 }
 
-// Menú del club en la liga (en copa no se toca) según si el club sigue compitiendo: próximo
-// partido en liga.json o ventana de puntajes del último partido abierta.
-// - Sigue compitiendo: Formación, Poné tu puntaje, Estadísticas, Est. TribunApp y, al final,
-//   Armá tu plantel (no les quita lugar a la formación y los puntajes).
-// - Ya no juega: sin "Poné tu puntaje" (pedido de Fede, 2026-12-11) y Armá tu plantel segundo,
-//   en su lugar. Al arrancar el torneo siguiente todos vuelven a tener próximo partido y el tile
-//   de puntajes vuelve solo; al vencer la ventana de la final, River y Central lo pierden solos.
-// La sección de puntajes sigue existiendo (?s=puntajes la abre, cerrada); solo se saca el tile.
+// Un cruce con fecha de referencia pero sin horario no habilita los accesos de partido.
+// Mientras tanto, el plantel y el once se arman juntos. Los enlaces directos siguen vigentes.
 let _tilePuntajes = null, _tileFormacion = null;
 function acomodarMenuClub(compitiendo) {
   if (COPA || !CLUB) return;
@@ -4575,6 +4570,10 @@ function acomodarMenuClub(compitiendo) {
   if (compitiendo) grid.appendChild(t);
   else grid.prepend(t);   // sin formación ni puntajes: Armá tu plantel primero (en la compu, a lo ancho)
 }
+// Evitar que se vean los accesos de partido mientras se descarga el fixture.
+acomodarMenuClub(false);
+document.querySelector('.club-grid').hidden = false;
+
 // Deep-link ?s=puntajes (desde "Puntuar jugadores" en fixture.html): abre la
 // sección de puntajes recién cuando el contexto está resuelto (gate + plantel).
 resolveMatchContext().then(async () => {
