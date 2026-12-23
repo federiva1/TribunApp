@@ -196,12 +196,22 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-bal-tit a::after, .mk-vertodo::after { content: ' →'; }
 .mk-bal-tit a:hover, .mk-vertodo:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mk-numeros { display: flex; gap: 24px; }
-.mk-numeros div { text-align: center; }
+.mk-numeros button { text-align: center; border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 6px 10px; cursor: pointer; }
+.mk-numeros button:hover, .mk-numeros button[aria-pressed=true] { border-color: var(--mk-borde); background: rgba(255,255,255,.06); }
+.mk-numeros button:disabled { opacity: .45; cursor: default; }
+.mk-numeros button:focus-visible, .mk-u-flecha:focus-visible, .mk-volver-lista:focus-visible { outline: 2px solid var(--mk-ok); outline-offset: 2px; }
 .mk-numeros strong { display: block; font: 36px/1 'Bebas Neue', sans-serif; }
 .mk-numeros span { font: 700 10.5px/1.2 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--mk-tenue); }
 .mk-numeros .llega strong { color: var(--mk-ok); }
 .mk-numeros .sale strong { color: var(--mk-sale); }
 .mk-numeros .neg strong { color: var(--mk-neg); }
+.mk-volver-lista { grid-column: 1 / -1; justify-self: start; border: 1px solid var(--mk-borde); border-radius: 8px; background: #161a2f; color: #fff; padding: 9px 12px; cursor: pointer; }
+.mk-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mk-columna { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.mk-columna h3 { font: 24px/1 'Bebas Neue', sans-serif; color: #fff; }
+.mk-columna .mk-nota { padding: 13px; }
+.mk-col-vacia { color: var(--mk-tenue); padding: 18px 8px; }
+@media (max-width: 760px) { .mk-columnas { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
   .mk-balance { grid-template-columns: auto 1fr; gap: 14px 16px; padding: 16px; }
   .mk-balance > img { width: 52px; height: 52px; }
@@ -280,9 +290,15 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 #ta-ultimo { margin: 0 0 28px; }
 .mk-u-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .mk-vertodo { color: var(--mk-ok); font: 600 13.5px 'DM Sans', sans-serif; text-decoration: none; white-space: nowrap; }
-.mk-u-fila { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mk-vertodo[hidden], .mk-badge[hidden] { display: none; }
+.mk-u-controles { display: flex; align-items: center; gap: 8px; }
+.mk-u-flecha { width: 32px; height: 32px; border: 1px solid var(--mk-borde); border-radius: 50%; background: var(--mk-card); color: #fff; font-size: 25px; line-height: 1; cursor: pointer; }
+.mk-u-flecha:disabled { opacity: .35; cursor: default; }
+.mk-u-fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 10px; }
+.mk-u-fila::-webkit-scrollbar { display: none; }
 .mk-mini {
   display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 0;
+  flex: 0 0 calc((100% - 30px) / 4); scroll-snap-align: start;
   border-radius: 14px; background: var(--mk-card); border: 1px solid var(--mk-borde);
   color: inherit; text-decoration: none; transition: border-color .2s, transform .2s;
 }

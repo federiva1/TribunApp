@@ -158,14 +158,6 @@
       if (d && m.estado === 'confirmado') el(der, 'span', 'mk-dir ' + d[0], d[1]);
     }
     if (opts.fecha) el(der, 'span', 'mk-fecha', cuando(m.fecha));
-    if (opts.compartir !== false) {
-      const b = el(der, 'button', 'mk-compartir');
-      b.type = 'button';
-      b.title = 'Compartir';
-      b.setAttribute('aria-label', 'Compartir la noticia de ' + persona(m).nombre + (m.vinculado ? ' · ' + m.etiqueta : ''));
-      b.innerHTML = ICONO_COMPARTIR;
-      b.onclick = () => compartir(m);
-    }
     return fila;
   }
 
@@ -264,7 +256,7 @@
 
   function pintarUltimo() {
     if (!ultimo) return;
-    const lista = datos.movimientos.filter(m => m.estado !== 'seguimiento').slice(0, 4);
+    const lista = datos.movimientos.filter(m => m.estado !== 'seguimiento').slice(0, 12);
     ultimo.replaceChildren();
     if (!lista.length) { ultimo.hidden = true; return; }
     const cab = el(ultimo, 'div', 'mk-u-cab');
@@ -272,7 +264,16 @@
     el(t, 'span', 'mk-vivo');
     el(t, 'b', null, 'Mercado de pases');
     el(t, 'span', null, actualizado(datos.corte));
-    const ver = el(cab, 'a', 'mk-vertodo', 'Ver todo');
+    const controles = el(cab, 'div', 'mk-u-controles');
+    const anterior = el(controles, 'button', 'mk-u-flecha', '‹');
+    anterior.type = 'button';
+    anterior.setAttribute('aria-label', 'Noticias anteriores');
+    anterior.disabled = true;
+    const siguiente = el(controles, 'button', 'mk-u-flecha', '›');
+    siguiente.type = 'button';
+    siguiente.setAttribute('aria-label', 'Noticias siguientes');
+    const ver = el(controles, 'a', 'mk-vertodo', 'Ver todo');
+    ver.hidden = true;
     ver.href = '#mercado';
     ver.onclick = () => track('mercado_desde_inicio', { a: 'todo' });
     const fila = el(ultimo, 'div', 'mk-u-fila');
@@ -284,6 +285,24 @@
       el(a, 'h3', null, persona(m).nombre);
       recorrido(a, m, { px: 22, mini: true });
     }
+    let vistos = 0;
+    function actualizarCarrusel() {
+      const primera = fila.querySelector('.mk-mini');
+      const paso = primera ? primera.getBoundingClientRect().width + 10 : 1;
+      const pos = Math.round(fila.scrollLeft / paso);
+      vistos = Math.max(vistos, pos + Math.max(1, Math.floor(fila.clientWidth / paso)));
+      anterior.disabled = pos === 0;
+      siguiente.disabled = fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 2;
+      ver.hidden = vistos < Math.min(6, lista.length);
+    }
+    const mover = dir => {
+      const tarjeta = fila.querySelector('.mk-mini');
+      if (tarjeta) fila.scrollBy({ left: dir * (tarjeta.getBoundingClientRect().width + 10), behavior: 'smooth' });
+    };
+    anterior.onclick = () => mover(-1);
+    siguiente.onclick = () => mover(1);
+    fila.addEventListener('scroll', actualizarCarrusel, { passive: true });
+    requestAnimationFrame(actualizarCarrusel);
     ultimo.hidden = false;
   }
 
@@ -359,8 +378,12 @@
       const ir = el(t, 'a', null, 'Ir al club');
       ir.href = 'club.html?c=' + encodeURIComponent(club);
       const nums = el(caja, 'div', 'mk-numeros');
-      for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.salen, 'Se fueron', 'sale'], [bal.negocia, 'Negocia', 'neg']]) {
-        const d = el(nums, 'div', cls);
+      for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.negocia, 'Negocia', 'neg'], [bal.salen, 'Se fueron', 'sale']]) {
+        const d = el(nums, 'button', cls);
+        d.type = 'button';
+        d.disabled = !n;
+        d.setAttribute('aria-label', 'Ver ' + txt.toLowerCase() + ' de ' + nombre(club));
+        d.onclick = () => pintarColumnas(club, cls);
         el(d, 'strong', null, String(n));
         el(d, 'span', null, txt);
       }
@@ -408,6 +431,32 @@
     }
   }
 
+  function pintarColumnas(club, seleccion) {
+    panel.querySelector('.mk-columnas')?.remove();
+    for (const nodo of [...panel.children]) {
+      if (nodo.classList.contains('mk-dest') || nodo.classList.contains('mk-dia') || nodo.classList.contains('mk-mas')) nodo.hidden = true;
+    }
+    const balance = panel.querySelector('.mk-balance');
+    const volver = el(balance, 'button', 'mk-volver-lista', '← Volver a noticias por día');
+    volver.type = 'button';
+    volver.onclick = () => pintar();
+    const columnas = el(panel, 'div', 'mk-columnas');
+    const grupos = [
+      ['llega', 'Llegaron', m => m.estado === 'confirmado' && m.destino === club],
+      ['neg', 'Negocian', m => m.estado === 'negociación' && (m.origen === club || m.destino === club)],
+      ['sale', 'Se fueron', m => m.estado === 'confirmado' && m.origen === club]
+    ];
+    for (const [cls, titulo, incluir] of grupos) {
+      const seccion = el(columnas, 'section', 'mk-columna ' + cls);
+      el(seccion, 'h3', null, titulo);
+      const fichas = datos.movimientos.filter(incluir);
+      if (!fichas.length) el(seccion, 'p', 'mk-col-vacia', 'Todavía no hay noticias.');
+      for (const m of fichas) tarjeta(seccion, m, { club, filtrar: filtrarClub, fecha: true });
+    }
+    panel.querySelectorAll('.mk-numeros button').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains(seleccion))));
+    columnas.querySelector('.' + seleccion)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
   async function abrir() {
     const h = leerHash();
     for (const a of nav.querySelectorAll('a')) {
@@ -423,6 +472,7 @@
         pintarUltimo();
         contarHoy();
       }
+      nav.querySelector('.mk-badge')?.toggleAttribute('hidden', enMercado);
       if (!enMercado) return;
       st.club = h.club && LIGA.has(h.club) ? h.club : '';
       st.estado = '';
