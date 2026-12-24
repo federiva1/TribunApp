@@ -967,3 +967,5 @@ En celular, la columna elegida aparece primero debajo de los controles del balan
 La mañana del 24/12 se incorporaron 10 noticias y se actualizaron 4, con 98 fichas en total. El pase caído de Avellaneda a Riestra queda en el historial como descartado y no suma a En carpeta.
 
 El 24/12 a las 16:33 se agregaron ocho novedades y se actualizaron Zalazar y Kudelka conservando sus IDs. Son 106 fichas. Bustos y Martínez suman páginas propias. La de Kudelka conserva su dirección y suma el anuncio oficial.
+
+El 24/12 a las 19:46 se agregaron nueve novedades. Maxi Romero pasó de Argentinos Juniors a León y tiene página propia. Las seis negociaciones y los dos seguimientos quedan en «En carpeta». El mercado suma 115 fichas y el mapa muestra 34 movimientos entre clubes de Primera, incluidos Adoryán (Banfield y Talleres) y Torres (Racing y Lanús).
