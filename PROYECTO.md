@@ -2,6 +2,10 @@
 
 La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. La ficha del club, los planteles nuevos de «Armar plantel», los reinicios confirmados y el buscador de refuerzos usan la misma lista de data/planteles-club/. Abrir sin editar no crea un borrador. Un plantel ya guardado en el navegador o la cuenta conserva sus jugadores, descartes, números y once. No cambian los votos ni los partidos históricos.
 
+## Mapa de pases
+
+En Mercado de pases se puede alternar entre Noticias y Mapa. La vista global muestra los 30 clubes, incluso si no tienen movimientos con otros equipos de Primera. Tocar un escudo destaca sus conexiones y tocar una línea abre la noticia. Los filtros distinguen confirmaciones, negociaciones y seguimientos. Se puede acercar, mover escudos, pausar y restablecer la vista.
+
 ## SEO del 24/12/2026
 
 Search Console ya tenía verificado el dominio y registraba 67 páginas indexadas al 20/12. La portada y las fichas de los 30 clubes tienen título, descripción y dirección principal propios. Las fichas incluyen el técnico y el plantel para lectura sin JavaScript. El mapa del sitio incluye inicio, fixture, tablas y los 30 clubes. Godoy Cruz usa /godoycruz y Deportivo Madryn /madryn. /deportivomadryn redirige a /madryn. La segunda etapa genera una página general del mercado, una por club y una por noticia confirmada con fuentes y detalle vinculada a la Liga. El carrusel abre el mercado del club de destino o, si es externo, el de origen. Dentro del mercado, el nombre enlaza a la nota. Los enlaces antiguos siguen funcionando. Las noticias incluyen fecha y otras novedades del equipo. Los clubes sin noticias quedan fuera del mapa hasta que haya novedades.

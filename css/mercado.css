@@ -142,6 +142,72 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-hero h1 { font: clamp(42px, 6vw, 62px)/.95 'Bebas Neue', Impact, sans-serif; letter-spacing: .5px; margin-top: 10px; }
 .mk-hero p { color: var(--mk-tenue); font-size: 14.5px; margin-top: 6px; }
 
+/* Vista global de los movimientos entre clubes de la Liga */
+.mk-vistas { display:inline-flex; gap:3px; padding:4px; margin-top:16px; background:#181b30; border:1px solid #292e49; border-radius:13px; }
+.mk-vistas a { border-radius:9px; padding:9px 16px; font:700 14px 'DM Sans',sans-serif; color:#acb5cf; text-decoration:none; }
+.mk-vistas a:hover { color:white; }
+.mk-vistas a[aria-current] { color:#141126; background:#c0afff; }
+.mk-mapa > header, .mp-controles, .mp-filtros, .mp-cab { display:flex; align-items:center; gap:8px; }
+.mk-mapa > header { justify-content:space-between; flex-wrap:wrap; margin-bottom:16px; }
+.mk-mapa h1, .mp-cab h2 { font:400 clamp(38px,5vw,54px)/1 'Bebas Neue', Impact, sans-serif; }
+.mk-mapa .mk-vistas { margin:0; }
+.mp-barra, .mp-controles { padding:10px 14px; border:1px solid #2a304c; background:#14172a; }
+.mp-barra { border-radius:20px 20px 0 0; }
+.mp-filtros { flex-wrap:wrap; }
+.mk-mapa button { cursor:pointer; background:none; border:1px solid transparent; color:#c0cae2; font:600 14px 'DM Sans',sans-serif; }
+.mp-filtros button { display:flex; align-items:center; gap:7px; padding:8px 12px; border-radius:10px; }
+.mp-filtros b { color:var(--tinta,#beb1ff); font-variant-numeric:tabular-nums; }
+.mp-filtros button:not(:first-child)::before { content:''; width:19px; border-top:2px solid var(--tinta); }
+.mp-filtros button.neg::before { border-top-style:dashed; }
+.mp-filtros button.seg::before { border-top-style:dotted; }
+.mk-mapa button:hover, .mp-filtros button[aria-pressed=true] { color:white; background:#252a45; border-color:#404866; }
+.mp-plano { height:clamp(430px,55vw,618px); border-inline:1px solid #2a304c; background:radial-gradient(#c4cfff15 .9px, transparent 1px) 50% 50% / 21px 21px, radial-gradient(ellipse at 38% 42%,#1e2040,#0d1020 82%); }
+.mp-plano svg { display:block; width:100%; height:100%; touch-action:none; user-select:none; cursor:grab; }
+.mp-plano svg:active { cursor:grabbing; }
+.mp-club, .mp-pase { cursor:pointer; transition:opacity .18s; }
+.mp-atenuado { opacity:.23; }
+.mp-pase.mp-atenuado { opacity:.1; }
+.mp-plano g:is(:hover,:focus-visible) { opacity:1; }
+.mp-club circle { fill:#191e34; stroke:#424c70; stroke-width:1.3px; }
+.mp-club image, .mp-club text { pointer-events:none; }
+.mp-club text { fill:#cdd6f0; font:600 12px 'DM Sans',sans-serif; paint-order:stroke; stroke:#111426; stroke-width:4px; stroke-linejoin:round; }
+.mp-club:is(:hover,:focus-visible,.mp-elegido) circle { stroke:#c3acff; fill:#332e52; stroke-width:2px; filter:drop-shadow(0 0 7px #b38eff80); }
+.mp-club:is(:hover,:focus-visible,.mp-elegido) text { fill:white; }
+.mp-zona { fill:none; stroke:transparent; stroke-width:19px; }
+.mp-linea { fill:none; stroke:var(--tinta); stroke-width:2.2px; }
+.mp-flecha { fill:var(--tinta); stroke:#101426; stroke-width:1px; paint-order:stroke; }
+.neg .mp-linea { stroke-dasharray:6 4; stroke-width:1.8px; }
+.seg .mp-linea { stroke-dasharray:1 5; stroke-linecap:round; opacity:.8; }
+.mp-pase:is(:hover,:focus-visible,.mp-elegido) .mp-linea { stroke-width:3px; opacity:1; filter:drop-shadow(0 0 3px var(--tinta)); }
+.mp-controles { border-radius:0 0 20px 20px; }
+.mp-ayuda { color:#b4bdd7; font-size:14px; margin-right:auto; }
+.mp-ayuda button { color:#cdbfff; text-align:left; font-size:inherit; }
+.mp-detalle { scroll-margin-top:104px; }
+.mp-controles > button,.mp-cab button { flex:none; width:38px; height:38px; border-radius:10px; background:#202540; color:#eeeaff; font-size:21px; }
+.mp-controles > button:first-of-type { font-size:15px; }
+.mp-cab { margin:20px 0 12px; }
+.mp-cab h2 { font-size:30px; margin-right:auto; }
+.mp-cab a { color:#c4afff; white-space:nowrap; font-weight:600; }
+.mp-lista { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:14px; }
+.mp-lista .mk-nota:only-child { max-width:600px; }
+@media(max-width:760px) {
+  #ta-mercado:has(.mk-mapa) { padding:14px 9px 32px; }
+  .mk-mapa > header { margin:0 3px 12px; }
+  .mk-mapa h1 { font-size:clamp(24px,7vw,32px); }
+  .mk-mapa .mk-vistas a { padding:8px 7px; font-size:12px; }
+  .mp-plano { height:clamp(480px,138vw,680px); }
+  .mp-barra,.mp-controles { padding:6px; }
+  .mp-filtros { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+  .mp-filtros button { font-size:12px; gap:5px; padding:7px 6px; justify-content:center; }
+  .mp-filtros button:not(:first-child)::before { width:13px; }
+  .mp-club text { display:none; font-size:10px; }
+  .mp-club:is(:hover,:focus-visible,.mp-elegido) text { display:block; }
+  .mp-controles { gap:4px; }
+  .mp-ayuda { font-size:12px; margin-left:4px; }
+  .mp-cab h2 { font-size:24px; }
+  .mp-cab a { font-size:13px; }
+}
+
 .mk-filtros { margin: 20px 0 22px; scroll-margin-top: 110px; }
 .mk-clubes {
   display: flex; gap: 6px; overflow-x: auto; padding: 4px 30px 10px 2px; scrollbar-width: none;

@@ -247,6 +247,7 @@
     let h;
     try { h = decodeURIComponent(location.hash.slice(1)); }
     catch { return { seccion: 'clubes' }; }
+    if (h === 'mapa') return { seccion: 'mercado', mapa: true };
     if (h === 'noticias') return { seccion: 'mercado' };
     if (h !== 'mercado' && !h.startsWith('mercado/')) return { seccion: 'clubes' };
     const [, a, b] = h.split('/');
@@ -336,6 +337,32 @@
     fila.scrollLeft += boton.left - caja.left - (caja.width - boton.width) / 2;
   }
 
+  function vistas(padre, mapa) {
+    const fila = el(padre, 'nav', 'mk-vistas');
+    fila.setAttribute('aria-label', 'Vista del mercado');
+    const noticias = el(fila, 'a', '', 'Noticias');
+    noticias.href = rutas ? rutaClub(st.club) : '#mercado';
+    const red = el(fila, 'a', '', 'Mapa de pases');
+    red.href = (rutas ? raiz : '') + '#mapa';
+    (mapa ? red : noticias).setAttribute('aria-current', 'page');
+  }
+
+  let cerrarMapa;
+  async function mostrarMapa() {
+    panel.replaceChildren();
+    const marco = el(panel, 'div', 'mk-mapa');
+    const cab = el(marco, 'header');
+    el(cab, 'h1', '', 'Mapa de pases');
+    vistas(cab, true);
+    const { iniciarMapa } = await import('./mapa-pases.js');
+    if (!marco.isConnected) return;
+    cerrarMapa = iniciarMapa(marco, {
+      clubes: [...LIGA], movimientos: datos.movimientos, nombre, corto, persona, el, tarjeta,
+      enlaceClub: c => rutas ? rutaClub(c) : '#mercado/' + alias(c), estados: ESTADOS
+    });
+    track('mercado_mapa');
+  }
+
   function pintar(foco) {
     if (!panel) return;
     const club = st.club;
@@ -347,6 +374,7 @@
     const hero = el(panel, 'header', 'mk-hero');
     el(hero, 'h1', null, rutas && club ? 'Mercado de pases de ' + nombre(club) : 'Mercado de pases');
     el(hero, 'p', null, 'Altas, bajas, renovaciones y negociaciones de los 30 clubes de la Liga.');
+    vistas(panel, false);
 
     // Filtros: escudos y estados
     const filtros = el(panel, 'div', 'mk-filtros');
@@ -484,14 +512,17 @@
   }
 
   async function abrir() {
+    cerrarMapa?.();
+    cerrarMapa = null;
     let h = leerHash();
     const pagina = panel.hasAttribute('data-club');
-    if (rutas && h.seccion === 'mercado' && (!pagina || !h.nota || rutas[h.nota])) {
+    if (rutas && h.mapa && !pagina) return location.replace(raiz + '#mapa');
+    if (rutas && !h.mapa && h.seccion === 'mercado' && (!pagina || !h.nota || rutas[h.nota])) {
       const club = Object.hasOwn(SLUG_ALIAS, h.club) ? h.club : '';
       location.replace(h.nota ? enlaceNota(h.nota) : rutaClub(club));
       return;
     }
-    if (pagina) h = {seccion: 'mercado', club: panel.dataset.club, nota: h.nota};
+    if (pagina && !h.mapa) h = {seccion: 'mercado', club: panel.dataset.club, nota: h.nota};
     for (const a of nav.querySelectorAll('a')) {
       a.setAttribute('aria-current', a.getAttribute('href') === (rutas && pagina ? raiz : '#' + h.seccion) ? 'page' : 'false');
     }
@@ -508,7 +539,8 @@
       st.club = h.club && LIGA.has(h.club) ? h.club : '';
       st.estado = '';
       st.todo = false;
-      pintar(h.nota);
+      if (h.mapa) await mostrarMapa();
+      else pintar(h.nota);
       if (!h.nota) window.scrollTo({ top: 0 });
       track('mercado_ver', { club: st.club || 'todos', nota: h.nota || '' });
     } catch (e) {

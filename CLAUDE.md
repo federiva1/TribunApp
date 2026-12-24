@@ -2,6 +2,10 @@
 
 La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. La ficha del club, los planteles nuevos de «Armar plantel», los reinicios confirmados y el buscador de refuerzos usan la misma lista de data/planteles-club/. Abrir sin editar no crea un borrador. Un plantel ya guardado en el navegador o la cuenta conserva sus jugadores, descartes, números y once. No cambian los votos ni los partidos históricos.
 
+## Mapa de pases
+
+En `/mercado-de-pases#mapa`, `js/mercado.js` carga a demanda `js/mapa-pases.js` y le pasa el padrón, los movimientos y el render de tarjetas. Solo conecta origen y destino distintos de la Liga, sin descartados. Cada noticia conserva su conexión, incluso si se repite el par de clubes. Los seguimientos se dibujan sin flecha. Al cambiar de vista se cancelan la animación y el observador de tamaño. Revisar las posiciones iniciales al cambiar los equipos de la Liga. No se guardan posiciones, filtros ni selecciones.
+
 ## SEO de la Liga 2027
 
 Vercel ejecuta `node js/generar-seo.cjs` antes de servir el sitio estático. Copia los recursos públicos a public/ y genera allí sitemap.xml, enlaces sin JavaScript y una copia de club.html por equipo con datos de js/clubes.js, data/equipos.json, data/dt_actuales.json y data/planteles/. Editar las fuentes, no las copias. Para ensayar en local pasar como argumento una carpeta temporal vacía fuera del repo. Los enlaces cortos de liga usan /madryn y /godoycruz. Mantener sincronizados URL_ALIAS, scripts/clubes_map.py y los rewrites. Los enlaces con ?c= y las copas conservan club.html. No incluir filtros con #, cuentas, pantallas sin contenido ni alias duplicados en el sitemap.
