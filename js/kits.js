@@ -14,6 +14,10 @@ var KITS = {
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
   sanmartindesanjuan:       { type: 'stripesV', colors: ['#008949','#101010'], div: 5 },
+  gimnasiajujuy:            { type: 'stripesV', colors: ['#75c6e8','#fff'], div: 5 },
+  arissalonica:             { type: 'stripesV', colors: ['#ffcd00','#111'], div: 5 },
+  universitario:            { type: 'solid', colors: ['#fff1ce'] },
+  corinthians:              { type: 'solid', colors: ['#ffffff'] },
   brujas:                   { type: 'stripesV', colors: ['#009ddb','#101010'], div: 5 },
   cruzazul:                 { type: 'solid', colors: ['#0051bc'] },
   monterrey:                { type: 'stripesV', colors: ['#102344','#fff'], div: 5 },

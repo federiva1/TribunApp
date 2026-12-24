@@ -953,3 +953,5 @@ El 23/12 por la tarde se sumaron 7 noticias y se actualizaron 3. El mercado qued
 En celular, la columna elegida aparece primero debajo de los controles del balance. El 23/12 por la noche se agregaron 13 noticias y se actualizó la de Cannavo. Se retiraron las fichas de Valdez, Cinto, Trucco y el cambio de rol de Mancuello en Reserva. Se conserva su retiro como jugador. La confirmación del regreso de Orsi y Gómez a Platense actualizó la ficha N-20261222-23 y suma una sola llegada. Fede confirmó el regreso de Frank Darío Kudelka a Talleres. La ficha N-20261223-41 pasó a Llegaron y se actualizó el DT del club. Quedaron 88 noticias de Primera, con 43 confirmadas, 19 negociaciones y 26 en seguimiento.
 
 La mañana del 24/12 se incorporaron 10 noticias y se actualizaron 4, con 98 fichas en total. El pase caído de Avellaneda a Riestra queda en el historial como descartado y no suma a En carpeta.
+
+El 24/12 a las 16:33 se agregaron ocho novedades y se actualizaron Zalazar y Kudelka conservando sus IDs. Son 106 fichas. Bustos y Martínez suman páginas propias. La de Kudelka conserva su dirección y suma el anuncio oficial.
