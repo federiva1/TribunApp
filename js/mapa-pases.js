@@ -8,19 +8,22 @@ const ronda = [
   'deportivoriestra','barracascentral','belgrano','instituto','independienterivadavia',
   'sanlorenzo','sarmiento','talleres','clubatleticoplatense','banfield'
 ];
-// Puntos de referencia en un plano de 1000 × 580 antes de ajustar la red.
-const posiciones = {
-  argentinosjuniors:[339,199], atleticotucuman:[611,239], banfield:[796,139],
-  barracascentral:[243,295], belgrano:[843,281], bocajuniors:[490,325],
-  centralcordobadesantiago:[513,138], clubatleticoplatense:[806,492],
-  defensayjusticia:[703,444], deportivomadryn:[936,62], deportivoriestra:[629,517],
-  estudiantes:[332,366], gimnasialp:[597,371], gimnasiamendoza:[943,382],
-  godoycruz:[529,505], huracan:[111,509], independiente:[158,196],
-  independienterivadavia:[333,522], instituto:[72,92], lanus:[932,513],
-  newellsoldboys:[377,53], racingclub:[738,339], riverplate:[211,441],
-  rosariocentral:[214,57], sanlorenzo:[158,294], sarmiento:[646,65],
-  talleres:[431,442], tigre:[72,379], union:[943,193], velezsarsfield:[711,224]
-};
+// La actividad determina el anillo. Este orden solo desempata y asigna
+// ángulos dentro de cada anillo para reducir cruces entre clubes cercanos.
+const ordenAngular = [
+  'argentinosjuniors','centralcordobadesantiago','belgrano','bocajuniors','estudiantes',
+  'sanlorenzo','independiente','gimnasiamendoza','defensayjusticia','racingclub',
+  'gimnasialp','riverplate','tigre','instituto','lanus',
+  'barracascentral','newellsoldboys','sarmiento','banfield','union',
+  'deportivoriestra','clubatleticoplatense','atleticotucuman','godoycruz','talleres',
+  'independienterivadavia','huracan','deportivomadryn','rosariocentral','velezsarsfield'
+];
+
+// Contar la operación actual, sin incluir compras o regresos después de una cesión.
+function esPrestamo(m) {
+  return /^(?:(?:posible |extensión de |renovación de )?(?:préstamo|cesión)|cesión renovada)$/i.test(m.etiqueta)
+    || (m.etiqueta==='Posible renovación' && /extender .*el préstamo/i.test(m.detalle));
+}
 
 function svg(padre, tag, atributos = {}) {
   const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -52,48 +55,27 @@ function circular(fondo, nodos, w, h) {
   return radio;
 }
 
-// Resolver la red al entrar o cambiar de tamaño. Las noticias repetidas
-// comparten un resorte. Filtrar después no cambia la posición de los clubes.
-function distribuir(nodos, pares, w, h) {
-  const lista = [...nodos.values()];
-  const paso = Math.sqrt(w*h/lista.length);
-  const radio = Math.min(26,paso*.235);
-  const margen = 1.53*radio;
-  const resortes = [...pares.values()].map(([m])=>[nodos.get(m.origen),nodos.get(m.destino)]);
-  for (const n of lista) {
-    const [u,v] = posiciones[n.id] || [500+390*Math.cos(n.i),290+220*Math.sin(n.i)];
-    n.baseX = n.u = w*u/1000;
-    n.baseY = n.v = h*v/580;
-    n.grado = 0;
-  }
-  for (const [a,b] of resortes) { a.grado++; b.grado++; }
-  function separar(a,b,distancia,rigidez,soloRepeler) {
-    const dx=a.baseX-b.baseX, dy=a.baseY-b.baseY;
-    const d=Math.hypot(dx,dy)||.01;
-    if (soloRepeler && d>=distancia) return;
-    const fuerza=(distancia-d)*rigidez/d;
-    a.dx+=fuerza*dx; a.dy+=fuerza*dy;
-    b.dx-=fuerza*dx; b.dy-=fuerza*dy;
-  }
-  for (let i=0; i<96; i++) {
-    const limite=paso*.18*(1-i/96);
-    for (const a of lista) {
-      a.dx=(a.u-a.baseX)*0.24;
-      a.dy=(a.v-a.baseY)*0.24;
-    }
-    for (let j=0; j<lista.length; j++) {
-      for (let k=j+1; k<lista.length; k++) {
-        separar(lista[j],lista[k],paso*1.24,.085,true);
-        separar(lista[j],lista[k],paso*.85,.28,true);
-      }
-    }
-    for (const [a,b] of resortes) separar(a,b,paso*1.12,0.15,false);
-    for (const a of lista) {
-      const k=Math.min(1,limite/(Math.hypot(a.dx,a.dy)||1));
-      a.baseX=Math.max(margen,Math.min(w-margen,a.baseX+a.dx*k));
-      a.baseY=Math.max(margen,Math.min(h-margen,a.baseY+a.dy*k));
-    }
-  }
+// Las noticias repetidas cuentan por separado, incluso entre los mismos clubes.
+// Los filtros solo cambian las líneas. Se mantiene el orden del mercado completo.
+function porActividad(fondo,nodos,w,h) {
+  const indice = n=>ordenAngular.indexOf(n.id);
+  const lista = [...nodos.values()].sort((a,b)=>b.total-a.total || indice(a)-indice(b));
+  const radio = Math.min(27,Math.min(w,h)*.048);
+  const rx = w/2-radio-8, ry = h/2-radio-8;
+  const grupos = [lista.slice(0,5),lista.slice(5,14),lista.slice(14)];
+  grupos.forEach((grupo,k)=>{
+    if (!grupo.length) return;
+    const mayor = grupo[0].total, menor = grupo.at(-1).total;
+    const limite = [.325,.66,1][k];
+    svg(fondo,'ellipse',{cx:w/2,cy:h/2,rx:rx*limite,ry:ry*limite,class:'mp-orbita'});
+    grupo.sort((a,b)=>indice(a)-indice(b)).forEach((n,i)=>{
+      const t = 2*Math.PI*(i+(k===1 ? .25 : 0))/grupo.length;
+      const peso = (n.total-menor)/(mayor-menor || 1);
+      const distancia = limite-peso*[.07,.095,.05][k];
+      n.baseX = w/2+rx*distancia*Math.sin(t);
+      n.baseY = h/2-ry*distancia*Math.cos(t);
+    });
+  });
   return radio;
 }
 
@@ -107,6 +89,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   const filtros = el(barra,'div','mp-filtros');
   const cuerpo = el(raiz,'div','mp-cuerpo');
   const campo = el(cuerpo,'div','mp-campo');
+  const guia = el(campo,'p','mp-guia');
   const grafico = el(campo,'div','mp-plano');
   const plano = svg(grafico,'svg',{role:'group','aria-label':'Pases entre clubes de Primera'});
   const defs = svg(plano,'defs');
@@ -117,23 +100,26 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   el(leyenda,'span','mp-alta','Llega');
   el(leyenda,'span','mp-baja','Se va');
   el(leyenda,'span','mp-carpetas','En carpeta');
+  el(leyenda,'span','mp-prestamo','Préstamo');
+  const restablecer = boton(controles,'Reordenar','Restablecer posiciones',()=>encuadrar());
+  restablecer.hidden = true;
   const detalle = el(cuerpo,'aside','mp-detalle');
   detalle.setAttribute('aria-live','polite');
-  let enRed = location.hash !== '#mapa-circular';
+  let actividad = location.hash !== '#mapa-circular';
   let club = '', filtro = '';
-  let ancho, alto, radio, escala = 1, x = 0, y = 0;
+  let ancho, alto, radio;
   let tiempo = 0, cuadro, anterior = 0;
-  let pausa = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dedos = new Map();
-  let gesto;
-  const layouts = ['Red','Circular'].map((txt,i)=>{
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let arrastre;
+  let movido = false;
+  const layouts = ['Actividad','Circular'].map((txt,i)=>{
     const b = boton(modos,txt,txt,()=>{
-      enRed = i === 0;
-      history.replaceState(null,'',location.pathname+location.search+(enRed?'#mapa':'#mapa-circular'));
+      actividad = i === 0;
+      history.replaceState(null,'',location.pathname+location.search+(actividad?'#mapa':'#mapa-circular'));
       medir();
     });
     const ico = svg(b,'svg',{viewBox:'0 0 24 24',width:18,height:18,'aria-hidden':true});
-    if (!i) svg(ico,'path',{d:'M7 12a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M21 5a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M21 19a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M7 11L16 6 M7 13L16 18'});
+    if (!i) svg(ico,'path',{d:'M4 19V13M12 19V5M20 19V9','stroke-width':3});
     else svg(ico,'circle',{cx:12,cy:12,r:9,'stroke-dasharray':'1 4.14','stroke-width':2.8});
     return b;
   });
@@ -167,7 +153,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     g.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); accion(); }
     });
-    g.addEventListener('click', e => { if (!e.detail || !gesto?.movido) accion(); });
+    g.addEventListener('click', e => { if (!e.detail || !movido) accion(); });
   }
 
   const pares = new Map();
@@ -176,11 +162,13 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (!pares.has(par)) pares.set(par,[]);
     const grupo = pares.get(par);
     const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls});
+    const prestamo = esPrestamo(m);
+    g.classList.toggle('mp-prestamo',prestamo);
     const separador = m.estado==='seguimiento' ? ' · ' : ' → ';
     interactivo(g, persona(m).nombre + ' · ' + corto(m.origen) + separador + corto(m.destino),
       () => elegir('',m));
     let gradiente;
-    if (m.estado==='confirmado') {
+    if (m.estado==='confirmado' && !prestamo) {
       gradiente = svg(defs,'linearGradient',{id:'mp-color-'+i,gradientUnits:'userSpaceOnUse'});
       svg(gradiente,'stop',{offset:'.42',class:'mp-baja'});
       svg(gradiente,'stop',{offset:'.58',class:'mp-alta'});
@@ -192,34 +180,36 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const flecha = svg(g,'path',{class:'mp-flecha',d:m.estado==='seguimiento'
       ? 'M0 -3 L3 0 L0 3 L-3 0 Z' : 'M-5 -5 L5 0 L-5 5 L-3 0 Z'});
     grupo.push(m);
-    return {m,g,zona,luz,linea,flecha,grupo,gradiente};
+    return {m,g,zona,luz,linea,flecha,grupo,gradiente,prestamo};
   });
   const nodos = new Map(clubes.map((id,i) => {
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
-    interactivo(g,nombre(id),()=>elegir(club === id ? '' : id,null));
+    const total = conexiones.filter(p=>p.origen===id || p.destino===id).length;
+    interactivo(g,nombre(id)+' · '+total+(total===1?' movimiento':' movimientos'),()=>elegir(club === id ? '' : id,null));
     const aro = svg(g,'circle');
     const img = svg(g,'image',{href:'/escudos/'+id+'.png'});
     g.onpointerenter = e => { if (e.pointerType==='mouse') destacar(id); };
     g.onpointerleave = () => destacar('');
     g.onfocus = () => { if (g.matches(':focus-visible')) destacar(id); };
     g.onblur = () => destacar('');
-    return [id,{id,i,g,aro,img}];
+    return [id,{id,i,g,aro,img,total}];
   }));
   const etiqueta = el(grafico,'div','mp-etiqueta');
   etiqueta.hidden = true;
   function destacar(id) {
     const n = nodos.get(id);
-    etiqueta.hidden = !n || dedos.size>0;
+    etiqueta.hidden = !n || !!arrastre;
     if (!etiqueta.hidden) {
-      etiqueta.textContent = corto(id);
-      etiqueta.style.left = Math.max(70,Math.min(ancho-70,x+n.x*escala))+'px';
-      const py = y+n.y*escala, dy = radio*escala*1.22+20;
+      etiqueta.textContent = corto(id)+' · '+n.total;
+      etiqueta.style.left = Math.max(70,Math.min(ancho-70,n.x))+'px';
+      const py = n.y, dy = n.r+20;
       etiqueta.style.top = (py>dy+15?py-dy:py+dy)+'px';
     }
     for (const a of aristas) a.g.classList.toggle('mp-suave',!!id && id!==a.m.origen && id!==a.m.destino);
   }
 
   function elegir(c,m) {
+    const volver = m ? club : '';
     club = c;
     destacar('');
     const vecinos = new Set([club]);
@@ -245,6 +235,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       n.g.classList.toggle('mp-elegido',c === n.id || (!!m && vecinos.has(n.id)));
       n.g.setAttribute('aria-pressed',c === n.id);
     }
+    dibujar();
     detalle.replaceChildren();
     const fila = el(detalle,'div','mp-cab');
     if (c) {
@@ -252,19 +243,20 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       img.src = '/escudos/'+c+'.png'; img.alt='';
     }
     el(fila,'h2','',m ? 'Movimiento' : c ? corto(c) : 'Últimos movimientos');
-    if (c || m) boton(fila,'×','Cerrar detalle',()=>elegir('',null));
-    else el(fila,'b','',visibles.length);
+    if (!m) el(fila,'b','',visibles.length);
+    if (c || m) boton(fila,'×','Cerrar detalle',()=>elegir(volver,null));
     if (c) el(detalle,'a','mp-ver','Ver mercado de '+corto(c)+' ↗').href = enlaceClub(c);
     if (m) {
-      tarjeta(detalle,m,{fecha:true});
+      tarjeta(detalle,m,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(m));
       const links = el(detalle,'div','mp-enlaces');
       for (const id of [m.origen,m.destino]) boton(links,corto(id),'Conexiones de '+nombre(id),()=>elegir(id,null));
     } else {
       if (!visibles.length) el(detalle,'p','mk-vacio',filtro ? 'Sin movimientos con este filtro.' : 'Sin movimientos entre clubes de Primera.');
       const lista = el(detalle,'div','mp-lista');
-      for (const {m:p,g} of visibles) {
+      for (const {m:p,g,prestamo} of visibles) {
         const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>elegir('',p));
         b.className = 'mp-item '+estados[p.estado].cls;
+        b.classList.toggle('mp-prestamo',prestamo);
         const par = el(b,'span','mp-par');
         for (const id of [p.origen,p.destino]) {
           const img = el(par,'img');
@@ -273,7 +265,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
         const texto = el(b,'span','mp-texto');
         const confirmado = p.estado==='confirmado';
         const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
-        el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado);
+        el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
         el(texto,'strong','',persona(p).nombre);
         el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
         el(b,'span','mp-ir','›');
@@ -282,12 +274,12 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       }
     }
     if (m && detalle.getBoundingClientRect().top >= campo.getBoundingClientRect().bottom-1) {
-      detalle.scrollIntoView({block:'nearest',behavior:pausa?'instant':'smooth'});
+      detalle.scrollIntoView({block:'nearest',behavior:reducido?'instant':'smooth'});
     }
   }
 
   function encuadrar() {
-    escala = 1; x = y = 0;
+    restablecer.hidden = true;
     for (const n of nodos.values()) n.fijo = null;
     for (const a of aristas) a.curva = curvatura(a);
     destacar('');
@@ -297,10 +289,16 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     ancho = plano.clientWidth; alto = plano.clientHeight;
     if (!ancho || !alto) return;
     fondo.replaceChildren();
-    layouts.forEach((b,i)=>b.setAttribute('aria-pressed',enRed===(i===0)));
-    radio = enRed ? distribuir(nodos,pares,ancho,alto) : circular(fondo,nodos,ancho,alto);
+    layouts.forEach((b,i)=>b.setAttribute('aria-pressed',actividad===(i===0)));
+    guia.textContent = actividad
+      ? 'Los clubes con más movimientos entre equipos de Primera crecen y se acercan al centro.'
+      : 'Los 30 clubes en un anillo. Los escudos más grandes tienen más movimientos.';
+    radio = actividad ? porActividad(fondo,nodos,ancho,alto) : circular(fondo,nodos,ancho,alto);
+    const maximo = Math.max(1,...[...nodos.values()].map(n=>n.total));
     for (const n of nodos.values()) {
-      const r = enRed ? radio*(.84+Math.min(n.grado,6)*.062) : radio;
+      const fraccion = n.total/maximo;
+      const r = radio*(actividad ? .80+.61*fraccion : .84+.18*fraccion);
+      n.r = r;
       n.aro.setAttribute('r',r);
       for (const k of ['x','y']) n.img.setAttribute(k,-r*.79);
       for (const k of ['width','height']) n.img.setAttribute(k,r*1.58);
@@ -314,7 +312,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const sentido = m.origen<m.destino?1:-1;
     const base = (grupo.indexOf(m)-(grupo.length-1)/2)*radio*2.4*sentido;
     const dx=q.baseX-p.baseX, dy=q.baseY-p.baseY, d=Math.hypot(dx,dy)||1;
-    if (!enRed) {
+    if (!actividad) {
       // Curvar la cuerda hacia el centro deja libres los escudos del borde.
       const centro = ((alto/2-p.baseY)*dx-(ancho/2-p.baseX)*dy)/d;
       return base+.58*centro;
@@ -339,7 +337,6 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     return curva;
   }
   function dibujar() {
-    mundo.setAttribute('transform','translate('+x+' '+y+') scale('+escala+')');
     for (const n of nodos.values()) {
       const fase = tiempo*.00054+n.i*2.4;
       n.x = n.fijo?.x ?? n.baseX + radio*.074*Math.sin(fase);
@@ -366,95 +363,59 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     }
   }
   function animar(t) {
-    if (pausa) return;
-    if (t-anterior >= 33) {
+    if (reducido || !visible) return;
+    if (t-anterior >= 40) {
       tiempo += Math.min(50,t-anterior);
       anterior = t;
-      if (!dedos.size && !plano.querySelector('g[role=button]:hover')) dibujar();
+      if (!arrastre && !plano.querySelector('g[role=button]:hover')) dibujar();
     }
     cuadro = requestAnimationFrame(animar);
   }
-  function zoom(factor,cx=ancho/2,cy=alto/2) {
-    const nueva = Math.min(3.5,Math.max(1,escala*factor));
-    x = cx-(cx-x)*nueva/escala;
-    y = cy-(cy-y)*nueva/escala;
-    escala = nueva;
-    limitar();
-  }
-  function limitar() {
-    x = Math.max(ancho*(1-escala),Math.min(0,x));
-    y = Math.max(alto*(1-escala),Math.min(0,y));
-    dibujar();
-  }
-  function punto(e) {
-    const r = plano.getBoundingClientRect();
-    return {x:e.clientX-r.left,y:e.clientY-r.top};
-  }
-  plano.onwheel = e => {
-    if (escala === 1 && e.deltaY > 0 && !e.ctrlKey) return;
-    e.preventDefault();
-    const p = punto(e);
-    zoom(Math.exp(-e.deltaY*.0015),p.x,p.y);
-  };
-  const distancia = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  // Solo el escudo se arrastra. El fondo permite desplazar la página en el teléfono.
   plano.onpointerdown = e => {
-    if (e.button !== 0) return;
-    const inicio = punto(e);
-    dedos.set(e.pointerId,inicio);
-    const target = e.target.closest('g[role=button]') || plano;
-    destacar('');
-    target.setPointerCapture(e.pointerId);
+    if (e.button !== 0 || arrastre) return;
+    movido = false;
+    const target = e.target.closest('.mp-club');
+    if (!target) return;
     const n = nodos.get(target.dataset.club);
-    gesto = {inicio,n,target,ox:n?.x,oy:n?.y,x,y,movido:dedos.size>1,scroll:window.scrollY};
+    target.setPointerCapture(e.pointerId);
+    arrastre = {id:e.pointerId,n,x:e.clientX,y:e.clientY,ox:n.x,oy:n.y};
+    destacar('');
   };
   plano.onpointermove = e => {
-    if (!dedos.has(e.pointerId)) return;
-    const p = punto(e);
-    const antes = [...dedos.values()];
-    dedos.set(e.pointerId,p);
-    if (dedos.size === 2) {
-      const [a,b] = dedos.values();
-      zoom(distancia(a,b)/(distancia(...antes)||1),(a.x+b.x)/2,(a.y+b.y)/2);
-      return;
-    }
-    if (!gesto.movido && distancia(gesto.inicio,p)<5) return;
-    gesto.movido = true;
-    const dx = p.x-gesto.inicio.x, dy = p.y-gesto.inicio.y;
-    if (gesto.n) {
-      gesto.n.fijo = {
-        x:Math.max(radio,Math.min(ancho-radio,gesto.ox+dx/escala)),
-        y:Math.max(radio,Math.min(alto-radio,gesto.oy+dy/escala))
-      };
-      dibujar();
-    } else if (e.pointerType === 'touch' && escala === 1) {
-      window.scrollTo(0,gesto.scroll-dy);
-    } else {
-      x = gesto.x+dx; y = gesto.y+dy; limitar();
-    }
+    if (arrastre?.id !== e.pointerId) return;
+    const {n,x,y,ox,oy} = arrastre;
+    const dx=e.clientX-x, dy=e.clientY-y;
+    if (!movido && Math.hypot(dx,dy)<5) return;
+    movido = true;
+    restablecer.hidden = false;
+    n.fijo = {
+      x:Math.max(n.r,Math.min(ancho-n.r,ox+dx)),
+      y:Math.max(n.r,Math.min(alto-n.r,oy+dy))
+    };
+    dibujar();
   };
-  plano.onpointercancel = plano.onpointerup = e => {
-    if (!dedos.delete(e.pointerId)) return;
-    if (dedos.size) {
-      Object.assign(gesto,{n:null,inicio:dedos.values().next().value,x,y,movido:true});
-    } else if (!gesto.movido && gesto.target === plano) elegir('',null);
+  plano.onpointerup = plano.onpointercancel = e => {
+    if (arrastre?.id === e.pointerId) arrastre = null;
   };
-
-  const pausaBtn = boton(controles,'','',()=>{
-    pausa = !pausa;
-    actualizarPausa();
+  plano.addEventListener('click', e=>{
+    if (!movido && e.target===plano) elegir('',null);
   });
-  function actualizarPausa() {
-    pausaBtn.textContent = pausa ? '▶' : 'Ⅱ';
-    pausaBtn.title = pausa ? 'Reanudar movimiento' : 'Pausar movimiento';
-    pausaBtn.setAttribute('aria-label',pausaBtn.title);
+
+  let visible = false;
+  const visibilidad = new IntersectionObserver(([entrada])=>{
+    visible = entrada.isIntersecting;
     cancelAnimationFrame(cuadro);
-    if (!pausa) cuadro = requestAnimationFrame(animar);
-  }
-  boton(controles,'−','Alejar',()=>zoom(1/1.35));
-  boton(controles,'+','Acercar',()=>zoom(1.35));
-  boton(controles,'⛶','Restablecer vista',()=>{filtro=''; encuadrar(); elegir('',null);});
+    if (visible && !reducido) cuadro = requestAnimationFrame(animar);
+  });
+  visibilidad.observe(plano);
   const observer = new ResizeObserver(medir);
   observer.observe(plano);
-  medir(); elegir('',null); actualizarPausa();
-  return () => { observer.disconnect(); cancelAnimationFrame(cuadro); };
+  medir(); elegir('',null);
+  return () => {
+    visible = false;
+    visibilidad.disconnect();
+    observer.disconnect();
+    cancelAnimationFrame(cuadro);
+  };
 }

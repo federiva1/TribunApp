@@ -148,7 +148,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-vistas a:hover { color:white; }
 .mk-vistas a[aria-current] { color:#141126; background:#c0afff; }
 .mk-mapa {
-  --alta:#28ff9f; --baja:#ff315c; --carpeta:#ffe13b;
+  --azul:#329dff; --alta:#28ff9f; --baja:#ff315c; --carpeta:#ffe13b;
   --mp-linea:#292d48; --mp-muted:#a1abc8;
 }
 .mk-mapa > header, .mp-barra, .mp-modos, .mp-controles, .mp-filtros, .mp-cab, .mp-leyenda, .mp-enlaces {
@@ -179,8 +179,10 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   background:radial-gradient(#acc3ff16 .95px,transparent 1px) center / 21px 21px,
     radial-gradient(ellipse at 50% 40%,#151837 0%,#0b0d1f 60%,#080916 96%);
 }
-.mp-plano svg { display:block; width:100%; height:100%; touch-action:none; user-select:none; cursor:grab; }
-.mp-plano svg:active { cursor:grabbing; }
+.mp-plano svg { display:block; width:100%; height:100%; user-select:none; }
+.mp-club { touch-action:none; }
+.mp-club:active { cursor:grabbing; }
+.mp-guia { text-align:center; color:#bdc7e4; font-size:13px; padding:12px 12px 4px; }
 .mp-fondo { pointer-events:none; }
 .mp-orbita { fill:none; stroke:#8a95ff24; stroke-dasharray:3 5; }
 .mp-orbita:last-child { stroke:#8a95ff35; stroke-dasharray:none; }
@@ -201,6 +203,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mp-alta { --color:var(--alta); stop-color:var(--alta); }
 .mp-baja { --color:var(--baja); stop-color:var(--baja); }
 .mp-carpetas { --color:var(--carpeta); }
+.mp-prestamo { --color:var(--azul); }
 .mp-pase { --tinta:var(--carpeta); }
 .mp-pase.ok { --tinta:var(--trayecto); }
 .mp-pase.ok.mp-llega { --tinta:var(--alta); }
@@ -214,17 +217,21 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mp-pase.ok .mp-luz { opacity:.62; }
 .mp-pase.seg .mp-linea { stroke-dasharray:1.4 6; stroke-width:2; }
 .mp-pase.seg .mp-luz { stroke-dasharray:1.4 6; opacity:.27; }
-.mp-pase.seg .mp-flecha { fill:var(--carpeta); }
+.mp-pase.seg .mp-flecha { fill:var(--tinta); }
+.mp-pase.mp-prestamo, .mp-detalle .mk-nota.mp-prestamo { --tinta:var(--azul); }
+.mp-pase.mp-prestamo.neg .mp-linea { stroke-dasharray:7 5; }
+.mp-pase.mp-prestamo .mp-luz { opacity:.68; }
+.mp-detalle .mp-item.mp-prestamo small { color:#63baff; }
 .mp-pase:is(:hover,:focus-visible,.mp-elegido,.mp-resalta) .mp-linea { stroke-width:3.3; }
 .mp-pase:is(:hover,:focus-visible,.mp-elegido,.mp-resalta) .mp-luz { opacity:.8; }
-.mp-controles { padding:10px 14px; border-top:1px solid var(--mp-linea); }
-.mp-leyenda { gap:16px; margin-right:auto; font-size:13px; font-weight:600; color:#d6dcf0; }
+.mp-controles { padding:14px; justify-content:center; flex-wrap:wrap; border-top:1px solid var(--mp-linea); }
+.mp-leyenda { gap:20px; flex-wrap:wrap; justify-content:center; font-size:13px; font-weight:600; color:#d6dcf0; }
 .mp-leyenda span { display:flex; align-items:center; gap:7px; }
 .mp-leyenda span::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--color); box-shadow:0 0 8px var(--color); }
-.mp-controles > button,.mp-cab button { flex:none; width:36px; height:36px; border-radius:10px; background:#202540; color:#eeeaff; font-size:21px; }
-.mp-controles > button:first-of-type { font-size:15px; }
+.mp-cab button { flex:none; width:36px; height:36px; border-radius:10px; background:#202540; color:#eeeaff; font-size:21px; }
+.mp-controles > button { color:#c4afff; font-size:12px; padding:3px 7px; border-radius:7px; }
 .mp-detalle {
-  display:flex; flex-direction:column; min-height:0; min-width:0; height:100%; max-height:calc(clamp(536px,60vw,710px) + 57px);
+  display:flex; flex-direction:column; min-height:0; min-width:0; height:100%; max-height:calc(clamp(536px,60vw,710px) + 85px);
   border-left:1px solid var(--mp-linea); background:linear-gradient(#171a30,#101121 65%); scroll-margin-top:100px;
 }
 .mp-cab { padding:17px 16px; border-bottom:1px solid var(--mp-linea); }
@@ -274,7 +281,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   .mp-controles { gap:5px; padding:8px; }
   .mp-leyenda { font-size:11px; gap:9px; }
   .mp-leyenda span { gap:4px; }
-  .mp-controles > button { width:32px; height:34px; }
+  .mp-guia { font-size:12px; padding:10px 16px 2px; }
   .mp-cab { padding:12px; }
   .mp-luz { stroke-width:5; filter:blur(2.5px); }
   .mp-pase .mp-linea { stroke-width:1.8; }
@@ -288,7 +295,6 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 @media(max-width:362px) {
   .mp-leyenda { gap:6px; font-size:10px; }
   .mp-leyenda span::before { width:5px; height:5px; }
-  .mp-controles > button { width:28px; }
 }
 
 .mk-filtros { margin: 20px 0 22px; scroll-margin-top: 110px; }

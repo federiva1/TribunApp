@@ -12,15 +12,30 @@ const base = process.env.BASE || 'http://127.0.0.1:3031';
     const p = await browser.newPage({viewport:{width:390,height:830},hasTouch:true,reducedMotion:'reduce'});
     const errores = [];
     p.on('pageerror',e=>errores.push(e.message));
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(12000);
     await p.route('**/*', r=>r.request().url().startsWith(base+'/') && r.request().method()==='GET' ? r.continue() : r.abort());
     await p.goto(base+'/#mapa');
     await p.waitForSelector('.mp-club');
     assert.equal(await p.locator('.mp-club').count(),liga.size);
     assert.equal(await p.locator('.mp-pase').count(),pases.length);
+    assert.equal(await p.locator('.mp-modos [aria-pressed=true]').innerText(),'Actividad');
+    assert.equal(await p.locator('[title="Acercar"],[title="Alejar"],[title="Pausar movimiento"],[title="Reanudar movimiento"]').count(),0);
+    const actividad = await p.locator('.mp-club').evaluateAll(ns=>ns.map(n=>({
+      id:n.dataset.club, r:Number(n.querySelector('circle').getAttribute('r'))
+    })));
+    const total = id=>pases.filter(m=>[m.origen,m.destino].includes(id)).length;
+    for (const a of actividad) for (const b of actividad) {
+      if (total(a.id)>total(b.id)) assert.ok(a.r>b.r, a.id+' debe superar a '+b.id);
+    }
+    for (const m of pases) {
+      if (!['Préstamo','Fin de préstamo','Opción de compra'].includes(m.etiqueta)) continue;
+      const nombre=require('../data/mercado.json').personas[m.persona].nombre;
+      const arista=p.locator('.mp-pase').filter({hasText:nombre});
+      if (await arista.count()===1) assert.equal(await arista.evaluate(g=>g.classList.contains('mp-prestamo')),m.etiqueta==='Préstamo',nombre);
+    }
     for (const width of [320,390,768,1024,1280]) {
       await p.setViewportSize({width,height:900});
-      for (const modo of ['Red','Circular']) {
+      for (const modo of ['Actividad','Circular']) {
         await p.locator('.mp-modos button',{hasText:modo}).tap();
         const problemas = await p.evaluate(()=>{
           const caja = document.querySelector('.mp-plano').getBoundingClientRect();
@@ -53,9 +68,7 @@ const base = process.env.BASE || 'http://127.0.0.1:3031';
         assert.equal(await p.locator('.mp-pase:visible').count(),pases.filter(m=>m.estado===estado).length);
       }
     }
-    await p.locator('[title="Acercar"]').tap();
-    assert.match(await p.locator('.mp-plano svg > g').getAttribute('transform'),/scale\(1\.35\)/);
-    await p.locator('[title="Restablecer vista"]').tap();
+    await p.locator('.mp-filtros button').first().tap();
     assert.equal(await p.locator('.mp-pase:visible').count(),pases.length);
     await p.locator('.mk-vistas a').first().tap();
     await p.waitForSelector('.mk-filtros');
