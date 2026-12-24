@@ -1,5 +1,14 @@
-// Posiciones de partida en un plano de 1000 × 580. En vertical se intercambian
-// los ejes. Las conexiones y los contadores siempre salen del mercado vigente.
+// Orden estable para separar clubes con muchos pases y repartir los cruces.
+// Las posiciones son visuales. Los vínculos provienen solo del mercado.
+const ronda = [
+  'estudiantes','velezsarsfield','racingclub','atleticotucuman','independiente',
+  'newellsoldboys','union','bocajuniors','lanus','defensayjusticia',
+  'godoycruz','argentinosjuniors','huracan','rosariocentral','gimnasialp',
+  'tigre','centralcordobadesantiago','deportivomadryn','gimnasiamendoza','riverplate',
+  'deportivoriestra','barracascentral','belgrano','instituto','independienterivadavia',
+  'sanlorenzo','sarmiento','talleres','clubatleticoplatense','banfield'
+];
+// Puntos de referencia en un plano de 1000 × 580 antes de ajustar la red.
 const posiciones = {
   argentinosjuniors:[339,199], atleticotucuman:[611,239], banfield:[796,139],
   barracascentral:[243,295], belgrano:[843,281], bocajuniors:[490,325],
@@ -20,24 +29,114 @@ function svg(padre, tag, atributos = {}) {
   return n;
 }
 
+function circular(fondo, nodos, w, h) {
+  // Mismo espacio para todos los escudos, también cuando el celular alarga el anillo.
+  const orden = [...nodos.values()].sort((a,b)=>ronda.indexOf(a.id)-ronda.indexOf(b.id));
+  const radio = Math.min(26,(w+h)*Math.PI*.177/orden.length);
+  const rx = w/2-radio-12, ry = h/2-radio-12;
+  for (const k of [.34,.67,.96,1.05]) {
+    svg(fondo,'ellipse',{cx:w/2,cy:h/2,rx:rx*k,ry:ry*k,class:'mp-orbita'});
+  }
+  const puntos = [];
+  let largo = 0;
+  for (let i=0; i<=720; i++) {
+    const t = i*Math.PI/360;
+    const x = w/2+rx*Math.sin(t), y = h/2-ry*Math.cos(t);
+    if (i) largo += Math.hypot(x-puntos[i-1].x,y-puntos[i-1].y);
+    puntos.push({x,y,largo});
+  }
+  orden.forEach((n,i)=>{
+    const p = puntos.find(p=>p.largo>=i*largo/orden.length);
+    n.baseX = p.x; n.baseY = p.y;
+  });
+  return radio;
+}
+
+// Resolver la red al entrar o cambiar de tamaño. Las noticias repetidas
+// comparten un resorte. Filtrar después no cambia la posición de los clubes.
+function distribuir(nodos, pares, w, h) {
+  const lista = [...nodos.values()];
+  const paso = Math.sqrt(w*h/lista.length);
+  const radio = Math.min(26,paso*.235);
+  const margen = 1.53*radio;
+  const resortes = [...pares.values()].map(([m])=>[nodos.get(m.origen),nodos.get(m.destino)]);
+  for (const n of lista) {
+    const [u,v] = posiciones[n.id] || [500+390*Math.cos(n.i),290+220*Math.sin(n.i)];
+    n.baseX = n.u = w*u/1000;
+    n.baseY = n.v = h*v/580;
+    n.grado = 0;
+  }
+  for (const [a,b] of resortes) { a.grado++; b.grado++; }
+  function separar(a,b,distancia,rigidez,soloRepeler) {
+    const dx=a.baseX-b.baseX, dy=a.baseY-b.baseY;
+    const d=Math.hypot(dx,dy)||.01;
+    if (soloRepeler && d>=distancia) return;
+    const fuerza=(distancia-d)*rigidez/d;
+    a.dx+=fuerza*dx; a.dy+=fuerza*dy;
+    b.dx-=fuerza*dx; b.dy-=fuerza*dy;
+  }
+  for (let i=0; i<96; i++) {
+    const limite=paso*.18*(1-i/96);
+    for (const a of lista) {
+      a.dx=(a.u-a.baseX)*0.24;
+      a.dy=(a.v-a.baseY)*0.24;
+    }
+    for (let j=0; j<lista.length; j++) {
+      for (let k=j+1; k<lista.length; k++) {
+        separar(lista[j],lista[k],paso*1.24,.085,true);
+        separar(lista[j],lista[k],paso*.85,.28,true);
+      }
+    }
+    for (const [a,b] of resortes) separar(a,b,paso*1.12,0.15,false);
+    for (const a of lista) {
+      const k=Math.min(1,limite/(Math.hypot(a.dx,a.dy)||1));
+      a.baseX=Math.max(margen,Math.min(w-margen,a.baseX+a.dx*k));
+      a.baseY=Math.max(margen,Math.min(h-margen,a.baseY+a.dy*k));
+    }
+  }
+  return radio;
+}
+
 export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, el, tarjeta, enlaceClub, estados}) {
   const conexiones = movimientos.filter(m => !m.descartado && m.origen !== m.destino
     && clubes.includes(m.origen) && clubes.includes(m.destino));
-  const barra = el(raiz, 'div', 'mp-barra');
-  const filtros = el(barra, 'div', 'mp-filtros');
-  const grafico = el(raiz, 'div', 'mp-plano');
-  const plano = svg(grafico, 'svg', {role:'group', 'aria-label':'Pases entre clubes de Primera'});
-  const mundo = svg(plano, 'g');
-  const controles = el(raiz, 'div', 'mp-controles');
-  const ayuda = el(controles, 'span', 'mp-ayuda', 'Tocá un escudo o una flecha');
-  const detalle = el(raiz, 'div', 'mp-detalle');
+  const barra = el(raiz,'div','mp-barra');
+  const modos = el(barra,'div','mp-modos');
+  modos.setAttribute('role','group');
+  modos.setAttribute('aria-label','Distribución de los clubes');
+  const filtros = el(barra,'div','mp-filtros');
+  const cuerpo = el(raiz,'div','mp-cuerpo');
+  const campo = el(cuerpo,'div','mp-campo');
+  const grafico = el(campo,'div','mp-plano');
+  const plano = svg(grafico,'svg',{role:'group','aria-label':'Pases entre clubes de Primera'});
+  const defs = svg(plano,'defs');
+  const mundo = svg(plano,'g');
+  const fondo = svg(mundo,'g',{class:'mp-fondo'});
+  const controles = el(campo,'div','mp-controles');
+  const leyenda = el(controles,'div','mp-leyenda');
+  el(leyenda,'span','mp-alta','Llega');
+  el(leyenda,'span','mp-baja','Se va');
+  el(leyenda,'span','mp-carpetas','En carpeta');
+  const detalle = el(cuerpo,'aside','mp-detalle');
   detalle.setAttribute('aria-live','polite');
-  let club = '', pase = null, filtro = '';
+  let enRed = location.hash !== '#mapa-circular';
+  let club = '', filtro = '';
   let ancho, alto, radio, escala = 1, x = 0, y = 0;
   let tiempo = 0, cuadro, anterior = 0;
   let pausa = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dedos = new Map();
   let gesto;
+  const layouts = ['Red','Circular'].map((txt,i)=>{
+    const b = boton(modos,txt,txt,()=>{
+      enRed = i === 0;
+      history.replaceState(null,'',location.pathname+location.search+(enRed?'#mapa':'#mapa-circular'));
+      medir();
+    });
+    const ico = svg(b,'svg',{viewBox:'0 0 24 24',width:18,height:18,'aria-hidden':true});
+    if (!i) svg(ico,'path',{d:'M7 12a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M21 5a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M21 19a2.5 2.5 0 1 0 -5 0a2.5 2.5 0 1 0 5 0 M7 11L16 6 M7 13L16 18'});
+    else svg(ico,'circle',{cx:12,cy:12,r:9,'stroke-dasharray':'1 4.14','stroke-width':2.8});
+    return b;
+  });
 
   function boton(padre, texto, titulo, accion) {
     const b = el(padre,'button','',texto);
@@ -52,7 +151,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const n = conexiones.filter(m => !k || m.estado === k).length;
     const b = boton(filtros, '', txt + ' · ' + n, () => {
       filtro = filtro === k ? '' : k;
-      elegir('',null);
+      elegir(club,null);
     });
     if (k) b.className = estados[k].cls;
     el(b,'span','',txt);
@@ -72,38 +171,65 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   }
 
   const pares = new Map();
-  const aristas = conexiones.map(m => {
+  const aristas = conexiones.map((m,i) => {
     const par = [m.origen,m.destino].sort().join('/');
     if (!pares.has(par)) pares.set(par,[]);
     const grupo = pares.get(par);
     const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls});
-    interactivo(g, persona(m).nombre + ' · ' + corto(m.origen) + ' → ' + corto(m.destino),
+    const separador = m.estado==='seguimiento' ? ' · ' : ' → ';
+    interactivo(g, persona(m).nombre + ' · ' + corto(m.origen) + separador + corto(m.destino),
       () => elegir('',m));
+    let gradiente;
+    if (m.estado==='confirmado') {
+      gradiente = svg(defs,'linearGradient',{id:'mp-color-'+i,gradientUnits:'userSpaceOnUse'});
+      svg(gradiente,'stop',{offset:'.42',class:'mp-baja'});
+      svg(gradiente,'stop',{offset:'.58',class:'mp-alta'});
+      g.style.setProperty('--trayecto','url("'+location.href.split('#')[0]+'#'+gradiente.id+'")');
+    }
     const zona = svg(g,'path',{class:'mp-zona'});
+    const luz = svg(g,'path',{class:'mp-luz'});
     const linea = svg(g,'path',{class:'mp-linea'});
     const flecha = svg(g,'path',{class:'mp-flecha',d:m.estado==='seguimiento'
-      ? 'M0 -4 L4 0 L0 4 L-4 0 Z' : 'M-5 -5 L5 0 L-5 5 L-3 0 Z'});
+      ? 'M0 -3 L3 0 L0 3 L-3 0 Z' : 'M-5 -5 L5 0 L-5 5 L-3 0 Z'});
     grupo.push(m);
-    return {m,g,zona,linea,flecha,grupo};
+    return {m,g,zona,luz,linea,flecha,grupo,gradiente};
   });
   const nodos = new Map(clubes.map((id,i) => {
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
     interactivo(g,nombre(id),()=>elegir(club === id ? '' : id,null));
     const aro = svg(g,'circle');
     const img = svg(g,'image',{href:'/escudos/'+id+'.png'});
-    const etiqueta = svg(g,'text',{'text-anchor':'middle'});
-    const [u,v] = posiciones[id] || [500+390*Math.cos(i),290+220*Math.sin(i)];
-    return [id,{id,i,g,aro,img,etiqueta,u,v}];
+    g.onpointerenter = e => { if (e.pointerType==='mouse') destacar(id); };
+    g.onpointerleave = () => destacar('');
+    g.onfocus = () => { if (g.matches(':focus-visible')) destacar(id); };
+    g.onblur = () => destacar('');
+    return [id,{id,i,g,aro,img}];
   }));
+  const etiqueta = el(grafico,'div','mp-etiqueta');
+  etiqueta.hidden = true;
+  function destacar(id) {
+    const n = nodos.get(id);
+    etiqueta.hidden = !n || dedos.size>0;
+    if (!etiqueta.hidden) {
+      etiqueta.textContent = corto(id);
+      etiqueta.style.left = Math.max(70,Math.min(ancho-70,x+n.x*escala))+'px';
+      const py = y+n.y*escala, dy = radio*escala*1.22+20;
+      etiqueta.style.top = (py>dy+15?py-dy:py+dy)+'px';
+    }
+    for (const a of aristas) a.g.classList.toggle('mp-suave',!!id && id!==a.m.origen && id!==a.m.destino);
+  }
 
   function elegir(c,m) {
     club = c;
-    pase = m;
+    destacar('');
     const vecinos = new Set([club]);
     const visibles = [];
     botones.forEach((b,i)=>b.setAttribute('aria-pressed',filtro === opciones[i][0]));
     for (const a of aristas) {
       const p = a.m;
+      a.g.classList.remove('mp-resalta');
+      a.g.classList.toggle('mp-llega',p.estado==='confirmado' && p.destino===c);
+      a.g.classList.toggle('mp-sale',p.estado==='confirmado' && p.origen===c);
       const oculto = filtro && p.estado !== filtro;
       const activo = !oculto && (m ? p === m : !c || p.origen === c || p.destino === c);
       a.g.style.display = oculto ? 'none' : '';
@@ -111,7 +237,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       a.g.classList.toggle('mp-elegido',!!(m || c) && activo);
       if (activo) {
         vecinos.add(p.origen); vecinos.add(p.destino);
-        visibles.push(p);
+        visibles.push(a);
       }
     }
     for (const n of nodos.values()) {
@@ -120,61 +246,121 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       n.g.setAttribute('aria-pressed',c === n.id);
     }
     detalle.replaceChildren();
-    ayuda.textContent = 'Tocá un escudo o una conexión';
-    if (!c && !m) return;
     const fila = el(detalle,'div','mp-cab');
-    const separador = m?.estado === 'seguimiento' ? ' · ' : ' → ';
-    el(fila,'h2','',c ? nombre(c) : corto(m.origen) + separador + corto(m.destino));
-    if (c) el(fila,'a','','Ver mercado ↗').href = enlaceClub(c);
-    boton(fila,'×','Cerrar detalle',()=>elegir('',null));
-    if (!visibles.length) el(detalle,'p','mk-vacio',filtro ? 'Sin pases con este filtro.' : 'Sin movimientos entre clubes de Primera.');
-    const lista = el(detalle,'div','mp-lista');
-    for (const p of visibles) tarjeta(lista,p,{fecha:true,club:c});
-    const bajar = () => detalle.scrollIntoView({block:'start',behavior:pausa?'instant':'smooth'});
-    ayuda.replaceChildren();
-    boton(ayuda,(c ? corto(c)+' · '+visibles.length : persona(m).nombre)+' ↓','Ver detalle',bajar);
-    // Al elegir un club se sigue viendo la red. Una conexión abre su noticia.
-    if (m) detalle.scrollIntoView({block:'nearest',behavior:pausa?'instant':'smooth'});
+    if (c) {
+      const img = el(fila,'img');
+      img.src = '/escudos/'+c+'.png'; img.alt='';
+    }
+    el(fila,'h2','',m ? 'Movimiento' : c ? corto(c) : 'Últimos movimientos');
+    if (c || m) boton(fila,'×','Cerrar detalle',()=>elegir('',null));
+    else el(fila,'b','',visibles.length);
+    if (c) el(detalle,'a','mp-ver','Ver mercado de '+corto(c)+' ↗').href = enlaceClub(c);
+    if (m) {
+      tarjeta(detalle,m,{fecha:true});
+      const links = el(detalle,'div','mp-enlaces');
+      for (const id of [m.origen,m.destino]) boton(links,corto(id),'Conexiones de '+nombre(id),()=>elegir(id,null));
+    } else {
+      if (!visibles.length) el(detalle,'p','mk-vacio',filtro ? 'Sin movimientos con este filtro.' : 'Sin movimientos entre clubes de Primera.');
+      const lista = el(detalle,'div','mp-lista');
+      for (const {m:p,g} of visibles) {
+        const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>elegir('',p));
+        b.className = 'mp-item '+estados[p.estado].cls;
+        const par = el(b,'span','mp-par');
+        for (const id of [p.origen,p.destino]) {
+          const img = el(par,'img');
+          img.src = '/escudos/'+id+'.png'; img.alt='';
+        }
+        const texto = el(b,'span','mp-texto');
+        const confirmado = p.estado==='confirmado';
+        const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
+        el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado);
+        el(texto,'strong','',persona(p).nombre);
+        el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
+        el(b,'span','mp-ir','›');
+        b.onpointerenter = () => g.classList.add('mp-resalta');
+        b.onpointerleave = () => g.classList.remove('mp-resalta');
+      }
+    }
+    if (m && detalle.getBoundingClientRect().top >= campo.getBoundingClientRect().bottom-1) {
+      detalle.scrollIntoView({block:'nearest',behavior:pausa?'instant':'smooth'});
+    }
   }
 
   function encuadrar() {
     escala = 1; x = y = 0;
     for (const n of nodos.values()) n.fijo = null;
+    for (const a of aristas) a.curva = curvatura(a);
+    destacar('');
     dibujar();
   }
   function medir() {
     ancho = plano.clientWidth; alto = plano.clientHeight;
-    const vertical = alto > ancho;
-    radio = Math.min(25,Math.max(14,Math.min(ancho,alto)*.042));
+    if (!ancho || !alto) return;
+    fondo.replaceChildren();
+    layouts.forEach((b,i)=>b.setAttribute('aria-pressed',enRed===(i===0)));
+    radio = enRed ? distribuir(nodos,pares,ancho,alto) : circular(fondo,nodos,ancho,alto);
     for (const n of nodos.values()) {
-      n.baseX = ancho * (vertical ? n.v/580 : n.u/1000);
-      n.baseY = alto * (vertical ? n.u/1000 : n.v/580);
-      n.aro.setAttribute('r',radio);
-      for (const k of ['x','y']) n.img.setAttribute(k,-radio*.74);
-      for (const k of ['width','height']) n.img.setAttribute(k,radio*1.48);
-      n.etiqueta.textContent = corto(n.id);
-      n.etiqueta.setAttribute('y',radio+14);
+      const r = enRed ? radio*(.84+Math.min(n.grado,6)*.062) : radio;
+      n.aro.setAttribute('r',r);
+      for (const k of ['x','y']) n.img.setAttribute(k,-r*.79);
+      for (const k of ['width','height']) n.img.setAttribute(k,r*1.58);
     }
     encuadrar();
+  }
+  // Desviar las líneas de la red para que no crucen otros escudos.
+  function curvatura(a) {
+    const {m,grupo} = a;
+    const p = nodos.get(m.origen), q = nodos.get(m.destino);
+    const sentido = m.origen<m.destino?1:-1;
+    const base = (grupo.indexOf(m)-(grupo.length-1)/2)*radio*2.4*sentido;
+    const dx=q.baseX-p.baseX, dy=q.baseY-p.baseY, d=Math.hypot(dx,dy)||1;
+    if (!enRed) {
+      // Curvar la cuerda hacia el centro deja libres los escudos del borde.
+      const centro = ((alto/2-p.baseY)*dx-(ancho/2-p.baseX)*dy)/d;
+      return base+.58*centro;
+    }
+    let mejor = Infinity, curva = base;
+    for (let i=-6; i<=6; i++) {
+      const k = base + i*radio*1.45;
+      if (base && (base*k<0 || Math.abs(k)<Math.abs(base))) continue;
+      const mx=(p.baseX+q.baseX-k*dy/d)/2, my=(p.baseY+q.baseY+k*dx/d)/2;
+      if (Math.min(mx,ancho-mx,my,alto-my)<10) continue;
+      let costo = Math.abs(i)*.14;
+      for (const n of nodos.values()) {
+        if (n===p || n===q) continue;
+        const u=n.baseX-p.baseX, v=n.baseY-p.baseY;
+        const t=(u*dx+v*dy)/(d*d);
+        if (t<=0 || t>=1) continue;
+        const distancia = Math.abs((v*dx-u*dy)/d-2*t*(1-t)*k);
+        costo += Math.max(0,1.55-distancia/radio);
+      }
+      if (costo<mejor) { mejor=costo; curva=k; }
+    }
+    return curva;
   }
   function dibujar() {
     mundo.setAttribute('transform','translate('+x+' '+y+') scale('+escala+')');
     for (const n of nodos.values()) {
       const fase = tiempo*.00054+n.i*2.4;
-      n.x = n.fijo?.x ?? n.baseX + radio*.17*Math.sin(fase);
-      n.y = n.fijo?.y ?? n.baseY + radio*.17*Math.cos(fase*1.3);
+      n.x = n.fijo?.x ?? n.baseX + radio*.074*Math.sin(fase);
+      n.y = n.fijo?.y ?? n.baseY + radio*.074*Math.cos(fase*1.3);
       n.g.setAttribute('transform','translate('+n.x+' '+n.y+')');
     }
     for (const a of aristas) {
       if (a.g.style.display === 'none') continue;
-      const {m,grupo} = a;
+      const {m,gradiente} = a;
       const p = nodos.get(m.origen), q = nodos.get(m.destino);
       const dx = q.x-p.x, dy = q.y-p.y, d = Math.hypot(dx,dy) || 1;
       // Los pases de ida y vuelta se separan aun si unen los mismos escudos.
-      const arco = (grupo.indexOf(m)-(grupo.length-1)/2)*radio*2.2*(m.origen<m.destino?1:-1);
+      const arco = a.curva;
+      if (gradiente) {
+        gradiente.setAttribute('x1',p.x); gradiente.setAttribute('y1',p.y);
+        gradiente.setAttribute('x2',q.x); gradiente.setAttribute('y2',q.y);
+      }
       const cx = (p.x+q.x)/2-arco*dy/d, cy = (p.y+q.y)/2+arco*dx/d;
       const ruta = 'M'+p.x+' '+p.y+' Q'+cx+' '+cy+' '+q.x+' '+q.y;
       a.linea.setAttribute('d',ruta);
+      a.luz.setAttribute('d',ruta);
       a.zona.setAttribute('d',ruta);
       a.flecha.setAttribute('transform','translate('+((p.x+2*cx+q.x)/4)+' '+((p.y+2*cy+q.y)/4)+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
     }
@@ -216,6 +402,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const inicio = punto(e);
     dedos.set(e.pointerId,inicio);
     const target = e.target.closest('g[role=button]') || plano;
+    destacar('');
     target.setPointerCapture(e.pointerId);
     const n = nodos.get(target.dataset.club);
     gesto = {inicio,n,target,ox:n?.x,oy:n?.y,x,y,movido:dedos.size>1,scroll:window.scrollY};

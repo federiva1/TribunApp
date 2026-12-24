@@ -247,7 +247,7 @@
     let h;
     try { h = decodeURIComponent(location.hash.slice(1)); }
     catch { return { seccion: 'clubes' }; }
-    if (h === 'mapa') return { seccion: 'mercado', mapa: true };
+    if (h === 'mapa' || h === 'mapa-circular') return { seccion: 'mercado', mapa: true };
     if (h === 'noticias') return { seccion: 'mercado' };
     if (h !== 'mercado' && !h.startsWith('mercado/')) return { seccion: 'clubes' };
     const [, a, b] = h.split('/');
@@ -516,7 +516,7 @@
     cerrarMapa = null;
     let h = leerHash();
     const pagina = panel.hasAttribute('data-club');
-    if (rutas && h.mapa && !pagina) return location.replace(raiz + '#mapa');
+    if (rutas && h.mapa && !pagina) return location.replace(raiz + location.hash);
     if (rutas && !h.mapa && h.seccion === 'mercado' && (!pagina || !h.nota || rutas[h.nota])) {
       const club = Object.hasOwn(SLUG_ALIAS, h.club) ? h.club : '';
       location.replace(h.nota ? enlaceNota(h.nota) : rutaClub(club));

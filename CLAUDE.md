@@ -4,6 +4,8 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+La vista inicial `#mapa` calcula la red al abrirla y al cambiar el tamaño. Parte de posiciones de referencia y equilibra la separación entre escudos con la atracción de cada par de clubes conectado. El tamaño de cada escudo depende de cuántos clubes vecinos tiene. La alternativa `#mapa-circular` usa un anillo de orden fijo. Mantener `posiciones` y `ronda` en `js/mapa-pases.js` al cambiar equipos. Probar con `node scripts/test-mapa-pases.cjs` y servidor en 3031.
+
 En `/mercado-de-pases#mapa`, `js/mercado.js` carga a demanda `js/mapa-pases.js` y le pasa el padrón, los movimientos y el render de tarjetas. Solo conecta origen y destino distintos de la Liga, sin descartados. Cada noticia conserva su conexión, incluso si se repite el par de clubes. Los seguimientos se dibujan sin flecha. Al cambiar de vista se cancelan la animación y el observador de tamaño. Revisar las posiciones iniciales al cambiar los equipos de la Liga. No se guardan posiciones, filtros ni selecciones.
 
 ## SEO de la Liga 2027
