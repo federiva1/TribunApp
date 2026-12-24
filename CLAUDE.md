@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+El DT visible en club.html se toma de data/dt_actuales.json por slug. Actualizarlo al cambiar el cuerpo técnico. dt_overrides.json sigue reservado para correcciones de partidos. En acomodarMenuClub, poner pretemporada en false para recuperar estadísticas y la habilitación por horario de formación y puntajes.
+
 ## Mercado de pases 2027
 
 - El encabezado de las 13 páginas con #site-header usa css/header.css. Inicio usa css/inicio.css y colorTarjeta() sobre la grilla única de 2027. No recuperar zonas ni playoffs de la rama noticias.

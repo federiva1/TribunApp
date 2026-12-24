@@ -1,5 +1,7 @@
 # TribunApp — Documento del proyecto
 
+En la pretemporada 2027, el menú del club ofrece únicamente Armá tu plantel, sin la insignia Nuevo. El plantel muestra el cuerpo técnico actual aunque todavía no haya partidos. El historial de cada partido conserva al DT de esa fecha.
+
 > **Temporada 2027 · actualización del 22/12/2026**. La liga empieza con 30 clubes y 450 partidos.
 > El detalle vigente está en “Cambio de temporada 2027”, al final. Las secciones de 2026 son históricas.
 >

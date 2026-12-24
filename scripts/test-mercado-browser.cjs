@@ -245,11 +245,18 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     }
     await movil.ctx.close();
 
+    const tecnicos = require('../data/dt_actuales.json');
+    assert.deepEqual(Object.keys(tecnicos).sort(), equipos.map(e => e.slug).sort());
     // Incluso los clubes con novedades tienen el mercado solo en el inicio.
     for (const equipo of [conNovedades, sinNovedades].filter(Boolean)) {
       const club = await abrir(browser, '/club.html?c=' + equipo.slug);
       todos.push(club.errores);
       await club.page.waitForSelector('.club-grid #tile-plantel');
+      assert.equal(await club.page.locator('.ch-dt b').textContent(), tecnicos[equipo.slug]);
+      if (await club.page.locator('.club-grid.pretemporada').count()) {
+        assert.deepEqual(await club.page.locator('.club-tile:visible .club-tile-title').allTextContents(), ['ARMÁ TU PLANTEL']);
+        assert.equal(await club.page.locator('.tile-nuevo').count(), 0);
+      }
       assert.equal(await club.page.locator('#ch-merc, .mk-nota, script[src$="/mercado.js"], link[href$="/mercado.css"]').count(), 0);
       assert.equal(await club.page.evaluate(() => performance.getEntriesByType('resource')
         .some(r => new URL(r.name).pathname === '/data/mercado.json')), false, 'el club no pide el mercado');

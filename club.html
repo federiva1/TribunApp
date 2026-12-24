@@ -176,7 +176,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .ch-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 6px; }
 .ch-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .ch-chip .ap { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-dt { margin: 10px 2px 0; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; color: rgba(255,255,255,0.7); }
+.ch-dt { margin: 0 2px 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; color: rgba(255,255,255,0.7); }
 .ch-dt b { color: #fff; font-weight: 600; }
 @media (min-width: 980px) { .ch-prox { max-width: 560px; margin-left: auto; margin-right: auto; } .ch-forma { justify-content: center; } }
 /* ===== GRID DE 4 SECCIONES (home del club) ===== */
@@ -192,7 +192,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .club-tile.bloqueado:hover { border-color: rgba(255,255,255,0.08); }
 .club-tile.bloqueado:active { transform: none; }
 .club-tile.bloqueado .club-tile-title::after { content: ' 🔒'; font-size: 0.8em; }
-.club-grid[hidden] { display: none; }
+.club-grid[hidden],
+.club-grid.pretemporada > .tile-estadisticas,
+.club-grid.pretemporada > .tile-tribunapp { display: none; }
 .club-grid {
   display: grid; grid-template-columns: 1fr; gap: 12px;   /* una sola columna: las fotos se ven completas y grandes */
   padding: 14px; max-width: 560px; margin: 0 auto;
@@ -203,10 +205,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 @media (min-width: 980px) {
   #home-app  { max-width: 920px; }
   .club-grid { max-width: 920px; grid-template-columns: 1fr 1fr; gap: 14px; }
-  /* Con 5 secciones (Armá tu plantel) la que queda sola abajo va centrada, del mismo tamaño */
+  /* Con un número impar de secciones la que queda sola abajo va centrada, del mismo tamaño */
   .club-grid:not(.sin-formacion) > .club-tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 7px); }
-  /* Sin horario confirmado ni puntajes abiertos (acomodarMenuClub): sin formación ni puntajes, Armá tu plantel ocupa la fila de
-     arriba (las dos columnas, mismo alto que un cuadro) y abajo Estadísticas y Est. TribunApp. */
+  /* Sin accesos de partido, el plantel ocupa todo el ancho. */
   .club-grid.sin-formacion > .tile-plantel { grid-column: 1 / -1; aspect-ratio: 3.62; }
   .club-grid.sin-formacion > .tile-plantel .club-tile-photo { background-position: center 40%; }
 }
@@ -253,7 +254,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .tile-tribunapp    .club-tile-photo { background-image: url('fotos/secciones/est-tribunapp.jpg'); }
 .tile-plantel      .club-tile-photo { background-image: url('fotos/secciones/formacion.jpg'); filter: hue-rotate(150deg) saturate(1.1); }
 /* Armá tu plantel (plantel.html): lo agrega acomodarMenuClub() solo en la liga, no en copa */
-.tile-plantel .tile-nuevo { position: absolute; top: 12px; right: 12px; z-index: 3; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 1.5px; color: #111; background: #f5c518; border-radius: 6px; padding: 2px 8px; }
+
 .club-tile-title {
   font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1.8px;
   color: #fff; line-height: 1.05;
@@ -4383,7 +4384,7 @@ fillTiles();
 renderFichaClub();
 
 // Ficha del club: próximo partido con los dos equipos, últimos 5
-// (solo liga) y plantel por puesto con el kit del club + DT del último partido.
+// (solo liga) y plantel por puesto con el kit del club + DT vigente, independiente de las fichas de partidos.
 async function renderFichaClub() {
   const nomCorto = slug => (CLUBES_CONFIG[slug] || {}).nombreCorto || slug;
   const diaHora = utc => {
@@ -4470,13 +4471,16 @@ async function renderFichaClub() {
       box.appendChild(chips); caja.appendChild(box);
     });
     caja.hidden = false;
-    // DT del último partido con ficha
-    const idx = await fetch(`data/partidos/index.json?t=${Date.now()}`).then(r => r.ok ? r.json() : []);
-    const ult = idx.filter(e => e.local === CLUB_SLUG || e.visitante === CLUB_SLUG).sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')).pop();
-    if (ult) {
-      const d = await fetch(`data/partidos/${ult.id}.json`).then(r => r.ok ? r.json() : null);
-      const dt = ((((d || {}).jugadores || {})[CLUB_SLUG]) || []).find(j => j.tipo === 'dt');
-      if (dt && dt.nombre) caja.insertAdjacentHTML('beforeend', `<div class="ch-dt">Director técnico: <b>${escapeHtml(dt.nombre)}</b></div>`);
+    const tecnicos = await fetch('data/dt_actuales.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {});
+    const dt = tecnicos[CLUB_SLUG];
+    if (dt) {
+      const fila = document.createElement('div');
+      fila.className = 'ch-dt';
+      fila.textContent = dt.includes(' y ') ? 'Directores técnicos: ' : 'Director técnico: ';
+      const nombre = document.createElement('b');
+      nombre.textContent = dt;
+      fila.appendChild(nombre);
+      caja.querySelector('h2').after(fila);
     }
   } catch (e) {}
 }
@@ -4544,6 +4548,10 @@ function acomodarMenuClub(compitiendo) {
   if (COPA || !CLUB) return;
   const grid = document.querySelector('.club-grid');
   if (!grid) return;
+  // Quitar el modo de pretemporada cuando se habiliten las secciones del torneo.
+  const pretemporada = true;
+  grid.classList.toggle('pretemporada', pretemporada);
+  if (pretemporada) compitiendo = false;
   // Sin próximo partido (pedido de Fede del 14/12) también sale "Armá tu formación": en Armá tu plantel
   // se arma el plantel y el 11. Se guarda la referencia para volver a ponerlo con el torneo siguiente.
   _tileFormacion = _tileFormacion || grid.querySelector('.tile-formacion');
@@ -4563,7 +4571,7 @@ function acomodarMenuClub(compitiendo) {
     t = document.createElement('div');
     t.className = 'club-tile tile-plantel'; t.id = 'tile-plantel';
     t.onclick = () => { location.href = 'plantel.html?c=' + encodeURIComponent(CLUB_SLUG); };
-    t.innerHTML = '<div class="club-tile-photo"></div><div class="tile-nuevo">NUEVO</div>'
+    t.innerHTML = '<div class="club-tile-photo"></div>'
       + '<div class="club-tile-body"><div class="club-tile-title">ARMÁ TU PLANTEL</div>'
       + '<div class="club-tile-sub">Temporada 2027: descartá, sumá refuerzos y creá jugadores</div>'
       + '<div class="club-tile-desc">El plantel que querés para 2027 y tu 11</div></div>';
