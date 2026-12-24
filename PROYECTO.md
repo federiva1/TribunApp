@@ -4,6 +4,8 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+Cada toque en un escudo suma o quita ese club. Con dos o más clubes seleccionados, el panel agrupa sus noticias en desplegables independientes. Limpiar quita la selección de clubes. Los pases compartidos cuentan una vez en el total y se ven en ambos clubes. En carpeta reúne negociaciones y seguimientos, con la opción de filtrarlos por separado.
+
 La vista Actividad acerca al centro los clubes con más movimientos entre equipos de Primera. Circular coloca a los 30 en un anillo. En ambas, los escudos crecen con el total de noticias del mapa. El filtro mantiene el tamaño y la ubicación. Un pase definitivo confirmado comienza en rojo en el origen y termina en verde en el destino. Las negociaciones y seguimientos se muestran en amarillo. Los préstamos y sus extensiones van en azul con línea continua si se confirmaron, discontinua si se negocian y punteada si están en seguimiento.
 
 En Mercado de pases se puede alternar entre Noticias y Mapa. La vista global muestra los 30 clubes, incluso si no tienen movimientos con otros equipos de Primera. Tocar un escudo destaca sus conexiones. Tocar una línea o un jugador de la lista abre la noticia. Al arrastrar un escudo aparece Reordenar para volver a la distribución inicial.

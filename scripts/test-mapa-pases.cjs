@@ -63,12 +63,41 @@ const base = process.env.BASE || 'http://127.0.0.1:3031';
       await p.locator('.mp-item').first().tap();
       await p.waitForSelector('.mp-detalle .mk-nota');
       await p.locator('.mp-cab button').tap();
-      for(const [i,estado] of ['confirmado','negociación','seguimiento'].entries()){
-        await p.locator('.mp-filtros button').nth(i+1).tap();
-        assert.equal(await p.locator('.mp-pase:visible').count(),pases.filter(m=>m.estado===estado).length);
+      // Elegir las dos puntas de un mismo pase permite probar la deduplicación.
+      const otro=pases[0].origen;
+      const segundo=p.locator('.mp-club[data-club="'+otro+'"] circle');
+      await segundo.tap();
+      const union=pases.filter(m=>[m.origen,m.destino].some(c=>c===id||c===otro));
+      const grupos=p.locator('.mp-grupos details');
+      assert.equal(await grupos.count(),2);
+      assert.equal(await p.locator('.mp-club[aria-pressed=true]').count(),2);
+      assert.equal(await p.locator('.mp-pase:visible').count(),union.length);
+      assert.equal(Number(await p.locator('.mp-filtros b').first().innerText()),union.length);
+      for(const i of [0,1]) {
+        const grupo=grupos.nth(i);
+        await grupo.locator('summary').tap();
+        assert.equal(await grupo.locator('.mp-item').count(),total([id,otro][i]));
       }
+      await grupos.first().locator('.mp-item').first().tap();
+      await p.locator('.mp-cab button').tap();
+      assert.equal(await p.locator('.mp-grupos details[open]').count(),2);
+      await p.locator('.mp-modos button').last().tap();
+      assert.equal(await p.locator('.mp-club[aria-pressed=true]').count(),2);
+      await p.locator('.mp-filtros button').nth(1).tap();
+      assert.equal(await p.locator('.mp-pase:visible').count(),union.filter(m=>m.estado==='confirmado').length);
+      await p.locator('.mp-filtros button').last().tap();
+      assert.equal(await p.locator('.mp-pase:visible').count(),union.filter(m=>m.estado!=='confirmado').length);
+      for(const [i,estado] of ['negociación','seguimiento'].entries()){
+        await p.locator('.mp-subfiltros button').nth(i).tap();
+        assert.equal(await p.locator('.mp-pase:visible').count(),union.filter(m=>m.estado===estado).length);
+      }
+      await p.locator('.mp-filtros button').first().tap();
+      await segundo.tap();
+      assert.equal(await p.locator('.mp-pase:visible').count(),relacionados.length);
+      await segundo.tap();
+      await p.locator('.mp-limpiar').tap();
+      assert.equal(await p.locator('.mp-club[aria-pressed=true]').count(),0);
     }
-    await p.locator('.mp-filtros button').first().tap();
     assert.equal(await p.locator('.mp-pase:visible').count(),pases.length);
     await p.locator('.mk-vistas a').first().tap();
     await p.waitForSelector('.mk-filtros');

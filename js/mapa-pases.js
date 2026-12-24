@@ -89,7 +89,6 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   const filtros = el(barra,'div','mp-filtros');
   const cuerpo = el(raiz,'div','mp-cuerpo');
   const campo = el(cuerpo,'div','mp-campo');
-  const guia = el(campo,'p','mp-guia');
   const grafico = el(campo,'div','mp-plano');
   const plano = svg(grafico,'svg',{role:'group','aria-label':'Pases entre clubes de Primera'});
   const defs = svg(plano,'defs');
@@ -106,7 +105,8 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   const detalle = el(cuerpo,'aside','mp-detalle');
   detalle.setAttribute('aria-live','polite');
   let actividad = location.hash !== '#mapa-circular';
-  let club = '', filtro = '';
+  const seleccion = new Set();
+  let abiertos = new Set(), desplazamiento = 0, filtro = '';
   let ancho, alto, radio;
   let tiempo = 0, cuadro, anterior = 0;
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -132,19 +132,24 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     b.onclick = accion;
     return b;
   }
-  const opciones = [['','Todos'],['confirmado','Confirmados'],['negociación','Negociaciones'],['seguimiento','Seguimientos']];
+  const enCarpeta = estado=>estado==='negociación' || estado==='seguimiento';
+  const coincide = (m,k)=>!k || (k==='carpeta' ? enCarpeta(m.estado) : m.estado===k);
+  const opciones = [['','Todos'],['confirmado','Confirmados'],['carpeta','En carpeta']];
   const botones = opciones.map(([k,txt]) => {
-    const n = conexiones.filter(m => !k || m.estado === k).length;
-    const b = boton(filtros, '', txt + ' · ' + n, () => {
-      filtro = filtro === k ? '' : k;
-      elegir(club,null);
+    const b = boton(filtros,'',txt,()=>{
+      filtro = filtro===k ? '' : k;
+      pintarSeleccion();
     });
-    if (k) b.className = estados[k].cls;
+    if (k==='confirmado') b.className='ok';
     el(b,'span','',txt);
-    el(b,'b','',n);
-    return b;
+    const cuenta = el(b,'b');
+    return base=>{
+      const total = base.filter(m=>coincide(m,k)).length;
+      cuenta.textContent = total;
+      b.setAttribute('aria-label',txt+' · '+total);
+      b.setAttribute('aria-pressed',k===filtro || (k==='carpeta' && enCarpeta(filtro)));
+    };
   });
-
   function interactivo(g, texto, accion) {
     g.setAttribute('role','button');
     g.setAttribute('tabindex','0');
@@ -166,7 +171,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     g.classList.toggle('mp-prestamo',prestamo);
     const separador = m.estado==='seguimiento' ? ' · ' : ' → ';
     interactivo(g, persona(m).nombre + ' · ' + corto(m.origen) + separador + corto(m.destino),
-      () => elegir('',m));
+      () => pintarSeleccion(m));
     let gradiente;
     if (m.estado==='confirmado' && !prestamo) {
       gradiente = svg(defs,'linearGradient',{id:'mp-color-'+i,gradientUnits:'userSpaceOnUse'});
@@ -185,7 +190,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   const nodos = new Map(clubes.map((id,i) => {
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
     const total = conexiones.filter(p=>p.origen===id || p.destino===id).length;
-    interactivo(g,nombre(id)+' · '+total+(total===1?' movimiento':' movimientos'),()=>elegir(club === id ? '' : id,null));
+    interactivo(g,nombre(id)+' · '+total+(total===1?' movimiento':' movimientos'),()=>alternar(id));
     const aro = svg(g,'circle');
     const img = svg(g,'image',{href:'/escudos/'+id+'.png'});
     g.onpointerenter = e => { if (e.pointerType==='mouse') destacar(id); };
@@ -205,76 +210,150 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       const py = n.y, dy = n.r+20;
       etiqueta.style.top = (py>dy+15?py-dy:py+dy)+'px';
     }
-    for (const a of aristas) a.g.classList.toggle('mp-suave',!!id && id!==a.m.origen && id!==a.m.destino);
+    for (const a of aristas) a.g.classList.toggle('mp-suave',!seleccion.size && !!id && id!==a.m.origen && id!==a.m.destino);
   }
 
-  function elegir(c,m) {
-    const volver = m ? club : '';
-    club = c;
+  function alternar(id) {
+    if (!seleccion.delete(id)) seleccion.add(id);
+    pintarSeleccion();
+  }
+
+  // Un pase entre dos clubes seleccionados se cuenta una vez en el mapa.
+  // Cada desplegable lo muestra desde el punto de vista de su club.
+  function pintarSeleccion(nota=null) {
     destacar('');
-    const vecinos = new Set([club]);
+    const vecinos = new Set(seleccion);
     const visibles = [];
-    botones.forEach((b,i)=>b.setAttribute('aria-pressed',filtro === opciones[i][0]));
+    const base = [];
     for (const a of aristas) {
       const p = a.m;
+      const sale = seleccion.has(p.origen), llega = seleccion.has(p.destino);
+      const incluido = !seleccion.size || sale || llega;
+      if (incluido) base.push(p);
+      const activo = incluido && coincide(p,filtro);
+      a.g.style.display = activo ? '' : 'none';
       a.g.classList.remove('mp-resalta');
-      a.g.classList.toggle('mp-llega',p.estado==='confirmado' && p.destino===c);
-      a.g.classList.toggle('mp-sale',p.estado==='confirmado' && p.origen===c);
-      const oculto = filtro && p.estado !== filtro;
-      const activo = !oculto && (m ? p === m : !c || p.origen === c || p.destino === c);
-      a.g.style.display = oculto ? 'none' : '';
-      a.g.classList.toggle('mp-atenuado',!activo);
-      a.g.classList.toggle('mp-elegido',!!(m || c) && activo);
+      a.g.classList.toggle('mp-llega',p.estado==='confirmado' && llega && !sale);
+      a.g.classList.toggle('mp-sale',p.estado==='confirmado' && sale && !llega);
+      a.g.classList.toggle('mp-elegido',activo && (nota ? p===nota : seleccion.size>0));
+      a.g.classList.toggle('mp-atenuado',!!nota && p!==nota);
       if (activo) {
-        vecinos.add(p.origen); vecinos.add(p.destino);
         visibles.push(a);
+        if (!nota || p===nota) {
+          vecinos.add(p.origen);
+          vecinos.add(p.destino);
+        }
       }
     }
+    botones.forEach(actualizar=>actualizar(base));
     for (const n of nodos.values()) {
-      n.g.classList.toggle('mp-atenuado',!!(c || m || filtro) && !vecinos.has(n.id));
-      n.g.classList.toggle('mp-elegido',c === n.id || (!!m && vecinos.has(n.id)));
-      n.g.setAttribute('aria-pressed',c === n.id);
+      const elegido = seleccion.has(n.id);
+      n.g.classList.toggle('mp-atenuado',!!(seleccion.size || nota || filtro) && !vecinos.has(n.id));
+      n.g.classList.toggle('mp-elegido',elegido || !!nota && vecinos.has(n.id));
+      n.g.setAttribute('aria-pressed',elegido);
+    }
+    // Igual que en el resumen del club, las negociaciones van primero.
+    if (filtro==='carpeta') {
+      visibles.sort((a,b)=>Number(a.m.estado==='seguimiento')-Number(b.m.estado==='seguimiento'));
     }
     dibujar();
+    pintarPanel(nota,visibles,base);
+  }
+
+  function escudo(padre,c) {
+    const img = el(padre,'img');
+    img.src='/escudos/'+c+'.png';
+    img.alt='';
+  }
+
+  function pintarPanel(nota,visibles,base) {
+    const anteriores = detalle.querySelector('.mp-grupos');
+    if (anteriores) {
+      abiertos = new Set([...anteriores.querySelectorAll('details[open]')].map(d=>d.dataset.club));
+      desplazamiento = anteriores.scrollTop;
+    }
+    if (seleccion.size<2) { abiertos.clear(); desplazamiento=0; }
     detalle.replaceChildren();
     const fila = el(detalle,'div','mp-cab');
-    if (c) {
-      const img = el(fila,'img');
-      img.src = '/escudos/'+c+'.png'; img.alt='';
-    }
-    el(fila,'h2','',m ? 'Movimiento' : c ? corto(c) : 'Últimos movimientos');
-    if (!m) el(fila,'b','',visibles.length);
-    if (c || m) boton(fila,'×','Cerrar detalle',()=>elegir(volver,null));
-    if (c) el(detalle,'a','mp-ver','Ver mercado de '+corto(c)+' ↗').href = enlaceClub(c);
-    if (m) {
-      tarjeta(detalle,m,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(m));
+    if (nota) {
+      el(fila,'h2','','Movimiento');
+      boton(fila,'×','Cerrar detalle',()=>pintarSeleccion());
+      tarjeta(detalle,nota,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(nota));
       const links = el(detalle,'div','mp-enlaces');
-      for (const id of [m.origen,m.destino]) boton(links,corto(id),'Conexiones de '+nombre(id),()=>elegir(id,null));
-    } else {
-      if (!visibles.length) el(detalle,'p','mk-vacio',filtro ? 'Sin movimientos con este filtro.' : 'Sin movimientos entre clubes de Primera.');
-      const lista = el(detalle,'div','mp-lista');
-      for (const {m:p,g,prestamo} of visibles) {
-        const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>elegir('',p));
-        b.className = 'mp-item '+estados[p.estado].cls;
-        b.classList.toggle('mp-prestamo',prestamo);
-        const par = el(b,'span','mp-par');
-        for (const id of [p.origen,p.destino]) {
-          const img = el(par,'img');
-          img.src = '/escudos/'+id+'.png'; img.alt='';
-        }
-        const texto = el(b,'span','mp-texto');
-        const confirmado = p.estado==='confirmado';
-        const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
-        el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
-        el(texto,'strong','',persona(p).nombre);
-        el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
-        el(b,'span','mp-ir','›');
-        b.onpointerenter = () => g.classList.add('mp-resalta');
-        b.onpointerleave = () => g.classList.remove('mp-resalta');
+      for (const id of [nota.origen,nota.destino]) {
+        const quitar = seleccion.has(id);
+        boton(links,(quitar?'− ':'+ ')+corto(id),(quitar?'Quitar ':'Sumar ')+nombre(id),()=>alternar(id));
+      }
+      if (detalle.getBoundingClientRect().top >= campo.getBoundingClientRect().bottom-1) {
+        detalle.scrollIntoView({block:'nearest',behavior:reducido?'instant':'smooth'});
+      }
+      return;
+    }
+
+    const varios = seleccion.size>1;
+    const unico = seleccion.size===1 ? [...seleccion][0] : '';
+    if (unico) escudo(fila,unico);
+    el(fila,'h2','',varios?'Selección':unico?corto(unico):'Últimos movimientos');
+    el(fila,'b','',varios?seleccion.size:visibles.length);
+    if (seleccion.size) {
+      const limpiar = boton(fila,varios?'Limpiar':'×','Limpiar selección de clubes',()=>{
+        seleccion.clear();
+        pintarSeleccion();
+      });
+      if (varios) limpiar.className='mp-limpiar';
+    }
+    if (filtro && filtro!=='confirmado') {
+      const sub = el(detalle,'div','mp-subfiltros');
+      for (const [k,txt] of [['negociación','Negociaciones'],['seguimiento','Seguimientos']]) {
+        const n = base.filter(m=>m.estado===k).length;
+        const b = boton(sub,txt+' '+n,txt,()=>{
+          filtro = filtro===k ? 'carpeta' : k;
+          pintarSeleccion();
+        });
+        b.setAttribute('aria-pressed',filtro===k);
       }
     }
-    if (m && detalle.getBoundingClientRect().top >= campo.getBoundingClientRect().bottom-1) {
-      detalle.scrollIntoView({block:'nearest',behavior:reducido?'instant':'smooth'});
+    if (!varios) {
+      pintarLista(detalle,unico,visibles);
+      return;
+    }
+    const grupos = el(detalle,'div','mp-grupos');
+    for (const c of seleccion) {
+      const items = visibles.filter(({m})=>m.origen===c || m.destino===c);
+      const grupo = el(grupos,'details');
+      grupo.dataset.club=c;
+      const cab = el(grupo,'summary');
+      escudo(cab,c);
+      el(cab,'strong','',corto(c));
+      el(cab,'b','',items.length);
+      grupo.open=abiertos.has(c);
+      pintarLista(grupo,c,items);
+    }
+    grupos.scrollTop=desplazamiento;
+  }
+
+  function pintarLista(padre,c,visibles) {
+    if (c) el(padre,'a','mp-ver','Ver mercado de '+corto(c)+' ↗').href = enlaceClub(c);
+    if (!visibles.length) {
+      el(padre,'p','mk-vacio',filtro?'Sin movimientos con este filtro.':'Sin movimientos entre clubes de Primera.');
+      return;
+    }
+    const lista = el(padre,'div','mp-lista');
+    for (const {m:p,g,prestamo} of visibles) {
+      const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>pintarSeleccion(p));
+      b.className = 'mp-item '+estados[p.estado].cls;
+      b.classList.toggle('mp-prestamo',prestamo);
+      const par = el(b,'span','mp-par');
+      for (const id of [p.origen,p.destino]) escudo(par,id);
+      const texto = el(b,'span','mp-texto');
+      const confirmado = p.estado==='confirmado';
+      const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
+      el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
+      el(texto,'strong','',persona(p).nombre);
+      el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
+      el(b,'span','mp-ir','›');
+      b.onpointerenter = () => g.classList.add('mp-resalta');
+      b.onpointerleave = () => g.classList.remove('mp-resalta');
     }
   }
 
@@ -290,9 +369,6 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (!ancho || !alto) return;
     fondo.replaceChildren();
     layouts.forEach((b,i)=>b.setAttribute('aria-pressed',actividad===(i===0)));
-    guia.textContent = actividad
-      ? 'Los clubes con más movimientos entre equipos de Primera crecen y se acercan al centro.'
-      : 'Los 30 clubes en un anillo. Los escudos más grandes tienen más movimientos.';
     radio = actividad ? porActividad(fondo,nodos,ancho,alto) : circular(fondo,nodos,ancho,alto);
     const maximo = Math.max(1,...[...nodos.values()].map(n=>n.total));
     for (const n of nodos.values()) {
@@ -399,7 +475,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (arrastre?.id === e.pointerId) arrastre = null;
   };
   plano.addEventListener('click', e=>{
-    if (!movido && e.target===plano) elegir('',null);
+    if (!movido && e.target===plano && detalle.querySelector('.mk-nota')) pintarSeleccion();
   });
 
   let visible = false;
@@ -411,7 +487,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   visibilidad.observe(plano);
   const observer = new ResizeObserver(medir);
   observer.observe(plano);
-  medir(); elegir('',null);
+  medir(); pintarSeleccion();
   return () => {
     visible = false;
     visibilidad.disconnect();
