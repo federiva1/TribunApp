@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-23",
+  "corte": "2026-12-24",
   "externos": {
     "sanmartindesanjuan": [
       "San Martín de San Juan",
@@ -92,6 +92,18 @@
     "bucaramanga": [
       "Atlético Bucaramanga",
       "BUC"
+    ],
+    "brujas": [
+      "Club Brujas",
+      "BRU"
+    ],
+    "monterrey": [
+      "Monterrey",
+      "MTY"
+    ],
+    "cruzazul": [
+      "Cruz Azul",
+      "CAZ"
     ]
   },
   "personas": {
@@ -438,6 +450,46 @@
     "nicolas-tripichio": {
       "nombre": "Nicolás Tripichio",
       "rol": "Volante"
+    },
+    "manuel-vicentini": {
+      "nombre": "Manuel Vicentini",
+      "rol": "Arquero"
+    },
+    "cesar-rigamonti": {
+      "nombre": "César Rigamonti",
+      "rol": "Arquero"
+    },
+    "nicolas-meriano": {
+      "nombre": "Nicolás Meriano",
+      "rol": "Defensor"
+    },
+    "gaston-benedetti": {
+      "nombre": "Gastón Benedetti",
+      "rol": "Defensor"
+    },
+    "giovanni-baroni": {
+      "nombre": "Giovanni Baroni",
+      "rol": "Volante"
+    },
+    "facundo-cambeses": {
+      "nombre": "Facundo Cambeses",
+      "rol": "Arquero"
+    },
+    "jorge-rodriguez": {
+      "nombre": "Jorge Rodríguez",
+      "rol": "Volante"
+    },
+    "carlos-rotondi": {
+      "nombre": "Carlos Rotondi",
+      "rol": "Delantero"
+    },
+    "hernan-galindez": {
+      "nombre": "Hernán Galíndez",
+      "rol": "Arquero"
+    },
+    "nicolas-avellaneda": {
+      "nombre": "Nicolás Avellaneda",
+      "rol": "Arquero"
     }
   },
   "movimientos": [
@@ -939,10 +991,10 @@
       "persona": "pastran",
       "origen": "belgrano",
       "destino": "colocolo",
-      "fecha": "2026-12-15",
+      "fecha": "2026-12-24",
       "estado": "negociación",
-      "etiqueta": "Posible renovación",
-      "detalle": "Belgrano abrió la puerta a extender el préstamo de Pastrán en Colo-Colo. La continuidad en Chile sigue pendiente.",
+      "etiqueta": "Extensión de préstamo",
+      "detalle": "Belgrano dio el visto bueno para extender la cesión de Pastrán en Colo Colo durante 2027, según RedGol. Falta el anuncio definitivo.",
       "fuentes": [
         {
           "medio": "ADN Chile",
@@ -951,8 +1003,17 @@
         {
           "medio": "AS Chile",
           "url": "https://chile.as.com/futbol/giro-en-el-futuro-de-lautaro-pastran-f202612-n/"
+        },
+        {
+          "medio": "@Facu_Priante",
+          "url": "https://x.com/Facu_Priante/status/2135885343522205703"
+        },
+        {
+          "medio": "redgol.cl",
+          "url": "https://redgol.cl/colocolo/colo-colo-acuerdo-belgrano-extension-prestamo-lautaro-pastran-mercado-2027"
         }
-      ]
+      ],
+      "horaRevision": "11:52"
     },
     {
       "id": "mercado-2027-TA-J-000001",
@@ -1642,10 +1703,10 @@
       "persona": "dt-orsi-gomez",
       "origen": null,
       "destino": "clubatleticoplatense",
-      "fecha": "2026-12-23",
+      "fecha": "2026-12-24",
       "estado": "confirmado",
       "etiqueta": "Regreso",
-      "detalle": "Platense anunció el regreso de Favio Orsi y Sergio Gómez para la temporada 2027. La dupla conquistó el Apertura 2025 con el Calamar.",
+      "detalle": "Platense anunció el regreso de Orsi y Gómez para dirigir al primer equipo por dos temporadas.",
       "fuentes": [
         {
           "medio": "Diario UNO",
@@ -1658,8 +1719,17 @@
         {
           "medio": "Página/12",
           "url": "https://www.pagina12.com.ar/2026/12/17/orsi-y-gomez-regresan-a-platense/"
+        },
+        {
+          "medio": "@FAM_LPF",
+          "url": "https://x.com/FAM_LPF/status/2135887607334625741"
+        },
+        {
+          "medio": "cap.org.ar",
+          "url": "https://cap.org.ar/2026/12/hola-dupla-orsi-y-gomez-estan-de-vuelta-en-casa/"
         }
-      ]
+      ],
+      "horaRevision": "11:52"
     },
     {
       "id": "N-20261222-24",
@@ -2317,11 +2387,11 @@
       "id": "N-20261223-32",
       "persona": "marcelino-moreno",
       "club": "lanus",
-      "fecha": "2026-12-23",
-      "horaRevision": "19:50",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
       "estado": "negociación",
       "etiqueta": "Renovación",
-      "detalle": "Lanús acordó la continuidad de Marcelino Moreno hasta 2029, según Merlo. Falta verificar la firma.",
+      "detalle": "Lanús y Marcelino Moreno acordaron la renovación. Las versiones sobre la firma y el vencimiento difieren.",
       "fuentes": [
         {
           "medio": "@CLMerlo",
@@ -2330,6 +2400,14 @@
         {
           "medio": "launion.com.ar",
           "url": "https://launion.com.ar/deportes/lanus-y-banfield-abrieron-charlas-que-el-clasico-del-sur-se-juegue-visitantes-n5448595"
+        },
+        {
+          "medio": "deportv.gob.ar",
+          "url": "https://deportv.gob.ar/futbol/mediocampista-marcelino-moreno-renovo-contrato-lanus-anos-nid%3A19998"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/marcelino-moreno-renovara-su-contrato-con-lanus-id776264.html"
         }
       ]
     },
@@ -2470,11 +2548,11 @@
       "persona": "nicolas-tripichio",
       "origen": "sanlorenzo",
       "destino": "independiente",
-      "fecha": "2026-12-23",
-      "horaRevision": "20:05",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Independiente se interesó en Nicolás Tripichio, de San Lorenzo. No hay una oferta formal confirmada.",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "negociación",
+      "etiqueta": "Contactos",
+      "detalle": "Independiente abrió conversaciones por el futbolista de San Lorenzo, según García Grova. No se confirmó una oferta formal.",
       "fuentes": [
         {
           "medio": "@lea_alves",
@@ -2483,6 +2561,239 @@
         {
           "medio": "mundoazulgrana.com.ar",
           "url": "https://mundoazulgrana.com.ar/independiente-vuelve-a-la-carga-por-un-jugador-de-san-lorenzo/"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2135891260854391095"
+        },
+        {
+          "medio": "futbolargentino.com",
+          "url": "https://www.futbolargentino.com/primera-division/noticias/nicolas-tripichio-podria-irse-de-san-lorenzo-617927"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-04",
+      "persona": "manuel-vicentini",
+      "origen": "belgrano",
+      "destino": "gimnasiamendoza",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Sondeo",
+      "detalle": "Gimnasia de Mendoza consultó por el arquero de Belgrano tras la salida de César Rigamonti. No hay firma confirmada.",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee",
+          "url": "https://x.com/Alanponceeee/status/2135849733977432406"
+        },
+        {
+          "medio": "canalshowsport.com.ar",
+          "url": "https://canalshowsport.com.ar/manuel-vicentini-fue-sondeado-por-gimnasia-de-mendoza-y-podria-dejar-belgrano/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-05",
+      "persona": "cesar-rigamonti",
+      "origen": "gimnasiamendoza",
+      "destino": null,
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "confirmado",
+      "etiqueta": "Despedida",
+      "detalle": "Rigamonti se despidió de Gimnasia de Mendoza. El arquero no renovará el contrato que vence el 31 de diciembre.",
+      "fuentes": [
+        {
+          "medio": "diariomendoza.com.ar",
+          "url": "https://www.diariomendoza.com.ar/deportes/video-cesar-rigamonti-continuara-gimnasia-esgrima-gracias-eternas-n190840"
+        },
+        {
+          "medio": "elgrafico.com.ar",
+          "url": "https://www.elgrafico.com.ar/articulo/primera-division/104550/mercado-de-pases-verano-2027"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-06",
+      "persona": "nicolas-meriano",
+      "origen": "banfield",
+      "destino": "belgrano",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "El defensor debe regresar a Belgrano al finalizar su préstamo en Banfield. Su continuidad en Córdoba está por definirse.",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee",
+          "url": "https://x.com/Alanponceeee/status/2135889023411323185"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-07",
+      "persona": "gaston-benedetti",
+      "origen": "estudiantes",
+      "destino": null,
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Peñarol y Coritiba se interesaron por el lateral de Estudiantes. Se evalúa una cesión, todavía sin destino confirmado.",
+      "fuentes": [
+        {
+          "medio": "@AgusZabaleta95",
+          "url": "https://x.com/AgusZabaleta95/status/2135883286320689316"
+        },
+        {
+          "medio": "elpais.com.uy",
+          "url": "https://www.elpais.com.uy/ovacion/futbol/el-jugador-que-esta-mas-cerca-de-llegar-a-penarol-la-opcion-poco-viable-y-los-detalles-que-faltan-en-dos-renovaciones"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-estudiantes-de-la-plata-benedetti-rodriguez-id776251.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-08",
+      "persona": "giovanni-baroni",
+      "origen": "talleres",
+      "destino": "brujas",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "negociación",
+      "etiqueta": "Negociación",
+      "detalle": "Brujas negocia con Talleres por Giovanni Baroni, quien ya debutó en Primera. No se confirmó la transferencia.",
+      "fuentes": [
+        {
+          "medio": "@ShowsportCanal",
+          "url": "https://x.com/ShowsportCanal/status/2135874490143789390"
+        },
+        {
+          "medio": "infobae.com",
+          "url": "https://www.infobae.com/deportes/2026/12/23/el-nuevo-10-argentino-que-enamora-la-promesa-de-la-seleccion-por-la-que-pelean-varios-clubes-de-europa/?outputType=amp-type"
+        },
+        {
+          "medio": "clubtalleres.com.ar",
+          "url": "https://www.clubtalleres.com.ar/extension-y-mejora-de-contrato-para-giovanni-baroni/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-09",
+      "persona": "facundo-cambeses",
+      "club": "racingclub",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "negociación",
+      "etiqueta": "Renovación",
+      "detalle": "Racing y Cambeses todavía no acordaron una renovación. El contrato vigente llega hasta diciembre de 2027 y no hay salida confirmada.",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada",
+          "url": "https://x.com/Iren_Taboada/status/2135888027146698999"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/racing-club/facundo-cambeses-racing-club-arquero-futuro-id776234.html"
+        },
+        {
+          "medio": "dobleamarilla.com.ar",
+          "url": "https://www.dobleamarilla.com.ar/liga-/milito-se-expreso-sobre-el-futuro-de-facundo-cambeses-y-marco-di-cesare-en-racing_a6b2c10df8edfc55928dfcd89"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-10",
+      "persona": "jorge-rodriguez",
+      "origen": "monterrey",
+      "destino": "estudiantes",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "negociación",
+      "etiqueta": "Posible regreso",
+      "detalle": "Estudiantes avanzó para concretar la vuelta del Corcho Rodríguez. Resta cerrar la operación.",
+      "fuentes": [
+        {
+          "medio": "0221.com.ar",
+          "url": "https://www.0221.com.ar/estudiantes/jorge-rodriguez-quedo-un-paso-volver-estudiantes-que-falta-n139446"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-estudiantes-de-la-plata-benedetti-rodriguez-id776251.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-11",
+      "persona": "carlos-rotondi",
+      "origen": "cruzazul",
+      "destino": "bocajuniors",
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Alternativa",
+      "detalle": "Boca evalúa al extremo de Cruz Azul como alternativa si no prospera la negociación por Tiago Palacios.",
+      "fuentes": [
+        {
+          "medio": "directvsports.com",
+          "url": "https://www.directvsports.com/futbol/boca-evalua-una-alternativa-desde-el-futbol-mexicano-si-no-prospera-la-llegada-de-tiago-palacios-20261223-0024.html"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-12",
+      "persona": "hernan-galindez",
+      "origen": "huracan",
+      "destino": null,
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Posible salida",
+      "detalle": "El arquero de Huracán manifestó que quiere volver a Ecuador. No anunció un acuerdo con otro club.",
+      "fuentes": [
+        {
+          "medio": "noticiasdelfutbol.com.ar",
+          "url": "https://noticiasdelfutbol.com.ar/huracan-abel-poza-biscay-pidio-seis-refuerzos-galindez-futuro/"
+        },
+        {
+          "medio": "primicias.ec",
+          "url": "https://www.primicias.ec/deportes/futbol/declaraciones-hernan-galindez-futuro-ecuador-139959/"
+        },
+        {
+          "medio": "eluniverso.com",
+          "url": "https://www.eluniverso.com/deportes/campeonato-ecuatoriano/no-he-firmado-con-nadie-desmiente-hernan-galindez-ante-los-rumores-que-lo-vinculan-con-un-club-de-quito-nota/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261224-13",
+      "persona": "nicolas-avellaneda",
+      "club": "deportivoriestra",
+      "descartado": true,
+      "fecha": "2026-12-24",
+      "horaRevision": "11:52",
+      "estado": "seguimiento",
+      "etiqueta": "Pase caído",
+      "detalle": "Se cayó la incorporación de Nicolás Avellaneda a Riestra tras la decisión de Ignacio Arce de continuar en el club.",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee",
+          "url": "https://x.com/Alanponceeee/status/2135792346746806366"
+        },
+        {
+          "medio": "tribuna.com",
+          "url": "https://tribuna.com/es/news/2026-12-23-se-cayo-el-pase-de-nicolas-avellaneda-a-deportivo-riestra-porque-nacho-arce-decidio-queda/"
         }
       ]
     }

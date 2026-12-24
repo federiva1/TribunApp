@@ -833,3 +833,5 @@ Se conservan los enlaces directos por club y partido.
 plantel.html usa CLUBES_CONFIG de 2027. Los ascendidos usan SOLO_LOCAL porque la política de db/002_cuentas.sql aún no admite esos clubes. FotMob público godoy-cruz 10227 y deportivo-madryn 568706, API-Sports 439 y 1929. Se omitieron dorsales de relleno repetidos. El actualizador general usa el padrón de 2027.
 
 El inicio, plantel y club comparten CLUBES_CONFIG. La copia de 2026 conserva los datos anteriores.
+
+Un seguimiento con descartado en true queda en la cronología con la leyenda Descartado y se excluye del contador y la columna En carpeta.

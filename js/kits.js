@@ -14,6 +14,9 @@ var KITS = {
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
   sanmartindesanjuan:       { type: 'stripesV', colors: ['#008949','#101010'], div: 5 },
+  brujas:                   { type: 'stripesV', colors: ['#009ddb','#101010'], div: 5 },
+  cruzazul:                 { type: 'solid', colors: ['#0051bc'] },
+  monterrey:                { type: 'stripesV', colors: ['#102344','#fff'], div: 5 },
   bucaramanga:              { type: 'solid', colors: ['#f8da00'] },
   olimpia:                  { type: 'band', colors: ['#fff','#181818'] },
   guarani:                  { type: 'stripesV', colors: ['#ffce00','#121212'], div: 5 },

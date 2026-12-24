@@ -26,7 +26,7 @@ const sinNovedades = porClub.find(e => !e.n);
 const balance = c => ({
   llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
   salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
-  carpeta: movs.filter(m => ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
+  carpeta: movs.filter(m => !m.descartado && ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
 });
 
 async function abrir(browser, ruta, opciones = {}) {
@@ -217,7 +217,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     const columna = movil.page.locator('.mk-columna.neg');
     assert.equal(await columna.locator('h3').first().textContent(), 'En carpeta');
     const etiquetas = await columna.locator('.mk-estado').allTextContents();
-    assert.deepEqual(etiquetas, movs.filter(m => toca(m, 'racingclub') && m.estado !== 'confirmado')
+    assert.deepEqual(etiquetas, movs.filter(m => toca(m, 'racingclub') && !m.descartado && m.estado !== 'confirmado')
       .sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado])
       .map(m => m.estado === 'seguimiento' ? 'En seguimiento' : 'En negociación'));
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);

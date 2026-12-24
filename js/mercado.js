@@ -56,7 +56,7 @@
     return d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : mayus(fechaLarga(iso));
   }
   const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.relacionados || []).includes(c);
-  const enCarpeta = (m, c) => (m.estado === 'negociación' || m.estado === 'seguimiento') && toca(m, c);
+  const enCarpeta = (m, c) => !m.descartado && (m.estado === 'negociación' || m.estado === 'seguimiento') && toca(m, c);
   const llega = (m, c) => m.estado === 'confirmado' && m.destino === c;
   // La procedencia histórica solo ilustra el recorrido. El balance usa el vendedor real.
   const procedencia = m => m.origen || m.clubAnterior;
@@ -154,7 +154,7 @@
   function meta(padre, m, opts = {}) {
     const e = ESTADOS[m.estado] || ESTADOS.seguimiento;
     const fila = el(padre, 'div', 'mk-meta');
-    el(fila, 'span', 'mk-estado', e.txt);
+    el(fila, 'span', 'mk-estado', m.descartado ? 'Descartado' : e.txt);
     if (m.etiqueta) el(fila, 'span', 'mk-etiqueta', m.etiqueta);
     const der = el(fila, 'span', 'mk-der');
     if (opts.club) {
