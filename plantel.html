@@ -38,7 +38,7 @@
 <!--
   ARMÁ TU PLANTEL (plantel.html?c={slug}, los 30 clubes; se entra desde el menú de cada club).
   El hincha arma el plantel de la temporada que viene: arranca con los jugadores
-  registrados hoy (data/planteles/{slug}.json), descarta a los que no quiere, suma
+  del mercado confirmado (data/planteles-club/{slug}.json), descarta a los que no quiere, suma
   refuerzos de cualquier club de la liga (buscador sobre los 30 planteles) o crea
   jugadores que no están en la liga (Icardi a River), y descarga la imagen.
   Cada jugador cae en su línea según `position` del plantel (keepers/defenders/
@@ -493,7 +493,7 @@ const LS_KEY = `plantel_v2_${SLUG}`;
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-let PLANTEL_ACTUAL = [];       // el de data/planteles (para "reiniciar")
+let PLANTEL_ACTUAL = [];       // base actualizada para planteles nuevos y reinicios
 let ST = null;                 // { jugadores: [...] }
 const TODOS = {};              // slug -> plantel (lazy, para el buscador)
 
@@ -565,7 +565,9 @@ let FIRMA = null;
 function guardar() {
   if (!ST) return;
   const f = firma(ST);
-  if (f !== FIRMA) { FIRMA = f; ST.t = Date.now(); nubeAgendar(); }
+  // Abrir sin editar no crea un borrador que congele los pases de hoy.
+  if (f === FIRMA) return;
+  FIRMA = f; ST.t = Date.now(); nubeAgendar();
   if (NUBE.estado === 'local' && !NUBE.user) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
   }
@@ -824,10 +826,19 @@ function cerrarHoja() { document.querySelectorAll('.velo').forEach(v => v.classL
 document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) cerrarHoja(); }));
 
 // ---------- Buscador (los 30 planteles, a demanda) ----------
+async function cargarPlantel(slug) {
+  let r = await fetch(`data/planteles-club/${slug}.json`, {cache:'no-cache'});
+  // El servidor local sin generar las fichas solo tiene el plantel de FotMob.
+  if (r.status === 404) r = await fetch(`data/planteles/${slug}.json`, {cache:'no-cache'});
+  if (!r.ok) throw new Error('Plantel no disponible');
+  const lista = await r.json();
+  // El editor necesita claves únicas aun antes de que FotMob registre el alta.
+  return lista.map(p => ({...p, fid: p.fid ?? p.mercadoId}));
+}
 let cargandoTodos = null;
 function cargarTodos() {
   if (!cargandoTodos) cargandoTodos = Promise.all(Object.keys(CLUBES_CONFIG).map(s =>
-    fetch(`data/planteles/${s}.json`).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { TODOS[s] = Array.isArray(a) ? a : []; })));
+    cargarPlantel(s).catch(() => []).then(a => { TODOS[s] = a; })));
   return cargandoTodos;
 }
 function clubesQueCoinciden(q) {
@@ -845,7 +856,7 @@ async function buscar() {
   if (q.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
   await cargarTodos();
   if (norm(document.getElementById('q').value.trim()) !== q) return;      // ya escribió otra cosa
-  const yaEsta = new Set(ST.jugadores.filter(j => j.fid).map(j => j.fid));
+  const porId = new Map(ST.jugadores.filter(j => j.fid).map(j => [j.fid, j]));
   const res = [];
   const clubes = clubesQueCoinciden(q);
   Object.entries(TODOS).forEach(([s, arr]) => {
@@ -858,8 +869,8 @@ async function buscar() {
   const lista = res.slice(0, 40);
   box.innerHTML = '';
   lista.forEach(({ p, s, porNombre }) => {
-    const propio = s === SLUG;
-    const jPropio = propio ? ST.jugadores.find(j => j.fid === p.fid) : null;
+    // Un borrador anterior puede tener el identificador provisional del mercado.
+    const existente = porId.get(p.fid) || porId.get(p.mercadoId);
     const row = document.createElement('div'); row.className = 'res';
     const kit = document.createElement('div'); kit.className = 'chip'; kit.style.width = 'auto'; kit.style.cursor = 'default';
     const k = document.createElement('div'); k.className = 'kit'; k.style.width = k.style.height = '34px';
@@ -870,11 +881,10 @@ async function buscar() {
     nm.innerHTML = `<div>${esc(p.name)}</div><span><img src="escudos/${s}.png" alt="">${esc(CLUBES_CONFIG[s].nombreCorto)} · <span class="pos-tag">${ZONAS[zonaDe(p, s)].corto}</span></span>`;
     row.appendChild(nm);
     const b = document.createElement('button');
-    if (propio && jPropio) {
-      b.textContent = jPropio.estado === 'descartado' ? 'VOLVER' : 'YA ESTÁ';
-      b.disabled = jPropio.estado !== 'descartado';
-      b.onclick = () => { jPropio.estado = 'cancha'; render(); trasSumar(porNombre); toast(`${apellido(p.name)} vuelve al plantel`); };
-    } else if (yaEsta.has(p.fid)) {
+    if (existente?.estado === 'descartado') {
+      b.textContent = 'VOLVER';
+      b.onclick = () => { existente.estado = 'cancha'; render(); trasSumar(porNombre); toast(`${apellido(p.name)} vuelve al plantel`); };
+    } else if (existente) {
       b.textContent = 'YA ESTÁ'; b.disabled = true;
     } else {
       b.textContent = '+ SUMAR';
@@ -1025,6 +1035,7 @@ document.getElementById('btn-numeros').onclick = abrirNumeros;
 
 // ---------- Reiniciar ----------
 document.getElementById('btn-reiniciar').onclick = () => {
+  if (!PLANTEL_ACTUAL.length) return toast('No se pudo cargar el plantel actual. Volvé a intentar.');
   if (!confirm('¿Volver al plantel actual? Se pierden los cambios (también tu 11' + (NUBE.user ? ', y en tu cuenta' : '') + ').')) return;
   ST = { v3: true, v4: true, jugadores: desdePlantel(PLANTEL_ACTUAL), xi: [] }; render(); toast('Plantel reiniciado');
 };
@@ -1564,6 +1575,7 @@ async function nubeIniciar() {
   if (SOLO_LOCAL) {
     NUBE.estado = 'local';
     ST = cargarGuardado() || plantelDefault();
+    FIRMA = firma(ST);
     nubePintar();
     return;
   }
@@ -1639,7 +1651,7 @@ function elegirClub() {
   document.title = `Armá tu plantel · ${CLUB.nombreCorto} — TribunApp`;
   try { PUESTOS = await (await fetch('data/planteles_puestos.json')).json(); } catch (e) { PUESTOS = {}; }
   try { PUESTOS_MANUAL = await (await fetch('data/planteles_puestos_overrides.json')).json(); } catch (e) { PUESTOS_MANUAL = {}; }
-  try { PLANTEL_ACTUAL = await (await fetch(`data/planteles/${SLUG}.json?t=${Date.now()}`)).json(); } catch (e) { PLANTEL_ACTUAL = []; }
+  try { PLANTEL_ACTUAL = await cargarPlantel(SLUG); } catch (e) { PLANTEL_ACTUAL = []; }
   try { await nubeIniciar(); }
   catch {
     document.body.inert = false;

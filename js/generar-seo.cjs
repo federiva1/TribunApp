@@ -46,8 +46,11 @@ const puestos = {Arquero:'keepers', Defensor:'defenders', Lateral:'defenders', V
 const clave = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const pases = mercadoPublico.movimientos.filter(m => m.estado === 'confirmado')
   .sort((a,b) => a.fecha.localeCompare(b.fecha) || (a.horaRevision || '').localeCompare(b.horaRevision || ''));
+const bases = new Map(equipos.map(({slug}) => [slug, JSON.parse(leer('data/planteles/' + slug + '.json'))]));
 function plantelClub(slug) {
-  const lista = JSON.parse(leer('data/planteles/' + slug + '.json'));
+  // Un mismo fid puede venir con nombre y apodo. Conservar una sola ficha.
+  const lista = bases.get(slug).filter((p,i,a) => !p.fid || a.findIndex(j => j.fid === p.fid) === i)
+    .map(p => ({...p}));
   for (const m of pases) {
     const baja = m.origen === slug || (m.club === slug && m.etiqueta === 'Retiro');
     if (!baja && m.destino !== slug) continue;
@@ -58,9 +61,17 @@ function plantelClub(slug) {
     const existentes = lista.filter(coincide);
     assert.ok(existentes.length < 2, 'Revisar homónimos en ' + slug + ' para ' + nombre);
     if (baja && existentes.length) lista.splice(lista.indexOf(existentes[0]), 1);
-    if (m.destino === slug && !existentes.length) {
+    if (m.destino === slug && !baja) {
+      const mercadoId = 'mercado-' + m.persona;
+      if (existentes.length) {
+        existentes[0].mercadoId = mercadoId;
+        continue;
+      }
       assert.ok(puestos[puesto], 'Revisar puesto de ' + nombre);
-      lista.push({name:nombre, position:puestos[puesto], num:''});
+      // Si cambia de club en la Liga, conservar su identidad pero no su dorsal.
+      const origen = bases.get(m.origen)?.filter(coincide) || [];
+      const fid = origen.length === 1 ? origen[0].fid : undefined;
+      lista.push({name:nombre, position:puestos[puesto], num:'', fid, mercadoId});
     }
   }
   return lista;

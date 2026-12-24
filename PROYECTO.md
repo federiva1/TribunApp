@@ -1,6 +1,6 @@
 # TribunApp — Documento del proyecto
 
-La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. El despliegue genera data/planteles-club/ para club.html y la versión sin JavaScript. No se modifican Armá tu plantel, los votos ni partidos históricos.
+La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. La ficha del club, los planteles nuevos de «Armar plantel», los reinicios confirmados y el buscador de refuerzos usan la misma lista de data/planteles-club/. Abrir sin editar no crea un borrador. Un plantel ya guardado en el navegador o la cuenta conserva sus jugadores, descartes, números y once. No cambian los votos ni los partidos históricos.
 
 ## SEO del 24/12/2026
 
