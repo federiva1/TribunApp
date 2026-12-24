@@ -9,6 +9,18 @@ const panel = (...ids)=>noticias.filter(m=>ids.some(c=>delClub(m,c)));
 const pases = noticias.filter(m=>m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino));
 const base = process.env.BASE || 'http://127.0.0.1:3031';
 
+async function comprobarOrden(padre,items) {
+  const ids=await padre.locator('.mp-item').evaluateAll(filas=>filas.map(f=>f.dataset.movimiento));
+  const enMapa=items.filter(m=>pases.includes(m)).map(m=>m.id);
+  const otras=items.filter(m=>!pases.includes(m)).map(m=>m.id);
+  assert.deepEqual(ids.slice(0,enMapa.length).sort(),enMapa.sort());
+  assert.deepEqual(ids.slice(enMapa.length).sort(),otras.sort());
+  assert.deepEqual(await padre.locator('.mp-resumen').allTextContents(),[
+    enMapa.length && 'En el mapa · '+enMapa.length,
+    otras.length && 'Solo en la lista · '+otras.length
+  ].filter(Boolean));
+}
+
 // En el teléfono el desplazamiento vertical puede empezar sobre un escudo.
 // Usar el gesto del navegador para incluir la cancelación al hacer scroll.
 async function probarGestos(p) {
@@ -112,7 +124,7 @@ async function probarColores(p) {
       const local=liga.has(externo.origen)?externo.origen:externo.destino;
       const escudo=p.locator('.mp-club[data-club="'+local+'"] circle');
       await escudo.tap();
-      assert.equal(await p.locator('.mp-item').count(),panel(local).length);
+      await comprobarOrden(p,panel(local));
       assert.equal(await p.locator('.mp-pase:visible').count(),total(local));
       const otro=externo.origen===local?externo.destino:externo.origen;
       await p.locator('.mp-item').filter({hasText:personas[externo.persona].nombre})
@@ -176,7 +188,7 @@ async function probarColores(p) {
       for(const i of [0,1]) {
         const grupo=grupos.nth(i);
         await grupo.locator('summary').tap();
-        assert.equal(await grupo.locator('.mp-item').count(),panel([id,otro][i]).length);
+        await comprobarOrden(grupo,panel([id,otro][i]));
       }
       await grupos.first().locator('.mp-item').first().tap();
       await p.locator('.mp-cab button').tap();
@@ -190,7 +202,7 @@ async function probarColores(p) {
       for(const [i,estado] of ['negociación','seguimiento'].entries()){
         await p.locator('.mp-subfiltros button').nth(i).tap();
         assert.equal(await p.locator('.mp-pase:visible').count(),union.filter(m=>m.estado===estado).length);
-        assert.equal(await grupos.first().locator('.mp-item').count(),panel(id).filter(m=>m.estado===estado).length);
+        await comprobarOrden(grupos.first(),panel(id).filter(m=>m.estado===estado));
       }
       await p.locator('.mp-filtros button').first().tap();
       await segundo.tap();

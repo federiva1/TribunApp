@@ -4,6 +4,8 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+En `pintarLista`, cada club muestra primero las noticias con línea en `porMovimiento` y luego las demás. Ambos bloques conservan el orden del filtro activo y comparten el desplazamiento de la lista.
+
 Con selección, el panel y sus filtros usan `toca(m,c)` de `js/mercado.js` sobre las noticias sin descartar, incluidos `club` y `relacionados`. Sin selección usan solo `conexiones`. El mapa, los tamaños de los escudos y el orden de actividad siempre usan conexiones entre equipos de Primera. `porMovimiento` vincula cada noticia dibujada a su línea. Los demás detalles no resaltan líneas ni ofrecen sumar clubes externos.
 
 Hasta 760 px, `ordenarMovil` prueba intercambios de posición dentro de cada anillo para reducir cruces. El orden se calcula una vez por vista con todas las conexiones y se conserva al filtrar o redimensionar. En el SVG, una elipse transparente amplía el área táctil del escudo y `pan-y` deja pasar el desplazamiento de la página. El arrastre táctil se inicia en horizontal y se revierte si el navegador cancela el gesto. La prueba del mapa incluye ambos gestos. Revisar el brillo de las líneas en WebKit, donde el desenfoque puede verse como un trazo sólido.

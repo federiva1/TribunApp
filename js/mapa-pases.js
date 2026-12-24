@@ -390,15 +390,21 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
       el(padre,'p','mk-vacio',filtro?'Sin movimientos con este filtro.':'Sin movimientos por ahora.');
       return;
     }
-    const enMapa = visibles.filter(m=>porMovimiento.has(m)).length;
-    if (enMapa<visibles.length) {
-      el(padre,'p','mp-resumen',enMapa+' en el mapa · '+(visibles.length-enMapa)+' solo en la lista');
-    }
     const lista = el(padre,'div','mp-lista');
-    for (const p of visibles) {
+    // Conservar el orden del filtro dentro de cada bloque.
+    const enMapa = [], otras = [];
+    for (const m of visibles) (porMovimiento.has(m) ? enMapa : otras).push(m);
+    for (const [titulo,items] of [['En el mapa',enMapa],['Solo en la lista',otras]]) {
+      if (!items.length) continue;
+      if (c) el(lista,'h3','mp-resumen',titulo+' · '+items.length);
+      for (const p of items) pintarItem(p);
+    }
+
+    function pintarItem(p) {
       const arista = porMovimiento.get(p);
       const prestamo = arista?.prestamo ?? esPrestamo(p);
       const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>pintarSeleccion(p));
+      b.dataset.movimiento = p.id;
       b.className = 'mp-item '+estados[p.estado].cls;
       b.classList.toggle('mp-prestamo',prestamo);
       const par = el(b,'span','mp-par');
