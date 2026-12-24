@@ -8,8 +8,8 @@ const equipos = require('../data/equipos.json');
 const tecnicos = require('../data/dt_actuales.json');
 const { rewrites } = require('../vercel.json');
 const root = path.resolve(__dirname, '..');
-const out = path.resolve(process.argv[2] || root);
-assert.ok(process.env.VERCEL || out !== root, 'Indicá una carpeta de salida para la prueba local');
+const out = path.resolve(process.argv[2] || path.join(root, 'public'));
+assert.notEqual(out, root, 'La salida debe estar separada de las fuentes');
 const leer = file => fs.readFileSync(path.join(root, file), 'utf8');
 const escribir = (file, html) => fs.writeFileSync(path.join(out, file), html);
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -18,6 +18,17 @@ const urls = [base, base + 'fixture.html', base + 'tablas.html'];
 const plantilla = leer('club.html');
 const links = [];
 fs.mkdirSync(path.join(out, 'clubes'), {recursive: true});
+
+// Vercel espera public/ al ejecutar un build. Las funciones de api/ se sirven por separado.
+const recursos = new Set(['css', 'data', 'escudos', 'fonts', 'fotos', 'img', 'js', 'robots.txt', 'dorsales_reales.json']);
+for (const file of fs.readdirSync(root)) {
+  if (!recursos.has(file) && !/\.(html|ico|png|webmanifest)$/.test(file)) continue;
+  if (file === 'index.html') continue;
+  fs.cpSync(path.join(root, file), path.join(out, file), {
+    recursive: true,
+    filter: src => src !== __filename && src !== path.join(root, 'data', 'social', 'preview')
+  });
+}
 
 function cambiar(html, patron, valor) {
   const nuevo = html.replace(patron, () => valor);
