@@ -217,6 +217,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mp-pase.seg .mp-luz { stroke-dasharray:1.4 6; opacity:.27; }
 .mp-pase.seg .mp-flecha { fill:var(--tinta); }
 .mp-pase.mp-prestamo, .mp-detalle .mk-nota.mp-prestamo { --tinta:var(--azul); }
+.mp-detalle .mk-nota.seg.mp-prestamo .mk-flecha { background:repeating-linear-gradient(90deg,var(--azul) 0 4px,transparent 4px 9px); }
 .mp-pase.mp-prestamo.neg .mp-linea { stroke-dasharray:7 5; }
 .mp-pase.mp-prestamo .mp-luz { opacity:.68; }
 .mp-detalle .mp-item.mp-prestamo small { color:#63baff; }

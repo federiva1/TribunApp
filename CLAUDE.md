@@ -4,6 +4,8 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+Los préstamos conservan el azul al seleccionar el origen, el destino o ambos. Las clases de dirección `mp-sale` y `mp-llega` solo cambian el color de pases definitivos confirmados. La prueba del mapa comprueba el trazo y su brillo en el navegador.
+
 La selección en `js/mapa-pases.js` reúne en un Set los clubes elegidos. Las conexiones y los contadores se calculan sobre la unión de sus noticias. Si un pase une dos clubes elegidos se muestra en ambos desplegables con la dirección de cada club y una sola vez en el mapa. Los filtros, las vistas y la apertura de una noticia conservan la selección y los desplegables abiertos mientras se sigue en el mapa.
 
 La vista inicial `#mapa` ordena los clubes por cantidad de movimientos entre equipos de la Liga, sin descartados. Cada noticia cuenta en ambos extremos, incluso cuando se repite el par de clubes. Los cinco más activos van al centro, los nueve siguientes al segundo anillo y el resto al exterior. En `#mapa-circular` hay un solo anillo. Ambas vistas escalan el tamaño según el total sin filtrar. Al cambiar de temporada revisar `ordenAngular` y `ronda` en `js/mapa-pases.js`. Para marcar cesiones y extensiones en azul, usar las etiquetas Préstamo o Extensión de préstamo. Las compras y los regresos tras una cesión no se pintan de azul. Probar con `node scripts/test-mapa-pases.cjs` y servidor en 3031.

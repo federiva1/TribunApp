@@ -6,6 +6,43 @@ const pases = require('../data/mercado.json').movimientos.filter(m=>
   !m.descartado && m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino));
 const base = process.env.BASE || 'http://127.0.0.1:3031';
 
+// Comprobar el color efectivo del SVG. La clase de préstamo sola no detecta
+// si una regla de selección termina pintando el trazo de rojo o verde.
+async function probarColores(p) {
+  const fallos = await p.evaluate(datos=>{
+    const errores = [];
+    const colores = clase=>getComputedStyle(document.querySelector('.mp-leyenda .'+clase),'::before').backgroundColor;
+    const azul=colores('mp-prestamo'), amarillo=colores('mp-carpetas');
+    const rojo=colores('mp-baja'), verde=colores('mp-alta');
+    const lineas = new Map([...document.querySelectorAll('.mp-pase')].map(g=>[g.dataset.movimiento,g]));
+    const tocar = c=>document.querySelector('.mp-club[data-club="'+c+'"]').dispatchEvent(new MouseEvent('click'));
+    function revisar(seleccion) {
+      for (const m of datos) {
+        const sale=seleccion.includes(m.origen), llega=seleccion.includes(m.destino);
+        if (seleccion.length && !sale && !llega) continue;
+        const g=lineas.get(m.id);
+        const prestamo=g.classList.contains('mp-prestamo');
+        const trazo=getComputedStyle(g.querySelector('.mp-linea')).stroke;
+        const brillo=getComputedStyle(g.querySelector('.mp-luz')).stroke;
+        const esperado=prestamo ? azul : m.estado!=='confirmado' ? amarillo : sale===llega ? 'degradado' : sale ? rojo : verde;
+        const correcto=esperado==='degradado' ? trazo.startsWith('url(') : trazo===esperado;
+        if (!correcto || trazo!==brillo || g.style.display==='none') {
+          errores.push({id:m.id,seleccion,esperado,trazo,brillo});
+        }
+      }
+    }
+    revisar([]);
+    for (const c of new Set(datos.flatMap(m=>[m.origen,m.destino]))) {
+      tocar(c); revisar([c]); tocar(c);
+    }
+    for (const {origen,destino} of datos.filter(m=>m.estado==='confirmado')) {
+      tocar(origen); tocar(destino); revisar([origen,destino]); tocar(destino); tocar(origen);
+    }
+    return errores;
+  },pases.map(({id,estado,origen,destino})=>({id,estado,origen,destino})));
+  assert.deepEqual(fallos,[]);
+}
+
 (async()=>{
   const browser = await chromium.launch({channel:process.env.CHANNEL});
   try {
@@ -33,6 +70,7 @@ const base = process.env.BASE || 'http://127.0.0.1:3031';
       const arista=p.locator('.mp-pase').filter({hasText:nombre});
       if (await arista.count()===1) assert.equal(await arista.evaluate(g=>g.classList.contains('mp-prestamo')),m.etiqueta==='Préstamo',nombre);
     }
+    await probarColores(p);
     for (const width of [320,390,768,1024,1280]) {
       await p.setViewportSize({width,height:900});
       for (const modo of ['Actividad','Circular']) {
@@ -52,6 +90,7 @@ const base = process.env.BASE || 'http://127.0.0.1:3031';
     await p.reload();
     await p.waitForSelector('.mp-club');
     assert.equal(await p.locator('.mp-modos [aria-pressed=true]').innerText(),'Circular');
+    await probarColores(p);
     await p.locator('.mp-modos button').first().tap();
     if (pases.length) {
       const id=pases[0].destino;

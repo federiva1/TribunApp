@@ -166,7 +166,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const par = [m.origen,m.destino].sort().join('/');
     if (!pares.has(par)) pares.set(par,[]);
     const grupo = pares.get(par);
-    const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls});
+    const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls,'data-movimiento':m.id});
     const prestamo = esPrestamo(m);
     g.classList.toggle('mp-prestamo',prestamo);
     const separador = m.estado==='seguimiento' ? ' · ' : ' → ';
@@ -233,8 +233,10 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       const activo = incluido && coincide(p,filtro);
       a.g.style.display = activo ? '' : 'none';
       a.g.classList.remove('mp-resalta');
-      a.g.classList.toggle('mp-llega',p.estado==='confirmado' && llega && !sale);
-      a.g.classList.toggle('mp-sale',p.estado==='confirmado' && sale && !llega);
+      // Solo los pases definitivos cambian de color según el club elegido.
+      const definitivo = p.estado==='confirmado' && !a.prestamo;
+      a.g.classList.toggle('mp-llega',definitivo && llega && !sale);
+      a.g.classList.toggle('mp-sale',definitivo && sale && !llega);
       a.g.classList.toggle('mp-elegido',activo && (nota ? p===nota : seleccion.size>0));
       a.g.classList.toggle('mp-atenuado',!!nota && p!==nota);
       if (activo) {
@@ -348,7 +350,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       const texto = el(b,'span','mp-texto');
       const confirmado = p.estado==='confirmado';
       const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
-      el(texto,'small',c===p.origen && confirmado?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
+      el(texto,'small',c===p.origen && confirmado && !prestamo?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
       el(texto,'strong','',persona(p).nombre);
       el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
       el(b,'span','mp-ir','›');
