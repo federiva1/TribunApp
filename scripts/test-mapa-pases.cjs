@@ -2,8 +2,11 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const liga = new Set(require('../data/equipos.json').map(e=>e.slug));
-const pases = require('../data/mercado.json').movimientos.filter(m=>
-  !m.descartado && m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino));
+const {movimientos,personas} = require('../data/mercado.json');
+const noticias = movimientos.filter(m=>!m.descartado);
+const delClub = (m,id)=>[m.club,m.origen,m.destino,...(m.relacionados||[])].includes(id);
+const panel = (...ids)=>noticias.filter(m=>ids.some(c=>delClub(m,c)));
+const pases = noticias.filter(m=>m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino));
 const base = process.env.BASE || 'http://127.0.0.1:3031';
 
 // En el teléfono el desplazamiento vertical puede empezar sobre un escudo.
@@ -98,11 +101,29 @@ async function probarColores(p) {
     }
     for (const m of pases) {
       if (!['Préstamo','Fin de préstamo','Opción de compra'].includes(m.etiqueta)) continue;
-      const nombre=require('../data/mercado.json').personas[m.persona].nombre;
+      const nombre=personas[m.persona].nombre;
       const arista=p.locator('.mp-pase').filter({hasText:nombre});
       if (await arista.count()===1) assert.equal(await arista.evaluate(g=>g.classList.contains('mp-prestamo')),m.etiqueta==='Préstamo',nombre);
     }
     await probarColores(p);
+    // Un movimiento con un club ajeno a Primera se lee sin agregar un nodo.
+    const externo = noticias.find(m=>m.origen && m.destino && liga.has(m.origen)!==liga.has(m.destino));
+    if (externo) {
+      const local=liga.has(externo.origen)?externo.origen:externo.destino;
+      const escudo=p.locator('.mp-club[data-club="'+local+'"] circle');
+      await escudo.tap();
+      assert.equal(await p.locator('.mp-item').count(),panel(local).length);
+      assert.equal(await p.locator('.mp-pase:visible').count(),total(local));
+      const otro=externo.origen===local?externo.destino:externo.origen;
+      await p.locator('.mp-item').filter({hasText:personas[externo.persona].nombre})
+        .filter({has:p.locator('img[src="/escudos/'+otro+'.png"]')}).first().tap();
+      await p.waitForSelector('.mp-detalle .mk-nota');
+      assert.equal(await p.locator('.mp-enlaces button').count(),0);
+      assert.equal(await p.locator('.mp-club').count(),liga.size);
+      assert.equal(await p.locator('.mp-pase.mp-elegido').count(),total(local));
+      await p.locator('.mp-cab button').tap();
+      await escudo.tap();
+    }
     for (const width of [320,375,390,428,768,1024,1280]) {
       await p.setViewportSize({width,height:900});
       for (const modo of ['Actividad','Circular']) {
@@ -137,7 +158,7 @@ async function probarColores(p) {
       const nodo=p.locator('.mp-club[data-club="'+id+'"] circle');
       await nodo.tap();
       const relacionados=pases.filter(m=>[m.origen,m.destino].includes(id));
-      assert.equal(await p.locator('.mp-item').count(),relacionados.length);
+      assert.equal(await p.locator('.mp-item').count(),panel(id).length);
       assert.equal(await p.locator('.mp-elegido.mp-pase').count(),relacionados.length);
       await p.locator('.mp-item').first().tap();
       await p.waitForSelector('.mp-detalle .mk-nota');
@@ -151,11 +172,11 @@ async function probarColores(p) {
       assert.equal(await grupos.count(),2);
       assert.equal(await p.locator('.mp-club[aria-pressed=true]').count(),2);
       assert.equal(await p.locator('.mp-pase:visible').count(),union.length);
-      assert.equal(Number(await p.locator('.mp-filtros b').first().innerText()),union.length);
+      assert.equal(Number(await p.locator('.mp-filtros b').first().innerText()),panel(id,otro).length);
       for(const i of [0,1]) {
         const grupo=grupos.nth(i);
         await grupo.locator('summary').tap();
-        assert.equal(await grupo.locator('.mp-item').count(),total([id,otro][i]));
+        assert.equal(await grupo.locator('.mp-item').count(),panel([id,otro][i]).length);
       }
       await grupos.first().locator('.mp-item').first().tap();
       await p.locator('.mp-cab button').tap();
@@ -169,6 +190,7 @@ async function probarColores(p) {
       for(const [i,estado] of ['negociación','seguimiento'].entries()){
         await p.locator('.mp-subfiltros button').nth(i).tap();
         assert.equal(await p.locator('.mp-pase:visible').count(),union.filter(m=>m.estado===estado).length);
+        assert.equal(await grupos.first().locator('.mp-item').count(),panel(id).filter(m=>m.estado===estado).length);
       }
       await p.locator('.mp-filtros button').first().tap();
       await segundo.tap();
@@ -178,6 +200,7 @@ async function probarColores(p) {
       assert.equal(await p.locator('.mp-club[aria-pressed=true]').count(),0);
     }
     assert.equal(await p.locator('.mp-pase:visible').count(),pases.length);
+    assert.equal(await p.locator('.mp-item').count(),pases.length);
     await p.locator('.mk-vistas a').first().tap();
     await p.waitForSelector('.mk-filtros');
     assert.deepEqual(errores,[]);

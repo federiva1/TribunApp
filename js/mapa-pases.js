@@ -123,8 +123,9 @@ function porActividad(fondo,nodos,w,h,movil) {
   return radio;
 }
 
-export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, el, tarjeta, enlaceClub, estados}) {
-  const conexiones = movimientos.filter(m => !m.descartado && m.origen !== m.destino
+export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, persona, el, tarjeta, enlaceClub, estados}) {
+  const noticias = movimientos.filter(m=>!m.descartado);
+  const conexiones = noticias.filter(m => m.origen !== m.destino
     && clubes.includes(m.origen) && clubes.includes(m.destino));
   const barra = el(raiz,'div','mp-barra');
   const modos = el(barra,'div','mp-modos');
@@ -232,6 +233,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     grupo.push(m);
     return {m,g,zona,luz,linea,flecha,grupo,gradiente,prestamo};
   });
+  const porMovimiento = new Map(aristas.map(a=>[a.m,a]));
   const nodos = new Map(clubes.map((id,i) => {
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
     const total = conexiones.filter(p=>p.origen===id || p.destino===id).length;
@@ -266,16 +268,19 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
 
   // Un pase entre dos clubes seleccionados se cuenta una vez en el mapa.
   // Cada desplegable lo muestra desde el punto de vista de su club.
-  function pintarSeleccion(nota=null) {
+  function pintarSeleccion(detalleActual=null) {
     destacar('');
+    // El panel incluye todo el mercado de los elegidos. Solo una noticia con
+    // línea propia puede cambiar el resaltado del mapa al abrir el detalle.
+    const elegidos = [...seleccion];
+    const base = elegidos.length ? noticias.filter(m=>elegidos.some(c=>toca(m,c))) : conexiones;
+    const visibles = base.filter(m=>coincide(m,filtro));
+    const nota = porMovimiento.has(detalleActual) ? detalleActual : null;
     const vecinos = new Set(seleccion);
-    const visibles = [];
-    const base = [];
     for (const a of aristas) {
       const p = a.m;
       const sale = seleccion.has(p.origen), llega = seleccion.has(p.destino);
       const incluido = !seleccion.size || sale || llega;
-      if (incluido) base.push(p);
       const activo = incluido && coincide(p,filtro);
       a.g.style.display = activo ? '' : 'none';
       a.g.classList.remove('mp-resalta');
@@ -285,12 +290,9 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       a.g.classList.toggle('mp-sale',definitivo && sale && !llega);
       a.g.classList.toggle('mp-elegido',activo && (nota ? p===nota : seleccion.size>0));
       a.g.classList.toggle('mp-atenuado',!!nota && p!==nota);
-      if (activo) {
-        visibles.push(a);
-        if (!nota || p===nota) {
-          vecinos.add(p.origen);
-          vecinos.add(p.destino);
-        }
+      if (activo && (!nota || p===nota)) {
+        vecinos.add(p.origen);
+        vecinos.add(p.destino);
       }
     }
     botones.forEach(actualizar=>actualizar(base));
@@ -302,10 +304,10 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     }
     // Igual que en el resumen del club, las negociaciones van primero.
     if (filtro==='carpeta') {
-      visibles.sort((a,b)=>Number(a.m.estado==='seguimiento')-Number(b.m.estado==='seguimiento'));
+      visibles.sort((a,b)=>Number(a.estado==='seguimiento')-Number(b.estado==='seguimiento'));
     }
     dibujar();
-    pintarPanel(nota,visibles,base);
+    pintarPanel(detalleActual,visibles,base);
   }
 
   function escudo(padre,c) {
@@ -327,10 +329,12 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       el(fila,'h2','','Movimiento');
       boton(fila,'×','Cerrar detalle',()=>pintarSeleccion());
       tarjeta(detalle,nota,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(nota));
-      const links = el(detalle,'div','mp-enlaces');
-      for (const id of [nota.origen,nota.destino]) {
-        const quitar = seleccion.has(id);
-        boton(links,(quitar?'− ':'+ ')+corto(id),(quitar?'Quitar ':'Sumar ')+nombre(id),()=>alternar(id));
+      if (porMovimiento.has(nota)) {
+        const links = el(detalle,'div','mp-enlaces');
+        for (const id of [nota.origen,nota.destino]) {
+          const quitar = seleccion.has(id);
+          boton(links,(quitar?'− ':'+ ')+corto(id),(quitar?'Quitar ':'Sumar ')+nombre(id),()=>alternar(id));
+        }
       }
       if (detalle.getBoundingClientRect().top >= campo.getBoundingClientRect().bottom-1) {
         detalle.scrollIntoView({block:'nearest',behavior:reducido?'instant':'smooth'});
@@ -367,7 +371,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     }
     const grupos = el(detalle,'div','mp-grupos');
     for (const c of seleccion) {
-      const items = visibles.filter(({m})=>m.origen===c || m.destino===c);
+      const items = visibles.filter(m=>toca(m,c));
       const grupo = el(grupos,'details');
       grupo.dataset.club=c;
       const cab = el(grupo,'summary');
@@ -383,25 +387,38 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   function pintarLista(padre,c,visibles) {
     if (c) el(padre,'a','mp-ver','Ver mercado de '+corto(c)+' ↗').href = enlaceClub(c);
     if (!visibles.length) {
-      el(padre,'p','mk-vacio',filtro?'Sin movimientos con este filtro.':'Sin movimientos entre clubes de Primera.');
+      el(padre,'p','mk-vacio',filtro?'Sin movimientos con este filtro.':'Sin movimientos por ahora.');
       return;
     }
+    const enMapa = visibles.filter(m=>porMovimiento.has(m)).length;
+    if (enMapa<visibles.length) {
+      el(padre,'p','mp-resumen',enMapa+' en el mapa · '+(visibles.length-enMapa)+' solo en la lista');
+    }
     const lista = el(padre,'div','mp-lista');
-    for (const {m:p,g,prestamo} of visibles) {
+    for (const p of visibles) {
+      const arista = porMovimiento.get(p);
+      const prestamo = arista?.prestamo ?? esPrestamo(p);
       const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>pintarSeleccion(p));
       b.className = 'mp-item '+estados[p.estado].cls;
       b.classList.toggle('mp-prestamo',prestamo);
       const par = el(b,'span','mp-par');
-      for (const id of [p.origen,p.destino]) escudo(par,id);
+      const origen = p.origen || p.clubAnterior;
+      const recorrido = p.club ? [p.club] : [origen,p.destino].filter(Boolean);
+      for (const id of recorrido) escudo(par,id);
       const texto = el(b,'span','mp-texto');
       const confirmado = p.estado==='confirmado';
-      const estado = c && confirmado ? (c===p.destino?'Llegó':'Se fue') : estados[p.estado].txt;
-      el(texto,'small',c===p.origen && confirmado && !prestamo?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
+      const sale = confirmado && c===p.origen;
+      const estado = sale ? 'Se fue' : confirmado && c===p.destino ? 'Llegó' : estados[p.estado].txt;
+      el(texto,'small',sale && !prestamo?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
       el(texto,'strong','',persona(p).nombre);
-      el(texto,'span','',corto(p.origen)+(p.estado==='seguimiento'?' · ':' → ')+corto(p.destino));
+      const ruta = recorrido.length===2 ? recorrido.map(corto).join(p.estado==='seguimiento'?' · ':' → ')
+        : [p.etiqueta,recorrido[0]!==c && corto(recorrido[0])].filter(Boolean).join(' · ');
+      el(texto,'span','',ruta);
       el(b,'span','mp-ir','›');
-      b.onpointerenter = () => g.classList.add('mp-resalta');
-      b.onpointerleave = () => g.classList.remove('mp-resalta');
+      if (arista) {
+        b.onpointerenter = () => arista.g.classList.add('mp-resalta');
+        b.onpointerleave = () => arista.g.classList.remove('mp-resalta');
+      }
     }
   }
 

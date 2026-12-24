@@ -357,7 +357,7 @@
     const { iniciarMapa } = await import('./mapa-pases.js');
     if (!marco.isConnected) return;
     cerrarMapa = iniciarMapa(marco, {
-      clubes: [...LIGA], movimientos: datos.movimientos, nombre, corto, persona, el, tarjeta,
+      clubes: [...LIGA], movimientos: datos.movimientos, toca, nombre, corto, persona, el, tarjeta,
       enlaceClub: c => rutas ? rutaClub(c) : '#mercado/' + alias(c), estados: ESTADOS
     });
     track('mercado_mapa');
