@@ -25,7 +25,7 @@
   padding: 14px 22px 15px; color: #98a2bd; text-decoration: none;
   font: 600 15px/1 'DM Sans', sans-serif; transition: color .2s;
 }
-#ta-secciones a[href="#mercado"] { --acento: #55e1a5; }
+#ta-secciones a:is([href="#mercado"], [href="/mercado-de-pases"]) { --acento: #55e1a5; }
 #ta-secciones svg {
   width: 20px; height: 20px; fill: none; stroke: var(--acento); stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; opacity: .75; transition: opacity .2s;
@@ -149,16 +149,16 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
           mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
 .mk-clubes::-webkit-scrollbar { display: none; }
-.mk-clubes button {
+.mk-clubes :is(button, a) {
   flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; cursor: pointer;
   background: #151829; border: 1px solid var(--mk-borde); transition: border-color .2s, background .2s, transform .2s;
 }
-.mk-clubes button:hover { border-color: #3c4366; transform: translateY(-1px); }
-.mk-clubes button img { width: 28px; height: 28px; object-fit: contain; }
-.mk-clubes button.vacio img { opacity: .32; filter: grayscale(.7); }
+.mk-clubes :is(button, a):hover { border-color: #3c4366; transform: translateY(-1px); }
+.mk-clubes :is(button, a) img { width: 28px; height: 28px; object-fit: contain; }
+.mk-clubes :is(button, a).vacio img { opacity: .32; filter: grayscale(.7); }
 .mk-clubes .mk-todos { width: auto; padding: 0 16px; color: #fff; font: 700 13px 'DM Sans', sans-serif; }
-.mk-clubes button[aria-pressed=true] { border-color: var(--mk-ok); background: rgba(85,225,165,.1); box-shadow: inset 0 0 0 1px var(--mk-ok); }
-.mk-clubes button:focus-visible, .mk-estados button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mk-clubes :is(button, a)[aria-pressed=true] { border-color: var(--mk-ok); background: rgba(85,225,165,.1); box-shadow: inset 0 0 0 1px var(--mk-ok); }
+.mk-clubes :is(button, a):focus-visible, .mk-estados button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (min-width: 900px) {
   .mk-clubes { flex-wrap: wrap; overflow: visible; padding-right: 2px; -webkit-mask-image: none; mask-image: none; }
 }
@@ -341,5 +341,28 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 @media (prefers-reduced-motion: reduce) {
   .mk-pista::before, .mk-pista::after, .mk-viaje, .mk-viaje .mk-kit + .mk-kit, .mk-foco { animation: none !important; }
   .mk-viaje { left: calc(100% - 62px); }
-  .mk-mini, .mk-clubes button { transition: none; }
+  .mk-mini, .mk-clubes :is(button, a) { transition: none; }
 }
+
+/* Enlaces y nota individual del mercado */
+.mk-clubes a, .mk-link { color: inherit; text-decoration: none; }
+.mk-link:hover, .mk-link:focus-visible, .mk-volver:hover, .mk-siguientes a:hover { text-decoration: underline; }
+#ta-mercado.mk-articulo { max-width: 960px; }
+.mk-volver, .mk-siguientes a { color: #cdd6f0; text-decoration: none; font: 600 14px/1.4 'DM Sans', sans-serif; }
+.mk-portada {
+  margin-top: 18px; padding: clamp(20px, 4vw, 40px); border-radius: 22px;
+  border: 1px solid var(--mk-borde);
+  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--club, #4878ae) 25%, transparent), transparent 75%), var(--mk-card);
+}
+.mk-portada header { display: flex; gap: 16px; align-items: center; }
+.mk-portada header img { object-fit: contain; }
+.mk-portada strong { color: var(--mk-ok); display: block; font: 700 12px/1.5 'DM Sans', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+#ta-mercado time { color: #a6b4d1; font: 500 13px/1.5 'DM Sans', sans-serif; }
+.mk-portada h1 { font: 400 clamp(36px, 6vw, 64px)/1 'Bebas Neue', sans-serif; margin: 24px 0 14px; text-wrap: balance; }
+.mk-portada p { font: 400 clamp(16px, 2vw, 19px)/1.6 'DM Sans', sans-serif; color: #e3e9fa; max-width: 68ch; }
+.mk-portada .mk-escena { max-width: 560px; margin: 25px auto; }
+.mk-fuentes { margin-top: 24px; border-top: 1px solid #ffffff25; padding-top: 16px; color: #bac5dd; font: 500 13px/1.8 'DM Sans', sans-serif; overflow-wrap: anywhere; }
+.mk-fuentes a { color: #d1dcf4; text-underline-offset: 3px; }
+.mk-siguientes { margin: 18px 0 34px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.mk-siguientes a { color: var(--mk-ok); }
+.mk-articulo > h2 { font: 400 28px/1.1 'Bebas Neue', sans-serif; margin-bottom: 12px; }

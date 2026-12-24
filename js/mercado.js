@@ -1,8 +1,8 @@
-// Mercado de pases del inicio. La solapa #mercado y las cuatro novedades de Clubes
+// Mercado de pases. Las páginas generadas y el carrusel de Clubes
 // comparten data/mercado.json y data/equipos.json.
 // Solo lee: no escribe planteles, cuentas ni votos. Todo el texto entra con textContent.
 //
-// Direcciones (hash del inicio):
+// Enlaces anteriores, también disponibles al usar el HTML sin generar:
 //   #mercado            todo el mercado
 //   #mercado/boca       el mercado de un club (alias de URL_ALIAS o slug)
 //   #mercado/n/{id}     una noticia: abre el mercado y la resalta (es el link que se comparte)
@@ -23,6 +23,10 @@
   const NOMBRES = new Map();  // slug → nombre completo (los 30 y los externos)
   let datos = null, carga = null;
   const st = { club: '', estado: '', todo: false };
+  const rutas = JSON.parse(document.getElementById('mk-rutas')?.textContent || 'null');
+  const raiz = '/mercado-de-pases';
+  const rutaClub = c => raiz + (c ? '/' + alias(c) : '');
+  const enlaceNota = id => rutas?.[id] || (rutas ? raiz : '') + '#mercado/n/' + id;
   const PRIMERAS = 12;   // sin filtros, la lista arranca con estas y "Ver N más"
 
   // ---------- utilidades ----------
@@ -165,13 +169,19 @@
     return fila;
   }
 
+  function tituloNota(padre, m, nombre) {
+    const h = el(padre, 'h3');
+    if (rutas?.[m.id]) el(h, 'a', 'mk-link', nombre + ' ↗').href = rutas[m.id];
+    else h.textContent = nombre;
+  }
+
   function tarjeta(padre, m, opts = {}) {
     const p = persona(m);
     const a = el(padre, 'article', 'mk-nota ' + (ESTADOS[m.estado] || ESTADOS.seguimiento).cls);
     a.id = 'nota-' + m.id;
     meta(a, m, opts);
     const cab = el(a, 'div', 'mk-cab');
-    el(cab, 'h3', null, p.nombre);
+    tituloNota(cab, m, p.nombre);
     if (p.rol) el(cab, 'span', 'mk-rol', p.rol);
     recorrido(a, m, opts);
     if (m.detalle) el(a, 'p', 'mk-detalle', m.detalle);
@@ -196,7 +206,7 @@
     viaje.append(kit(procedencia(m), dt || m.dorsalOrigen, 46), kit(m.destino, dt, 46));
     lado(esc, m, 'destino', { ...opts, px: 72, largo: true });
     const txt = el(a, 'div', 'mk-dest-txt');
-    el(txt, 'h3', null, p.nombre);
+    tituloNota(txt, m, p.nombre);
     if (p.rol) el(txt, 'span', 'mk-rol', p.rol);
     if (m.detalle) el(txt, 'p', null, m.detalle);
     return a;
@@ -214,7 +224,7 @@
   }
   async function compartir(m) {
     const p = persona(m);
-    const url = location.origin + '/#mercado/n/' + m.id;
+    const url = location.origin + (rutas?.[m.id] || '/#mercado/n/' + m.id);
     track('mercado_compartir', { nota: m.id });
     if (navigator.share) {
       try { await navigator.share({ title: p.nombre + ' · Mercado de pases', text: p.nombre + ': ' + m.detalle, url }); }
@@ -245,11 +255,16 @@
   }
 
   function escribirHash() {
+    if (rutas) return;
     const h = '#mercado' + (st.club ? '/' + alias(st.club) : '');
     if (location.hash !== h) history.replaceState(null, '', h);
   }
 
   function filtrarClub(c) {
+    if (rutas) {
+      location.assign(rutaClub(st.club === c ? '' : c));
+      return;
+    }
     st.club = st.club === c ? '' : c;
     st.todo = false;
     escribirHash();
@@ -276,13 +291,13 @@
     siguiente.setAttribute('aria-label', 'Noticias siguientes');
     const ver = el(cab, 'a', 'mk-vertodo', 'Ver todo');
     ver.hidden = true;
-    ver.href = '#mercado';
+    ver.href = rutas ? raiz : '#mercado';
     ver.onclick = () => track('mercado_desde_inicio', { a: 'todo' });
     const fila = el(controles, 'div', 'mk-u-fila');
     controles.append(siguiente);
     for (const m of lista) {
       const a = el(fila, 'a', 'mk-mini ' + ESTADOS[m.estado].cls);
-      a.href = '#mercado/n/' + m.id;
+      a.href = enlaceNota(m.id);
       a.onclick = () => track('mercado_desde_inicio', { a: m.id });
       meta(a, m, { compartir: false });
       el(a, 'h3', null, persona(m).nombre);
@@ -328,7 +343,7 @@
 
     // Encabezado
     const hero = el(panel, 'header', 'mk-hero');
-    el(hero, 'h1', null, 'Mercado de pases');
+    el(hero, 'h1', null, rutas && club ? 'Mercado de pases de ' + nombre(club) : 'Mercado de pases');
     el(hero, 'p', null, 'Altas, bajas, renovaciones y negociaciones de los 30 clubes de la Liga.');
 
     // Filtros: escudos y estados
@@ -336,20 +351,22 @@
     const clubes = el(filtros, 'div', 'mk-clubes');
     clubes.setAttribute('role', 'group');
     clubes.setAttribute('aria-label', 'Elegí un club');
-    const todos = el(clubes, 'button', 'mk-todos', 'Todos');
-    todos.type = 'button';
+    const todos = el(clubes, rutas ? 'a' : 'button', 'mk-todos', 'Todos');
+    if (rutas) todos.href = raiz;
+    else todos.type = 'button';
     todos.setAttribute('aria-pressed', String(!club));
-    todos.onclick = () => { if (st.club) filtrarClub(st.club); };
+    if (!rutas) todos.onclick = () => { if (st.club) filtrarClub(st.club); };
     const orden = [...LIGA].sort((a, b) => corto(a).localeCompare(corto(b), 'es'));
     for (const c of orden) {
       const n = datos.movimientos.filter(m => toca(m, c)).length;
-      const b = el(clubes, 'button', n ? '' : 'vacio');
-      b.type = 'button';
+      const b = el(clubes, rutas ? 'a' : 'button', n ? '' : 'vacio');
+      if (rutas) b.href = rutaClub(club === c ? '' : c);
+      else b.type = 'button';
       b.title = nombre(c) + (n ? ` · ${n} ${n === 1 ? 'novedad' : 'novedades'}` : ' · sin novedades');
       b.setAttribute('aria-label', b.title);
       b.setAttribute('aria-pressed', String(club === c));
       escudo(b, c, 28);
-      b.onclick = () => filtrarClub(c);
+      if (!rutas) b.onclick = () => filtrarClub(c);
     }
     const estados = el(filtros, 'div', 'mk-estados');
     estados.setAttribute('role', 'group');
@@ -395,7 +412,7 @@
       el(v, 'p', null, club ? `Por ahora no hay novedades de ${nombre(club)}${st.estado ? ' en este estado' : ''}.` : 'No hay novedades en este estado.');
       const b = el(v, 'button', null, 'Ver todo el mercado');
       b.type = 'button';
-      b.onclick = () => { st.club = ''; st.estado = ''; escribirHash(); pintar(); };
+      b.onclick = () => { if (rutas) return location.assign(raiz); st.club = ''; st.estado = ''; escribirHash(); pintar(); };
       return;
     }
 
@@ -465,16 +482,23 @@
   }
 
   async function abrir() {
-    const h = leerHash();
+    let h = leerHash();
+    const pagina = panel.hasAttribute('data-club');
+    if (rutas && h.seccion === 'mercado' && (!pagina || !h.nota || rutas[h.nota])) {
+      const club = Object.hasOwn(SLUG_ALIAS, h.club) ? h.club : '';
+      location.replace(h.nota ? enlaceNota(h.nota) : rutaClub(club));
+      return;
+    }
+    if (pagina) h = {seccion: 'mercado', club: panel.dataset.club, nota: h.nota};
     for (const a of nav.querySelectorAll('a')) {
-      a.setAttribute('aria-current', a.getAttribute('href') === '#' + h.seccion ? 'page' : 'false');
+      a.setAttribute('aria-current', a.getAttribute('href') === (rutas && pagina ? raiz : '#' + h.seccion) ? 'page' : 'false');
     }
     const enMercado = h.seccion === 'mercado';
-    home.hidden = enMercado;
+    if (home) home.hidden = enMercado;
     panel.hidden = !enMercado;
     try {
       if (!datos) {
-        if (enMercado) panel.replaceChildren(el(null, 'p', 'mk-cargando', 'Cargando el mercado…'));
+        if (enMercado && !pagina) panel.replaceChildren(el(null, 'p', 'mk-cargando', 'Cargando el mercado…'));
         await cargar();
         pintarUltimo();
       }
@@ -486,7 +510,7 @@
       if (!h.nota) window.scrollTo({ top: 0 });
       track('mercado_ver', { club: st.club || 'todos', nota: h.nota || '' });
     } catch (e) {
-      if (!enMercado) return;
+      if (!enMercado || (pagina && panel.querySelector('.mk-grilla'))) return;
       panel.replaceChildren();
       el(panel, 'p', 'mk-cargando', 'No se pudo cargar el mercado.');
       const b = el(panel, 'button', 'mk-reintentar', 'Reintentar');
@@ -495,9 +519,14 @@
     }
   }
 
-  // Cartelito con las novedades del día en la solapa (solo si hay del día de hoy).
+  const portada = panel?.querySelector('.mk-portada');
+  if (portada) {
+    portada.style.setProperty('--club', colorClub(portada.dataset.equipo));
+    const viaje = portada.querySelector('.mk-viaje');
+    if (viaje) viaje.append(kit(viaje.dataset.origen, '', 46), kit(viaje.dataset.destino, '', 46));
+  }
 
-  if (nav && panel && home) {
+  if (nav && panel && (home || panel.hasAttribute('data-club'))) {
     nav.hidden = false;
     window.addEventListener('hashchange', abrir);
     abrir();

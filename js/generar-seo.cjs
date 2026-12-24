@@ -26,7 +26,7 @@ for (const file of fs.readdirSync(root)) {
   if (file === 'index.html') continue;
   fs.cpSync(path.join(root, file), path.join(out, file), {
     recursive: true,
-    filter: src => src !== __filename && src !== path.join(root, 'data', 'social', 'preview')
+    filter: src => src !== __filename && src !== path.join(__dirname, 'generar-mercado.cjs') && src !== path.join(root, 'data', 'social', 'preview')
   });
 }
 
@@ -67,7 +67,10 @@ for (const { slug } of equipos) {
 assert.equal(new Set(urls).size, 33);
 const inicio = cambiar(leer('index.html'), '<div id="loading-state" hidden>', '<noscript><nav aria-label="Clubes">' +
   links.join(' · ') + '</nav></noscript>\n  <div id="loading-state" hidden>');
-escribir('index.html', inicio);
+fs.mkdirSync(path.join(out, 'mercado-de-pases'), {recursive:true});
+fs.mkdirSync(path.join(out, 'noticias'), {recursive:true});
+const portada = require('./generar-mercado.cjs')({ inicio, equipos, urls, escribir, esc, cambiar });
+escribir('index.html', portada);
 escribir('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n');
 console.log(equipos.length + ' fichas generadas, ' + urls.length + ' URLs en el sitemap');

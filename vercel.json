@@ -4,6 +4,9 @@
     { "source": "/deportivomadryn", "destination": "/madryn", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/mercado-de-pases", "destination": "/mercado-de-pases.html" },
+    { "source": "/mercado-de-pases/:club([a-z]+)", "destination": "/mercado-de-pases/:club.html" },
+    { "source": "/noticias/:nota([a-z0-9-]+)", "destination": "/noticias/:nota.html" },
     {
       "source": "/api/apisports/:path*",
       "destination": "/api/apisports"
