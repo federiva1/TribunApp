@@ -30,6 +30,11 @@ for (const file of fs.readdirSync(root)) {
   });
 }
 
+// El respaldo editorial queda en el repositorio, fuera de la descarga pública.
+const mercadoPublico = JSON.parse(leer('data/mercado.json'));
+for (const m of mercadoPublico.movimientos) delete m.fuentes;
+escribir('data/mercado.json', JSON.stringify(mercadoPublico));
+
 function cambiar(html, patron, valor) {
   const nuevo = html.replace(patron, () => valor);
   assert.ok(nuevo !== html, 'Revisar la plantilla para ' + patron);

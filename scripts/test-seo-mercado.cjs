@@ -20,6 +20,7 @@ function revisar(ruta, indexar) {
   assert.equal((html.match(/<h1\b/g)||[]).length, 1);
   return html;
 }
+assert.ok(JSON.parse(leer('data/mercado.json')).movimientos.every(m => !('fuentes' in m)));
 const general = revisar(mercado, true);
 for (const {slug} of equipos) {
   const ruta = mercado + '/' + SLUG_ALIAS[slug];
@@ -33,6 +34,7 @@ for (const [id, ruta] of Object.entries(rutas)) {
   assert.ok(general.includes(`href="${ruta}"`));
   const html = revisar(ruta, true);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.ok(!html.includes('mk-fuentes') && !html.includes('Fuentes y antecedentes'));
   assert.equal(ld.articleBody, m.detalle);
   assert.equal(ld.mainEntityOfPage, sitio + ruta);
 }
@@ -52,7 +54,9 @@ async function probar(base) {
     await p.waitForSelector('.mk-mini');
     const link = p.locator('.mk-mini').first();
     const href = await link.getAttribute('href');
+    assert.match(href, /^\/mercado-de-pases\/[a-z]+$/);
     await link.click();
+    await p.waitForSelector('.mk-balance');
     await p.waitForURL(base + href);
     await p.goto(base + '/#mercado/n/N-20261223-41');
     await p.waitForURL(base + rutas['N-20261223-41']);

@@ -102,10 +102,6 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
   for (const {m, club, titulo} of noticias.values()) {
     const otros = lista.filter(x => x !== m && delClub(x,club)).slice(0, 4);
     const nombre = esc(nombres.get(club));
-    const fuentes = m.fuentes.map(f => {
-      assert.equal(new URL(f.url).protocol, 'https:');
-      return `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.medio)}</a>`;
-    }).join(' · ');
     const relacionados = [m.origen,m.destino].filter(c => nombres.has(c) && c !== club).map(c =>
       `<a href="${ruta(c)}">Mercado de ${esc(nombres.get(c))} →</a>`).join('');
     pagina(rutas[m.id], titulo, m.detalle, `<main id="ta-mercado" class="mk-articulo">
@@ -114,7 +110,6 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
         <header><img src="/escudos/${club}.png" width="54" height="54" alt="${nombre}">
         <div><strong>Confirmado · ${esc(m.etiqueta)}</strong><time datetime="${m.fecha}">${fecha(m)}</time></div></header>
         <h1>${esc(titulo)}</h1>${escena(m)}<p>${esc(m.detalle)}</p>
-        <div class="mk-fuentes">Fuentes y antecedentes · ${fuentes}</div>
       </article>
       <nav class="mk-siguientes"><a href="${ruta(club)}">Ver mercado de ${nombre} →</a>${relacionados}</nav>
       ${otros.length ? `<h2>Más novedades de ${nombre}</h2><div class="mk-grilla">${otros.map(resumen).join('')}</div>` : ''}

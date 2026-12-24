@@ -275,7 +275,8 @@
 
   function pintarUltimo() {
     if (!ultimo) return;
-    const lista = datos.movimientos.filter(m => m.estado !== 'seguimiento').slice(0, 12);
+    const equipo = m => [m.destino, m.club, m.origen, ...(m.relacionados || [])].find(c => LIGA.has(c));
+    const lista = datos.movimientos.filter(m => m.estado !== 'seguimiento' && equipo(m)).slice(0, 12);
     ultimo.replaceChildren();
     if (!lista.length) { ultimo.hidden = true; return; }
     const cab = el(ultimo, 'div', 'mk-u-cab');
@@ -297,7 +298,8 @@
     controles.append(siguiente);
     for (const m of lista) {
       const a = el(fila, 'a', 'mk-mini ' + ESTADOS[m.estado].cls);
-      a.href = enlaceNota(m.id);
+      const club = equipo(m);
+      a.href = rutas ? rutaClub(club) : '#mercado/' + alias(club);
       a.onclick = () => track('mercado_desde_inicio', { a: m.id });
       meta(a, m, { compartir: false });
       el(a, 'h3', null, persona(m).nombre);

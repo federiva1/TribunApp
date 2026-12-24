@@ -19,7 +19,9 @@ const toca = (m, c) => m.club === c || m.origen === c || m.destino === c || (m.r
 const esDestacada = m => m.estado === 'confirmado' && (m.origen || m.clubAnterior) && m.destino;
 const dest = movs.find(esDestacada);
 const primeraPagina = (dest ? 1 : 0) + Math.min(movs.length - (dest ? 1 : 0), PRIMERAS);
-const enUltimo = movs.filter(m => m.estado !== 'seguimiento').slice(0, 12);
+const { SLUG_ALIAS } = require('../js/clubes.js');
+const equipoInicio = m => [m.destino, m.club, m.origen, ...(m.relacionados || [])].find(c => equipos.some(e => e.slug === c));
+const enUltimo = movs.filter(m => m.estado !== 'seguimiento' && equipoInicio(m)).slice(0, 12);
 const porClub = equipos.map(e => ({ ...e, n: movs.filter(m => toca(m, e.slug)).length })).sort((a, b) => b.n - a.n);
 const conNovedades = porClub[0];
 const sinNovedades = porClub.find(e => !e.n);
@@ -73,7 +75,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(await page.locator('#ta-ultimo .mk-mini').count(), enUltimo.length, 'Lo último: cantidad');
     assert.equal(await page.locator('#ta-ultimo .mk-mini.seg').count(), 0, 'Lo último no muestra seguimientos');
     assert.deepEqual(await page.locator('#ta-ultimo .mk-mini').evaluateAll(ns => ns.map(n => n.getAttribute('href'))),
-      enUltimo.map(m => '#mercado/n/' + m.id), 'Lo último respeta el orden de las revisiones del día');
+      enUltimo.map(m => '#mercado/' + SLUG_ALIAS[equipoInicio(m)]), 'Lo último respeta el orden de las revisiones del día');
     assert.ok(await page.locator('#ta-ultimo .mk-vertodo').isHidden());
     for (let i = 0; i < 6; i++) {
       await page.click('#ta-ultimo .mk-u-flecha[aria-label="Noticias siguientes"]');
@@ -90,13 +92,11 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       .filter(a => !a.style.getPropertyValue('--cc')).length);
     assert.equal(sinColor, 0, 'cada tarjeta de Clubes lleva --cc');
 
-    // --- Una noticia desde Lo último: abre el mercado y la resalta ---
     await page.click('#ta-ultimo .mk-mini >> nth=1');
-    await page.waitForSelector('#ta-mercado .mk-foco');
-    assert.ok(page.url().endsWith('#mercado/n/' + enUltimo[1].id), 'link de la noticia en la URL');
-    assert.equal(await page.getAttribute('.mk-foco', 'id'), 'nota-' + enUltimo[1].id);
-    assert.ok(await page.isHidden('#main'), 'Clubes oculto con el mercado abierto');
-    assert.equal(await notas(page), movs.length, 'con una noticia elegida se ven todas');
+    await page.waitForSelector('#ta-mercado .mk-balance');
+    const elegido = equipoInicio(enUltimo[1]);
+    assert.ok(page.url().endsWith('#mercado/' + SLUG_ALIAS[elegido]));
+    assert.equal(await notas(page), movs.filter(m => toca(m, elegido)).length);
 
     // --- Portada del mercado: destacada + 12 y "Ver N noticias más" ---
     await page.click('#ta-secciones a[href="#mercado"]');
