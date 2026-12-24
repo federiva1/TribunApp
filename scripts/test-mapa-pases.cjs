@@ -6,6 +6,38 @@ const pases = require('../data/mercado.json').movimientos.filter(m=>
   !m.descartado && m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino));
 const base = process.env.BASE || 'http://127.0.0.1:3031';
 
+// En el teléfono el desplazamiento vertical puede empezar sobre un escudo.
+// Usar el gesto del navegador para incluir la cancelación al hacer scroll.
+async function probarGestos(p) {
+  const cdp=await p.context().newCDPSession(p);
+  const escudo=p.locator('.mp-club circle').first();
+  const reordenar=p.locator('.mp-controles button');
+  async function deslizar(dx,dy) {
+    const r=await escudo.boundingBox();
+    for (let i=0;i<=6;i++) {
+      await cdp.send('Input.dispatchTouchEvent',{
+        type:i?'touchMove':'touchStart',
+        touchPoints:[{x:r.x+r.width/2+dx*i/6,y:r.y+r.height/2+dy*i/6}]
+      });
+    }
+    // Soltar el dedo en reposo para que no siga desplazándose por inercia.
+    await p.waitForTimeout(120);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await p.locator('.mp-plano').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  const inicio=await p.evaluate(()=>window.scrollY);
+  await deslizar(0,-72);
+  await p.waitForFunction(y=>window.scrollY>y,inicio);
+  assert.equal(await reordenar.isVisible(),false,'Desplazar la página no mueve los escudos');
+  await escudo.scrollIntoViewIfNeeded();
+  const r=await escudo.boundingBox();
+  await deslizar(r.x>190?-60:60,0);
+  await reordenar.waitFor({state:'visible'});
+  await reordenar.tap();
+  await reordenar.waitFor({state:'hidden'});
+  await cdp.detach();
+}
+
 // Comprobar el color efectivo del SVG. La clase de préstamo sola no detecta
 // si una regla de selección termina pintando el trazo de rojo o verde.
 async function probarColores(p) {
@@ -71,7 +103,7 @@ async function probarColores(p) {
       if (await arista.count()===1) assert.equal(await arista.evaluate(g=>g.classList.contains('mp-prestamo')),m.etiqueta==='Préstamo',nombre);
     }
     await probarColores(p);
-    for (const width of [320,390,768,1024,1280]) {
+    for (const width of [320,375,390,428,768,1024,1280]) {
       await p.setViewportSize({width,height:900});
       for (const modo of ['Actividad','Circular']) {
         await p.locator('.mp-modos button',{hasText:modo}).tap();
@@ -85,6 +117,14 @@ async function probarColores(p) {
             a.y+a.r>caja.bottom || centros.some((b,j)=>j<i && Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r));
         });
         assert.deepEqual(problemas,[],modo+' a '+width+'px');
+        if (width<=428) {
+          const caja=await p.locator('.mp-plano').boundingBox();
+          assert.ok(caja.height/caja.width<1.2,'Evitar alargar los anillos en el teléfono');
+          assert.equal(await p.locator('.mp-pase:visible').count(),pases.length);
+          assert.equal(await p.locator('.mp-club ellipse').evaluateAll(es=>
+            es.every(e=>e.getBoundingClientRect().width>=24)),true,'Área táctil de los escudos');
+        }
+        if (width===390 && modo==='Actividad') await probarGestos(p);
       }
     }
     await p.reload();

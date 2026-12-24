@@ -4,6 +4,8 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+Hasta 760 px, `ordenarMovil` prueba intercambios de posición dentro de cada anillo para reducir cruces. El orden se calcula una vez por vista con todas las conexiones y se conserva al filtrar o redimensionar. En el SVG, una elipse transparente amplía el área táctil del escudo y `pan-y` deja pasar el desplazamiento de la página. El arrastre táctil se inicia en horizontal y se revierte si el navegador cancela el gesto. La prueba del mapa incluye ambos gestos. Revisar el brillo de las líneas en WebKit, donde el desenfoque puede verse como un trazo sólido.
+
 Los préstamos conservan el azul al seleccionar el origen, el destino o ambos. Las clases de dirección `mp-sale` y `mp-llega` solo cambian el color de pases definitivos confirmados. La prueba del mapa comprueba el trazo y su brillo en el navegador.
 
 La selección en `js/mapa-pases.js` reúne en un Set los clubes elegidos. Las conexiones y los contadores se calculan sobre la unión de sus noticias. Si un pase une dos clubes elegidos se muestra en ambos desplegables con la dirección de cada club y una sola vez en el mapa. Los filtros, las vistas y la apertura de una noticia conservan la selección y los desplegables abiertos mientras se sigue en el mapa.

@@ -188,7 +188,7 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mp-atenuado { opacity:.29; }
 .mp-pase.mp-atenuado { opacity:.075; }
 .mp-pase.mp-suave { opacity:.09; }
-.mp-plano g:is(:hover,:focus-visible,.mp-resalta) { opacity:1; }
+.mp-plano g:is(:focus-visible,.mp-resalta) { opacity:1; }
 .mp-club circle { fill:#171d33; stroke:#576389; stroke-width:1.3px; }
 .mp-club image { pointer-events:none; }
 .mp-club:focus:not(:focus-visible) { outline:none; }
@@ -196,7 +196,11 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   position:absolute; z-index:2; transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap;
   border-radius:8px; padding:5px 8px; background:#24263f; border:1px solid #535b82; font-size:12px; font-weight:700;
 }
-.mp-club:is(:hover,:focus-visible,.mp-elegido) circle { stroke:#dfd3ff; fill:#403764; stroke-width:2px; filter:drop-shadow(0 0 7px #b38effaa); }
+.mp-club:is(:focus-visible,.mp-elegido) circle { stroke:#dfd3ff; fill:#403764; stroke-width:2px; filter:drop-shadow(0 0 7px #b38effaa); }
+@media (hover:hover) {
+  .mp-plano g:hover { opacity:1; }
+  .mp-club:hover circle { stroke:#dfd3ff; fill:#403764; stroke-width:2px; filter:drop-shadow(0 0 7px #b38effaa); }
+}
 .mp-zona { fill:none; stroke:transparent; stroke-width:19px; }
 .mp-alta { --color:var(--alta); stop-color:var(--alta); }
 .mp-baja { --color:var(--baja); stop-color:var(--baja); }
@@ -294,14 +298,22 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
   .mp-filtros { width:100%; display:grid; grid-template-columns:auto 1fr 1fr; gap:2px; }
   .mp-filtros button { font-size:12px; gap:5px; padding:8px 4px; justify-content:center; }
   .mp-filtros button:not(:first-child)::before { display:none; }
-  .mp-plano { height:clamp(450px,128vw,660px); }
+  .mp-plano { height:clamp(350px,108vw,660px); }
+  .mp-plano, .mp-plano svg, .mp-club { touch-action:pan-y pinch-zoom; }
   .mp-controles { gap:5px; padding:8px; }
   .mp-leyenda { font-size:11px; gap:9px; }
   .mp-leyenda span { gap:4px; }
   .mp-cab { padding:12px; }
-  .mp-luz { stroke-width:5; filter:blur(2.5px); }
-  .mp-pase .mp-linea { stroke-width:1.8; }
-  .mp-pase.ok .mp-linea { stroke-width:2.5; }
+  /* Safari puede pintar el desenfoque de cada trazo como una segunda línea gruesa. */
+  .mp-plano .mp-pase .mp-luz { stroke-width:4; opacity:.14; filter:none; }
+  .mp-plano .mp-pase .mp-linea { stroke-width:1.65; }
+  .mp-pase.seg .mp-flecha { display:none; }
+  .mp-plano .mp-pase.seg .mp-linea { stroke-width:1.6; stroke-dasharray:1 5; opacity:.86; }
+  .mp-plano .mp-pase.seg .mp-luz { display:none; }
+  .mp-plano .mp-pase.ok .mp-linea { stroke-width:2.3; }
+  .mp-plano .mp-pase.ok .mp-luz { stroke-width:5; opacity:.2; }
+  .mp-plano .mp-pase:is(.mp-elegido,.mp-resalta,:focus-visible) .mp-linea { stroke-width:2.5; opacity:1; }
+  .mp-plano .mp-pase:is(.mp-elegido,.mp-resalta,:focus-visible) .mp-luz { display:block; opacity:.24; }
 }
 @media(max-width:475px) {
   .mp-filtros button { gap:4px; font-size:clamp(11px,3.1vw,12px); }

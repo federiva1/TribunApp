@@ -32,11 +32,54 @@ function svg(padre, tag, atributos = {}) {
   return n;
 }
 
-function circular(fondo, nodos, w, h) {
+// En pantallas chicas probamos intercambiar dos lugares del mismo anillo.
+// Penalizar los cruces y las líneas demasiado cortas para mostrar su dirección.
+// Se calcula una vez por vista con todos los pases, nunca al filtrar o animar.
+function ordenarMovil(nodos, aristas, ancho, alto, actividad) {
+  const lista = [...nodos.values()];
+  const puntos = lista.map(n=>({x:n.baseX/ancho, y:n.baseY/alto, club:n}));
+  const pares = aristas.map(({m})=>[nodos.get(m.origen).i, nodos.get(m.destino).i]);
+  const lado = (a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  function costo() {
+    let total = 0;
+    for (let i=0; i<pares.length; i++) {
+      const a=puntos[pares[i][0]], b=puntos[pares[i][1]];
+      const d = Math.sqrt((b.x-a.x)**2+(b.y-a.y)**2);
+      total += actividad ? 7*d+12*Math.max(0,.195-d) : 2*d+12*Math.max(0,.46-d);
+      for (let j=0; j<i; j++) {
+        const c=puntos[pares[j][0]], f=puntos[pares[j][1]];
+        // Separar los destinos para que las líneas del mismo club se abran en abanico.
+        if (!actividad && (a===c || a===f || b===c || b===f)) {
+          const p=a===c || a===f ? b : a, q=c===a || c===b ? f : c;
+          if (p!==q) total+=9*Math.max(0,.26-Math.sqrt((p.x-q.x)**2+(p.y-q.y)**2));
+        }
+        if (lado(a,b,c)*lado(a,b,f)<0 && lado(c,f,a)*lado(c,f,b)<0) total++;
+      }
+    }
+    return total;
+  }
+  let mejor = costo();
+  for (let pasada=0; pasada<4; pasada++) {
+    const anterior = mejor;
+    for (let i=0; i<lista.length; i++) for (let j=0; j<i; j++) {
+      if (actividad && lista[i].anillo!==lista[j].anillo) continue;
+      const p=puntos[i], q=puntos[j];
+      puntos[i]=q; puntos[j]=p;
+      const actual = costo();
+      if (actual<mejor-.0001) mejor=actual;
+      else { puntos[i]=p; puntos[j]=q; }
+    }
+    if (mejor===anterior) break;
+  }
+  return puntos.map(p=>p.club);
+}
+
+function circular(fondo, nodos, w, h, movil) {
   // Mismo espacio para todos los escudos, también cuando el celular alarga el anillo.
   const orden = [...nodos.values()].sort((a,b)=>ronda.indexOf(a.id)-ronda.indexOf(b.id));
-  const radio = Math.min(26,(w+h)*Math.PI*.177/orden.length);
-  const rx = w/2-radio-12, ry = h/2-radio-12;
+  const radio = Math.min(26,(w+h)*Math.PI*(movil ? .19 : .177)/orden.length);
+  const margen = radio+(movil?7:12);
+  const rx = w/2-margen, ry = h/2-margen;
   for (const k of [.34,.67,.96,1.05]) {
     svg(fondo,'ellipse',{cx:w/2,cy:h/2,rx:rx*k,ry:ry*k,class:'mp-orbita'});
   }
@@ -57,7 +100,7 @@ function circular(fondo, nodos, w, h) {
 
 // Las noticias repetidas cuentan por separado, incluso entre los mismos clubes.
 // Los filtros solo cambian las líneas. Se mantiene el orden del mercado completo.
-function porActividad(fondo,nodos,w,h) {
+function porActividad(fondo,nodos,w,h,movil) {
   const indice = n=>ordenAngular.indexOf(n.id);
   const lista = [...nodos.values()].sort((a,b)=>b.total-a.total || indice(a)-indice(b));
   const radio = Math.min(27,Math.min(w,h)*.048);
@@ -71,7 +114,8 @@ function porActividad(fondo,nodos,w,h) {
     grupo.sort((a,b)=>indice(a)-indice(b)).forEach((n,i)=>{
       const t = 2*Math.PI*(i+(k===1 ? .25 : 0))/grupo.length;
       const peso = (n.total-menor)/(mayor-menor || 1);
-      const distancia = limite-peso*[.07,.095,.05][k];
+      n.anillo = k;
+      const distancia = movil ? limite : limite-peso*[.07,.095,.05][k];
       n.baseX = w/2+rx*distancia*Math.sin(t);
       n.baseY = h/2-ry*distancia*Math.cos(t);
     });
@@ -107,7 +151,8 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
   let actividad = location.hash !== '#mapa-circular';
   const seleccion = new Set();
   let abiertos = new Set(), desplazamiento = 0, filtro = '';
-  let ancho, alto, radio;
+  let ancho, alto, radio, movil;
+  const ordenMovil = new Map();
   let tiempo = 0, cuadro, anterior = 0;
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let arrastre;
@@ -191,13 +236,14 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
     const total = conexiones.filter(p=>p.origen===id || p.destino===id).length;
     interactivo(g,nombre(id)+' · '+total+(total===1?' movimiento':' movimientos'),()=>alternar(id));
+    const toque = svg(g,'ellipse',{fill:'transparent'});
     const aro = svg(g,'circle');
     const img = svg(g,'image',{href:'/escudos/'+id+'.png'});
     g.onpointerenter = e => { if (e.pointerType==='mouse') destacar(id); };
     g.onpointerleave = () => destacar('');
     g.onfocus = () => { if (g.matches(':focus-visible')) destacar(id); };
     g.onblur = () => destacar('');
-    return [id,{id,i,g,aro,img,total}];
+    return [id,{id,i,g,aro,img,toque,total}];
   }));
   const etiqueta = el(grafico,'div','mp-etiqueta');
   etiqueta.hidden = true;
@@ -371,13 +417,24 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (!ancho || !alto) return;
     fondo.replaceChildren();
     layouts.forEach((b,i)=>b.setAttribute('aria-pressed',actividad===(i===0)));
-    radio = actividad ? porActividad(fondo,nodos,ancho,alto) : circular(fondo,nodos,ancho,alto);
+    movil = matchMedia('(max-width:760px)').matches;
+    radio = actividad ? porActividad(fondo,nodos,ancho,alto,movil) : circular(fondo,nodos,ancho,alto,movil);
+    if (movil) {
+      if (!ordenMovil.has(actividad)) ordenMovil.set(actividad,ordenarMovil(nodos,aristas,ancho,alto,actividad));
+      const puestos = ordenMovil.get(actividad).map(n=>[n.baseX,n.baseY]);
+      for (const n of nodos.values()) [n.baseX,n.baseY]=puestos[n.i];
+    }
     const maximo = Math.max(1,...[...nodos.values()].map(n=>n.total));
     for (const n of nodos.values()) {
       const fraccion = n.total/maximo;
       const r = radio*(actividad ? .80+.61*fraccion : .84+.18*fraccion);
       n.r = r;
       n.aro.setAttribute('r',r);
+      // Ampliar el blanco táctil sin quitarle espacio al escudo vecino.
+      const margen = movil ? Math.min(22,...[...nodos.values()].filter(v=>v!==n)
+        .map(v=>Math.hypot(v.baseX-n.baseX,v.baseY-n.baseY)/2-1)) : 0;
+      n.toque.setAttribute('rx',margen);
+      n.toque.setAttribute('ry',margen);
       for (const k of ['x','y']) n.img.setAttribute(k,-r*.79);
       for (const k of ['width','height']) n.img.setAttribute(k,r*1.58);
     }
@@ -393,7 +450,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (!actividad) {
       // Curvar la cuerda hacia el centro deja libres los escudos del borde.
       const centro = ((alto/2-p.baseY)*dx-(ancho/2-p.baseX)*dy)/d;
-      return base+.58*centro;
+      return base+(movil ? .35 : .58)*centro;
     }
     let mejor = Infinity, curva = base;
     for (let i=-6; i<=6; i++) {
@@ -415,10 +472,11 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     return curva;
   }
   function dibujar() {
+    const paso = radio*(movil ? .04 : .074);
     for (const n of nodos.values()) {
       const fase = tiempo*.00054+n.i*2.4;
-      n.x = n.fijo?.x ?? n.baseX + radio*.074*Math.sin(fase);
-      n.y = n.fijo?.y ?? n.baseY + radio*.074*Math.cos(fase*1.3);
+      n.x = n.fijo?.x ?? n.baseX + paso*Math.sin(fase);
+      n.y = n.fijo?.y ?? n.baseY + paso*Math.cos(fase*1.3);
       n.g.setAttribute('transform','translate('+n.x+' '+n.y+')');
     }
     for (const a of aristas) {
@@ -437,13 +495,13 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
       a.linea.setAttribute('d',ruta);
       a.luz.setAttribute('d',ruta);
       a.zona.setAttribute('d',ruta);
-      a.flecha.setAttribute('transform','translate('+((p.x+2*cx+q.x)/4)+' '+((p.y+2*cy+q.y)/4)+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
+      a.flecha.setAttribute('transform','translate('+((p.x+2*cx+q.x)/4)+' '+((p.y+2*cy+q.y)/4)+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')'+(movil?' scale(.78)':''));
     }
   }
   function animar(t) {
     if (reducido || !visible) return;
-    if (t-anterior >= 40) {
-      tiempo += Math.min(50,t-anterior);
+    if (t-anterior >= (movil ? 65 : 40)) {
+      tiempo += Math.min(movil ? 80 : 50,t-anterior);
       anterior = t;
       if (!arrastre && !plano.querySelector('g[role=button]:hover')) dibujar();
     }
@@ -457,14 +515,19 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     if (!target) return;
     const n = nodos.get(target.dataset.club);
     target.setPointerCapture(e.pointerId);
-    arrastre = {id:e.pointerId,n,x:e.clientX,y:e.clientY,ox:n.x,oy:n.y};
+    arrastre = {id:e.pointerId,n,x:e.clientX,y:e.clientY,ox:n.x,oy:n.y,previo:n.fijo};
     destacar('');
   };
   plano.onpointermove = e => {
     if (arrastre?.id !== e.pointerId) return;
     const {n,x,y,ox,oy} = arrastre;
     const dx=e.clientX-x, dy=e.clientY-y;
-    if (!movido && Math.hypot(dx,dy)<5) return;
+    if (!movido) {
+      const tactil = movil && e.pointerType==='touch';
+      // El navegador puede enviar un movimiento vertical antes de tomar el scroll.
+      if (tactil && Math.abs(dy)>=Math.abs(dx)) return;
+      if (Math.hypot(dx,dy)<(tactil ? 12 : 5)) return;
+    }
     movido = true;
     restablecer.hidden = false;
     n.fijo = {
@@ -474,7 +537,13 @@ export function iniciarMapa(raiz, {clubes, movimientos, nombre, corto, persona, 
     dibujar();
   };
   plano.onpointerup = plano.onpointercancel = e => {
-    if (arrastre?.id === e.pointerId) arrastre = null;
+    if (arrastre?.id !== e.pointerId) return;
+    if (e.type==='pointercancel' && movido) {
+      arrastre.n.fijo = arrastre.previo;
+      restablecer.hidden = ![...nodos.values()].some(n=>n.fijo);
+      dibujar();
+    }
+    arrastre = null;
   };
   plano.addEventListener('click', e=>{
     if (!movido && e.target===plano && detalle.querySelector('.mk-nota')) pintarSeleccion();
