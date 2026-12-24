@@ -1,0 +1,62 @@
+// Vercel prerenderiza la portada y las fichas a partir de las mismas plantillas del navegador.
+// En local, pasar un directorio de salida separado para conservar index.html.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { seoClub, SLUG_ALIAS } = require('./clubes.js');
+const equipos = require('../data/equipos.json');
+const tecnicos = require('../data/dt_actuales.json');
+const { rewrites } = require('../vercel.json');
+const root = path.resolve(__dirname, '..');
+const out = path.resolve(process.argv[2] || root);
+assert.ok(process.env.VERCEL || out !== root, 'Indicá una carpeta de salida para la prueba local');
+const leer = file => fs.readFileSync(path.join(root, file), 'utf8');
+const escribir = (file, html) => fs.writeFileSync(path.join(out, file), html);
+const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const base = 'https://www.tribunapp.com.ar/';
+const urls = [base, base + 'fixture.html', base + 'tablas.html'];
+const plantilla = leer('club.html');
+const links = [];
+fs.mkdirSync(path.join(out, 'clubes'), {recursive: true});
+
+function cambiar(html, patron, valor) {
+  const nuevo = html.replace(patron, () => valor);
+  assert.ok(nuevo !== html, 'Revisar la plantilla para ' + patron);
+  return nuevo;
+}
+
+for (const { slug } of equipos) {
+  const alias = SLUG_ALIAS[slug];
+  const ruta = 'clubes/' + slug + '.html';
+  assert.ok(alias && rewrites.some(r => r.source.startsWith('/:alias(' + alias + '|') &&
+    r.destination === '/' + ruta + '?c=' + slug), 'Falta la ruta de ' + slug);
+  const seo = seoClub(slug);
+  const titulo = esc(seo.titulo);
+  const descripcion = esc(seo.descripcion);
+  const nombre = esc(seo.nombre);
+  const jugadores = JSON.parse(leer('data/planteles/' + slug + '.json'));
+  const resumen = '<noscript><p>DT · ' + esc(tecnicos[slug]) + '</p><h2>Plantel 2027</h2><ul>' +
+    jugadores.map(j => '<li>' + esc(j.name) + '</li>').join('') +
+    '</ul><a href="/fixture.html">Fixture</a> · <a href="/">Todos los clubes</a></noscript>';
+  let html = cambiar(plantilla, '<html lang="es">', '<html lang="es" data-club="' + slug + '">');
+  html = cambiar(html, /<title>TribunApp<\/title>[\s\S]*?<meta property="og:description"[^>]*>/,
+    '<title>' + titulo + '</title>\n' +
+    '<meta name="description" content="' + descripcion + '">\n' +
+    '<link rel="canonical" href="' + seo.url + '">\n' +
+    '<meta property="og:url" content="' + seo.url + '">\n' +
+    '<meta property="og:title" content="' + titulo + '">\n' +
+    '<meta property="og:description" content="' + descripcion + '">');
+  html = cambiar(html, 'id="club-nombre-header">Cargando...', 'id="club-nombre-header">' + nombre);
+  html = cambiar(html, 'id="club-escudo-header" src=""', 'id="club-escudo-header" src="/escudos/' + slug + '.png"');
+  html = cambiar(html, '<div class="club-grid" hidden>', resumen + '\n  <div class="club-grid" hidden>');
+  escribir(ruta, html);
+  urls.push(seo.url);
+  links.push('<a href="/' + alias + '">' + nombre + '</a>');
+}
+assert.equal(new Set(urls).size, 33);
+const inicio = cambiar(leer('index.html'), '<div id="loading-state" hidden>', '<noscript><nav aria-label="Clubes">' +
+  links.join(' · ') + '</nav></noscript>\n  <div id="loading-state" hidden>');
+escribir('index.html', inicio);
+escribir('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') + '\n</urlset>\n');
+console.log(equipos.length + ' fichas generadas, ' + urls.length + ' URLs en el sitemap');

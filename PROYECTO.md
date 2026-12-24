@@ -1,5 +1,9 @@
 # TribunApp — Documento del proyecto
 
+## SEO del 24/12/2026
+
+Search Console ya tenía verificado el dominio y registraba 67 páginas indexadas al 20/12. La portada y las fichas de los 30 clubes tienen título, descripción y dirección principal propios. Las fichas incluyen el técnico y el plantel para lectura sin JavaScript. El mapa del sitio incluye inicio, fixture, tablas y los 30 clubes. Godoy Cruz usa /godoycruz y Deportivo Madryn /madryn. /deportivomadryn redirige a /madryn. Mercado de Pases sigue en la portada hasta tener páginas independientes.
+
 En la pretemporada 2027, el menú del club ofrece únicamente Armá tu plantel, sin la insignia Nuevo. El plantel muestra el cuerpo técnico actual aunque todavía no haya partidos. El historial de cada partido conserva al DT de esa fecha.
 
 > **Temporada 2027 · actualización del 22/12/2026**. La liga empieza con 30 clubes y 450 partidos.

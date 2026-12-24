@@ -377,7 +377,7 @@
       const t = el(caja, 'div', 'mk-bal-tit');
       el(t, 'h2', null, nombre(club));
       const ir = el(t, 'a', null, 'Ir al club');
-      ir.href = 'club.html?c=' + encodeURIComponent(club);
+      ir.href = enlaceClub(club);
       const nums = el(caja, 'div', 'mk-numeros');
       for (const [n, txt, cls] of [[bal.llegan, 'Llegaron', 'llega'], [bal.carpeta, 'En carpeta', 'neg'], [bal.salen, 'Se fueron', 'sale']]) {
         const d = el(nums, 'button', cls);

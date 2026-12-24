@@ -1,4 +1,8 @@
 {
+  "buildCommand": "node js/generar-seo.cjs",
+  "redirects": [
+    { "source": "/deportivomadryn", "destination": "/madryn", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/api/apisports/:path*",
@@ -18,103 +22,111 @@
     },
     {
       "source": "/:alias(river|River)",
-      "destination": "/club.html?c=riverplate"
+      "destination": "/clubes/riverplate.html?c=riverplate"
     },
     {
       "source": "/:alias(boca|Boca)",
-      "destination": "/club.html?c=bocajuniors"
+      "destination": "/clubes/bocajuniors.html?c=bocajuniors"
     },
     {
       "source": "/:alias(racing|Racing)",
-      "destination": "/club.html?c=racingclub"
+      "destination": "/clubes/racingclub.html?c=racingclub"
     },
     {
       "source": "/:alias(independiente|Independiente)",
-      "destination": "/club.html?c=independiente"
+      "destination": "/clubes/independiente.html?c=independiente"
     },
     {
       "source": "/:alias(sanlorenzo|Sanlorenzo)",
-      "destination": "/club.html?c=sanlorenzo"
+      "destination": "/clubes/sanlorenzo.html?c=sanlorenzo"
     },
     {
       "source": "/:alias(huracan|Huracan)",
-      "destination": "/club.html?c=huracan"
+      "destination": "/clubes/huracan.html?c=huracan"
     },
     {
       "source": "/:alias(velez|Velez)",
-      "destination": "/club.html?c=velezsarsfield"
+      "destination": "/clubes/velezsarsfield.html?c=velezsarsfield"
     },
     {
       "source": "/:alias(argentinos|Argentinos)",
-      "destination": "/club.html?c=argentinosjuniors"
+      "destination": "/clubes/argentinosjuniors.html?c=argentinosjuniors"
     },
     {
       "source": "/:alias(platense|Platense)",
-      "destination": "/club.html?c=clubatleticoplatense"
+      "destination": "/clubes/clubatleticoplatense.html?c=clubatleticoplatense"
     },
     {
       "source": "/:alias(tigre|Tigre)",
-      "destination": "/club.html?c=tigre"
+      "destination": "/clubes/tigre.html?c=tigre"
     },
     {
       "source": "/:alias(lanus|Lanus)",
-      "destination": "/club.html?c=lanus"
+      "destination": "/clubes/lanus.html?c=lanus"
     },
     {
       "source": "/:alias(banfield|Banfield)",
-      "destination": "/club.html?c=banfield"
+      "destination": "/clubes/banfield.html?c=banfield"
     },
     {
       "source": "/:alias(union|Union)",
-      "destination": "/club.html?c=union"
+      "destination": "/clubes/union.html?c=union"
     },
     {
       "source": "/:alias(sarmiento|Sarmiento)",
-      "destination": "/club.html?c=sarmiento"
+      "destination": "/clubes/sarmiento.html?c=sarmiento"
     },
     {
       "source": "/:alias(belgrano|Belgrano)",
-      "destination": "/club.html?c=belgrano"
+      "destination": "/clubes/belgrano.html?c=belgrano"
     },
     {
       "source": "/:alias(instituto|Instituto)",
-      "destination": "/club.html?c=instituto"
+      "destination": "/clubes/instituto.html?c=instituto"
     },
     {
       "source": "/:alias(talleres|Talleres)",
-      "destination": "/club.html?c=talleres"
+      "destination": "/clubes/talleres.html?c=talleres"
     },
     {
       "source": "/:alias(newells|Newells)",
-      "destination": "/club.html?c=newellsoldboys"
+      "destination": "/clubes/newellsoldboys.html?c=newellsoldboys"
     },
     {
       "source": "/:alias(central|Central)",
-      "destination": "/club.html?c=rosariocentral"
+      "destination": "/clubes/rosariocentral.html?c=rosariocentral"
     },
     {
       "source": "/:alias(centralcordoba|Centralcordoba)",
-      "destination": "/club.html?c=centralcordobadesantiago"
+      "destination": "/clubes/centralcordobadesantiago.html?c=centralcordobadesantiago"
     },
     {
       "source": "/:alias(estudiantes|Estudiantes)",
-      "destination": "/club.html?c=estudiantes"
+      "destination": "/clubes/estudiantes.html?c=estudiantes"
     },
     {
       "source": "/:alias(gimnasia|Gimnasia)",
-      "destination": "/club.html?c=gimnasialp"
+      "destination": "/clubes/gimnasialp.html?c=gimnasialp"
     },
     {
       "source": "/:alias(gimnasiamendoza|Gimnasiamendoza)",
-      "destination": "/club.html?c=gimnasiamendoza"
+      "destination": "/clubes/gimnasiamendoza.html?c=gimnasiamendoza"
     },
     {
       "source": "/:alias(riestra|Riestra)",
-      "destination": "/club.html?c=deportivoriestra"
+      "destination": "/clubes/deportivoriestra.html?c=deportivoriestra"
     },
     {
       "source": "/:alias(barracas|Barracas)",
-      "destination": "/club.html?c=barracascentral"
+      "destination": "/clubes/barracascentral.html?c=barracascentral"
+    },
+    {
+      "source": "/:alias(godoycruz|Godoycruz|GodoyCruz)",
+      "destination": "/clubes/godoycruz.html?c=godoycruz"
+    },
+    {
+      "source": "/:alias(madryn|Madryn)",
+      "destination": "/clubes/deportivomadryn.html?c=deportivomadryn"
     },
     {
       "source": "/:alias(aldosivi|Aldosivi)",
@@ -122,15 +134,15 @@
     },
     {
       "source": "/:alias(atleticotucuman|Atleticotucuman)",
-      "destination": "/club.html?c=atleticotucuman"
+      "destination": "/clubes/atleticotucuman.html?c=atleticotucuman"
     },
     {
       "source": "/:alias(defensa|Defensa)",
-      "destination": "/club.html?c=defensayjusticia"
+      "destination": "/clubes/defensayjusticia.html?c=defensayjusticia"
     },
     {
       "source": "/:alias(indrivadavia|Indrivadavia)",
-      "destination": "/club.html?c=independienterivadavia"
+      "destination": "/clubes/independienterivadavia.html?c=independienterivadavia"
     },
     {
       "source": "/:alias(erc|Erc)",

@@ -93,6 +93,7 @@ ALIAS = {
     'centralcordobadesantiago': 'centralcordoba', 'estudiantes': 'estudiantes',
     'gimnasialp': 'gimnasia', 'gimnasiamendoza': 'gimnasiamendoza',
     'deportivoriestra': 'riestra', 'barracascentral': 'barracas',
+    'godoycruz': 'godoycruz', 'deportivomadryn': 'madryn',
     'atleticotucuman': 'atleticotucuman',
     'defensayjusticia': 'defensa', 'independienterivadavia': 'indrivadavia',
 }

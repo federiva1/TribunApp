@@ -221,10 +221,30 @@ var URL_ALIAS = {
   riestra: 'deportivoriestra', barracas: 'barracascentral',
   aldosivi: 'aldosivi', atleticotucuman: 'atleticotucuman',
   defensa: 'defensayjusticia', indrivadavia: 'independienterivadavia',
+  godoycruz: 'godoycruz', madryn: 'deportivomadryn',
   erc: 'estudiantesderiocuarto',
 };
 // slug → alias (para armar URLs amigables desde el código)
 var SLUG_ALIAS = Object.fromEntries(Object.entries(URL_ALIAS).map(([a, s]) => [s, a]));
+
+// Las rutas cortas requieren los rewrites del despliegue. En local sigue funcionando club.html.
+function enlaceClub(slug) {
+  const alias = SLUG_ALIAS[slug];
+  return alias && /(^|\.)tribunapp\.com\.ar$|\.vercel\.app$/.test(location.hostname)
+    ? '/' + alias : 'club.html?c=' + encodeURIComponent(slug);
+}
+
+function seoClub(slug) {
+  const nombre = CLUBES_CONFIG[slug].nombre;
+  return {
+    nombre,
+    url: 'https://www.tribunapp.com.ar/' + SLUG_ALIAS[slug],
+    titulo: nombre + ' 2027 | Plantel y fixture | TribunApp',
+    descripcion: 'Consultá el plantel de ' + nombre + ' para la Liga Profesional 2027, su cuerpo técnico y el próximo partido. Armá tu plantel ideal y elegí tu once.'
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { seoClub, SLUG_ALIAS };
 
 // Ventana de puntajes: horas desde el kickoff durante las que se puede puntuar.
 // Vive acá porque es el único archivo que cargan las tres páginas que la aplican:

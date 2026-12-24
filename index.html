@@ -25,12 +25,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TribunApp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>TribunApp — Fútbol Argentino</title>
-<meta name="description" content="Armá tu formación ideal, votá los puntajes de los jugadores y seguí las estadísticas de los 30 clubes de la Liga Profesional Argentina. La voz de la tribuna.">
+<title>TribunApp | Mercado de pases y planteles del fútbol argentino 2027</title>
+<meta name="description" content="Seguí el mercado de pases del fútbol argentino, consultá altas, bajas y negociaciones de los 30 clubes de la Liga Profesional y armá tu plantel para 2027.">
 <link rel="canonical" href="https://www.tribunapp.com.ar/">
 <meta property="og:url" content="https://www.tribunapp.com.ar/">
-<meta property="og:title" content="TribunApp — Fútbol Argentino">
-<meta property="og:description" content="Armá tu formación ideal, votá los puntajes de los jugadores y seguí las estadísticas de los 30 clubes de la Liga Profesional Argentina. La voz de la tribuna.">
+<meta property="og:title" content="TribunApp | Mercado de pases y planteles del fútbol argentino 2027">
+<meta property="og:description" content="Seguí el mercado de pases del fútbol argentino, consultá altas, bajas y negociaciones de los 30 clubes de la Liga Profesional y armá tu plantel para 2027.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:image" content="https://www.tribunapp.com.ar/Logo.png">
@@ -381,6 +381,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .pie-sitio nav{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
 .pie-sitio a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
 .pie-sitio a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.titulo-liga { margin: 0 0 16px; text-align: center; font: 400 21px/1.2 'Bebas Neue', sans-serif; letter-spacing: 1px; color: #e8edf7; }
 </style>
 <link rel="stylesheet" href="/css/header.css">
 <link rel="stylesheet" href="/css/inicio.css">
@@ -421,7 +422,9 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 </nav>
 <section id="ta-mercado" hidden></section>
 <main id="main">
-  <div id="loading-state"><div class="loading-msg">CARGANDO...</div></div>
+  <h1 class="titulo-liga">Fútbol argentino · Liga Profesional 2027</h1>
+  <div id="loading-state" hidden><div class="loading-msg">CARGANDO...</div></div>
+  <script>document.getElementById("loading-state").hidden = false;</script>
 
   <div id="contenido" style="display:none;">
     <!-- Partidos en curso (liga + copas). Oculto si no hay ninguno. -->
@@ -533,7 +536,7 @@ function renderGrid(slugs, containerId) {
     a.className = 'equipo-card';
     const cc = colorTarjeta(slug);
     if (cc) a.style.setProperty('--cc', cc);
-    a.href = `club.html?c=${slug}`;
+    a.href = enlaceClub(slug);
     a.innerHTML =
       `<img class="escudo-img" src="escudos/${slug}.png" alt="${nombre}" onerror="this.style.opacity=0.3">` +
       `<div class="equipo-nombre">${nombre}</div>`;
@@ -654,7 +657,7 @@ function renderClasificados(lista, cls, gridId, rondaId, temporada) {
     if (!c || !c.slug) return;
     const a = document.createElement('a');
     a.className = `copa-card ${cls}`;
-    a.href = `club.html?c=${encodeURIComponent(c.slug)}`;
+    a.href = enlaceClub(c.slug);
     const cc = colorTarjeta(c.slug);
     if (cc) a.style.setProperty('--cc', cc);
     const nombre = nombreCorto(c.slug);

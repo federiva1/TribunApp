@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## SEO de la Liga 2027
+
+Vercel ejecuta `node js/generar-seo.cjs` antes de servir el sitio estático. Genera sitemap.xml, enlaces sin JavaScript y una copia de club.html por equipo con datos de js/clubes.js, data/equipos.json, data/dt_actuales.json y data/planteles/. Editar las fuentes, no las copias. Para ensayar en local pasar como argumento una carpeta temporal vacía fuera del repo. Los enlaces cortos de liga usan /madryn y /godoycruz. Mantener sincronizados URL_ALIAS, scripts/clubes_map.py y los rewrites. Los enlaces con ?c= y las copas conservan club.html. No incluir filtros con #, cuentas, pantallas sin contenido ni alias duplicados en el sitemap.
+
 El DT visible en club.html se toma de data/dt_actuales.json por slug. Actualizarlo al cambiar el cuerpo técnico. dt_overrides.json sigue reservado para correcciones de partidos. En acomodarMenuClub, poner pretemporada en false para recuperar estadísticas y la habilitación por horario de formación y puntajes.
 
 ## Mercado de pases 2027

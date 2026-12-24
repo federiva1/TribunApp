@@ -103,6 +103,7 @@ html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: v
 .club-header-escudo { width: 40px; height: 40px; object-fit: contain; }
 .club-header-info { flex: 1; }
 .club-header-nombre {
+  margin: 0; font-weight: 400;
   font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px;
   color: #fff; line-height: 1; display: flex; align-items: center; gap: 7px;
 }
@@ -973,7 +974,7 @@ body.ov-abierto #site-header { position: relative; z-index: 300; }   /* el menú
     <button class="club-header-back" id="back-btn">← Inicio</button>
     <img class="club-header-escudo" id="club-escudo-header" src="" alt="" onerror="this.style.display='none'">
     <div class="club-header-info">
-      <div class="club-header-nombre" id="club-nombre-header">Cargando...</div>
+      <h1 class="club-header-nombre" id="club-nombre-header">Cargando...</h1>
       <div class="club-header-sub" id="club-sub-header">Liga Profesional Argentina 2027</div>
     </div>
     <div id="club-color-dots" style="display:flex;gap:5px;align-items:center;margin-left:4px;"></div>
@@ -1246,9 +1247,11 @@ const params = new URLSearchParams(window.location.search);
 // vacío), así que el slug también se resuelve desde el path. El mapa URL_ALIAS
 // vive en js/clubes.js (espejo de los rewrites de vercel.json).
 const _pathSegs = location.pathname.split('/').filter(Boolean);
-const _pathSlug = URL_ALIAS[(_pathSegs[0] || '').toLowerCase()] || '';
+const _pathAlias = (_pathSegs[0] || '').toLowerCase();
+const _pathSlug = Object.hasOwn(URL_ALIAS, _pathAlias) ? URL_ALIAS[_pathAlias] : '';
 const _pathCopa = (_pathSegs[1] || '').toLowerCase();
-const CLUB_SLUG = ((params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase()) || _pathSlug;
+const CLUB_SLUG = _pathSlug || document.documentElement.dataset.club ||
+  (params.get('c') || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 const _copaRaw  = ((params.get('copa') || '').toLowerCase()) || _pathCopa;
 const COPA      = COPAS_INFO[_copaRaw] ? _copaRaw : '';
 const COPA_LBL  = COPA ? COPAS_INFO[COPA].corto : '';   // 'Libertadores' | 'Sudamericana' | 'Copa Argentina' | 'Trofeo de Campeones'
@@ -1306,7 +1309,7 @@ if (/^#f/i.test(CLUB.colorEtiqueta || '')) document.documentElement.style.setPro
   document.documentElement.style.setProperty('--tag-fg', contraste(1) < 3 ? '#111' : '#fff');
 })();
 document.documentElement.style.setProperty('--club-color2', CLUB.colorSecundario);
-document.title = `TribunApp — ${CLUB.nombre}`;
+
 const COMPETENCIA_LABEL = (COPA ? COPAS_INFO[COPA].nombre : 'Liga Profesional Argentina') + ' 2027';
 const COMPETENCIA_SHORT = COPA ? COPAS_INFO[COPA].nombre : 'Apertura · Liga Profesional';
 document.getElementById('club-sub-header').textContent = COMPETENCIA_LABEL;
@@ -1394,7 +1397,21 @@ document.getElementById('back-btn').onclick = () => {
   // La home unifica torneo local + copas, así que "volver" siempre va al index.
   window.location.href = 'index.html';
 };
-document.title = `${CLUB.nombre} — TribunApp`;
+if (!COPA && SLUG_ALIAS[CLUB_SLUG]) {
+  const seo = seoClub(CLUB_SLUG);
+  document.title = seo.titulo;
+  document.querySelector('meta[name="description"]').content = seo.descripcion;
+  document.querySelector('meta[property="og:title"]').content = seo.titulo;
+  document.querySelector('meta[property="og:description"]').content = seo.descripcion;
+  if (!document.querySelector('link[rel="canonical"]')) {
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = seo.url;
+    document.head.appendChild(canonical);
+  }
+} else {
+  document.title = CLUB.nombre + ' — TribunApp';
+}
 document.getElementById('club-escudo-header').src = `escudos/${CLUB_SLUG}.png`;
 document.querySelectorAll('.ov-esc').forEach(i => { i.src = `escudos/${CLUB_SLUG}.png`; i.onerror = () => i.remove(); });
 document.querySelectorAll('.ov-club').forEach(e => { e.textContent = CLUB.nombreCorto || CLUB.nombre; });
@@ -4415,7 +4432,7 @@ async function renderFichaClub() {
         const nom = t.slug ? nomCorto(t.slug) : (typeof nombreCopa === 'function' ? nombreCopa(t.name) : t.name);
         const src = t.slug ? `escudos/${t.slug}.png` : (_escudoCopaLocal(t.logo) || t.logo || '');
         const inner = `<img src="${src}" alt="" onerror="this.style.opacity=0.25"><span>${escapeHtml(nom)}</span>`;
-        return t.slug ? `<a class="eq${t.slug === CLUB_SLUG ? ' yo' : ''}" href="club.html?c=${t.slug}">${inner}</a>` : `<div class="eq">${inner}</div>`;
+        return t.slug ? `<a class="eq${t.slug === CLUB_SLUG ? ' yo' : ''}" href="${enlaceClub(t.slug)}">${inner}</a>` : `<div class="eq">${inner}</div>`;
       };
       el.innerHTML = `<div class="cab">Próximo partido · ${escapeHtml(cab)}</div>` + eq(prox.home)
         + `<div class="vs"><b>VS</b>${prox.utc ? diaHora(prox.utc) : 'A confirmar'}</div>` + eq(prox.away);
