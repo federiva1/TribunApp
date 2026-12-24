@@ -394,7 +394,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     // Conservar el orden del filtro dentro de cada bloque.
     const enMapa = [], otras = [];
     for (const m of visibles) (porMovimiento.has(m) ? enMapa : otras).push(m);
-    for (const [titulo,items] of [['En el mapa',enMapa],['Solo en la lista',otras]]) {
+    for (const [titulo,items] of [['En el mapa',enMapa],['Otros movimientos',otras]]) {
       if (!items.length) continue;
       if (c) el(lista,'h3','mp-resumen',titulo+' · '+items.length);
       for (const p of items) pintarItem(p);

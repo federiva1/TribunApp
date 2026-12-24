@@ -4,7 +4,7 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
-Sin escudos seleccionados, la lista muestra los pases entre clubes de Primera. En la lista de cada club aparecen primero los movimientos «En el mapa» y después «Solo en la lista», que incluye pases con el exterior y el ascenso, renovaciones y movimientos sin destino definido. Cada bloque muestra su cantidad y se oculta si queda vacío. Los filtros abarcan ambos y el mapa conserva los 30 escudos.
+Sin escudos seleccionados, la lista muestra los pases entre clubes de Primera. En la lista de cada club aparecen primero los movimientos «En el mapa» y después «Otros movimientos», que incluye pases con el exterior y el ascenso, renovaciones y movimientos sin destino definido. Cada bloque muestra su cantidad y se oculta si queda vacío. Los filtros abarcan ambos y el mapa conserva los 30 escudos.
 
 En el celular, el mapa ocupa menos alto y distribuye los escudos dentro de cada anillo para reducir los cruces de líneas. Los toques tienen más margen. Deslizar hacia arriba o abajo sobre un escudo permite recorrer la página. Para mover un escudo hay que empezar el arrastre hacia un costado. «Reordenar» recupera la distribución inicial.
 

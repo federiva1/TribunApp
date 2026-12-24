@@ -17,7 +17,7 @@ async function comprobarOrden(padre,items) {
   assert.deepEqual(ids.slice(enMapa.length).sort(),otras.sort());
   assert.deepEqual(await padre.locator('.mp-resumen').allTextContents(),[
     enMapa.length && 'En el mapa · '+enMapa.length,
-    otras.length && 'Solo en la lista · '+otras.length
+    otras.length && 'Otros movimientos · '+otras.length
   ].filter(Boolean));
 }
 
