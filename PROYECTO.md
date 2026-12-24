@@ -1,5 +1,7 @@
 # TribunApp — Documento del proyecto
 
+La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. El despliegue genera data/planteles-club/ para club.html y la versión sin JavaScript. No se modifican Armá tu plantel, los votos ni partidos históricos.
+
 ## SEO del 24/12/2026
 
 Search Console ya tenía verificado el dominio y registraba 67 páginas indexadas al 20/12. La portada y las fichas de los 30 clubes tienen título, descripción y dirección principal propios. Las fichas incluyen el técnico y el plantel para lectura sin JavaScript. El mapa del sitio incluye inicio, fixture, tablas y los 30 clubes. Godoy Cruz usa /godoycruz y Deportivo Madryn /madryn. /deportivomadryn redirige a /madryn. La segunda etapa genera una página general del mercado, una por club y una por noticia confirmada con fuentes y detalle vinculada a la Liga. El carrusel abre el mercado del club de destino o, si es externo, el de origen. Dentro del mercado, el nombre enlaza a la nota. Los enlaces antiguos siguen funcionando. Las noticias incluyen fecha y otras novedades del equipo. Los clubes sin noticias quedan fuera del mapa hasta que haya novedades.

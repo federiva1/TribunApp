@@ -41,6 +41,32 @@ function cambiar(html, patron, valor) {
   return nuevo;
 }
 
+// La ficha pública sigue el mercado sin cambiar IDs de votos ni planteles guardados.
+const puestos = {Arquero:'keepers', Defensor:'defenders', Lateral:'defenders', Volante:'midfielders', Delantero:'attackers'};
+const clave = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const pases = mercadoPublico.movimientos.filter(m => m.estado === 'confirmado')
+  .sort((a,b) => a.fecha.localeCompare(b.fecha) || (a.horaRevision || '').localeCompare(b.horaRevision || ''));
+function plantelClub(slug) {
+  const lista = JSON.parse(leer('data/planteles/' + slug + '.json'));
+  for (const m of pases) {
+    const baja = m.origen === slug || (m.club === slug && m.etiqueta === 'Retiro');
+    if (!baja && m.destino !== slug) continue;
+    const {nombre, rol} = mercadoPublico.personas[m.persona];
+    const puesto = m.rol || rol;
+    if (puesto === 'DT') continue;
+    const coincide = j => clave(j.name) === clave(nombre);
+    const existentes = lista.filter(coincide);
+    assert.ok(existentes.length < 2, 'Revisar homónimos en ' + slug + ' para ' + nombre);
+    if (baja && existentes.length) lista.splice(lista.indexOf(existentes[0]), 1);
+    if (m.destino === slug && !existentes.length) {
+      assert.ok(puestos[puesto], 'Revisar puesto de ' + nombre);
+      lista.push({name:nombre, position:puestos[puesto], num:''});
+    }
+  }
+  return lista;
+}
+fs.mkdirSync(path.join(out, 'data/planteles-club'), {recursive:true});
+
 for (const { slug } of equipos) {
   const alias = SLUG_ALIAS[slug];
   const ruta = 'clubes/' + slug + '.html';
@@ -50,7 +76,8 @@ for (const { slug } of equipos) {
   const titulo = esc(seo.titulo);
   const descripcion = esc(seo.descripcion);
   const nombre = esc(seo.nombre);
-  const jugadores = JSON.parse(leer('data/planteles/' + slug + '.json'));
+  const jugadores = plantelClub(slug);
+  escribir('data/planteles-club/' + slug + '.json', JSON.stringify(jugadores));
   const resumen = '<noscript><p>DT · ' + esc(tecnicos[slug]) + '</p><h2>Plantel 2027</h2><ul>' +
     jugadores.map(j => '<li>' + esc(j.name) + '</li>').join('') +
     '</ul><a href="/fixture.html">Fixture</a> · <a href="/">Todos los clubes</a></noscript>';

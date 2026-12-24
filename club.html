@@ -4466,7 +4466,10 @@ async function renderFichaClub() {
   } catch (e) {}
   // --- Plantel por puesto + DT ---
   try {
-    const pl = await fetch(`data/planteles/${CLUB_SLUG}.json`).then(r => r.ok ? r.json() : []);
+    // En local sin generar, usar el plantel base.
+    const actual = await fetch(`/data/planteles-club/${CLUB_SLUG}.json`, {cache:'no-cache'});
+    const pl = actual.ok ? await actual.json() :
+      await fetch(`data/planteles/${CLUB_SLUG}.json`).then(r => r.ok ? r.json() : []);
     const caja = document.getElementById('ch-caja');
     if (!pl.length || !caja) return;
     const grupos = [['keepers', 'ARQUEROS'], ['defenders', 'DEFENSORES'], ['midfielders', 'MEDIOCAMPISTAS'], ['attackers', 'DELANTEROS']];

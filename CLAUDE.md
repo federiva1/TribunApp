@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. El despliegue genera data/planteles-club/ para club.html y la versión sin JavaScript. No se modifican Armá tu plantel, los votos ni partidos históricos.
+
 ## SEO de la Liga 2027
 
 Vercel ejecuta `node js/generar-seo.cjs` antes de servir el sitio estático. Copia los recursos públicos a public/ y genera allí sitemap.xml, enlaces sin JavaScript y una copia de club.html por equipo con datos de js/clubes.js, data/equipos.json, data/dt_actuales.json y data/planteles/. Editar las fuentes, no las copias. Para ensayar en local pasar como argumento una carpeta temporal vacía fuera del repo. Los enlaces cortos de liga usan /madryn y /godoycruz. Mantener sincronizados URL_ALIAS, scripts/clubes_map.py y los rewrites. Los enlaces con ?c= y las copas conservan club.html. No incluir filtros con #, cuentas, pantallas sin contenido ni alias duplicados en el sitemap.
