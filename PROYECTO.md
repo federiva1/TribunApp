@@ -973,3 +973,5 @@ La mañana del 24/12 se incorporaron 10 noticias y se actualizaron 4, con 98 fic
 El 24/12 a las 16:33 se agregaron ocho novedades y se actualizaron Zalazar y Kudelka conservando sus IDs. Son 106 fichas. Bustos y Martínez suman páginas propias. La de Kudelka conserva su dirección y suma el anuncio oficial.
 
 El 24/12 a las 19:46 se agregaron nueve novedades. Maxi Romero pasó de Argentinos Juniors a León y tiene página propia. Las seis negociaciones y los dos seguimientos quedan en «En carpeta». El mercado suma 115 fichas y el mapa muestra 34 movimientos entre clubes de Primera, incluidos Adoryán (Banfield y Talleres) y Torres (Racing y Lanús).
+
+El informe del 25/12 a las 10:49 llevó el mercado a 117 fichas. Se actualizaron Miramón y Arzamendia en sus fichas originales. El antecedente N-20261223-07 del informe corresponde a N-20261222-25 en la web. Se sumaron la presentación de Berizzo en Newell’s del 21/12 y la posible renovación de Zielinski en Belgrano. Las tres negociaciones siguen en «En carpeta» y los planteles se mantienen.
