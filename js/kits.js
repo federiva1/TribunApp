@@ -13,6 +13,8 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  eldense:                  { type: 'stripesV', colors: ['#093483','#ba001a'], div: 5 },
+  juarez:                   { type: 'svg', colors: ['#74be20'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#151719" d="M0 0L5 9V31L0 40ZM40 0L35 9V31L40 40Z"/></svg>' },
   leon:                     { type: 'solid', colors: ['#00854a'] },
   colegiales:               { type: 'svg', colors: ['#df1529'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#142770" stroke="#ffda16" stroke-width="2" d="M4 -2H13V42H4ZM27 -2H36V42H27Z"/></svg>' },
   universidaddechile:       { type: 'solid', colors: ['#033ba6'] },
