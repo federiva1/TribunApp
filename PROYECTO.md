@@ -4,6 +4,10 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
+Una noticia puede unir a varios clubes. Cada línea punteada de seguimiento conecta al club del jugador con una de las partes interesadas. El contador suma una sola noticia, aunque se vean varias líneas. Al elegir un interesado se muestra únicamente su vínculo. Al tocar una línea, el detalle identifica a los dos clubes de ese vínculo.
+
+La revisión del 25/12 cubrió 127 fichas. El mapa pasó a mostrar 39 noticias en 42 líneas. Mavilla conecta a Sarmiento con Belgrano (opción de repesca), Lanús y Gimnasia de Mendoza. Cuello conecta a San Lorenzo con Racing e Independiente. El préstamo anterior de Zalazar en Gimnasia de La Plata queda como antecedente de la negociación entre Boca y Atlético Tucumán.
+
 Sin escudos seleccionados, la lista muestra los pases entre clubes de Primera. En la lista de cada club aparecen primero los movimientos «En el mapa» y después «Otros movimientos», que incluye pases con el exterior y el ascenso, renovaciones y movimientos sin destino definido. Cada bloque muestra su cantidad y se oculta si queda vacío. Los filtros abarcan ambos y el mapa conserva los 30 escudos.
 
 En el celular, el mapa ocupa menos alto y distribuye los escudos dentro de cada anillo para reducir los cruces de líneas. Los toques tienen más margen. Deslizar hacia arriba o abajo sobre un escudo permite recorrer la página. Para mover un escudo hay que empezar el arrastre hacia un costado. «Reordenar» recupera la distribución inicial.

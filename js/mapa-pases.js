@@ -38,7 +38,7 @@ function svg(padre, tag, atributos = {}) {
 function ordenarMovil(nodos, aristas, ancho, alto, actividad) {
   const lista = [...nodos.values()];
   const puntos = lista.map(n=>({x:n.baseX/ancho, y:n.baseY/alto, club:n}));
-  const pares = aristas.map(({m})=>[nodos.get(m.origen).i, nodos.get(m.destino).i]);
+  const pares = aristas.map(({origen,destino})=>[nodos.get(origen).i, nodos.get(destino).i]);
   const lado = (a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
   function costo() {
     let total = 0;
@@ -123,10 +123,20 @@ function porActividad(fondo,nodos,w,h,movil) {
   return radio;
 }
 
+// Un seguimiento sin pase definido puede involucrar a varios clubes. Conectar
+// cada uno con el club de referencia, nunca a los interesados entre sí.
+function vinculosMapa(m,liga) {
+  const origen = m.origen || m.club || m.destino;
+  if (!liga.has(origen)) return [];
+  const destinos = m.origen && m.destino ? [m.destino]
+    : m.estado==='seguimiento' ? m.relacionados || [] : [];
+  return [...new Set(destinos)].filter(c=>c!==origen && liga.has(c))
+    .map(destino=>({m,origen,destino}));
+}
+
 export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, persona, el, tarjeta, enlaceClub, estados}) {
   const noticias = movimientos.filter(m=>!m.descartado);
-  const conexiones = noticias.filter(m => m.origen !== m.destino
-    && clubes.includes(m.origen) && clubes.includes(m.destino));
+  const liga = new Set(clubes);
   const barra = el(raiz,'div','mp-barra');
   const modos = el(barra,'div','mp-modos');
   modos.setAttribute('role','group');
@@ -208,16 +218,18 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
   }
 
   const pares = new Map();
-  const aristas = conexiones.map((m,i) => {
-    const par = [m.origen,m.destino].sort().join('/');
+  const porMovimiento = new Map();
+  const aristas = noticias.flatMap(m=>vinculosMapa(m,liga)).map(({m,origen,destino},i) => {
+    const par = [origen,destino].sort().join('/');
     if (!pares.has(par)) pares.set(par,[]);
     const grupo = pares.get(par);
-    const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls,'data-movimiento':m.id});
+    const g = svg(mundo,'g',{class:'mp-pase ' + estados[m.estado].cls,'data-movimiento':m.id,
+      'data-origen':origen,'data-destino':destino});
     const prestamo = esPrestamo(m);
     g.classList.toggle('mp-prestamo',prestamo);
     const separador = m.estado==='seguimiento' ? ' · ' : ' → ';
-    interactivo(g, persona(m).nombre + ' · ' + corto(m.origen) + separador + corto(m.destino),
-      () => pintarSeleccion(m));
+    interactivo(g, persona(m).nombre + ' · ' + corto(origen) + separador + corto(destino),
+      () => pintarSeleccion(m,[arista]));
     let gradiente;
     if (m.estado==='confirmado' && !prestamo) {
       gradiente = svg(defs,'linearGradient',{id:'mp-color-'+i,gradientUnits:'userSpaceOnUse'});
@@ -231,12 +243,23 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     const flecha = svg(g,'path',{class:'mp-flecha',d:m.estado==='seguimiento'
       ? 'M0 -3 L3 0 L0 3 L-3 0 Z' : 'M-5 -5 L5 0 L-5 5 L-3 0 Z'});
     grupo.push(m);
-    return {m,g,zona,luz,linea,flecha,grupo,gradiente,prestamo};
+    const arista = {m,origen,destino,g,zona,luz,linea,flecha,grupo,gradiente,prestamo};
+    if (!porMovimiento.has(m)) porMovimiento.set(m,[]);
+    porMovimiento.get(m).push(arista);
+    return arista;
   });
-  const porMovimiento = new Map(aristas.map(a=>[a.m,a]));
+  // Los contadores y el tamaño de los escudos cuentan noticias, no trazos.
+  const noticiasMapa = [...porMovimiento.keys()];
+  function lineasDe(m,club) {
+    const lineas = porMovimiento.get(m) || [];
+    return club ? lineas.filter(a=>a.origen===club || a.destino===club) : lineas;
+  }
+  function esRepesca(m,lineas) {
+    return m.opcionRepesca && lineas.length===1 && lineas[0].destino===m.propietario;
+  }
   const nodos = new Map(clubes.map((id,i) => {
     const g = svg(mundo,'g',{class:'mp-club','data-club':id});
-    const total = conexiones.filter(p=>p.origen===id || p.destino===id).length;
+    const total = noticiasMapa.filter(m=>lineasDe(m,id).length).length;
     interactivo(g,nombre(id)+' · '+total+(total===1?' movimiento':' movimientos'),()=>alternar(id));
     const toque = svg(g,'ellipse',{fill:'transparent'});
     const aro = svg(g,'circle');
@@ -258,7 +281,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
       const py = n.y, dy = n.r+20;
       etiqueta.style.top = (py>dy+15?py-dy:py+dy)+'px';
     }
-    for (const a of aristas) a.g.classList.toggle('mp-suave',!seleccion.size && !!id && id!==a.m.origen && id!==a.m.destino);
+    for (const a of aristas) a.g.classList.toggle('mp-suave',!seleccion.size && !!id && id!==a.origen && id!==a.destino);
   }
 
   function alternar(id) {
@@ -268,18 +291,17 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
 
   // Un pase entre dos clubes seleccionados se cuenta una vez en el mapa.
   // Cada desplegable lo muestra desde el punto de vista de su club.
-  function pintarSeleccion(detalleActual=null) {
+  function pintarSeleccion(detalleActual=null, foco=[]) {
     destacar('');
     // El panel incluye todo el mercado de los elegidos. Solo una noticia con
     // línea propia puede cambiar el resaltado del mapa al abrir el detalle.
     const elegidos = [...seleccion];
-    const base = elegidos.length ? noticias.filter(m=>elegidos.some(c=>toca(m,c))) : conexiones;
+    const base = elegidos.length ? noticias.filter(m=>elegidos.some(c=>toca(m,c))) : noticiasMapa;
     const visibles = base.filter(m=>coincide(m,filtro));
-    const nota = porMovimiento.has(detalleActual) ? detalleActual : null;
     const vecinos = new Set(seleccion);
     for (const a of aristas) {
       const p = a.m;
-      const sale = seleccion.has(p.origen), llega = seleccion.has(p.destino);
+      const sale = seleccion.has(a.origen), llega = seleccion.has(a.destino);
       const incluido = !seleccion.size || sale || llega;
       const activo = incluido && coincide(p,filtro);
       a.g.style.display = activo ? '' : 'none';
@@ -288,18 +310,19 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
       const definitivo = p.estado==='confirmado' && !a.prestamo;
       a.g.classList.toggle('mp-llega',definitivo && llega && !sale);
       a.g.classList.toggle('mp-sale',definitivo && sale && !llega);
-      a.g.classList.toggle('mp-elegido',activo && (nota ? p===nota : seleccion.size>0));
-      a.g.classList.toggle('mp-atenuado',!!nota && p!==nota);
-      if (activo && (!nota || p===nota)) {
-        vecinos.add(p.origen);
-        vecinos.add(p.destino);
+      const destacada = foco.includes(a);
+      a.g.classList.toggle('mp-elegido',activo && (foco.length ? destacada : seleccion.size>0));
+      a.g.classList.toggle('mp-atenuado',!!foco.length && !destacada);
+      if (activo && (!foco.length || destacada)) {
+        vecinos.add(a.origen);
+        vecinos.add(a.destino);
       }
     }
     botones.forEach(actualizar=>actualizar(base));
     for (const n of nodos.values()) {
       const elegido = seleccion.has(n.id);
-      n.g.classList.toggle('mp-atenuado',!!(seleccion.size || nota || filtro) && !vecinos.has(n.id));
-      n.g.classList.toggle('mp-elegido',elegido || !!nota && vecinos.has(n.id));
+      n.g.classList.toggle('mp-atenuado',!!(seleccion.size || foco.length || filtro) && !vecinos.has(n.id));
+      n.g.classList.toggle('mp-elegido',elegido || !!foco.length && vecinos.has(n.id));
       n.g.setAttribute('aria-pressed',elegido);
     }
     // Igual que en el resumen del club, las negociaciones van primero.
@@ -307,7 +330,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
       visibles.sort((a,b)=>Number(a.estado==='seguimiento')-Number(b.estado==='seguimiento'));
     }
     dibujar();
-    pintarPanel(detalleActual,visibles,base);
+    pintarPanel(detalleActual,visibles,base,foco);
   }
 
   function escudo(padre,c) {
@@ -316,7 +339,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     img.alt='';
   }
 
-  function pintarPanel(nota,visibles,base) {
+  function pintarPanel(nota,visibles,base,foco) {
     const anteriores = detalle.querySelector('.mp-grupos');
     if (anteriores) {
       abiertos = new Set([...anteriores.querySelectorAll('details[open]')].map(d=>d.dataset.club));
@@ -328,10 +351,16 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     if (nota) {
       el(fila,'h2','','Movimiento');
       boton(fila,'×','Cerrar detalle',()=>pintarSeleccion());
-      tarjeta(detalle,nota,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(nota));
-      if (porMovimiento.has(nota)) {
+      let ficha = nota;
+      if (foco.length && !(nota.origen && nota.destino)) {
+        const {origen,destino} = foco[0];
+        ficha = foco.length===1 ? {...nota,club:null,origen,destino} : {...nota,club:origen};
+        if (esRepesca(nota,foco)) ficha.etiqueta='Opción de repesca';
+      }
+      tarjeta(detalle,ficha,{fecha:true}).classList.toggle('mp-prestamo',esPrestamo(nota));
+      if (foco.length) {
         const links = el(detalle,'div','mp-enlaces');
-        for (const id of [nota.origen,nota.destino]) {
+        for (const id of new Set(foco.flatMap(a=>[a.origen,a.destino]))) {
           const quitar = seleccion.has(id);
           boton(links,(quitar?'− ':'+ ')+corto(id),(quitar?'Quitar ':'Sumar ')+nombre(id),()=>alternar(id));
         }
@@ -393,7 +422,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     const lista = el(padre,'div','mp-lista');
     // Conservar el orden del filtro dentro de cada bloque.
     const enMapa = [], otras = [];
-    for (const m of visibles) (porMovimiento.has(m) ? enMapa : otras).push(m);
+    for (const m of visibles) (lineasDe(m,c).length ? enMapa : otras).push(m);
     for (const [titulo,items] of [['En el mapa',enMapa],['Otros movimientos',otras]]) {
       if (!items.length) continue;
       if (c) el(lista,'h3','mp-resumen',titulo+' · '+items.length);
@@ -401,29 +430,31 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     }
 
     function pintarItem(p) {
-      const arista = porMovimiento.get(p);
-      const prestamo = arista?.prestamo ?? esPrestamo(p);
-      const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>pintarSeleccion(p));
+      const lineas = lineasDe(p,c);
+      const prestamo = esPrestamo(p);
+      const b = boton(lista,'',persona(p).nombre+' · '+estados[p.estado].txt,()=>pintarSeleccion(p,lineas));
       b.dataset.movimiento = p.id;
       b.className = 'mp-item '+estados[p.estado].cls;
       b.classList.toggle('mp-prestamo',prestamo);
       const par = el(b,'span','mp-par');
       const origen = p.origen || p.clubAnterior;
-      const recorrido = p.club ? [p.club] : [origen,p.destino].filter(Boolean);
-      for (const id of recorrido) escudo(par,id);
+      const recorrido = lineas.length ? [lineas[0].origen,...lineas.map(a=>a.destino)]
+        : p.club ? [p.club] : [origen,p.destino].filter(Boolean);
+      for (const id of recorrido.length>2 ? recorrido.slice(0,1) : recorrido) escudo(par,id);
       const texto = el(b,'span','mp-texto');
       const confirmado = p.estado==='confirmado';
       const sale = confirmado && c===p.origen;
       const estado = sale ? 'Se fue' : confirmado && c===p.destino ? 'Llegó' : estados[p.estado].txt;
-      el(texto,'small',sale && !prestamo?'mp-baja':'',estado+(prestamo?' · Préstamo':''));
+      const tipo = prestamo ? ' · Préstamo' : esRepesca(p,lineas) ? ' · Repesca' : '';
+      el(texto,'small',sale && !prestamo?'mp-baja':'',estado+tipo);
       el(texto,'strong','',persona(p).nombre);
-      const ruta = recorrido.length===2 ? recorrido.map(corto).join(p.estado==='seguimiento'?' · ':' → ')
+      const ruta = recorrido.length>=2 ? recorrido.map(corto).join(p.estado==='seguimiento'?' · ':' → ')
         : [p.etiqueta,recorrido[0]!==c && corto(recorrido[0])].filter(Boolean).join(' · ');
       el(texto,'span','',ruta);
       el(b,'span','mp-ir','›');
-      if (arista) {
-        b.onpointerenter = () => arista.g.classList.add('mp-resalta');
-        b.onpointerleave = () => arista.g.classList.remove('mp-resalta');
+      if (lineas.length) {
+        b.onpointerenter = () => lineas.forEach(a=>a.g.classList.add('mp-resalta'));
+        b.onpointerleave = () => lineas.forEach(a=>a.g.classList.remove('mp-resalta'));
       }
     }
   }
@@ -465,9 +496,9 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
   }
   // Desviar las líneas de la red para que no crucen otros escudos.
   function curvatura(a) {
-    const {m,grupo} = a;
-    const p = nodos.get(m.origen), q = nodos.get(m.destino);
-    const sentido = m.origen<m.destino?1:-1;
+    const {m,grupo,origen,destino} = a;
+    const p = nodos.get(origen), q = nodos.get(destino);
+    const sentido = origen<destino?1:-1;
     const base = (grupo.indexOf(m)-(grupo.length-1)/2)*radio*2.4*sentido;
     const dx=q.baseX-p.baseX, dy=q.baseY-p.baseY, d=Math.hypot(dx,dy)||1;
     if (!actividad) {
@@ -504,8 +535,8 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
     }
     for (const a of aristas) {
       if (a.g.style.display === 'none') continue;
-      const {m,gradiente} = a;
-      const p = nodos.get(m.origen), q = nodos.get(m.destino);
+      const {origen,destino,gradiente} = a;
+      const p = nodos.get(origen), q = nodos.get(destino);
       const dx = q.x-p.x, dy = q.y-p.y, d = Math.hypot(dx,dy) || 1;
       // Los pases de ida y vuelta se separan aun si unen los mismos escudos.
       const arco = a.curva;
