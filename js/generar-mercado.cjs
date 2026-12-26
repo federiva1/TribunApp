@@ -72,10 +72,11 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
     escribir(path.slice(1) + '.html', head + html + pie +
       '<script src="/js/clubes.js"></script><script src="/js/club-colors.js"></script><script src="/js/kits.js"></script>' + scripts);
   }
-  function resumen(m) {
+  function resumen(m, club) {
+    const estado = club && m.origen === club && m.salidaConfirmada ? 'confirmado' : m.estado;
     const texto = esc(personas[m.persona].nombre);
     const titulo = rutas[m.id] ? `<a class="mk-link" href="${rutas[m.id]}">${texto} ↗</a>` : texto;
-    return `<article class="mk-nota"><time datetime="${m.fecha}">${fecha(m)} · ${esc(m.descartado ? 'descartado' : m.estado)}</time>
+    return `<article class="mk-nota"><time datetime="${m.fecha}">${fecha(m)} · ${esc(m.descartado ? 'descartado' : estado)}</time>
       <h3>${titulo}</h3><p class="mk-detalle">${esc(m.detalle)}</p></article>`;
   }
   const enlaces = equipos.map(({slug:c, nombre}) =>
@@ -85,7 +86,7 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
     const desc = c ? `Altas, bajas, renovaciones y negociaciones de ${nombres.get(c)} en la Liga Profesional 2027.` :
       'Altas, bajas, renovaciones y negociaciones de los 30 clubes de la Liga Profesional 2027.';
     const items = c ? lista.filter(m => delClub(m,c)) : lista;
-    const contenido = items.length ? items.map(resumen).join('') : '<p>Por ahora no hay novedades.</p>';
+    const contenido = items.length ? items.map(m => resumen(m,c)).join('') : '<p>Por ahora no hay novedades.</p>';
     pagina(ruta(c), titulo + ' 2027', desc, `<main id="ta-mercado" data-club="${c}">
       <header class="mk-hero"><h1>${esc(titulo)}</h1><p>${esc(desc)}</p></header>
       <nav class="mk-clubes mk-filtros" aria-label="Elegí un club">${enlaces}</nav>

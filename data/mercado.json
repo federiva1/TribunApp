@@ -188,6 +188,30 @@
     "levante": [
       "Levante",
       "LEV"
+    ],
+    "queretaro": [
+      "Querétaro",
+      "QRO"
+    ],
+    "ucatolicachile": [
+      "U. Católica (Chile)",
+      "UC"
+    ],
+    "penarol": [
+      "Peñarol",
+      "PEN"
+    ],
+    "fortaleza": [
+      "Fortaleza",
+      "FOR"
+    ],
+    "alianzalima": [
+      "Alianza Lima",
+      "ALI"
+    ],
+    "intermilan": [
+      "Inter de Milán",
+      "INT"
     ]
   },
   "personas": {
@@ -702,6 +726,58 @@
     "thiago-fernandez": {
       "nombre": "Thiago Fernández",
       "rol": "Delantero"
+    },
+    "julian-palacios": {
+      "nombre": "Julián Palacios",
+      "rol": "Volante"
+    },
+    "fernando-valenzuela": {
+      "nombre": "Fernando Valenzuela",
+      "rol": "Delantero"
+    },
+    "bautista-merlini": {
+      "nombre": "Bautista Merlini",
+      "rol": "Volante"
+    },
+    "cristian-tarragona": {
+      "nombre": "Cristian Tarragona",
+      "rol": "Delantero"
+    },
+    "francisco-gonzalez-metilli": {
+      "nombre": "Francisco González Metilli",
+      "rol": "Volante"
+    },
+    "matias-mansilla": {
+      "nombre": "Matías Mansilla",
+      "rol": "Arquero"
+    },
+    "juan-de-dios-pintado": {
+      "nombre": "Juan de Dios Pintado",
+      "rol": "Defensor"
+    },
+    "nicolas-thaller": {
+      "nombre": "Nicolás Thaller",
+      "rol": "Defensor"
+    },
+    "eros-mancuso": {
+      "nombre": "Eros Mancuso",
+      "rol": "Defensor"
+    },
+    "walter-mazzantti": {
+      "nombre": "Walter Mazzantti",
+      "rol": "Delantero"
+    },
+    "juan-fedorco": {
+      "nombre": "Juan Fedorco",
+      "rol": "Defensor"
+    },
+    "brian-aguirre": {
+      "nombre": "Brian Aguirre",
+      "rol": "Delantero"
+    },
+    "ramiro-funes-mori": {
+      "nombre": "Ramiro Funes Mori",
+      "rol": "Defensor"
     }
   },
   "movimientos": [
@@ -730,10 +806,14 @@
       "persona": "TA-J-000528",
       "origen": "bocajuniors",
       "destino": "atleticotucuman",
-      "fecha": "2026-12-24",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
       "estado": "negociación",
       "etiqueta": "Préstamo",
-      "detalle": "Atlético Tucumán avanzó con Boca por el préstamo de Zalazar. La alternativa de FCSB quedó en suspenso.",
+      "detalle": "Boca y Atlético Tucumán acordaron de palabra el préstamo de Maximiliano Zalazar. La cesión sería por un año con opción de compra.",
+      "propietario": "bocajuniors",
+      "clubDeportivo": "gimnasialp",
+      "duracionMeses": 12,
       "fuentes": [
         {
           "medio": "@Nicolas_muuOk",
@@ -754,21 +834,40 @@
         {
           "medio": "TyC Sports",
           "url": "https://www.tycsports.com/boca-juniors/boca-podria-arreglar-salida-maximiliano-zalazar-europa-id775074.html"
+        },
+        {
+          "medio": "@urieliugt",
+          "url": "https://x.com/urieliugt/status/2136830246112375007"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/boca-juniors/boca-rechazo-una-oferta-de-europa-y-acordo-la-salida-de-maximiliano-zalazar-a-atletico-tucuman-id776406.html"
+        },
+        {
+          "medio": "lagaceta.com.ar",
+          "url": "https://www.lagaceta.com.ar/nota/1168484/deportes/atletico-tucuman-paso-sumar-delantero-boca-estuvo-cerca-jugar-europa.html"
+        },
+        {
+          "medio": "tribuna.com",
+          "url": "https://tribuna.com/es/news/2026-12-26-boca-juniors-no-acepto-la-oferta-del-steaua-de-bucarest-y-maxi-zalazar-cerro-en-atletico/"
         }
-      ],
-      "propietario": "bocajuniors",
-      "clubDeportivo": "gimnasialp",
-      "horaRevision": "16:33"
+      ]
     },
     {
       "id": "mercado-2027-TA-J-000911",
       "persona": "TA-J-000911",
-      "origen": "sanlorenzo",
-      "destino": "estudiantes",
-      "fecha": "2026-12-16",
-      "estado": "seguimiento",
-      "etiqueta": "Posible regreso",
-      "detalle": "Farías habría reclamado un pago a San Lorenzo. Un regreso anticipado a Estudiantes depende de cómo se resuelva el reclamo.",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Continuidad",
+      "detalle": "San Lorenzo saldó la deuda con Facundo Farías. El préstamo de Estudiantes sigue vigente y el volante continúa en el Ciclón.",
+      "club": "sanlorenzo",
+      "propietario": "estudiantes",
+      "clubDeportivo": "sanlorenzo",
+      "relacionados": [
+        "estudiantes"
+      ],
+      "tituloSEO": "Facundo Farías sigue en San Lorenzo tras el pago de la deuda",
       "fuentes": [
         {
           "medio": "César Merlo",
@@ -781,6 +880,18 @@
         {
           "medio": "San Lorenzo",
           "url": "https://www.sanlorenzo.com.ar/futbol-profesional/noticias/1787680484_facundo-farias-es-nuevo-refuerzo-de-san-lorenzo"
+        },
+        {
+          "medio": "bolavip.com",
+          "url": "https://bolavip.com/ar/futbolargentino/en-medio-de-la-crisis-marcelo-culotta-se-refirio-al-futuro-de-facundo-farias-en-san-lorenzo-no-veo-porque-no-jugaria"
+        },
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/farias-por-ahora-no-volvera-a-estudiantes-deportes_1797539020"
+        },
+        {
+          "medio": "tn.com.ar",
+          "url": "https://tn.com.ar/deportes/futbol/2026/12/17/san-lorenzo-resolvio-el-conflicto-con-facundo-farias-le-pago-la-deuda-y-seguira-en-el-club/?outputType=amp"
         }
       ]
     },
@@ -807,12 +918,17 @@
     {
       "id": "mercado-2027-TA-J-000410",
       "persona": "TA-J-000410",
-      "origen": "estudiantes",
-      "destino": "riverplate",
-      "fecha": "2026-12-16",
-      "estado": "negociación",
-      "etiqueta": "Conversaciones",
-      "detalle": "River explora un acuerdo con Estudiantes e Inter de Milán por el central, que juega a préstamo en La Plata.",
+      "origen": "intermilan",
+      "destino": "estudiantes",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Opción de compra",
+      "detalle": "Estudiantes le compró al Inter de Milán el 100 % del pase de Tomás Palacios. El defensor, que ya jugaba a préstamo en La Plata, firmará hasta diciembre de 2030.",
+      "compraTrasPrestamo": true,
+      "propietario": "estudiantes",
+      "vencimiento": "2030-12",
+      "tituloSEO": "Estudiantes compró el 100 % del pase de Tomás Palacios",
       "fuentes": [
         {
           "medio": "Soy del Millo",
@@ -821,6 +937,14 @@
         {
           "medio": "Primera Página",
           "url": "https://primerapagina.info/deportes/river-apura-la-triangulacion-por-palacios-y-ya-tiene-arbitro-para-la-final_a6b21ab79498b8fb20066628c?output=amp"
+        },
+        {
+          "medio": "estudiantesdelaplata.com",
+          "url": "https://estudiantesdelaplata.com/tomas-palacios-es-de-estudiantes/"
+        },
+        {
+          "medio": "0221.com.ar",
+          "url": "https://www.0221.com.ar/estudiantes/estudiantes-ejecuto-la-clausula-tomas-palacios-y-lo-blindo-el-2030-n139107/amp"
         }
       ]
     },
@@ -1112,16 +1236,33 @@
     {
       "id": "mercado-2027-TA-J-000775",
       "persona": "TA-J-000775",
-      "origen": null,
-      "destino": "newellsoldboys",
-      "fecha": "2026-12-15",
-      "estado": "seguimiento",
-      "etiqueta": "Aclaración",
-      "detalle": "Newell’s desmintió que la salida del uruguayo esté confirmada. Tiene contrato hasta diciembre de 2027.",
+      "origen": "newellsoldboys",
+      "destino": null,
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Rescisión",
+      "detalle": "Juan Ignacio Ramírez no se presentó al inicio de la pretemporada de Newell’s. El club negocia con el delantero la rescisión de su contrato, vigente hasta diciembre de 2027.",
       "fuentes": [
         {
           "medio": "La Capital",
           "url": "https://www.lacapital.com.ar/ovacion/un-futbolista-newells-podria-interrumpir-su-contrato-cara-2027-n10297676.html"
+        },
+        {
+          "medio": "@Calvi31",
+          "url": "https://x.com/Calvi31/status/2136827297319510112"
+        },
+        {
+          "medio": "redboing.com",
+          "url": "https://redboing.com/el-zorro-esta-coccaro-volvio-a-entrenar-en-newells-y-ramirez-negocia-su-salida/"
+        },
+        {
+          "medio": "@newells_info74",
+          "url": "https://x.com/newells_info74/status/2136631647076286806"
+        },
+        {
+          "medio": "@Alanponceeee",
+          "url": "https://x.com/Alanponceeee/status/2136630691785785852"
         }
       ]
     },
@@ -2105,10 +2246,12 @@
       "persona": "TA-J-000254",
       "origen": "centralcordobadesantiago",
       "destino": "argentinosjuniors",
-      "fecha": "2026-12-20",
-      "estado": "seguimiento",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "El lateral de Central Córdoba acordó de palabra su llegada a Argentinos Juniors. Todavía no firmó.",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Salida confirmada",
+      "detalle": "Fernando Martínez se despidió de Central Córdoba. El lateral acordó su llegada libre a Argentinos Juniors y todavía falta la presentación oficial.",
+      "salidaConfirmada": true,
       "fuentes": [
         {
           "medio": "@PasionPaternal",
@@ -2117,6 +2260,18 @@
         {
           "medio": "Tribuna",
           "url": "https://tribuna.com/es/news/2026-12-17-argentinos-juniors-tiene-acuerdo-de-palabra-para-sumar-al-lateral-fernando-martinez/"
+        },
+        {
+          "medio": "@ArrigoNehuen",
+          "url": "https://x.com/ArrigoNehuen/status/2136871164198654225"
+        },
+        {
+          "medio": "eleconomista.com.ar",
+          "url": "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485/amp"
+        },
+        {
+          "medio": "deportv.gob.ar",
+          "url": "https://deportv.gob.ar/futbol/mercado-pases-2027-club-club-movimientos-liga-profesional-nid%3A19754"
         }
       ]
     },
@@ -2746,11 +2901,11 @@
       "persona": "agustin-marchesin",
       "origen": "bocajuniors",
       "destino": "estudiantes",
-      "fecha": "2026-12-23",
-      "horaRevision": "19:50",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
       "estado": "negociación",
-      "etiqueta": "Gestiones",
-      "detalle": "Estudiantes avanzó por Marchesín. Todavía no se confirmaron la firma ni la duración del contrato.",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "Agustín Marchesín acordó de palabra sumarse a Estudiantes cuando termine su contrato con Boca. El arquero firmaría por dos años.",
       "fuentes": [
         {
           "medio": "@LuisFregossi",
@@ -2763,6 +2918,18 @@
         {
           "medio": "eldia.com",
           "url": "https://www.eldia.com/deportes/estudiantes-mueve-el-tablero-antes-de-volver-a-los-entrenamientos-deportes_1797830772"
+        },
+        {
+          "medio": "@Info_EDLP_",
+          "url": "https://x.com/Info_EDLP_/status/2136840393681424645"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/boca-juniors/agustin-marchesin-estudiantes-boca-juniors-contrato-id776403.html"
+        },
+        {
+          "medio": "tribuna.com",
+          "url": "https://tribuna.com/es/news/2026-12-26-agustin-marchesin-llego-a-un-acuerdo-de-palabra-para-sumarse-a-estudiantes-de-la-plata/"
         }
       ]
     },
@@ -3913,6 +4080,374 @@
         {
           "medio": "@manpere7",
           "url": "https://x.com/manpere7/status/2136611481252946382"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-06",
+      "persona": "julian-palacios",
+      "origen": "union",
+      "destino": "newellsoldboys",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Pase libre",
+      "detalle": "Newell’s negocia con Julián Palacios para que llegue libre tras su paso por Unión. El volante también evalúa otras propuestas.",
+      "fuentes": [
+        {
+          "medio": "@urieliugt",
+          "url": "https://x.com/urieliugt/status/2136883819362009259"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2136911632723001685"
+        },
+        {
+          "medio": "@Calvi31",
+          "url": "https://x.com/Calvi31/status/2136881280432181252"
+        },
+        {
+          "medio": "radiogol.com.ar",
+          "url": "https://www.radiogol.com.ar/deportes/union/newells-negocia-por-julian-palacios-y-busca-cerrar-su-incorporacion-240291/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-08",
+      "persona": "fernando-valenzuela",
+      "origen": null,
+      "destino": "deportivomadryn",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Presentación",
+      "detalle": "Deportivo Madryn presentó a Fernando “Chiche” Valenzuela, su primer refuerzo para el debut en Primera. El delantero de 29 años llega libre tras su última etapa en Querétaro, de México.",
+      "clubAnterior": "queretaro",
+      "tituloSEO": "Fernando Valenzuela es el primer refuerzo de Deportivo Madryn",
+      "fuentes": [
+        {
+          "medio": "@ClubMadryn",
+          "url": "https://x.com/ClubMadryn/status/2136845640558665842"
+        },
+        {
+          "medio": "superdepor.com.ar",
+          "url": "https://www.superdepor.com.ar/puerto-madryn/2026-12-26-9-30-0-fernando-valenzuela-un-delantero-con-recorrido-internacional-primer-refuerzo-de-madryn"
+        },
+        {
+          "medio": "tycsports.com",
+          "url": "https://www.tycsports.com/liga-profesional-de-futbol/fernando-valenzuela-barracas-central-seleccion-argentina-deportivo-madryn-id776404.html"
+        },
+        {
+          "medio": "vermouth-deportivo.com.ar",
+          "url": "https://www.vermouth-deportivo.com.ar/deportivo-madryn-cerro-su-primer-refuerzo-para-la-liga-profesional-2027/"
+        },
+        {
+          "medio": "@MundoFutbol4321",
+          "url": "https://x.com/MundoFutbol4321/status/2136814951050154055"
+        },
+        {
+          "medio": "@MDePasesArg",
+          "url": "https://x.com/MDePasesArg/status/2136813350604448174"
+        },
+        {
+          "medio": "canal12web.com",
+          "url": "https://canal12web.com/deportivo-madryn-confirmo-a-su-primer-refuerzo-carlos-fernando-valenzuela-llega-desde-mexico/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-09",
+      "persona": "bautista-merlini",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Renovación",
+      "detalle": "Platense confirmó la continuidad de Bautista Merlini. El volante renovó su contrato hasta el 31 de diciembre de 2027.",
+      "club": "clubatleticoplatense",
+      "vencimiento": "2027-12-31",
+      "tituloSEO": "Bautista Merlini renovó con Platense hasta diciembre de 2027",
+      "fuentes": [
+        {
+          "medio": "@caplatense",
+          "url": "https://x.com/caplatense/status/2136103707297116208"
+        },
+        {
+          "medio": "elgrafico.com.ar",
+          "url": "https://www.elgrafico.com.ar/articulo/primera-division/104550/mercado-de-pases-verano-2027"
+        },
+        {
+          "medio": "@TransmisionDep1",
+          "url": "https://x.com/TransmisionDep1/status/2136163337729958346"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-10",
+      "persona": "cristian-tarragona",
+      "origen": "union",
+      "destino": "newellsoldboys",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Oferta",
+      "detalle": "Newell’s le hizo una oferta a Cristian Tarragona. El delantero también negocia con Unión la renovación de su contrato, que vence a fin de año.",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2136892632563405289"
+        },
+        {
+          "medio": "unosantafe.com.ar",
+          "url": "https://www.unosantafe.com.ar/union/alerta-union-newells-presento-una-oferta-cristian-tarragona-n10299655.html"
+        },
+        {
+          "medio": "radiogol.com.ar",
+          "url": "https://www.radiogol.com.ar/deportes/union/alerta-en-union-newells-negocia-formalmente-por-cristian-tarragona-240283/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-11",
+      "persona": "francisco-gonzalez-metilli",
+      "origen": "belgrano",
+      "destino": "ucatolicachile",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "Francisco González Metilli tendría acordada su llegada a Universidad Católica de Chile. El volante quedaría libre de Belgrano y firmaría por dos años.",
+      "fuentes": [
+        {
+          "medio": "@urieliugt",
+          "url": "https://x.com/urieliugt/status/2136897725350183372"
+        },
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2136897235116036183"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2136879061846667590"
+        },
+        {
+          "medio": "chile.as.com",
+          "url": "https://chile.as.com/futbol/salio-campeon-en-argentina-y-estaria-cerca-de-llegar-a-la-uc-negociaciones-en-un-95-f202612-n/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-12",
+      "persona": "matias-mansilla",
+      "origen": "union",
+      "destino": "estudiantes",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Matías Mansilla debe volver a Estudiantes tras su préstamo en Unión. Independiente Medellín se interesó por el arquero, todavía sin acuerdo.",
+      "propietario": "estudiantes",
+      "clubDeportivo": "union",
+      "relacionados": [
+        "independientemedellin"
+      ],
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2136904985929740429"
+        },
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/mansilla-se-iria-a-atajar-al-dim-colombiano-deportes_1798312151"
+        },
+        {
+          "medio": "@Info_EDLP_",
+          "url": "https://x.com/Info_EDLP_/status/2136886838652514530"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-16",
+      "persona": "juan-de-dios-pintado",
+      "origen": "gimnasialp",
+      "destino": "penarol",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Conversaciones",
+      "detalle": "Peñarol negocia con Gimnasia de La Plata por Juan de Dios Pintado. El lateral juega a préstamo en Unión, que debe definir si mantiene la cesión hasta junio de 2027.",
+      "propietario": "gimnasialp",
+      "clubDeportivo": "union",
+      "vencimiento": "2027-06",
+      "relacionados": [
+        "union"
+      ],
+      "fuentes": [
+        {
+          "medio": "0221.com.ar",
+          "url": "https://www.0221.com.ar/gimnasia/gimnasia-negocia-un-gigante-del-continente-un-futbolista-que-debe-volver-n139546"
+        },
+        {
+          "medio": "unosantafe.com.ar",
+          "url": "https://www.unosantafe.com.ar/union/penarol-avanza-incoporar-al-lateral-union-juan-dios-pintado-n10299615.html"
+        },
+        {
+          "medio": "@M_Aurinegro1891",
+          "url": "https://x.com/M_Aurinegro1891/status/2136673471186825322"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-17",
+      "persona": "nicolas-thaller",
+      "origen": "colon",
+      "destino": "gimnasialp",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Gestiones avanzadas",
+      "detalle": "Gimnasia de La Plata está cerca de sumar a Nicolás Thaller. El central termina su contrato con Colón el 31 de diciembre y llegaría libre.",
+      "fuentes": [
+        {
+          "medio": "@cielosports",
+          "url": "https://x.com/cielosports/status/2136912351093723221"
+        },
+        {
+          "medio": "unosantafe.com.ar",
+          "url": "https://www.unosantafe.com.ar/colon/nicolas-thaller-no-seguira-colon-y-se-convertira-refuerzo-gimnasia-la-plata-n10299646.html"
+        },
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/a-pedido-de-pereyra-gimnasia-esta-cerca-de-cerrar-a-nicolas-thaller-como-su-primer-refuerzo-deportes_1798310361"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-18",
+      "persona": "eros-mancuso",
+      "origen": "fortaleza",
+      "destino": "estudiantes",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "negociación",
+      "etiqueta": "Continuidad",
+      "detalle": "Estudiantes negocia con Fortaleza para retener a Eros Mancuso. Los clubes todavía están lejos de acordar las condiciones.",
+      "propietario": "fortaleza",
+      "clubDeportivo": "estudiantes",
+      "fuentes": [
+        {
+          "medio": "@Info_EDLP_",
+          "url": "https://x.com/Info_EDLP_/status/2136853016913289531"
+        },
+        {
+          "medio": "0221.com.ar",
+          "url": "https://www.0221.com.ar/estudiantes/la-continuidad-eros-mancuso-la-lupa-como-estan-las-negociaciones-estudiantes-y-fortaleza-n139529"
+        },
+        {
+          "medio": "juegos.ole.com.ar",
+          "url": "https://juegos.ole.com.ar/estudiantes/agustin-alayes-estudiantes-plata-dijo-continuidad-cacique-medina-refuerzos-figuras-eros-mancuso-pucho-castro-dijo_0_oz6Buo6xSJ.html"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-19",
+      "persona": "walter-mazzantti",
+      "origen": "newellsoldboys",
+      "destino": "independiente",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "seguimiento",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Walter Mazzantti debe volver a Independiente tras su préstamo en Newell’s. Gustavo Álvarez quiere evaluarlo antes de definir su futuro.",
+      "propietario": "independiente",
+      "clubDeportivo": "newellsoldboys",
+      "fuentes": [
+        {
+          "medio": "@manpere7",
+          "url": "https://x.com/manpere7/status/2136907817126862898"
+        },
+        {
+          "medio": "lacapital.com.ar",
+          "url": "https://www.lacapital.com.ar/ovacion/mazzantti-se-aleja-newells-el-dt-independiente-quiere-verlo-y-afirman-que-jugara-penarol-n10299437.html"
+        },
+        {
+          "medio": "elintransigente.com",
+          "url": "https://elintransigente.com/2026/12/22/independiente-recupera-walter-mazzantti-sera-evaluado-gustavo-alvarez/"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-20",
+      "persona": "juan-fedorco",
+      "origen": "independiente",
+      "destino": "alianzalima",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "seguimiento",
+      "etiqueta": "Posible préstamo",
+      "detalle": "Alianza Lima consultó por Juan Fedorco. El club peruano evalúa pedirle a Independiente un préstamo del defensor.",
+      "fuentes": [
+        {
+          "medio": "@RanaMatiusTV",
+          "url": "https://x.com/RanaMatiusTV/status/2136906160238182906"
+        },
+        {
+          "medio": "depor.com",
+          "url": "https://depor.com/futbol-peruano/descentralizado/juan-fedorco-alianza-lima-pablo-guede-lo-conoce-y-ya-consultaron-por-el-para-el-2027-fichajes-noticia/?outputType=amp"
+        },
+        {
+          "medio": "andina.pe",
+          "url": "https://andina.pe/agencia/noticia-de-avellaneda-a-victoria-alianza-lima-iria-por-prestamo-un-defensor-argentino-1105160.aspx"
+        },
+        {
+          "medio": "@Rojoinfo7l",
+          "url": "https://x.com/Rojoinfo7l/status/2136909528713285716"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-22",
+      "persona": "brian-aguirre",
+      "origen": "estudiantes",
+      "destino": "bocajuniors",
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Estudiantes confirmó que Brian Aguirre no seguirá en el club. El extremo deberá volver a Boca al finalizar su préstamo el 31 de diciembre.",
+      "propietario": "bocajuniors",
+      "clubDeportivo": "estudiantes",
+      "vencimiento": "2026-12-31",
+      "tituloSEO": "Brian Aguirre deja Estudiantes y debe volver a Boca",
+      "fuentes": [
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/estudiantes-tiene-asegurada-la-continuidad-de-medina-y-negocia-la-renovacion-de-dos-jugadores-claves-deportes_1797800087"
+        },
+        {
+          "medio": "lamovidaplatense.com.ar",
+          "url": "https://lamovidaplatense.com.ar/deportes/estudiantes-definio-las-primeras-dos-salidas-del-plantel-antes-de-que-termine-el-ano_a6b1aba3ce87555fbe9b7ec33"
+        }
+      ]
+    },
+    {
+      "id": "N-20261226-23",
+      "persona": "ramiro-funes-mori",
+      "origen": "estudiantes",
+      "destino": null,
+      "fecha": "2026-12-26",
+      "horaRevision": "17:23",
+      "estado": "confirmado",
+      "etiqueta": "Fin de contrato",
+      "detalle": "Estudiantes le comunicó a Ramiro Funes Mori que no renovará su contrato. El defensor quedará libre a fin de año.",
+      "tituloSEO": "Ramiro Funes Mori no seguirá en Estudiantes",
+      "fuentes": [
+        {
+          "medio": "eldia.com",
+          "url": "https://www.eldia.com/deportes/estudiantes-tiene-asegurada-la-continuidad-de-medina-y-negocia-la-renovacion-de-dos-jugadores-claves-deportes_1797800087"
+        },
+        {
+          "medio": "lamovidaplatense.com.ar",
+          "url": "https://lamovidaplatense.com.ar/deportes/estudiantes-definio-las-primeras-dos-salidas-del-plantel-antes-de-que-termine-el-ano_a6b1aba3ce87555fbe9b7ec33"
         }
       ]
     }

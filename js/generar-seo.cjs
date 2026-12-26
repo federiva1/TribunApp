@@ -44,7 +44,9 @@ function cambiar(html, patron, valor) {
 // La ficha pública sigue el mercado sin cambiar IDs de votos ni planteles guardados.
 const puestos = {Arquero:'keepers', Defensor:'defenders', Lateral:'defenders', Volante:'midfielders', Delantero:'attackers'};
 const clave = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-const pases = mercadoPublico.movimientos.filter(m => m.estado === 'confirmado')
+const pases = mercadoPublico.movimientos.filter(m => m.estado === 'confirmado' || m.salidaConfirmada)
+  // Una baja puede ser oficial antes de que firme con su próximo club.
+  .map(m => m.estado === 'confirmado' ? m : {...m, destino:null})
   .sort((a,b) => a.fecha.localeCompare(b.fecha) || (a.horaRevision || '').localeCompare(b.horaRevision || ''));
 const bases = new Map(equipos.map(({slug}) => [slug, JSON.parse(leer('data/planteles/' + slug + '.json'))]));
 function plantelClub(slug) {

@@ -27,8 +27,9 @@ const conNovedades = porClub[0];
 const sinNovedades = porClub.find(e => !e.n);
 const balance = c => ({
   llegan: movs.filter(m => m.estado === 'confirmado' && m.destino === c).length,
-  salen: movs.filter(m => m.estado === 'confirmado' && m.origen === c).length,
-  carpeta: movs.filter(m => !m.descartado && ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
+  salen: movs.filter(m => (m.estado === 'confirmado' || m.salidaConfirmada) && m.origen === c).length,
+  carpeta: movs.filter(m => !m.descartado && !(m.salidaConfirmada && m.origen === c)
+    && ['negociación', 'seguimiento'].includes(m.estado) && toca(m, c)).length,
 });
 
 async function abrir(browser, ruta, opciones = {}) {
@@ -231,6 +232,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
     assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     for (const [slug, grupo, id] of [
       ['argentinosjuniors', 'sale', 'N-20261223-28'],
+      ['estudiantes', 'llega', 'mercado-2027-TA-J-000410'],
       ['atleticotucuman', 'llega', 'N-20261222-21'],
       ['defensayjusticia', 'llega', 'borgogno-defensa-2027']
     ]) {
@@ -242,6 +244,19 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       const fondos = await ficha.locator('.mk-cambio .mk-kit').evaluateAll(ns => ns.map(n => n.style.background));
       assert.equal(new Set(fondos.filter(Boolean)).size, 2);
       assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
+    }
+    for (const m of movs.filter(m => m.salidaConfirmada && m.estado !== 'confirmado')) {
+      for (const [slug, grupo] of [[m.origen,'sale'],[m.destino,'neg']]) {
+        if (!equipos.some(e => e.slug === slug)) continue;
+        await movil.page.goto(BASE + '/index.html#mercado/' + slug);
+        await movil.page.waitForSelector('.mk-balance > img[src$="/' + slug + '.png"]');
+        const b = balance(slug);
+        assert.deepEqual(await movil.page.locator('.mk-numeros strong').allTextContents(),
+          [b.llegan, b.carpeta, b.salen].map(String));
+        await movil.page.click('.mk-numeros .' + grupo);
+        assert.equal(await movil.page.locator('.mk-columnas #nota-' + m.id).count(), 1);
+        assert.equal(await movil.page.locator('.mk-columna.' + grupo + ' #nota-' + m.id).count(), 1);
+      }
     }
     await movil.ctx.close();
 

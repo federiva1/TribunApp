@@ -64,8 +64,15 @@
   const llega = (m, c) => m.estado === 'confirmado' && m.destino === c;
   // La procedencia histórica solo ilustra el recorrido. El balance usa el vendedor real.
   const procedencia = m => m.origen || m.clubAnterior;
-  function balance(c) {
-    const lista = datos.movimientos;
+  function noticiasClub(c) {
+    if (!c) return datos.movimientos;
+    // El pase sigue en negociación hasta la firma. Solo el club de origen
+    // cuenta la baja y la ve entre sus confirmaciones.
+    return datos.movimientos.filter(m => toca(m, c)).map(m =>
+      m.salidaConfirmada && m.estado !== 'confirmado' && m.origen === c
+        ? {...m, estado:'confirmado', destino:null, etiqueta:'Salida'} : m);
+  }
+  function balance(c, lista) {
     return {
       llegan: lista.filter(m => llega(m, c)).length,
       salen: lista.filter(m => m.estado === 'confirmado' && m.origen === c).length,
@@ -366,7 +373,7 @@
   function pintar(foco) {
     if (!panel) return;
     const club = st.club;
-    const base = datos.movimientos.filter(m => !club || toca(m, club));
+    const base = noticiasClub(club);
     const lista = base.filter(m => !st.estado || m.estado === st.estado);
     panel.replaceChildren();
 
@@ -417,7 +424,7 @@
 
     // Balance del club elegido
     if (club) {
-      const bal = balance(club);
+      const bal = balance(club, base);
       const caja = el(panel, 'section', 'mk-balance');
       caja.style.setProperty('--c', colorClub(club));
       escudo(caja, club, 64);
@@ -492,10 +499,11 @@
       ['neg', 'En carpeta', m => enCarpeta(m, club)],
       ['sale', 'Se fueron', m => m.estado === 'confirmado' && m.origen === club]
     ];
+    const lista = noticiasClub(club);
     for (const [cls, titulo, incluir] of grupos) {
       const seccion = el(columnas, 'section', 'mk-columna ' + cls);
       el(seccion, 'h3', null, titulo);
-      const fichas = datos.movimientos.filter(incluir);
+      const fichas = lista.filter(incluir);
       // El orden estable conserva la fecha y la hora dentro de cada estado.
       if (cls === 'neg') fichas.sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado]);
       if (!fichas.length) el(seccion, 'p', 'mk-col-vacia', 'Todavía no hay noticias.');

@@ -13,6 +13,12 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  queretaro:                { type: 'stripesV', colors: ['#141414','#1460b8'], div: 5 },
+  ucatolicachile:           { type: 'band', colors: ['#ffffff','#1255ae'] },
+  penarol:                  { type: 'stripesV', colors: ['#ffcb05','#101010'], div: 7 },
+  fortaleza:                { type: 'stripesH', colors: ['#135ca0','#e51c2b'], div: 5 },
+  alianzalima:              { type: 'stripesV', colors: ['#101e42','#fff'], div: 5 },
+  intermilan:               { type: 'stripesV', colors: ['#161616','#103abc'], div: 5 },
   barcelonasc:              { type: 'solid', colors: ['#ffdc00'] },
   chelsea:                  { type: 'solid', colors: ['#034694'] },
   villarreal:               { type: 'solid', colors: ['#ffec00'] },
