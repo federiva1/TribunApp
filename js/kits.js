@@ -13,6 +13,10 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  barcelonasc:              { type: 'solid', colors: ['#ffdc00'] },
+  chelsea:                  { type: 'solid', colors: ['#034694'] },
+  villarreal:               { type: 'solid', colors: ['#ffec00'] },
+  levante:                  { type: 'stripesV', colors: ['#103c78','#a41c39'], div: 5 },
   osasuna:                  { type: 'solid', colors: ['#d5122b'] },
   ucatolicaecuador:         { type: 'solid', colors: ['#70c7ed'] },
   estrasburgo:              { type: 'band', colors: ['#1357b5','#082c71'] },
