@@ -13,6 +13,12 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  osasuna:                  { type: 'solid', colors: ['#d5122b'] },
+  ucatolicaecuador:         { type: 'solid', colors: ['#70c7ed'] },
+  estrasburgo:              { type: 'band', colors: ['#1357b5','#082c71'] },
+  laferrere:                { type: 'bandV', colors: ['#fff','#008744'] },
+  independientedelvalle:    { type: 'stripesV', colors: ['#14141a','#185199'], div: 5 },
+  pumas:                    { type: 'solid', colors: ['#f8f7ef'] },
   eldense:                  { type: 'stripesV', colors: ['#093483','#ba001a'], div: 5 },
   juarez:                   { type: 'svg', colors: ['#74be20'], svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#151719" d="M0 0L5 9V31L0 40ZM40 0L35 9V31L40 40Z"/></svg>' },
   leon:                     { type: 'solid', colors: ['#00854a'] },
