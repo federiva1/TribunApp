@@ -27,18 +27,22 @@
 //            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
 //   tirantes: { color, ancho?, x?, marcas? }  franjas desde los hombros (Belgrano 2001) · flecha: { color, borde, y? } · costuraAncho: grosor de `costura`
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (forma y colores); `y` lo baja
-//            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, y? }  el escudo del club
+//            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y? }  el escudo del club
 //   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
-//   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"puma"|"topper"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas? }
+//   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"puma"|"topper"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas?,
+//            mangasFondo?, pecho?, tam? }
 //            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
-//            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas)
+//            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas);
+//            `mangasFondo` = el logo de la manga va más abajo y en un cuadrado (Lotto 2014); `pecho: false` = solo en las mangas;
+//            `tam` = escala del logo del pecho (default 1)
 //   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
 //            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
 //            (`borde`); `trama` le pone puntitos (malla); `espejo` lo repite del otro lado (Racing 2001)
-//   insignia: { color, borde?, lados?: "ambas" }  parche cuadrado en la manga izquierda del jugador (o en las dos)
+//   insignia: { color, borde?, lados?: "ambas", forma?: "buho"|"flecha" }  parche en la manga izquierda del jugador (o en
+//            las dos): un cuadrado o, con `forma`, los del Banco Hipotecario de Racing 2014 (el búho y el rojo con la flecha)
 //   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic",
-//             gordo?, espaciado?, giro? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
-//             estirarlas, `giro` en grados (logos en los hombros)  letras sobre el pecho (Racing 2001:
+//             gordo?, espaciado?, giro?, contorno? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
+//             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
@@ -58,6 +62,7 @@
 //   v        { color }                      V en el pecho (Vélez)
 //   zigzag   { color, paso?, desde? }       filas de zigzag finas, en tono (River suplente 2017-18)
 //   diagonales { color, paso?, grosor? }    rayas finas en diagonal (Tigre 2014)
+//   degrade  { color, desde?, hasta? }      de `color` arriba al de la camiseta abajo (Racing suplente 2014)
 //   llamas   { colores:[...], desde? }      llamas que suben desde el ruedo hasta `desde` (Argentina suplente 2022)
 (function (root) {
   'use strict';
@@ -89,7 +94,7 @@
   function ambas(pts, fill) { return poly(pts, fill) + poly(espejo(pts), fill); }
   function yTorso(pct) { return TOP + (HEM - TOP) * pct / 100; }
 
-  function dibujo(d, base, kit) {
+  function dibujo(d, base, kit, id) {
     if (!d || !d.tipo) return '';
     var out = '', i, h = HEM - TOP, w = TX2 - TX1;
     if (d.tipo === 'franja') {
@@ -143,6 +148,10 @@
     if (d.tipo === 'mitades') return '<rect x="32" y="0" width="32" height="56" fill="' + color(d.color, base) + '"/>';
     if (d.tipo === 'franjaV') return '<rect x="26.5" y="0" width="11" height="56" fill="' + color(d.color, base) + '"/>';
     if (d.tipo === 'v') return '<polygon points="14,8 23,5.5 32,21 41,5.5 50,8 32,30" fill="' + color(d.color, base) + '"/>';
+    if (d.tipo === 'degrade') {
+      return '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' + yTorso(d.desde != null ? d.desde : 0).toFixed(2) + '" y2="' + yTorso(d.hasta != null ? d.hasta : 60).toFixed(2) + '"><stop offset="0" stop-color="' + color(d.color, base) + '"/><stop offset="1" stop-color="' + base + '"/></linearGradient>' +
+        '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'g)"/>';
+    }
     if (d.tipo === 'zigzag') {
       // Filas de picos (^) apenas más oscuros que la camiseta; las mangas lisas se dibujan encima.
       var zc = color(d.color, sombra(base, -0.15)), paso = d.paso || 4.2, per = 5.2, amp = 1.4;
@@ -271,7 +280,7 @@
     // Con `img` va el escudo del club (el PNG de escudos/), en el pecho izquierdo del jugador o al centro.
     if (e.img) {
       if (!/^escudos\/[a-z0-9-]+\.png$/.test(e.img)) return '';
-      var an = e.ancho || 9, ex = e.lugar === 'izquierda' ? 41.6 : 32, ey = e.y != null ? e.y : 17.8;
+      var an = e.ancho || 9, ex = e.x != null ? Number(e.x) || 32 : e.lugar === 'izquierda' ? 41.6 : 32, ey = e.y != null ? e.y : 17.8;
       return '<image href="' + e.img + '" x="' + (ex - an / 2).toFixed(2) + '" y="' + (ey - an / 2).toFixed(2) + '" width="' + an + '" height="' + an + '" preserveAspectRatio="xMidYMid meet"/>';
     }
     // Escudo genérico (forma y colores del club, sin el dibujo real), chico y entre el cuello y la franja.
@@ -328,17 +337,31 @@
   function marca(m) {
     if (!m) return '';
     var c = color(m.color, '#ffffff'), x = m.x != null ? m.x : 22.4, y = m.y != null ? m.y : 17.6;
-    var out = '<g transform="translate(' + x + ',' + y + ')">' +
+    var out = m.pecho === false ? '' : '<g transform="translate(' + x + ',' + y + ')' + (m.tam ? ' scale(' + (Number(m.tam) || 1) + ')' : '') + '">' +
       (m.fondo ? '<rect x="-4.6" y="-2.1" width="9.2" height="4.4" rx="0.8" fill="' + color(m.fondo, '#ffffff') + '"/>' : '') +
       logo(m.tipo, c, m.texto) + '</g>';
     var cm = color(m.colorMangas, c);
-    if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>' +
+    if (m.mangas && m.mangasFondo) {
+      var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(m.tipo, cm, m.texto) + '</g>';
+      out += '<g transform="translate(8,17) rotate(-43) scale(0.62)">' + cuadro + '<g transform="translate(56,17) rotate(43) scale(0.62)">' + cuadro;
+    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>' +
       '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>';
     return out;
   }
 
   function insignia(p) {
     if (!p) return '';
+    if (p.forma === 'buho' || p.forma === 'flecha') {
+      var pf = color(p.color, '#20243a'), pb = color(p.borde, '#ffffff'), dib;
+      if (p.forma === 'buho') {
+        var ojo = '<circle cx="-1.15" cy="-0.9" r="1.05" fill="' + pb + '"/><circle cx="-1" cy="-0.9" r="0.42" fill="' + pf + '"/>';
+        dib = '<path d="M-2.6,-3 L-1,-2.1 H1 L2.6,-3 V0.9 Q2.6,3 0,3 Q-2.6,3 -2.6,0.9 Z" fill="' + pf + '" stroke="' + pb + '" stroke-width="0.4" stroke-linejoin="round"/>' +
+          ojo + '<g transform="scale(-1,1)">' + ojo + '</g><path d="M-1.5,1.2 H1.5 M-1,2.1 H1" stroke="' + pb + '" stroke-width="0.45" stroke-dasharray="0.6 0.35"/>';
+      } else {
+        dib = '<rect x="-2" y="-2.8" width="4" height="5.6" rx="0.3" fill="' + pf + '"/><path d="M-2,1.5 L0,0.1 L2,1.5 V2.8 L0,1.4 L-2,2.8 Z" fill="' + pb + '"/>';
+      }
+      return '<g transform="translate(55.4,17.4) rotate(-46)">' + dib + '</g>' + (p.lados === 'ambas' ? '<g transform="translate(8.6,17.4) rotate(46)">' + dib + '</g>' : '');
+    }
     var parche = '<rect x="-1.9" y="-1.9" width="3.8" height="3.8" rx="0.6" fill="' + color(p.color, '#20243a') + '" stroke="' + color(p.borde, '#e6e8ee') + '" stroke-width="0.45"/>';
     return '<g transform="translate(55.2,18.8) rotate(42)">' + parche + '</g>' +
       (p.lados === 'ambas' ? '<g transform="translate(8.8,18.8) rotate(-42)">' + parche + '</g>' : '');
@@ -353,6 +376,7 @@
           : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>';
       }
       out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
+        (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"' : '') +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
       var giro = Number(t.giro) || 0;
       return giro ? '<g transform="rotate(' + giro + ' ' + x + ' ' + (y - tam * 0.36).toFixed(2) + ')">' + out + '</g>' : out;
@@ -400,7 +424,7 @@
     }
     var shirt = '<g clip-path="url(#' + id + ')"><rect x="0" y="0" width="' + W + '" height="56" fill="' + base + '"/>' +
       (kit.laterales ? '<rect x="' + TX1 + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/><rect x="' + (TX2 - 3.8) + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/>' : '') +
-      dibujo(kit.dibujo, base, kit) +
+      dibujo(kit.dibujo, base, kit, id) +
       tirantes(kit.tirantes, base) +
       (kit.costados || []).map(function (c, i) {
         var cx = TX1 + 0.6 + i * 1.05;
