@@ -33,10 +33,10 @@
 //            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y? }  el escudo del club
 //   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
 //   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"lotto-etiqueta"|"puma"|"fila"|"topper"|"topper-2001"|"kdy"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas?,
-//            mangasFondo?, pecho?, tam? }
+//            mangasFondo?, tipoMangas?, pecho?, tam? }
 //            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
 //            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas);
-//            `mangasFondo` = el logo de la manga va más abajo y en un cuadrado (Lotto 2014); `pecho: false` = solo en las mangas;
+//            `tipoMangas` = otro dibujo para la manga (el símbolo solo: "topper-simbolo"); `mangasFondo` = el logo de la manga va más abajo y en un cuadrado (Lotto 2014); `pecho: false` = solo en las mangas;
 //            `tam` = escala del logo del pecho (default 1); `d` = clave de window.KIT_LETRAS, igual que en `textos`
 //   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
 //            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
@@ -45,7 +45,7 @@
 //            las dos): un cuadrado o, con `forma`, los del Banco Hipotecario de Racing 2014 (el búho y el rojo con la flecha)
 //   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic",
 //             gordo?, espaciado?, giro?, contorno? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
-//             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras, `letra: "serif"` = con remates (Quilmes 2014)  letras sobre el pecho (Racing 2001:
+//             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras (con `d`, `contornoAncho` lo afina; default 0.9), `letra: "serif"` = con remates (Quilmes 2014)  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //             `d` = clave de la palabra en contornos (window.KIT_LETRAS, js/kit-letras-racing.js): se dibuja como trazo y no
 //             depende de la tipografía del teléfono. Sin ese archivo o sin la clave, sale como texto.
@@ -414,6 +414,7 @@
     // Topper cambió el orden: en 2001 la palabra iba arriba del símbolo y en 2014, abajo.
     if (tipo === 'topper') return '<g transform="translate(0,-1.3)">' + trazo('topper', 5, c) + '</g>' + letras(0, 2.9, 2.2, c, 'TOPPER', 6.6);
     if (tipo === 'topper-2001') return letras(0, -0.5, 2.3, c, 'TOPPER', 7) + '<g transform="translate(0,1.5)">' + trazo('topper', 5.4, c) + '</g>';
+    if (tipo === 'topper-simbolo') return trazo('topper', 8, c);
     if (tipo === 'kdy') return '<g fill="none" stroke="' + c + '" stroke-width="0.85" stroke-linecap="round"><path d="M-1.5,-2.4 L-0.7,-1.7 M-0.5,-1.5 C-0.9,-0.6 -1.4,0.1 -2.1,0.8 M2,-2.7 C1.2,-1.9 0.5,-1.4 0,-0.8 C0.7,-0.4 1.2,0.1 1.5,0.8"/></g>' + letras(0, 3, 2.2, c, 'KDY', 5.4);
     return texto ? letras(0, 1.1, 3.1, c, texto) : '';
   }
@@ -424,12 +425,12 @@
     var out = m.pecho === false ? '' : '<g transform="translate(' + x + ',' + y + ')' + (m.tam ? ' scale(' + (Number(m.tam) || 1) + ')' : '') + '">' +
       (m.fondo ? '<rect x="-4.6" y="-2.1" width="9.2" height="4.4" rx="0.8" fill="' + color(m.fondo, '#ffffff') + '"/>' : '') +
       logo(m.tipo, c, m.texto, m.d) + '</g>';
-    var cm = color(m.colorMangas, c), tm = m.tipo === 'lotto-etiqueta' ? 'lotto' : m.tipo;
+    var cm = color(m.colorMangas, c), dm = m.tipoMangas ? null : m.d, tm = m.tipoMangas || (m.tipo === 'lotto-etiqueta' ? 'lotto' : m.tipo);
     if (m.mangas && m.mangasFondo) {
-      var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(tm, cm, m.texto, m.d) + '</g>';
+      var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(tm, cm, m.texto, dm) + '</g>';
       out += '<g transform="translate(8,17) rotate(-43) scale(0.62)">' + cuadro + '<g transform="translate(56,17) rotate(43) scale(0.62)">' + cuadro;
-    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(tm, cm, m.texto, m.d) + '</g>' +
-      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(tm, cm, m.texto, m.d) + '</g>';
+    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(tm, cm, m.texto, dm) + '</g>' +
+      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(tm, cm, m.texto, dm) + '</g>';
     return out;
   }
 
@@ -467,7 +468,7 @@
       } else if (trazoT) {
         var k = (ancho || 20) / 500;
         out += '<path transform="translate(' + x + ',' + yT + ') scale(' + k + ')" d="' + esc(trazoT) + '" fill="' + c + '"' +
-          (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="' + (0.9 / k).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke"' : '') + '/>';
+          (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="' + ((t.contornoAncho || 0.9) / k).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke"' : '') + '/>';
       } else out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.letra === 'serif' ? 'Rockwell, Georgia, Times New Roman, serif" font-weight="900"' : t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
         (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"' : '') +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
