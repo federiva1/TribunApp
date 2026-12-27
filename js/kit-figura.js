@@ -32,8 +32,13 @@
 //   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"puma"|"topper"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas? }
 //            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
 //            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas)
+//   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
+//            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
+//            (`borde`); `trama` le pone puntitos (malla); `espejo` lo repite del otro lado (Racing 2001)
 //   insignia: { color, borde?, lados?: "ambas" }  parche cuadrado en la manga izquierda del jugador (o en las dos)
-//   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic" }]  letras sobre el pecho (Racing 2001:
+//   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic",
+//             gordo?, espaciado?, giro? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
+//             estirarlas, `giro` en grados (logos en los hombros)  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
@@ -218,6 +223,24 @@
       '<g clip-path="url(#' + id + 'm)">' + both + '</g>';
   }
 
+  // `piezas`: paneles que no salen de las opciones de arriba, con sus coordenadas.
+  function piezas(lista, base, id) {
+    return (lista || []).map(function (q, i) {
+      if (!q || !/^[MLHVCSQAZmlhvcsqaz0-9 ,.\-]+$/.test(q.d || '')) return '';
+      var trazo = q.borde ? ' stroke="' + color(q.borde, base) + '" stroke-width="' + (Number(q.grosor) || 0.6) + '" stroke-linejoin="round" stroke-linecap="round"' : '';
+      var forma = function (fill, extra) {
+        var a = 'd="' + q.d + '" fill="' + fill + '"' + extra;
+        return '<path ' + a + '/>' + (q.espejo ? '<path transform="translate(' + W + ',0) scale(-1,1)" ' + a + '/>' : '');
+      };
+      var out = forma(q.color ? color(q.color, base) : 'none', trazo);
+      if (q.trama) {
+        out += '<pattern id="' + id + 'p' + i + '" width="1.1" height="1.1" patternUnits="userSpaceOnUse"><circle cx="0.4" cy="0.4" r="0.3" fill="' + color(q.trama, base) + '"/></pattern>' +
+          forma('url(#' + id + 'p' + i + ')', '');
+      }
+      return out;
+    }).join('');
+  }
+
   function cuello(kit, base, m) {
     var cu = kit.cuello, tipo = (cu && cu.tipo) || 'redondo', c = color(typeof cu === 'string' ? cu : cu && cu.color, m);
     var rib = (cu && cu.ribetes) || [];
@@ -298,7 +321,7 @@
     }
     if (tipo === 'lotto') return '<path fill-rule="evenodd" d="M0,-2.2 L3.4,0 L0,2.2 L-3.4,0 Z M0,-0.85 L-1.35,0 L0,0.85 L1.35,0 Z" fill="' + c + '"/>';
     if (tipo === 'puma') return path('M-3.8,1.7 C-2.8,0.7 -2.2,-0.8 -0.4,-1 C0.7,-1.2 1.6,-0.8 2.4,-1.6 C3,-2.4 4,-2.1 3.6,-1.2 C3,-0.6 2.6,-0.5 2.3,0.1 L3.6,1.2 L2.7,1.5 L1.2,0.4 C0.3,0.3 -0.4,0.6 -1.1,1.2 L-0.5,2 L-1.5,2 L-2,1 C-2.5,1.3 -3,1.6 -3.8,1.7 Z');
-    if (tipo === 'topper') return path('M-3.6,0.1 L3.8,-2.5 L0.9,-0.4 L2.4,-0.4 L-3.6,0.5 Z') + letras(0, 2.4, 2.5, c, 'TOPPER');
+    if (tipo === 'topper') return letras(0, -0.3, 2.7, c, 'TOPPER') + path('M-3.6,0.5 L3.9,0 L-1.7,2.9 L-0.5,1.1 Z');
     return texto ? letras(0, 1.1, 3.1, c, texto) : '';
   }
 
@@ -329,8 +352,10 @@
         out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>'
           : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>';
       }
-      return out + '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700"' + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
-        (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t.t) + '</text>';
+      out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
+        (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
+      var giro = Number(t.giro) || 0;
+      return giro ? '<g transform="rotate(' + giro + ' ' + x + ' ' + (y - tam * 0.36).toFixed(2) + ')">' + out + '</g>' : out;
     }).join('');
   }
 
@@ -382,6 +407,7 @@
         return '<rect x="' + cx.toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/><rect x="' + (W - cx - 0.75).toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/>';
       }).join('') +
       mangas(kit, base, id) +
+      piezas(kit.piezas, base, id) +
       (kit.tajos ? poly([[TX1, 33], [TX1 + 2.6, 36], [TX1, 43]], color(kit.tajos, base)) + poly([[TX2, 33], [TX2 - 2.6, 36], [TX2, 43]], color(kit.tajos, base)) : '') +
       (kit.costura ? '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="' + (kit.costuraAncho || 0.7) + '"/>' +
         '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="' + (kit.costuraAncho || 0.7) + '"/>' : '') +

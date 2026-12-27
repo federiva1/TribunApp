@@ -189,6 +189,7 @@ ARQUEROS = {
 # ---------------------------------------------------------------------------------------------------------------
 V01 = "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"
 CEL, NAVY = "#6cc4ea", "#171f4e"
+CEL_01, ROSA = "#55aede", "#cc3a72"
 
 
 def sky(y, fondo="#14141a"):
@@ -211,6 +212,43 @@ def racing_gk(cuerpo):
               marca=topper(NAVY, False), textos=[racing_letras(NAVY), sky(37)], escudo={"y": 27.4, "tamano": 0.55})
 
 
+# Molde Topper 2001 («RACING» en el pecho), copiado de una foto de la camiseta (la mandó Fede) y de cuadros en HD
+# de Chacarita y de la final en Vélez. Coordenadas del dibujo de js/kit-figura.js (viewBox 64×84).
+HOMBRO = ("M25,5 L29,9.4 C24,10.8 19,13 17,16.5 C15.8,18.6 14.8,20 14,20.8 L8,25.5 L6.1,23.5 C7,22.4 7.6,21.6 8,21 "
+          "C8.6,20 9,19 9.2,18.6 C9.7,17.4 10,16.3 10.3,15.3 C10.9,13.4 11.2,12 11.6,10.5 L12.5,8 Z")
+MALLA = "M6.1,23.5 L8,25.5 L14,20.8 C14.8,20 15.8,18.6 17,16.5 C13.8,17.4 9.5,20.8 6.1,23.5 Z"
+VIVO_PECHO = "M29,9.4 C24,10.8 19,13 17,16.5 C15.8,18.6 14.8,20 14,20.8"
+VIVO_MANGA = "M6.1,23.5 C7,22.4 7.6,21.6 8,21 C8.6,20 9,19 9.2,18.6 C9.7,17.4 10,16.3 10.3,15.3 C10.9,13.4 11.2,12 12.5,8"
+VIVO_MALLA = "M17,16.5 C13.8,17.4 9.5,20.8 6.1,23.5"
+FRANJAS_MANGA = ["M12.5,8 L1.5,18.5 L2.35,19.41 L12.7,9.6 Z", "M13.13,13.25 L4.23,21.44 L6.05,23.4 L13.55,16.75 Z"]
+BASTONES_ABAJO = [19.3, 26.6, 34.2, 41.5]
+OVALO_SKY = "M23.82,34.36 A8.6,5 -18 1 1 40.18,29.04 A8.6,5 -18 1 1 23.82,34.36 Z"
+
+
+def molde_2001(baston, hombro, malla, trama, vivo, manga=None):
+    piezas = [{"d": f"M{x},21 h3.2 V56 h-3.2 Z", "color": baston} for x in BASTONES_ABAJO]
+    piezas += [{"d": d, "color": manga or baston, "espejo": True} for d in FRANJAS_MANGA]
+    piezas += [{"d": HOMBRO, "color": hombro, "espejo": True},
+               {"d": MALLA, "color": malla, "trama": trama, "espejo": True},
+               {"d": VIVO_PECHO, "borde": vivo, "grosor": 0.55, "espejo": True},
+               {"d": VIVO_MANGA, "borde": vivo, "grosor": 0.55, "espejo": True},
+               {"d": VIVO_MALLA, "borde": vivo, "grosor": 0.4, "espejo": True}]
+    return piezas
+
+
+def letras_2001(racing, sky_letras, satelital, hombros=B):
+    """«RACING», SKY, «TELEVISION SATELITAL» y los logos chicos de los hombros."""
+    return [{"t": "RACING", "color": racing, "y": 21.2, "tam": 4.3, "ancho": 23, "espaciado": True, "gordo": True},
+            {"t": "SKY", "color": sky_letras, "y": 34.4, "tam": 6.6, "ancho": 13, "estilo": "italic", "gordo": True},
+            {"t": "TELEVISION SATELITAL", "color": satelital, "y": 39.6, "tam": 2.3, "ancho": 18.5, "gordo": True},
+            {"t": "SKY", "color": hombros, "y": 11.8, "x": 18.3, "tam": 2.8, "giro": -36, "gordo": True, "estilo": "italic"},
+            {"t": "TOPPER", "color": hombros, "y": 11.4, "x": 45.9, "tam": 2.1, "ancho": 7, "giro": 36, "gordo": True}]
+
+
+def topper_2001(color):
+    return {"tipo": "topper", "color": color, "x": 32, "y": 15.4}
+
+
 GK_GRIS = racing_gk("#c9ced8")
 GK_CELESTE_GRIS = racing_gk("#92abcd")
 GK_NEGRO = gk("#15161b", cuello={"tipo": "redondo", "color": "#15161b", "ribetes": ["#8d877c"]},
@@ -218,36 +256,38 @@ GK_NEGRO = gk("#15161b", cuello={"tipo": "redondo", "color": "#15161b", "ribetes
 
 KITS_2001 = {
     "racing-2001-titular": kit(
-        "Racing Club", "2001", "Titular Topper 2001 (bastones celestes y blancos, cuello en V azul, óvalo SKY)",
-        V01 + ": ante Argentinos, Independiente, Central y Newell's",
-        camiseta=B, dibujo={"tipo": "bastones", "colores": [CEL, B], "n": 7},
-        cuello={"tipo": "v", "color": NAVY, "ribetes": [B]},
-        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 18.4},
-        textos=[sky(29.6), {"t": "TELEVISIÓN SATELITAL", "color": "#14141a", "y": 35.4, "tam": 2.4, "ancho": 17}],
-        short="#15161d", medias="#15161d", mediasDetalle=CEL, arquero=GK_GRIS),
+        "Racing Club", "2001", "Titular Topper 2001 (bastones celestes y blancos, cuello azul en V, óvalo blanco de SKY)",
+        V01 + ": ante Argentinos, Independiente, Central y Newell's; foto del plantel de El Gráfico",
+        camiseta=B, dibujo={"tipo": "bastones", "colores": [CEL_01, B], "n": 7},
+        cuello={"tipo": "v", "color": NAVY, "ribetes": [B]}, puños={"color": CEL_01, "ribetes": [B]},
+        piezas=[{"d": OVALO_SKY, "color": B, "borde": NAVY, "grosor": 0.8}],
+        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 20.2, "ancho": 7},
+        textos=[{"t": "SKY", "color": NAVY, "y": 34.4, "tam": 6.6, "ancho": 13, "estilo": "italic", "gordo": True},
+                {"t": "TELEVISION SATELITAL", "color": NAVY, "y": 39.8, "tam": 2.3, "ancho": 18.5, "gordo": True}],
+        short="#15161d", medias="#15161d", mediasDetalle=CEL_01,
+        mediasFranjas={"color": B, "n": 2, "desde": 4.4, "alto": 0.8}, arquero=GK_GRIS),
     "racing-2001-celeste": kit(
         "Racing Club", "2001",
-        "Suplente Topper 2001 (celeste, hombros azules, «RACING» en el pecho y bastones abajo)",
-        V01 + ": ante Talleres, Huracán, San Lorenzo, Unión, Lanús y la final en Vélez",
-        camiseta=CEL, corte="raglan", mangas=NAVY, mangasLisas=True, costura="#c2397f", costuraAncho=0.9,
-        parche={"color": CEL, "desde": 0.55, "hasta": 1, "profundo": 1},
-        puños={"color": CEL, "ribetes": [B, B, B], "paso": 0.12, "grosor": 0.045},
-        dibujo={"tipo": "bastones", "franjas": [[CEL, 2.2], ["#eef9fe", 1.0]], "repetir": 4, "desde": 56},
-        cuello={"tipo": "v", "color": NAVY, "ribetes": [B]},
-        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 27.4, "tamano": 0.55},
-        marca=topper(NAVY, colorMangas=B), textos=[racing_letras(B), sky(37.4)],
-        short=NAVY, shortRibete=B, medias=NAVY, mediasDetalle=CEL, arquero=GK_GRIS),
+        "Topper 2001 «RACING» (celeste arriba, bastones abajo, hombros azules con vivo rosa, óvalo azul de SKY)",
+        "Foto de la camiseta y " + V01[0].lower() + V01[1:] + ": Talleres, Huracán, San Lorenzo, Chacarita, Banfield y la final en Vélez",
+        camiseta=CEL_01, corte="raglan", mangas=CEL_01, mangasLisas=True,
+        piezas=molde_2001("#f4f8fb", NAVY, "#232a55", "#59639c", ROSA)
+        + [{"d": OVALO_SKY, "color": NAVY},
+           {"d": "M18.6,41.6 h3.8 v2.4 h-3.8 Z", "color": "#dbeaf7", "borde": NAVY, "grosor": 0.4}],
+        cuello={"tipo": "v", "color": NAVY, "ribetes": [B], "ancho": 3},
+        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 25.2, "ancho": 5.8},
+        marca=topper_2001("#0b0d18"), textos=letras_2001(B, B, "#0d1130"),
+        short=NAVY, shortRibete=B, medias=NAVY, mediasDetalle=CEL_01, arquero=GK_GRIS),
     "racing-2001-oscura": kit(
-        "Racing Club", "2001",
-        "Alternativa Topper 2001 (azul noche, vivos rojos, bastones celestes abajo y en las mangas)",
+        "Racing Club", "2001", "Alternativa Topper 2001 (azul noche con bastones celestes y vivos rosas)",
         V01 + ": ante Belgrano y Gimnasia",
-        camiseta="#161a2e", corte="raglan", mangas="#161a2e", mangasLisas=True, costura="#c4303c",
-        parche={"color": "#4fb3e0", "desde": 0.58, "hasta": 0.84, "profundo": 1},
-        dibujo={"tipo": "bastones", "franjas": [["#161a2e", 1.5], ["#4fb3e0", 1.5]], "repetir": 3, "desde": 54},
-        cuello={"tipo": "v", "color": "#dbe9f6"},
-        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 27.4, "tamano": 0.55},
-        marca=topper(B), textos=[racing_letras(B), sky(37.4, fondo="#05060a")],
-        short="#151726", shortRibete="#4fb3e0", medias="#151726", mediasDetalle="#4fb3e0", arquero=GK_GRIS),
+        camiseta="#12162a", corte="raglan", mangas="#12162a", mangasLisas=True,
+        piezas=molde_2001("#4fb3e0", "#1b2040", "#262c50", "#55608f", ROSA)
+        + [{"d": OVALO_SKY, "color": "#05060a", "borde": B, "grosor": 0.5}],
+        cuello={"tipo": "v", "color": "#1b2040", "ribetes": [B], "ancho": 3},
+        escudo={"fondo": B, "borde": NAVY, "banda": CEL, "y": 25.2, "ancho": 5.8},
+        marca=topper_2001(B), textos=letras_2001(B, B, B),
+        short="#12162a", shortRibete="#4fb3e0", medias="#12162a", mediasDetalle="#4fb3e0", arquero=GK_GRIS),
     "argentinosjuniors-2001": kit(
         "Argentinos Juniors", "2001", "Titular roja entera (Amanda)", V01 + ": fecha 1 ante Racing",
         camiseta="#d3141f", cuello={"tipo": "redondo", "color": B}, puños="#d3141f",
@@ -456,7 +496,6 @@ MARCAS = {
     "quilmes-2014": m("lotto", B, mangas=True),
     "river-1415-titular": m("adidas", "#141414"),
     "godoycruz-2014": m("lotto", B, mangas=True),
-    "racing-2001-titular": m("topper", NAVY, x=21),
     "argentinosjuniors-2001": m("texto", B, "envion"),
     "independiente-2001": m("topper", B),
     "rosariocentral-2001": m("puma", B),
@@ -504,7 +543,7 @@ def con_escudo(prenda, slug, ref):
     ref = ref or prenda.get("escudo") or {"lugar": "izquierda"}
     centro = ref.get("lugar") != "izquierda"
     e = {"img": f"escudos/{slug}.png", "lugar": "centro" if centro else "izquierda",
-         "ancho": 7.8 if ref.get("tamano", 0.62) < 0.6 else 10.2}
+         "ancho": ref.get("ancho") or (7.8 if ref.get("tamano", 0.62) < 0.6 else 10.2)}
     if "y" in ref:
         e["y"] = ref["y"]
     return {**prenda, "escudo": e}
