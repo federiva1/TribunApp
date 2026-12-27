@@ -13,6 +13,10 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  deportivomaipu:           { type: 'sashR', colors: ['#da1024','#fff'] },
+  arsenalsarandi:           { type: 'sashR', colors: ['#45bce7','#ec1e2a'] },
+  sportivobelgrano:         { type: 'solid', colors: ['#008449'] },
+  losandes:                 { type: 'stripesV', colors: ['#e5232c','#fff'], div: 7 },
   udeconcepcion:            { type: 'solid', colors: ['#ffdc00'] },
   ohiggins:                 { type: 'solid', colors: ['#7acdee'] },
   deportivogarcilaso:       { type: 'solid', colors: ['#89d3f4'] },
