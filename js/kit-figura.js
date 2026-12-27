@@ -24,7 +24,10 @@
 //   cuello:   "#hex" | { tipo: "redondo"|"v"|"cruzado"|"polo"|"solapa"|"boton"|"mao", color, ribetes:["#hex", ...], ancho?,
 //            triangulo?: "#hex", frente?: "#hex" }  "solapa" = en V con solapas y sin botones (River 2022-23); `triangulo` =
 //            triangulito en el fondo de la V (Central 2022 amarillo, 2023 blanco); `frente` = con "redondo", el cuello más
-//            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
+//            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro);
+//            `prolijo: true` = cuello recortado, con el lado de atrás a la vista y sin contorno encima (campañas de Racing).
+//            Con él valen también `hondo` (hasta dónde baja), `suave` (V de lados curvos), `cruce` (un lado de la V monta
+//            sobre el otro), `ribetesEn` (0 = borde de adentro, 1 = de afuera), `grosor`, `interior`, `tapeta` y `botones`
 //   tirantes: { color, ancho?, x?, marcas? }  franjas desde los hombros (Belgrano 2001) · flecha: { color, borde, y? } · costuraAncho: grosor de `costura`
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (forma y colores); `y` lo baja
 //            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y? }  el escudo del club
@@ -42,13 +45,14 @@
 //            las dos): un cuadrado o, con `forma`, los del Banco Hipotecario de Racing 2014 (el búho y el rojo con la flecha)
 //   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic",
 //             gordo?, espaciado?, giro?, contorno? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
-//             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras  letras sobre el pecho (Racing 2001:
+//             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras, `letra: "serif"` = con remates (Quilmes 2014)  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
-//   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color, n?, desde?, alto? },
+//   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color | colores, n?, desde?, alto?, paso? },
 //            mediasAbajo: "#hex" | { color, desde? }  la parte de abajo de la media de otro color (River 2016: blancas
 //            con el pie rojo); `desde` en unidades desde el borde de arriba de la media (alto total 18.4, default 10.5)
+//   mediasPanel: "#hex"             paño de otro color en el frente de la media (Boca 2014-15 ante Racing: blancas con el panel azul)
 // }
 // dibujo.tipo (las alturas, en % del torso: 0 = cuello, 100 = ruedo):
 //   franja   { color, desde?, hasta?, ribete?, cruzaMangas? }  franja horizontal en el pecho (Boca)
@@ -69,6 +73,11 @@
   var uid = 0;
   var W = 64, TOP = 5, HEM = 49, TX1 = 14, TX2 = 50;
   var SHIRT = 'M25,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 L14,48 Q32,50.5 50,48 L50,20.5 L56,25.5 L62.5,18.5 L51.5,8 L39,5 Q32,11.5 25,5 Z';
+  // El mismo contorno sin el escote, para el cuello `prolijo` (que lleva su propio borde): arranca donde termina la banda.
+  function sinEscote(cu) {
+    var x = cu.tipo === 'solapa' || cu.tipo === 'polo' ? 22.6 : 25.75 - (cu.ancho || 1.9) * 0.95, y = 5 + (25 - x) * 0.24;
+    return 'M' + x.toFixed(2) + ',' + y.toFixed(2) + ' L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 L14,48 Q32,50.5 50,48 L50,20.5 L56,25.5 L62.5,18.5 L51.5,8 L' + (W - x).toFixed(2) + ',' + y.toFixed(2);
+  }
   // Bordes de la manga izquierda (vista de frente): arriba S→C, abajo A→D.
   var S = [12.5, 8], C = [1.5, 18.5], A = [14, 20.5], D = [8, 25.5];
   var SLEEVE = { normal: 'M12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Z', raglan: 'M25,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Q18,12 26.5,6.2 Z' };
@@ -250,7 +259,48 @@
     }).join('');
   }
 
+  // Cuello recortado (`prolijo`): la banda es una pieza con su borde, se ve el lado de atrás y nada la cruza por encima.
+  function cuelloProlijo(cu, base, m) {
+    var tipo = cu.tipo || 'redondo', c = color(cu.color, m), conSolapa = tipo === 'solapa' || tipo === 'polo';
+    var enV = tipo === 'v' || conSolapa, an = cu.ancho || 1.9, hondo = cu.hondo || (enV ? 10.9 : 8.5);
+    var linea = 'rgba(0,0,0,.42)';
+    // Curva del escote: t = 0 el borde de adentro, t = 1 el de afuera. `ida` en falso la devuelve de derecha a izquierda.
+    function curva(t, ida) {
+      var x = 25.7 - t * an * 0.95, y = 4.75 + t * an * 0.24, f = hondo + t * an * (enV ? (cu.suave ? 1.12 : 1.3) : 1), n = function (v) { return v.toFixed(2); };
+      var a = [n(x), n(y)], b = [n(W - x), n(y)], medio;
+      if (!enV) { var q = n((f - y * 0.25) / 0.75); medio = ' C' + n(ida ? x + 0.9 : W - x - 0.9) + ',' + q + ' ' + n(ida ? W - x - 0.9 : x + 0.9) + ',' + q + ' '; }
+      else if (cu.suave) {
+        var cy = n(y + (f - y) * 0.7), izq = n(x + 1.7), der = n(W - x - 1.7);
+        medio = ' Q' + (ida ? izq : der) + ',' + cy + ' 32,' + n(f) + ' Q' + (ida ? der : izq) + ',' + cy + ' ';
+      } else medio = ' L32,' + n(f) + ' L';
+      return (ida ? a : b).join(',') + medio + (ida ? b : a).join(',');
+    }
+    var atras = 'M25.7,4.75 Q32,7.1 38.3,4.75';
+    var out = '<path d="M' + (conSolapa ? '25.6,4.4 Q27.4,' + (hondo - 2) + ' 32,' + (hondo + 0.4) + ' Q36.6,' + (hondo - 2) + ' 38.4,4.4' : curva(0, true)) + ' Q32,7.1 25.7,4.75 Z" fill="' + color(cu.interior, sombra(base, -0.28)) + '"/>' +
+      '<path d="' + atras + ' Q32,' + (7.1 + Math.min(an, 1.7) * 1.35).toFixed(2) + ' 25.7,4.75 Z" fill="' + sombra(c, -0.16) + '"/>' +
+      '<path d="' + atras + '" fill="none" stroke="' + linea + '" stroke-width="0.45"/>';
+    if (cu.triangulo) out += '<path d="M29.2,' + (hondo - 2.6) + ' H34.8 L32,' + (hondo + 0.4) + ' Z" fill="' + color(cu.triangulo, c) + '"/>';
+    if (cu.frente) out += '<path d="M' + curva(0, true) + ' Q32,' + (2 * hondo - 9) + ' 25.7,4.75 Z" fill="' + color(cu.frente, '#ffffff') + '"/>';
+    if (tipo === 'polo' || tipo === 'boton') {
+      var by = conSolapa ? hondo - 0.6 : hondo + an - 0.4, tc = color(cu.tapeta, c);
+      out += '<rect x="31" y="' + by.toFixed(2) + '" width="2" height="5" rx="0.3" fill="' + tc + '" stroke="' + linea + '" stroke-width="0.3"/>' +
+        [1.6, 3.5].map(function (d) { return '<circle cx="32" cy="' + (by + d).toFixed(2) + '" r="0.36" fill="' + color(cu.botones, sombra(tc, -0.5)) + '"/>'; }).join('');
+    }
+    if (conSolapa) {
+      var solapa = '<path d="M25.6,4.4 L22.5,6 L25.2,12.7 L32,' + (hondo + 0.2) + ' Q27.4,' + (hondo - 2) + ' 25.6,4.4 Z" fill="' + c + '" stroke="' + linea + '" stroke-width="0.45" stroke-linejoin="round"/>' +
+        (cu.ribetes && cu.ribetes[0] ? '<path d="M23.3,6.3 L25.7,11.9 L31,' + (hondo - 0.1) + '" fill="none" stroke="' + color(cu.ribetes[0], c) + '" stroke-width="' + (cu.grosor || 0.6) + '" stroke-linejoin="round"/>' : '');
+      return out + solapa + '<g transform="translate(' + W + ',0) scale(-1,1)">' + solapa + '</g>';
+    }
+    out += '<path d="M' + curva(0, true) + ' L' + curva(1, false) + ' Z" fill="' + c + '" stroke="' + linea + '" stroke-width="0.4" stroke-linejoin="round"/>';
+    var rib = cu.ribetes || [], en = cu.ribetesEn || (rib.length === 1 ? [0.35] : rib.map(function (_, i) { return (i + 0.6) / (rib.length + 0.2); }));
+    rib.forEach(function (rc, i) { out += '<path d="M' + curva(en[i] != null ? en[i] : 0.5, true) + '" fill="none" stroke="' + color(rc, c) + '" stroke-width="' + (cu.grosor || 0.55) + '" stroke-linejoin="round"/>'; });
+    // Un lado de la V monta sobre el otro.
+    if (cu.cruce) out += '<path d="M32,' + hondo + ' L' + (32 + an * 0.55).toFixed(2) + ',' + (hondo + an * 0.72).toFixed(2) + '" stroke="' + linea + '" stroke-width="0.4" stroke-linecap="round"/>';
+    return out;
+  }
+
   function cuello(kit, base, m) {
+    if (kit.cuello && kit.cuello.prolijo) return cuelloProlijo(kit.cuello, base, m);
     var cu = kit.cuello, tipo = (cu && cu.tipo) || 'redondo', c = color(typeof cu === 'string' ? cu : cu && cu.color, m);
     var rib = (cu && cu.ribetes) || [];
     var interior = '<path d="M25,5 Q32,11.5 39,5 Q32,7.6 25,5 Z" fill="' + sombra(base, -0.45) + '"/>';
@@ -375,7 +425,7 @@
         out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>'
           : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>';
       }
-      out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
+      out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.letra === 'serif' ? 'Rockwell, Georgia, Times New Roman, serif" font-weight="900"' : t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
         (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"' : '') +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
       var giro = Number(t.giro) || 0;
@@ -404,7 +454,8 @@
       }
       if (kit.mediasDetalle) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + 0.9) + '" width="9.1" height="3" fill="' + color(kit.mediasDetalle, medias) + '"/>';
       var mf = kit.mediasFranjas, alto = mf && mf.alto || 1.15;
-      if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + 0.95)).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.color, medias) + '"/>';
+      if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + (mf.paso || 0.95))).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.colores ? mf.colores[i % mf.colores.length] : mf.color, medias) + '"/>';
+      if (kit.mediasPanel) socks += '<path d="M' + (s[0] + 2.1) + ',' + (s[1] + 2.6) + ' h5.8 q-0.2,6 -1.6,9.6 h-2.6 q-1.4,-3.6 -1.6,-9.6 Z" fill="' + color(kit.mediasPanel, medias) + '"/>';
     });
     var SHORT = 'M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z';
     var rib = color(kit.shortRibete, shortC), shorts;
@@ -439,7 +490,7 @@
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
       '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
-      '<path d="' + SHIRT + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="' + (kit.cuello && kit.cuello.prolijo ? sinEscote(kit.cuello) : SHIRT) + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
     return '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>' +
       '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath><clipPath id="' + id + 's"><path d="' + SHORT + '"/></clipPath>' +
