@@ -4,5 +4,6 @@
 #campanas .cup .versus.campanas .team:is(:hover,:focus-visible){border-color:var(--gold)}
 #campanas .cup .versus.campanas .team img{width:84px;height:96px;object-fit:contain}
 .run .clubtop{background:radial-gradient(ellipse at 0 0,#2b6f9e55,#1b1b2b 70%)}
-.run .rowgame strong{min-width:2.6em}
+.run .rowgame strong{min-width:1.25em}
+.run .rowgame img{width:34px;height:38px;object-fit:contain;flex:none}
 @media(max-width:580px){#campanas .cup .versus.campanas .team img{width:62px;height:70px}}

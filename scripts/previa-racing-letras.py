@@ -49,6 +49,8 @@ LETRAS = {
     "Mendoza": ("MendozA", "nunito", 800, "normal", {}),
     "CATA": ("CATA", "montserrat", 900, "italic", {}),
     "de una pasión": ("de una pasión", "fira-sans-condensed", 600, "italic", {}),
+    # Las letras en arco de «LAUCHA», el buzo de Lucchetti (Banfield 2001).
+    **{q: (q, "archivo-black", 400, "normal", {}) for q in "LAUCH"},
     "RACING": ("RACING", "barlow-semi-condensed", 700, "normal", {"aire": 0.16}),
     "SKY": ("SKY", "exo-2", 900, "italic", {}),
     "TELEVISION SATELITAL": ("TELEVISION SATELITAL", "barlow", 700, "normal", {"aire": 0.04}),

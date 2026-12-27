@@ -236,6 +236,11 @@
   // `previa.grupo` y el once a adivinar sigue saliendo de `previa.club`.
   const esCampanas = () => data.previa?.tipo === "campanas";
   const previaGrupo = (match) => match.previa?.grupo || previaClub(match);
+  // Con `previa.porClub` cada campaña es la de un equipo del torneo. El archivo trae cada partido una sola vez y acá
+  // se arma el de cada club, con su propio progreso; la ropa va por el id común (`previa.partido`).
+  const esPorClub = () => data.previa?.porClub === true;
+  const partidosPorClub = (matches) => matches.flatMap(m => [m.homeSlug, m.awaySlug].map(club => ({ ...m, id: `${m.id}-${club}`,
+    previa: { ...m.previa, club, grupo: club, partido: m.id, historia: m.previa?.historias?.[club] || "" } })));
   const nombreClub = (slug) => previaClubes().find(c => c.slug === slug)?.nombre || slug;
   // Cada partido tiene un identificador por equipo. La elección dura hasta volver al inicio.
   let hincha = null;
@@ -326,6 +331,17 @@
   function portadaCampanas(){
     const campanas = previaClubes(), textos = data.previa.portada || {};
     const escudo = (c) => crest(c.club, "");
+    // Con los 20 equipos la tarjeta es solo escudo, nombre y lo jugado.
+    if (!hincha && esPorClub()) return `<section class="previa-hero previa-pick cup">
+      <div class="ribbon">${escape(textos.ribbon || data.previa.nombre)}</div>
+      <h1>¿Te acordás del <i>11</i>?</h1>
+      <h2>${escape(textos.titulo || "Elegí tu equipo")}</h2>
+      <p>${escape(data.description)}</p>
+      <div class="equipos">${campanas.map(c => {
+        const s = previaStatus(c.slug);
+        return `<button class="equipo" data-previa-hincha="${escape(c.slug)}">${escudo(c)}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${s.score} pts` : `${s.total} partidos`}</span></button>`;
+      }).join("")}</div>
+    </section>`;
     if (!hincha) return `<section class="previa-hero previa-pick cup">
       <div class="ribbon">${escape(textos.ribbon || data.previa.nombre)}</div>
       <h1>¿Te acordás del <i>11</i>?</h1>
@@ -339,14 +355,14 @@
     const st = previaStatus(), matches = previaMatches(), entries = previaEntries(), next = st.remaining[0];
     const actual = campanas.find(c => c.slug === hincha);
     const corta = (m) => new Date(m.dateISO).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short" });
-    return `<section class="previa-campana run" id="previa-campana"><button class="back" data-action="previa-inicio">← Cambiar campaña</button>
+    return `<section class="previa-campana run" id="previa-campana"><button class="back" data-action="previa-inicio">← Cambiar ${esPorClub() ? "equipo" : "campaña"}</button>
       <div class="clubtop ${escape(hincha)}">${escudo(actual)}<div><div class="ribbon">${escape(actual.subtitulo || data.previa.nombre)}</div><h1>${escape(actual.nombre)}</h1><p>${st.done} de ${st.total} formaciones · ${st.score} pts</p></div>
       ${st.complete ? '<button class="primary" data-action="previa-end">Ver mi campaña →</button>' : `<button class="primary" data-previa-todo="${escape(next.id)}">${st.done ? "Seguir jugando" : "Jugar la campaña"} →</button>`}</div>
       <h2>O elegí un partido</h2>
       <div class="partidos">${matches.map(m => {
         const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
         const played = C.resultRevealed(m, mine), finished = formed && !left;
-        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong><span>${escape(m.homeSlug === previaClub(m) ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(m.home)} ${played ? escape(m.score) : "vs"} ${escape(m.away)}</small></span><b>${finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(m.homeSlug === previaClub(m) ? m.awaySlug : m.homeSlug, "")}<span>${escape(m.homeSlug === previaClub(m) ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(m.home)} ${played ? escape(m.score) : "vs"} ${escape(m.away)}</small></span><b>${finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
         ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Jugar de nuevo</button>` : ""}</article>`;
       }).join("")}</div></section>`;
   }
@@ -390,13 +406,13 @@
   }
   function showPreviaEnd(message = "") {
     round = null; view = "previa";
-    const stats = previaStatus(), otro = previaClubes().find(c => c.slug !== hincha);
-    const con = esCampanas() ? "" : hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
+    const stats = previaStatus(), otro = !esPorClub() && previaClubes().find(c => c.slug !== hincha);
+    const con = esCampanas() && !esPorClub() ? "" : hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
     // En la final: jugar la campaña del otro equipo o volver a los dos escudos.
     const probar = hincha && otro ? `<button class="primary" data-previa-hincha="${escape(otro.slug)}">${esCampanas() ? "Jugar" : "Jugar la campaña de"} ${escape(otro.nombre)} →</button>` : "";
-    const volver = hincha ? `<button class="secondary" data-action="previa-inicio">← Cambiar ${esCampanas() ? "campaña" : "equipo"}</button>` : '<button class="secondary" data-action="home">Ver los partidos</button>';
+    const volver = hincha ? `<button class="${esPorClub() ? "primary" : "secondary"}" data-action="previa-inicio">← Cambiar ${esCampanas() && !esPorClub() ? "campaña" : "equipo"}</button>` : '<button class="secondary" data-action="home">Ver los partidos</button>';
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← ${esCampanas() ? "La campaña" : "La previa"}</button></div>
-      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">${hincha ? `${esCampanas() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(data.previa.clubes.find(c => c.slug === hincha)?.cierre || "") : "Ahora, a la cancha de verdad."}</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
+      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">${hincha ? `${esCampanas() && !esPorClub() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(data.previa.clubes.find(c => c.slug === hincha)?.cierre || "") : "Ahora, a la cancha de verdad."}</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     if (ranking) ranking.render(hincha);
     if (!message) focusMain();
@@ -1127,6 +1143,7 @@
         fetch("data/campanas/kits.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
       if (!response.ok) throw new Error("No se pudo cargar la previa");
       data = await response.json(); kits = kitsFile;
+      if (esPorClub()) data.matches = partidosPorClub(data.matches);
       if (ranking) progress = await ranking.init(storage, data, storageError);
       if (!data.matches?.length || !data.previa) throw new Error("Previa sin partidos");
       teams = [...new Map(data.matches.flatMap(m => [[m.homeSlug, m.home], [m.awaySlug, m.away]]))].map(([slug, name]) => ({ slug, name }));
