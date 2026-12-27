@@ -315,7 +315,12 @@
         !finales.some(function (c) { return d.sin.test(c); }) &&
         (!d.uno || finales.filter(function (c) { return d.uno.test(c); }).length === 1);
     });
-    return { codes: finales, xy: dibujo ? dibujo.xy : {}, dibujo: dibujo ? dibujo.nombre : "" };
+    var xy = dibujo ? Object.assign({}, dibujo.xy) : {};
+    // Tres centrales sin laterales: se abren un poco y el del medio queda apenas atrás. Con los lugares de siempre
+    // los nombres se pisaban en el celular (Loeschbor, Maciel y Úbeda en el Racing 2001).
+    if (["CD-L", "CD", "CD-R"].every(has) && !finales.some(function (c) { return /^(LB|RB|SW)$/.test(c); }))
+      Object.assign(xy, { "CD-L": [28, 76], CD: [50, 81], "CD-R": [72, 76] });
+    return { codes: finales, xy: xy, dibujo: dibujo ? dibujo.nombre : "" };
   }
   // Líneas parejas de arriba abajo. Cada puesto tiene una altura fija y en algunos dibujos (un 5-3-2 sin
   // enganche) los volantes quedaban pegados a los defensores, la defensa pegada al arquero y los delanteros

@@ -4,9 +4,11 @@ data/campanas/kits.json -> campanas["previa-racing"].
   - Transición 2014 (19 partidos): scripts/datos/racing-2014-base.json, la ficha de ESPN de cada partido (es la
     colección `racing-primera-2014` de la rama login). Acá se corrigen nombres, escudos, equipos, estadios, los goles
     duplicados de Racing 0-2 Rafaela y el número de fecha (es.wikipedia: Boca fue la 7ª, jugada después de Newell's).
-  - Apertura 2001 (19 partidos): scripts/datos/racing-2001-base.json, si existe (ver el encabezado de ese archivo).
+  - Apertura 2001 (19 partidos): scripts/datos/racing-2001-base.json, los dos onces según la nota de La Nación de cada
+    fecha (la 19 con el palmarés de racingclub.com.ar; ver el campo `fuentes` del archivo). Rivales sin dorsal.
 
-Las camisetas salen de cuadros de los videos de cada partido en YouTube; `confirmado` = se vio en ese partido.
+Las camisetas salen de cuadros de videos en YouTube, del partido o de otro del mismo torneo; `probable` = armada con
+menos imagen.
 
     python scripts/previa-racing.py
 """
@@ -27,7 +29,8 @@ MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "
 SLUGS = {"espn-2635": "arsenal", "espn-4": "belgrano", "espn-9747": "atleticorafaela", "espn-2636": "olimpo",
          "espn-2741": "quilmes", "espn-6756": "godoycruz"}
 # Escudos que no están en escudos/ (clubes que no juegan en Primera): se piden a la CDN de ESPN.
-CRESTS = {"arsenal": "2635", "atleticorafaela": "9747", "olimpo": "2636", "quilmes": "2741"}
+CRESTS = {"arsenal": "2635", "atleticorafaela": "9747", "olimpo": "2636", "quilmes": "2741",
+          "nuevachicago": "236", "chacarita": "6"}
 EQUIPOS = {"Arsenal Sarandi": "Arsenal", "Belgrano (Córdoba)": "Belgrano", "Atletico Rafaela": "Atlético de Rafaela",
            "Estudiantes de La Plata": "Estudiantes", "Gimnasia La Plata": "Gimnasia", "Newell's Old Boys": "Newell's",
            "Vélez Sarsfield": "Vélez", "Godoy Cruz Antonio Tomba": "Godoy Cruz", "Racing Club": "Racing"}
