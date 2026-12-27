@@ -1192,13 +1192,15 @@
       "tajos": "#141c3f",
       "cuello": {"tipo": "redondo", "color": "#ffffff", "ribetes": ["#cfe8f6"]},
       "puños": {"color": "#63b9ea", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#141c3f", "banda": "#63b9ea", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/racingclub.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "dueño", "color": "#141c3f", "y": 28.5, "tam": 8, "ancho": 21, "estilo": "italic"}, {"t": "de una pasión", "color": "#141c3f", "y": 33, "tam": 3.6, "ancho": 20, "estilo": "italic"}],
       "short": "#161e3d",
       "medias": "#161e3d",
       "mediasDetalle": "#63b9ea",
-      "arquero": {"camiseta": "#9ed3ef", "cuello": "#ffffff", "short": "#9ed3ef", "medias": "#9ed3ef"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): Milito, Hauche y Bou de frente y de espaldas"
+      "insignia": {"color": "#27305e", "borde": "#cfe0f0"},
+      "arquero": {"camiseta": "#9ed3ef", "cuello": "#ffffff", "short": "#9ed3ef", "medias": "#9ed3ef", "insignia": {"color": "#27305e", "borde": "#cfe0f0"}, "escudo": {"img": "escudos/racingclub.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "topper", "color": "#15161c"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): Milito, Hauche y Bou de frente y de espaldas",
+      "marca": {"tipo": "topper", "color": "#141c3f"}
     },
     "racing-2014-suplente": {
       "equipo": "Racing Club",
@@ -1210,13 +1212,15 @@
       "tajos": "#36aee0",
       "puños": {"color": "#36aee0", "ribetes": ["#14264a"]},
       "cuello": {"tipo": "redondo", "color": "#101a36"},
-      "escudo": {"fondo": "#ffffff", "borde": "#36aee0", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/racingclub.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "dueño", "color": "#ffffff", "y": 28.5, "tam": 8, "ancho": 21, "estilo": "italic"}, {"t": "de una pasión", "color": "#ffffff", "y": 33, "tam": 3.6, "ancho": 20, "estilo": "italic"}],
       "short": "#101c36",
       "medias": "#101c36",
       "mediasDetalle": "#36aee0",
-      "arquero": {"camiseta": "#9ed3ef", "cuello": "#ffffff", "short": "#9ed3ef", "medias": "#9ed3ef"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): ante Arsenal, Belgrano, Rafaela y Banfield"
+      "insignia": {"color": "#d8242c", "borde": "#ffffff", "lados": "ambas"},
+      "arquero": {"camiseta": "#9ed3ef", "cuello": "#ffffff", "short": "#9ed3ef", "medias": "#9ed3ef", "insignia": {"color": "#27305e", "borde": "#cfe0f0"}, "escudo": {"img": "escudos/racingclub.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "topper", "color": "#15161c"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): ante Arsenal, Belgrano, Rafaela y Banfield",
+      "marca": {"tipo": "topper", "color": "#ffffff"}
     },
     "defensayjusticia-2014": {
       "equipo": "Defensa y Justicia",
@@ -1227,13 +1231,14 @@
       "laterales": "#229a3c",
       "cuello": {"tipo": "v", "color": "#229a3c"},
       "puños": "#229a3c",
-      "escudo": {"fondo": "#229a3c", "borde": "#f5da1c", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/defensayjusticia.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "DAR SALUD", "color": "#3b3b2a", "y": 31, "tam": 4.6, "ancho": 20}],
       "short": "#f5da1c",
       "medias": "#f5da1c",
       "mediasDetalle": "#229a3c",
-      "arquero": {"camiseta": "#6d2c84", "cuello": "#6d2c84", "short": "#6d2c84", "medias": "#6d2c84"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#6d2c84", "cuello": "#6d2c84", "short": "#6d2c84", "medias": "#6d2c84", "escudo": {"img": "escudos/defensayjusticia.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "Lyon"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "marca": {"tipo": "texto", "color": "#146b2a", "texto": "Lyon"}
     },
     "sanlorenzo-2014": {
       "equipo": "San Lorenzo",
@@ -1248,7 +1253,10 @@
       "shortRibete": "#bd1230",
       "medias": "#ffffff",
       "mediasDetalle": "#bd1230",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/sanlorenzo.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/sanlorenzo.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true}}
     },
     "tigre-2014": {
       "equipo": "Tigre",
@@ -1262,8 +1270,10 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#2456b8",
-      "arquero": {"camiseta": "#4a2a86", "cuello": "#4a2a86", "short": "#1c1c22", "medias": "#4a2a86"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#4a2a86", "cuello": "#4a2a86", "short": "#1c1c22", "medias": "#4a2a86", "escudo": {"img": "escudos/tigre.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "kappa", "color": "#ffffff", "mangas": true}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/tigre.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "kappa", "color": "#ffffff", "mangas": true}
     },
     "arsenal-2014": {
       "equipo": "Arsenal",
@@ -1279,8 +1289,10 @@
       "shortRibete": "#8fd3f0",
       "medias": "#79b8e8",
       "mediasFranjas": {"color": "#d52a45", "n": 1, "desde": 8, "alto": 2},
-      "arquero": {"camiseta": "#c8162b", "cuello": "#c8162b", "short": "#181818", "medias": "#c8162b"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#c8162b", "cuello": "#c8162b", "short": "#181818", "medias": "#c8162b", "escudo": {"img": "escudos/arsenal.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/arsenal.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "lotto", "color": "#d52a45", "mangas": true}
     },
     "independiente-2014": {
       "equipo": "Independiente",
@@ -1292,8 +1304,10 @@
       "textos": [{"t": "OCA", "color": "#ffffff", "y": 31, "tam": 7.5, "ancho": 16}],
       "short": "#d0121d",
       "medias": "#d0121d",
-      "arquero": {"camiseta": "#16181f", "cuello": "#16181f", "short": "#16181f", "medias": "#16181f"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): el clásico ante Racing"
+      "arquero": {"camiseta": "#16181f", "cuello": "#16181f", "short": "#16181f", "medias": "#16181f", "escudo": {"img": "escudos/independiente.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "puma", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): el clásico ante Racing",
+      "escudo": {"img": "escudos/independiente.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "puma", "color": "#ffffff"}
     },
     "lanus-2014": {
       "equipo": "Lanús",
@@ -1301,12 +1315,13 @@
       "nombre": "Titular granate (YAMAHA)",
       "camiseta": "#5e1830",
       "cuello": {"tipo": "v", "color": "#5e1830", "ribetes": ["#3f0f20"]},
-      "escudo": {"fondo": "#5e1830", "borde": "#e9d9de", "lugar": "izquierda", "estrellas": 2},
+      "escudo": {"img": "escudos/lanus.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "YAMAHA", "color": "#ffffff", "y": 33, "tam": 6.2, "ancho": 21}],
       "short": "#5e1830",
       "medias": "#5e1830",
-      "arquero": {"camiseta": "#17181c", "cuello": "#17181c", "short": "#17181c", "medias": "#17181c"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#17181c", "cuello": "#17181c", "short": "#17181c", "medias": "#17181c", "escudo": {"img": "escudos/lanus.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "KDY"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "KDY"}
     },
     "newells-2014": {
       "equipo": "Newell's",
@@ -1320,8 +1335,10 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#c8102e",
-      "arquero": {"camiseta": "#35aee8", "cuello": "#14204a", "short": "#35aee8", "medias": "#35aee8"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#35aee8", "cuello": "#14204a", "short": "#35aee8", "medias": "#35aee8", "escudo": {"img": "escudos/newellsoldboys.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "topper", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/newellsoldboys.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "topper", "color": "#ffffff"}
     },
     "belgrano-2014": {
       "equipo": "Belgrano",
@@ -1330,10 +1347,10 @@
       "camiseta": "#ffffff",
       "cuello": {"tipo": "v", "color": "#8ea2e0"},
       "puños": "#8ea2e0",
-      "escudo": {"fondo": "#8ea2e0", "borde": "#2b3560", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/belgrano.png", "lugar": "izquierda", "ancho": 10.2},
       "short": "#ffffff",
       "medias": "#ffffff",
-      "arquero": {"camiseta": "#23884c", "cuello": "#151515", "short": "#151515", "medias": "#ffffff"},
+      "arquero": {"camiseta": "#23884c", "cuello": "#151515", "short": "#151515", "medias": "#ffffff", "escudo": {"img": "escudos/belgrano.png", "lugar": "izquierda", "ancho": 10.2}},
       "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
     },
     "rafaela-2014": {
@@ -1350,7 +1367,9 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#2585dc",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): los dos goles a Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): los dos goles a Racing",
+      "escudo": {"img": "escudos/atleticorafaela.png", "lugar": "izquierda", "ancho": 10.2},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/atleticorafaela.png", "lugar": "izquierda", "ancho": 10.2}}
     },
     "estudiantes-2014": {
       "equipo": "Estudiantes",
@@ -1364,8 +1383,10 @@
       "textos": [{"t": "DIRECTV", "color": "#ffffff", "y": 30, "tam": 4.6, "ancho": 20, "fondo": "#151515", "forma": "rect"}],
       "short": "#151515",
       "medias": "#151515",
-      "arquero": {"camiseta": "#1a1c20", "cuello": "#1a1c20", "short": "#1a1c20", "medias": "#1a1c20"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#1a1c20", "cuello": "#1a1c20", "short": "#1a1c20", "medias": "#1a1c20", "escudo": {"img": "escudos/estudiantes.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "adidas", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/estudiantes.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "adidas", "color": "#151515"}
     },
     "velez-2014": {
       "equipo": "Vélez",
@@ -1377,8 +1398,10 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#1d3a98",
-      "arquero": {"camiseta": "#ea3b8b", "cuello": "#ea3b8b", "short": "#ea3b8b", "medias": "#ea3b8b"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#ea3b8b", "cuello": "#ea3b8b", "short": "#ea3b8b", "medias": "#ea3b8b", "escudo": {"img": "escudos/velezsarsfield.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "topper", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/velezsarsfield.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "topper", "color": "#ffffff"}
     },
     "olimpo-2014": {
       "equipo": "Olimpo",
@@ -1388,13 +1411,16 @@
       "dibujo": {"tipo": "bastones", "colores": ["#f4ba1b", "#151515"], "n": 5},
       "mangas": "#f4ba1b",
       "mangasLisas": true,
-      "cuello": {"tipo": "redondo", "color": "#151515"},
+      "cuello": {"tipo": "redondo", "color": "#f4ba1b", "ribetes": ["#151515"]},
       "puños": "#151515",
-      "textos": [{"t": "BINGO", "color": "#151515", "y": 33, "tam": 4.8, "ancho": 16, "fondo": "#ffffff", "forma": "rect"}],
+      "escudo": {"img": "escudos/olimpo.png", "lugar": "centro", "ancho": 10.2, "y": 19},
+      "textos": [{"t": "Lago", "color": "#ffffff", "x": 22.4, "y": 21.6, "tam": 4.2, "ancho": 7.5}, {"t": "Lago", "color": "#151515", "x": 43.6, "y": 19.6, "tam": 4.2, "ancho": 7.5}, {"t": "", "color": "#ffffff", "y": 33.6, "tam": 7.6, "ancho": 19, "fondo": "#ffffff", "forma": "rect"}, {"t": "BINGO", "color": "#151515", "y": 31.8, "tam": 5.4, "ancho": 18}, {"t": "BAHÍA", "color": "#151515", "y": 35.8, "tam": 3.8, "ancho": 12}],
       "short": "#ffffff",
       "medias": "#f4ba1b",
       "mediasDetalle": "#151515",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "marca": {"tipo": "kappa", "color": "#ffffff", "mangas": true, "colorMangas": "#151515", "y": 16.4},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/olimpo.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "kappa", "color": "#ffffff", "mangas": true, "y": 16.4}}
     },
     "gimnasialp-2014": {
       "equipo": "Gimnasia",
@@ -1406,7 +1432,10 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#141f43",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/gimnasialp.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "penalty"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/gimnasialp.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "penalty"}}
     },
     "banfield-2014": {
       "equipo": "Banfield",
@@ -1420,7 +1449,9 @@
       "shortRibete": "#13803e",
       "medias": "#13803e",
       "mediasFranjas": {"color": "#ffffff", "n": 3, "desde": 2, "alto": 2.6},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/banfield.png", "lugar": "izquierda", "ancho": 10.2},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/banfield.png", "lugar": "izquierda", "ancho": 10.2}}
     },
     "quilmes-2014": {
       "equipo": "Quilmes",
@@ -1433,7 +1464,10 @@
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#131f3c",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/quilmes.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/quilmes.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true}}
     },
     "rosariocentral-2014": {
       "equipo": "Rosario Central",
@@ -1444,8 +1478,9 @@
       "cuello": {"tipo": "redondo", "color": "#15235e"},
       "short": "#ffffff",
       "medias": "#ffffff",
-      "arquero": {"camiseta": "#1b1b1f", "cuello": "#1b1b1f", "short": "#1b1b1f", "medias": "#1b1b1f"},
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing"
+      "arquero": {"camiseta": "#1b1b1f", "cuello": "#1b1b1f", "short": "#1b1b1f", "medias": "#1b1b1f", "escudo": {"img": "escudos/rosariocentral.png", "lugar": "izquierda", "ancho": 10.2}},
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): partido ante Racing",
+      "escudo": {"img": "escudos/rosariocentral.png", "lugar": "izquierda", "ancho": 10.2}
     },
     "godoycruz-2014": {
       "equipo": "Godoy Cruz",
@@ -1460,7 +1495,10 @@
       "shortRibete": "#2039a0",
       "medias": "#ffffff",
       "mediasDetalle": "#2039a0",
-      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): la final del torneo ante Racing"
+      "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos): la final del torneo ante Racing",
+      "escudo": {"img": "escudos/godoycruz.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/godoycruz.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "lotto", "color": "#ffffff", "mangas": true}}
     },
     "racing-2001-titular": {
       "equipo": "Racing Club",
@@ -1469,13 +1507,14 @@
       "camiseta": "#ffffff",
       "dibujo": {"tipo": "bastones", "colores": ["#6cc4ea", "#ffffff"], "n": 7},
       "cuello": {"tipo": "v", "color": "#171f4e", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#171f4e", "banda": "#6cc4ea", "y": 18.4},
+      "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 10.2, "y": 18.4},
       "textos": [{"t": "SKY", "color": "#ffffff", "y": 29.6, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}, {"t": "TELEVISIÓN SATELITAL", "color": "#14141a", "y": 35.4, "tam": 2.4, "ancho": 17}],
       "short": "#15161d",
       "medias": "#15161d",
       "mediasDetalle": "#6cc4ea",
-      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "textos": [{"t": "TOPPER", "color": "#171f4e", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}]},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Argentinos, Independiente, Central y Newell's"
+      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "marca": {"tipo": "topper", "color": "#171f4e", "x": 32, "y": 15.6, "mangas": false}, "textos": [{"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}], "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Argentinos, Independiente, Central y Newell's",
+      "marca": {"tipo": "topper", "color": "#171f4e", "x": 21}
     },
     "racing-2001-celeste": {
       "equipo": "Racing Club",
@@ -1491,13 +1530,14 @@
       "puños": {"color": "#6cc4ea", "ribetes": ["#ffffff", "#ffffff", "#ffffff"], "paso": 0.12, "grosor": 0.045},
       "dibujo": {"tipo": "bastones", "franjas": [["#6cc4ea", 2.2], ["#eef9fe", 1.0]], "repetir": 4, "desde": 56},
       "cuello": {"tipo": "v", "color": "#171f4e", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#171f4e", "banda": "#6cc4ea", "y": 27.4, "tamano": 0.55},
-      "textos": [{"t": "TOPPER", "color": "#171f4e", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#ffffff", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37.4, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}],
+      "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4},
+      "marca": {"tipo": "topper", "color": "#171f4e", "x": 32, "y": 15.6, "mangas": true, "colorMangas": "#ffffff"},
+      "textos": [{"t": "RACING", "color": "#ffffff", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37.4, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}],
       "short": "#171f4e",
       "shortRibete": "#ffffff",
       "medias": "#171f4e",
       "mediasDetalle": "#6cc4ea",
-      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "textos": [{"t": "TOPPER", "color": "#171f4e", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}]},
+      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "marca": {"tipo": "topper", "color": "#171f4e", "x": 32, "y": 15.6, "mangas": false}, "textos": [{"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}], "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4}},
       "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Talleres, Huracán, San Lorenzo, Unión, Lanús y la final en Vélez"
     },
     "racing-2001-oscura": {
@@ -1512,13 +1552,14 @@
       "parche": {"color": "#4fb3e0", "desde": 0.58, "hasta": 0.84, "profundo": 1},
       "dibujo": {"tipo": "bastones", "franjas": [["#161a2e", 1.5], ["#4fb3e0", 1.5]], "repetir": 3, "desde": 54},
       "cuello": {"tipo": "v", "color": "#dbe9f6"},
-      "escudo": {"fondo": "#ffffff", "borde": "#171f4e", "banda": "#6cc4ea", "y": 27.4, "tamano": 0.55},
-      "textos": [{"t": "TOPPER", "color": "#ffffff", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#ffffff", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37.4, "tam": 6.4, "ancho": 13, "fondo": "#05060a", "forma": "ovalo", "estilo": "italic"}],
+      "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4},
+      "marca": {"tipo": "topper", "color": "#ffffff", "x": 32, "y": 15.6, "mangas": true},
+      "textos": [{"t": "RACING", "color": "#ffffff", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37.4, "tam": 6.4, "ancho": 13, "fondo": "#05060a", "forma": "ovalo", "estilo": "italic"}],
       "short": "#151726",
       "shortRibete": "#4fb3e0",
       "medias": "#151726",
       "mediasDetalle": "#4fb3e0",
-      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "textos": [{"t": "TOPPER", "color": "#171f4e", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}]},
+      "arquero": {"camiseta": "#c9ced8", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#c9ced8", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "marca": {"tipo": "topper", "color": "#171f4e", "x": 32, "y": 15.6, "mangas": false}, "textos": [{"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}], "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4}},
       "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Belgrano y Gimnasia"
     },
     "argentinosjuniors-2001": {
@@ -1532,8 +1573,10 @@
       "short": "#d3141f",
       "shortRibete": "#ffffff",
       "medias": "#d3141f",
-      "arquero": {"camiseta": "#242833", "cuello": "#242833", "short": "#242833", "medias": "#242833"},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): fecha 1 ante Racing"
+      "arquero": {"camiseta": "#242833", "cuello": "#242833", "short": "#242833", "medias": "#242833", "escudo": {"img": "escudos/argentinosjuniors.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "envion"}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): fecha 1 ante Racing",
+      "escudo": {"img": "escudos/argentinosjuniors.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "envion"}
     },
     "independiente-2001": {
       "equipo": "Independiente",
@@ -1542,12 +1585,14 @@
       "camiseta": "#d01220",
       "cuello": {"tipo": "redondo", "color": "#ffffff"},
       "puños": {"color": "#d01220", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#d01220", "borde": "#ffffff", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/independiente.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "AdeS", "color": "#ffffff", "y": 30.5, "tam": 8.4, "ancho": 19}],
       "short": "#141c40",
       "medias": "#141c40",
       "mediasFranjas": {"color": "#ffffff", "n": 1, "desde": 1.2, "alto": 2.4},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): el clásico ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): el clásico ante Racing",
+      "marca": {"tipo": "topper", "color": "#ffffff"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/independiente.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "topper", "color": "#ffffff"}}
     },
     "rosariocentral-2001": {
       "equipo": "Rosario Central",
@@ -1557,13 +1602,14 @@
       "dibujo": {"tipo": "bastones", "colores": ["#f3c317", "#1a2360"], "n": 5},
       "cuello": {"tipo": "redondo", "color": "#f3c317"},
       "puños": {"color": "#f3c317", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#1a2360", "borde": "#f3c317", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/rosariocentral.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "CABLEHOGAR", "color": "#ffffff", "y": 33, "tam": 3.8, "ancho": 21, "fondo": "#1a2360", "forma": "rect"}],
       "short": "#1a2360",
       "medias": "#1a2360",
       "mediasDetalle": "#f3c317",
-      "arquero": {"camiseta": "#17171a", "cuello": "#17171a", "short": "#17171a", "medias": "#17171a"},
-      "fuente": "Cuadros de Central en el Apertura 2001 (ante Racing, Independiente y Newell's)"
+      "arquero": {"camiseta": "#17171a", "cuello": "#17171a", "short": "#17171a", "medias": "#17171a", "escudo": {"img": "escudos/rosariocentral.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "puma", "color": "#ffffff"}},
+      "fuente": "Cuadros de Central en el Apertura 2001 (ante Racing, Independiente y Newell's)",
+      "marca": {"tipo": "puma", "color": "#ffffff"}
     },
     "newells-2001": {
       "equipo": "Newell's",
@@ -1573,11 +1619,14 @@
       "dibujo": {"tipo": "mitades", "color": "#161616"},
       "cuello": {"tipo": "redondo", "color": "#161616"},
       "puños": {"color": "#161616", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#bb1226", "borde": "#161616", "banda": "#161616", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/newellsoldboys.png", "lugar": "izquierda", "ancho": 10.2},
+      "textos": [{"t": "La Capital", "color": "#ffffff", "y": 31, "tam": 5.4, "ancho": 21, "estilo": "italic"}],
       "short": "#161616",
       "medias": "#161616",
       "mediasFranjas": {"color": "#ffffff", "n": 1, "desde": 1.2, "alto": 2},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/newellsoldboys.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre"}}
     },
     "talleres-2001": {
       "equipo": "Talleres",
@@ -1590,12 +1639,12 @@
       "mangasLisas": true,
       "puños": {"color": "#18204a", "ribetes": ["#ffffff"]},
       "cuello": {"tipo": "redondo", "color": "#18204a", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#18204a", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/talleres.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "CTI MÓVIL", "color": "#ffffff", "y": 31.5, "tam": 4.2, "ancho": 18, "fondo": "#1e51a8", "forma": "ovalo"}],
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#18204a",
-      "arquero": {"camiseta": "#17181d", "cuello": "#17181d", "short": "#17181d", "medias": "#ffffff"},
+      "arquero": {"camiseta": "#17181d", "cuello": "#17181d", "short": "#17181d", "medias": "#ffffff", "escudo": {"img": "escudos/talleres.png", "lugar": "izquierda", "ancho": 10.2}},
       "fuente": "Cuadros de Talleres en el Apertura 2001 (ante Racing y River)"
     },
     "belgrano-2001": {
@@ -1606,11 +1655,13 @@
       "tiras": {"color": "#15161c", "n": 1, "grosor": 2.4, "hasta": "hombro"},
       "tirantes": {"color": "#1b1d26", "ancho": 3.4, "marcas": "#ffffff"},
       "cuello": {"tipo": "redondo", "color": "#15161c", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#5cb0e8", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/belgrano.png", "lugar": "izquierda", "ancho": 10.2},
       "short": "#15161c",
       "medias": "#15161c",
       "mediasDetalle": "#5cb0e8",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "texto", "color": "#15161c", "texto": "mitre", "x": 28, "y": 15},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/belgrano.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre", "x": 28, "y": 15}}
     },
     "huracan-2001": {
       "equipo": "Huracán",
@@ -1622,13 +1673,15 @@
       "mangasLisas": true,
       "laterales": "#d3222e",
       "cuello": {"tipo": "redondo", "color": "#ffffff", "ribetes": ["#d3222e"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#d3222e", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/huracan.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "FOX", "color": "#141414", "y": 29, "tam": 6.4, "ancho": 14}, {"t": "SPORTS", "color": "#141414", "y": 34, "tam": 4.4, "ancho": 18}],
       "short": "#ffffff",
       "shortRibete": "#d3222e",
       "medias": "#ffffff",
       "mediasDetalle": "#d3222e",
-      "fuente": "Cuadros de Huracán en el Apertura 2001 (ante Racing y San Lorenzo)"
+      "fuente": "Cuadros de Huracán en el Apertura 2001 (ante Racing y San Lorenzo)",
+      "marca": {"tipo": "texto", "color": "#141414", "texto": "envion"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/huracan.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "envion"}}
     },
     "sanlorenzo-2001": {
       "equipo": "San Lorenzo",
@@ -1637,12 +1690,14 @@
       "camiseta": "#1d2266",
       "dibujo": {"tipo": "bastones", "colores": ["#1d2266", "#b31430"], "n": 7},
       "cuello": {"tipo": "redondo", "color": "#1d2266", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#1d2266", "borde": "#b31430", "banda": "#ffffff", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/sanlorenzo.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "CableVisión", "color": "#ffffff", "y": 36, "tam": 5, "ancho": 22, "estilo": "italic"}],
       "short": "#171b48",
       "medias": "#b31430",
       "mediasDetalle": "#1d2266",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "signia"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/sanlorenzo.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "signia"}}
     },
     "union-2001": {
       "equipo": "Unión",
@@ -1656,12 +1711,14 @@
       "costura": "#161616",
       "puños": {"color": "#ffffff", "ribetes": ["#161616"]},
       "cuello": {"tipo": "v", "color": "#161616", "ribetes": ["#cc1526"]},
-      "escudo": {"fondo": "#ffffff", "borde": "#cc1526", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/union.png", "lugar": "izquierda", "ancho": 10.2},
       "flecha": {"color": "#cc1526", "borde": "#161616", "y": 30},
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#cc1526",
-      "fuente": "Fotos y videos de Unión en 2000-01 y 2001"
+      "fuente": "Fotos y videos de Unión en 2000-01 y 2001",
+      "marca": {"tipo": "texto", "color": "#161616", "texto": "mitre", "x": 26.8},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/union.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre", "x": 26.8}}
     },
     "colon-2001": {
       "equipo": "Colón",
@@ -1676,8 +1733,10 @@
       "short": "#ffffff",
       "medias": "#151515",
       "mediasDetalle": "#c5171f",
-      "arquero": {"camiseta": "#12151f", "cuello": {"tipo": "redondo", "color": "#12151f", "ribetes": ["#ffffff"]}, "short": "#12151f", "medias": "#12151f", "corte": "raglan", "mangas": "#22409c", "mangasLisas": true, "costura": "#9fd0ee", "textos": [{"t": "200", "color": "#ffffff", "y": 31, "tam": 6.4, "ancho": 12}]},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "arquero": {"camiseta": "#12151f", "cuello": {"tipo": "redondo", "color": "#12151f", "ribetes": ["#ffffff"]}, "short": "#12151f", "medias": "#12151f", "corte": "raglan", "mangas": "#22409c", "mangasLisas": true, "costura": "#9fd0ee", "textos": [{"t": "200", "color": "#ffffff", "y": 31, "tam": 6.4, "ancho": 12}], "escudo": {"img": "escudos/colon.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "puma", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "escudo": {"img": "escudos/colon.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "puma", "color": "#ffffff"}
     },
     "estudiantes-2001": {
       "equipo": "Estudiantes",
@@ -1687,28 +1746,31 @@
       "dibujo": {"tipo": "bastones", "colores": ["#ffffff", "#cf1630"], "n": 11},
       "cuello": {"tipo": "redondo", "color": "#cf1630"},
       "puños": "#cf1630",
-      "escudo": {"fondo": "#ffffff", "borde": "#cf1630", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/estudiantes.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "✽", "color": "#1c2a68", "y": 28, "tam": 8}, {"t": "parmalat", "color": "#1c2a68", "y": 33.6, "tam": 5.4, "ancho": 19, "estilo": "italic"}],
       "short": "#141414",
       "medias": "#141414",
-      "arquero": {"camiseta": "#131315", "cuello": "#131315", "short": "#131315", "medias": "#ffffff", "corte": "raglan", "costura": "#6f745c", "textos": [{"t": "✽", "color": "#ffffff", "y": 28, "tam": 8}, {"t": "parmalat", "color": "#ffffff", "y": 33.6, "tam": 5.4, "ancho": 19, "estilo": "italic"}]},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "arquero": {"camiseta": "#131315", "cuello": "#131315", "short": "#131315", "medias": "#ffffff", "corte": "raglan", "costura": "#6f745c", "textos": [{"t": "✽", "color": "#ffffff", "y": 28, "tam": 8}, {"t": "parmalat", "color": "#ffffff", "y": 33.6, "tam": 5.4, "ancho": 19, "estilo": "italic"}], "escudo": {"img": "escudos/estudiantes.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre"}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "texto", "color": "#151515", "texto": "mitre", "fondo": "#ffffff"}
     },
     "boca-2001": {
       "equipo": "Boca Juniors",
       "temporada": "2001",
       "nombre": "Titular Nike azul con franja amarilla ancha (Quilmes)",
       "camiseta": "#1c49ae",
-      "dibujo": {"tipo": "franja", "color": "#f4c51d", "desde": 38, "hasta": 66},
+      "dibujo": {"tipo": "franja", "color": "#f4c51d", "desde": 46, "hasta": 72},
       "costados": ["#ffffff"],
       "cuello": {"tipo": "redondo", "color": "#1c49ae"},
       "puños": "#1c49ae",
-      "escudo": {"fondo": "#1c49ae", "borde": "#f4c51d", "y": 17.4},
-      "textos": [{"t": "Quilmes", "color": "#ffffff", "y": 31, "tam": 7.4, "ancho": 23, "estilo": "italic"}],
+      "escudo": {"img": "escudos/bocajuniors.png", "lugar": "centro", "ancho": 10.2, "y": 17.4},
+      "textos": [{"t": "Quilmes", "color": "#ffffff", "y": 33.6, "tam": 7.4, "ancho": 23, "estilo": "italic"}],
       "short": "#1c49ae",
       "medias": "#1c49ae",
       "mediasDetalle": "#f4c51d",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "nike", "color": "#ffffff", "x": 32, "y": 23.6},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/bocajuniors.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "nike", "color": "#ffffff"}}
     },
     "gimnasialp-2001": {
       "equipo": "Gimnasia",
@@ -1718,12 +1780,14 @@
       "dibujo": {"tipo": "franja", "color": "#1e2658", "desde": 44, "hasta": 68},
       "cuello": {"tipo": "redondo", "color": "#1e2658"},
       "puños": "#1e2658",
-      "escudo": {"fondo": "#ffffff", "borde": "#1e2658", "lugar": "izquierda"},
-      "textos": [{"t": "", "color": "#ffffff", "y": 31.4, "tam": 4.2, "ancho": 17, "fondo": "#3d4f96", "forma": "rect"}],
+      "escudo": {"img": "escudos/gimnasialp.png", "lugar": "izquierda", "ancho": 10.2},
+      "textos": [{"t": "", "color": "#ffffff", "y": 31.4, "tam": 4.2, "ancho": 17, "fondo": "#3d4f96", "borde": "#ffffff", "forma": "rect"}, {"t": "", "color": "#ffffff", "y": 31.4, "tam": 2.6, "ancho": 10.5, "fondo": "#3d4f96", "borde": "#ffffff"}],
       "short": "#1e2658",
       "shortRibete": "#ffffff",
       "medias": "#ffffff",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "puma", "color": "#1e2658"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/gimnasialp.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "puma", "color": "#ffffff"}}
     },
     "nuevachicago-2001": {
       "equipo": "Nueva Chicago",
@@ -1736,12 +1800,13 @@
       "puños": {"color": "#121613", "ribetes": ["#1b6e3e"]},
       "cuello": {"tipo": "redondo", "color": "#121613"},
       "tiras": {"color": "#22884c", "n": 1, "grosor": 3, "hasta": "hombro"},
-      "escudo": {"fondo": "#1b6e3e", "borde": "#ffffff", "estrellas": 2, "y": 20},
+      "escudo": {"img": "escudos/nuevachicago.png", "lugar": "centro", "ancho": 10.2, "y": 20},
       "short": "#121613",
       "medias": "#121613",
       "mediasDetalle": "#1b6e3e",
-      "arquero": {"camiseta": "#151515", "cuello": "#151515", "short": "#151515", "medias": "#151515", "corte": "raglan", "costura": "#8a8a8a"},
-      "fuente": "Cuadros de Chicago en el Apertura 2001 (ante Racing y Huracán)"
+      "arquero": {"camiseta": "#151515", "cuello": "#151515", "short": "#151515", "medias": "#151515", "corte": "raglan", "costura": "#8a8a8a", "escudo": {"img": "escudos/nuevachicago.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "penalty", "x": 21}},
+      "fuente": "Cuadros de Chicago en el Apertura 2001 (ante Racing y Huracán)",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "penalty", "x": 21}
     },
     "chacarita-2001": {
       "equipo": "Chacarita",
@@ -1754,7 +1819,10 @@
       "short": "#151515",
       "medias": "#151515",
       "mediasDetalle": "#c1141f",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "escudo": {"img": "escudos/chacarita.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/chacarita.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "mitre"}}
     },
     "river-2001": {
       "equipo": "River Plate",
@@ -1771,8 +1839,10 @@
       "shortTiras": 3,
       "medias": "#ffffff",
       "mediasDetalle": "#141414",
-      "arquero": {"camiseta": "#16171c", "cuello": "#16171c", "short": "#16171c", "medias": "#16171c", "corte": "raglan", "tiras": {"color": "#a4a8af", "n": 3, "hasta": "cuello"}, "textos": [{"t": "Quilmes", "color": "#ffffff", "y": 31, "tam": 5.4, "ancho": 19, "estilo": "italic"}]},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "arquero": {"camiseta": "#16171c", "cuello": "#16171c", "short": "#16171c", "medias": "#16171c", "corte": "raglan", "tiras": {"color": "#a4a8af", "n": 3, "hasta": "cuello"}, "textos": [{"t": "Quilmes", "color": "#ffffff", "y": 31, "tam": 5.4, "ancho": 19, "estilo": "italic"}], "escudo": {"img": "escudos/riverplate.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "adidas", "color": "#ffffff"}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "escudo": {"img": "escudos/riverplate.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "adidas", "color": "#141414"}
     },
     "banfield-2001": {
       "equipo": "Banfield",
@@ -1782,12 +1852,13 @@
       "dibujo": {"tipo": "bandaR", "color": "#1a9048", "ancho": 11, "pendiente": 0.95},
       "cuello": {"tipo": "polo", "color": "#1a9048"},
       "puños": {"color": "#141a16", "ribetes": ["#ffffff"]},
-      "escudo": {"fondo": "#1a9048", "borde": "#ffffff", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/banfield.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "CartaSur", "color": "#ffffff", "y": 33, "tam": 5.6, "ancho": 22, "fondo": "#14743a", "forma": "rect", "estilo": "italic"}],
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#1a9048",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/banfield.png", "lugar": "izquierda", "ancho": 10.2}}
     },
     "lanus-2001": {
       "equipo": "Lanús",
@@ -1798,12 +1869,14 @@
       "costados": ["#ffffff"],
       "cuello": {"tipo": "polo", "color": "#ffffff"},
       "puños": {"color": "#611229", "ribetes": ["#ffffff", "#ffffff"]},
-      "escudo": {"fondo": "#611229", "borde": "#ffffff", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/lanus.png", "lugar": "izquierda", "ancho": 10.2},
       "textos": [{"t": "ROYAL", "color": "#ffffff", "y": 30.6, "tam": 6.6, "ancho": 21}, {"t": "♛", "color": "#ffffff", "y": 39, "tam": 9}],
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#611229",
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing"
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): ante Racing",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "le coq"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/lanus.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "le coq"}}
     },
     "velez-2001": {
       "equipo": "Vélez",
@@ -1814,12 +1887,45 @@
       "costura": "#c9303c",
       "puños": {"color": "#1d409f", "ribetes": ["#2f9e55", "#ffffff"]},
       "cuello": {"tipo": "v", "color": "#ffffff"},
-      "escudo": {"fondo": "#ffffff", "borde": "#1d409f", "banda": "#1d409f", "lugar": "izquierda"},
+      "escudo": {"img": "escudos/velezsarsfield.png", "lugar": "izquierda", "ancho": 10.2},
       "short": "#ffffff",
       "medias": "#ffffff",
       "mediasDetalle": "#1d409f",
-      "arquero": {"camiseta": "#1b2350", "cuello": "#1b2350", "short": "#1b2350", "medias": "#1b2350", "corte": "raglan", "mangas": "#8f97a8", "mangasLisas": true, "dibujo": {"tipo": "v", "color": "#c9ced8"}},
-      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): la final ante Racing"
+      "arquero": {"camiseta": "#1b2350", "cuello": "#1b2350", "short": "#1b2350", "medias": "#1b2350", "corte": "raglan", "mangas": "#8f97a8", "mangasLisas": true, "dibujo": {"tipo": "v", "color": "#c9ced8"}, "escudo": {"img": "escudos/velezsarsfield.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "texto", "color": "#ffffff", "texto": "FILA"}},
+      "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube): la final ante Racing",
+      "marca": {"tipo": "texto", "color": "#ffffff", "texto": "FILA"}
+    },
+    "boca-1415-titular-escudo": {
+      "equipo": "Boca Juniors",
+      "temporada": "2014-15",
+      "nombre": "Titular Nike 2014-15",
+      "camiseta": "#0d1d4f",
+      "dibujo": {"tipo": "franja", "color": "#ffd200", "desde": 35, "hasta": 53},
+      "cuello": {"tipo": "boton", "color": "#0d1d4f"},
+      "short": "#0d1d4f",
+      "medias": "#0d1d4f",
+      "fuente": "Dibujo del kit en es.wikipedia, Historia del uniforme del Club Atlético Boca Juniors (titular 2014-15: azul oscuro con franja amarilla, cuello con botones, pantalón y medias azules)",
+      "escudo": {"img": "escudos/bocajuniors.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "nike", "color": "#f4c51d"},
+      "arquero": {"camiseta": "#3c4252", "cuello": "#111111", "short": "#111111", "medias": "#3c4252", "escudo": {"img": "escudos/bocajuniors.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "nike", "color": "#ffffff"}}
+    },
+    "river-1415-titular-escudo": {
+      "equipo": "River Plate",
+      "temporada": "2014-16",
+      "nombre": "Titular Adidas 2014-16",
+      "camiseta": "#ffffff",
+      "dibujo": {"tipo": "bandaR", "color": "#e3101f", "ancho": 7.2, "pendiente": 0.92, "centro": 33},
+      "cuello": {"tipo": "redondo", "color": "#f2f2f2", "ribetes": ["#d9d9d9"]},
+      "puños": {"color": "#ffffff", "ribetes": ["#e3101f", "#e3101f", "#e3101f", "#e3101f", "#e3101f"], "paso": 0.085, "grosor": 0.045},
+      "short": "#111111",
+      "shortRibete": "#e3101f",
+      "shortTiras": 2,
+      "medias": "#ffffff",
+      "mediasFranjas": {"color": "#e3101f", "n": 1, "desde": 10, "alto": 3},
+      "arquero": {"camiseta": "#1b1b1b", "cuello": "#1b1b1b", "short": "#1b1b1b", "medias": "#1b1b1b", "escudo": {"img": "escudos/riverplate.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "adidas", "color": "#ffffff"}},
+      "fuente": "Dibujo del kit en en.wikipedia, 2015 Copa Libertadores finals (titular 2014-16: blanca con banda roja, puños a rayas rojas, pantalón negro con vivos rojos, medias blancas con detalle rojo)",
+      "escudo": {"img": "escudos/riverplate.png", "lugar": "izquierda", "ancho": 10.2},
+      "marca": {"tipo": "adidas", "color": "#141414"}
     }
   },
   "campanas": {
@@ -1931,7 +2037,7 @@
         "espn-399470": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "independiente": {"kit": "independiente-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399460": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "lanus": {"kit": "lanus-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399441": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "newellsoldboys": {"kit": "newells-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
-        "espn-399450": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "bocajuniors": {"kit": "boca-1415-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)", "arquero": {"camiseta": "#f2a81d", "cuello": "#f2a81d", "short": "#f2a81d", "medias": "#f2a81d"}}},
+        "espn-399450": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "bocajuniors": {"kit": "boca-1415-titular-escudo", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)", "arquero": {"camiseta": "#f2a81d", "cuello": "#f2a81d", "short": "#f2a81d", "medias": "#f2a81d", "escudo": {"img": "escudos/bocajuniors.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "nike", "color": "#15161c"}}}},
         "espn-399430": {"racingclub": {"kit": "racing-2014-suplente", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "belgrano": {"kit": "belgrano-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399415": {"racingclub": {"kit": "racing-2014-suplente", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "atleticorafaela": {"kit": "rafaela-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399410": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "estudiantes": {"kit": "estudiantes-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
@@ -1940,7 +2046,7 @@
         "espn-399382": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "gimnasialp": {"kit": "gimnasialp-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399365": {"racingclub": {"kit": "racing-2014-suplente", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "banfield": {"kit": "banfield-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399362": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "quilmes": {"kit": "quilmes-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
-        "espn-399350": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "riverplate": {"kit": "river-1415-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)", "arquero": {"camiseta": "#3fae2a", "cuello": "#e3e31a", "short": "#3fae2a", "medias": "#3fae2a", "tiras": {"color": "#e3e31a", "n": 3}}}},
+        "espn-399350": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "riverplate": {"kit": "river-1415-titular-escudo", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)", "arquero": {"camiseta": "#3fae2a", "cuello": "#e3e31a", "short": "#3fae2a", "medias": "#3fae2a", "tiras": {"color": "#e3e31a", "n": 3}, "escudo": {"img": "escudos/riverplate.png", "lugar": "izquierda", "ancho": 10.2}, "marca": {"tipo": "adidas", "color": "#ffffff"}}}},
         "espn-399342": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "rosariocentral": {"kit": "rosariocentral-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "espn-399328": {"racingclub": {"kit": "racing-2014-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}, "godoycruz": {"kit": "godoycruz-2014", "estado": "confirmado", "fuente": "Cuadros de los videos del Torneo de Transición 2014 (Fútbol para Todos)"}},
         "rc2001-f01": {"racingclub": {"kit": "racing-2001-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "argentinosjuniors": {"kit": "argentinosjuniors-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
@@ -1949,11 +2055,11 @@
         "rc2001-f04": {"racingclub": {"kit": "racing-2001-titular", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "newellsoldboys": {"kit": "newells-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f05": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "talleres": {"kit": "talleres-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f06": {"racingclub": {"kit": "racing-2001-oscura", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "belgrano": {"kit": "belgrano-2001", "estado": "probable", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
-        "rc2001-f07": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)", "arquero": {"camiseta": "#15161b", "cuello": {"tipo": "redondo", "color": "#15161b", "ribetes": ["#8d877c"]}, "short": "#15161b", "medias": "#15161b", "corte": "raglan", "laterales": "#8d877c", "costura": "#8d877c"}}, "huracan": {"kit": "huracan-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
+        "rc2001-f07": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)", "arquero": {"camiseta": "#15161b", "cuello": {"tipo": "redondo", "color": "#15161b", "ribetes": ["#8d877c"]}, "short": "#15161b", "medias": "#15161b", "corte": "raglan", "laterales": "#8d877c", "costura": "#8d877c", "marca": {"tipo": "topper", "color": "#ffffff", "x": 32, "y": 15.6, "mangas": false}, "escudo": {"img": "escudos/racingclub.png", "lugar": "izquierda", "ancho": 10.2}}}, "huracan": {"kit": "huracan-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f08": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "sanlorenzo": {"kit": "sanlorenzo-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f09": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "union": {"kit": "union-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f10": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "colon": {"kit": "colon-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
-        "rc2001-f11": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)", "arquero": {"camiseta": "#92abcd", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#92abcd", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "textos": [{"t": "TOPPER", "color": "#171f4e", "y": 17.4, "tam": 3, "ancho": 9, "estilo": "italic"}, {"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}]}}, "estudiantes": {"kit": "estudiantes-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
+        "rc2001-f11": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)", "arquero": {"camiseta": "#92abcd", "cuello": "#171f4e", "short": "#171f4e", "medias": "#171f4e", "corte": "raglan", "mangas": "#171f4e", "mangasLisas": true, "dibujo": {"tipo": "bastones", "franjas": [["#92abcd", 2.2], ["#171f4e", 1.0]], "repetir": 4, "desde": 56}, "marca": {"tipo": "topper", "color": "#171f4e", "x": 32, "y": 15.6, "mangas": false}, "textos": [{"t": "RACING", "color": "#171f4e", "y": 23.4, "tam": 6.4, "ancho": 23}, {"t": "SKY", "color": "#ffffff", "y": 37, "tam": 6.4, "ancho": 13, "fondo": "#14141a", "forma": "ovalo", "estilo": "italic"}], "escudo": {"img": "escudos/racingclub.png", "lugar": "centro", "ancho": 7.8, "y": 27.4}}}, "estudiantes": {"kit": "estudiantes-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f15": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "bocajuniors": {"kit": "boca-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f12": {"racingclub": {"kit": "racing-2001-oscura", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "gimnasialp": {"kit": "gimnasialp-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},
         "rc2001-f13": {"racingclub": {"kit": "racing-2001-celeste", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}, "nuevachicago": {"kit": "nuevachicago-2001", "estado": "confirmado", "fuente": "Cuadros de los videos del Apertura 2001 (resúmenes de TV en YouTube)"}},

@@ -26,10 +26,14 @@
 //            triangulito en el fondo de la V (Central 2022 amarillo, 2023 blanco); `frente` = con "redondo", el cuello más
 //            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
 //   tirantes: { color, ancho?, x?, marcas? }  franjas desde los hombros (Belgrano 2001) · flecha: { color, borde, y? } · costuraAncho: grosor de `costura`
-//   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (no el real); `y` lo baja
-//            (Racing 2001: debajo de las letras «RACING»)
+//   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (forma y colores); `y` lo baja
+//            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, y? }  el escudo del club
 //   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
-//   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, forma?: "ovalo"|"rect", estilo?: "italic" }]  letras sobre el pecho (Racing 2001:
+//   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"puma"|"topper"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas? }
+//            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
+//            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas)
+//   insignia: { color, borde?, lados?: "ambas" }  parche cuadrado en la manga izquierda del jugador (o en las dos)
+//   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic" }]  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
@@ -241,6 +245,12 @@
 
   function escudo(e, base) {
     if (!e) return '';
+    // Con `img` va el escudo del club (el PNG de escudos/), en el pecho izquierdo del jugador o al centro.
+    if (e.img) {
+      if (!/^escudos\/[a-z0-9-]+\.png$/.test(e.img)) return '';
+      var an = e.ancho || 9, ex = e.lugar === 'izquierda' ? 41.6 : 32, ey = e.y != null ? e.y : 17.8;
+      return '<image href="' + e.img + '" x="' + (ex - an / 2).toFixed(2) + '" y="' + (ey - an / 2).toFixed(2) + '" width="' + an + '" height="' + an + '" preserveAspectRatio="xMidYMid meet"/>';
+    }
     // Escudo genérico (forma y colores del club, sin el dibujo real), chico y entre el cuello y la franja.
     var x = e.lugar === 'izquierda' ? 40 : 32, y = e.y != null ? e.y : e.lugar === 'izquierda' ? 15.2 : 16.6, k = e.tamano || 0.62;
     var f = color(e.fondo, sombra(base, -0.3)), b = color(e.borde, '#d9b75c');
@@ -270,13 +280,54 @@
     return '<path d="M24.5,' + (y - 6) + ' h6.5 L41,' + y + ' L31,' + (y + 6) + ' h-6.5 L33,' + y + ' Z" fill="' + color(f.color, '#d0142c') + '" stroke="' + color(f.borde, '#141414') + '" stroke-width="1.2" stroke-linejoin="round"/>';
   }
 
+  function letras(x, y, tam, c, t) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-style="italic" font-size="' + tam + '" fill="' + c + '">' + esc(t) + '</text>';
+  }
+
+  // Los logos de los fabricantes, simplificados y centrados en (0,0): entran en unas 7 × 4 unidades.
+  function logo(tipo, c, texto) {
+    var path = function (d) { return '<path d="' + d + '" fill="' + c + '"/>'; };
+    if (tipo === 'nike') return path('M-3.4,0.4 C-3,1.9 -1.5,2 0.2,1.3 L3.8,-1.6 L-0.5,0.1 C-1.7,0.55 -2.7,0.3 -2.3,-1.1 C-3,-0.7 -3.5,-0.2 -3.4,0.4 Z');
+    if (tipo === 'adidas') return [0, 1, 2].map(function (i) {
+      var x0 = -1.7 + i * 1.75, h = 1.5 + i * 1.05, k = h * 0.55;
+      return poly([[x0, 1.8], [x0 + 1.25, 1.8], [x0 + 1.25 - k, 1.8 - h], [x0 - k, 1.8 - h]], c);
+    }).join('');
+    if (tipo === 'kappa') {
+      var mitad = '<circle cx="-1" cy="-1.3" r="0.75" fill="' + c + '"/>' + path('M-0.2,-0.4 C-1.7,-0.2 -2.6,0.7 -3.1,1.9 L-1.9,1.9 C-1.6,1.1 -1,0.8 -0.2,0.9 Z');
+      return mitad + '<g transform="scale(-1,1)">' + mitad + '</g>';
+    }
+    if (tipo === 'lotto') return '<path fill-rule="evenodd" d="M0,-2.2 L3.4,0 L0,2.2 L-3.4,0 Z M0,-0.85 L-1.35,0 L0,0.85 L1.35,0 Z" fill="' + c + '"/>';
+    if (tipo === 'puma') return path('M-3.8,1.7 C-2.8,0.7 -2.2,-0.8 -0.4,-1 C0.7,-1.2 1.6,-0.8 2.4,-1.6 C3,-2.4 4,-2.1 3.6,-1.2 C3,-0.6 2.6,-0.5 2.3,0.1 L3.6,1.2 L2.7,1.5 L1.2,0.4 C0.3,0.3 -0.4,0.6 -1.1,1.2 L-0.5,2 L-1.5,2 L-2,1 C-2.5,1.3 -3,1.6 -3.8,1.7 Z');
+    if (tipo === 'topper') return path('M-3.6,0.1 L3.8,-2.5 L0.9,-0.4 L2.4,-0.4 L-3.6,0.5 Z') + letras(0, 2.4, 2.5, c, 'TOPPER');
+    return texto ? letras(0, 1.1, 3.1, c, texto) : '';
+  }
+
+  function marca(m) {
+    if (!m) return '';
+    var c = color(m.color, '#ffffff'), x = m.x != null ? m.x : 22.4, y = m.y != null ? m.y : 17.6;
+    var out = '<g transform="translate(' + x + ',' + y + ')">' +
+      (m.fondo ? '<rect x="-4.6" y="-2.1" width="9.2" height="4.4" rx="0.8" fill="' + color(m.fondo, '#ffffff') + '"/>' : '') +
+      logo(m.tipo, c, m.texto) + '</g>';
+    var cm = color(m.colorMangas, c);
+    if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>' +
+      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>';
+    return out;
+  }
+
+  function insignia(p) {
+    if (!p) return '';
+    var parche = '<rect x="-1.9" y="-1.9" width="3.8" height="3.8" rx="0.6" fill="' + color(p.color, '#20243a') + '" stroke="' + color(p.borde, '#e6e8ee') + '" stroke-width="0.45"/>';
+    return '<g transform="translate(55.2,18.8) rotate(42)">' + parche + '</g>' +
+      (p.lados === 'ambas' ? '<g transform="translate(8.8,18.8) rotate(-42)">' + parche + '</g>' : '');
+  }
+
   function textos(lista) {
     return (lista || []).map(function (t) {
       var x = t.x != null ? t.x : 32, y = t.y || 24, tam = t.tam || 5.4, c = color(t.color, '#ffffff'), ancho = t.ancho || 0, out = '';
       if (t.fondo) {
         var w = ancho ? ancho + 3 : 15, h = tam + 2.4, f = color(t.fondo, '#101014');
-        out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"/>'
-          : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"/>';
+        out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>'
+          : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>';
       }
       return out + '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700"' + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t.t) + '</text>';
@@ -337,7 +388,7 @@
       (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
-      '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
+      '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
       '<path d="' + SHIRT + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
     return '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>' +

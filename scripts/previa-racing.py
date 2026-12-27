@@ -28,9 +28,6 @@ MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "
 
 SLUGS = {"espn-2635": "arsenal", "espn-4": "belgrano", "espn-9747": "atleticorafaela", "espn-2636": "olimpo",
          "espn-2741": "quilmes", "espn-6756": "godoycruz"}
-# Escudos que no están en escudos/ (clubes que no juegan en Primera): se piden a la CDN de ESPN.
-CRESTS = {"arsenal": "2635", "atleticorafaela": "9747", "olimpo": "2636", "quilmes": "2741",
-          "nuevachicago": "236", "chacarita": "6"}
 EQUIPOS = {"Arsenal Sarandi": "Arsenal", "Belgrano (Córdoba)": "Belgrano", "Atletico Rafaela": "Atlético de Rafaela",
            "Estudiantes de La Plata": "Estudiantes", "Gimnasia La Plata": "Gimnasia", "Newell's Old Boys": "Newell's",
            "Vélez Sarsfield": "Vélez", "Godoy Cruz Antonio Tomba": "Godoy Cruz", "Racing Club": "Racing"}
@@ -113,9 +110,7 @@ def preparar(m, corta, zona, grupo, historia):
         slug = SLUGS.get(m[side + "Slug"], m[side + "Slug"])
         equipo = EQUIPOS.get(m[side], m[side])
         m[side], m[side + "Slug"] = equipo, slug
-        m.pop(side + "Crest", None)
-        if slug in CRESTS:
-            m[side + "Crest"] = f"https://a.espncdn.com/i/teamlogos/soccer/500/{CRESTS[slug]}.png"
+        m.pop(side + "Crest", None)  # todos salen de escudos/{slug}.png
         xi = [jugador(p) for p in m[side + "XI"]]
         subs = [jugador(p) for p in m.get(side + "Subs", [])]
         sin_repetidos(xi)
