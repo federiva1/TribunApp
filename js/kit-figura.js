@@ -31,13 +31,16 @@
 //            solapas, `abierto` (cuánto quedan separadas del medio: Huracán 2001)
 //   tirantes: { color, ancho?, x?, marcas? }  franjas desde los hombros (Belgrano 2001) · flecha: { color, borde, y? } · costuraAncho: grosor de `costura`
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (forma y colores); `y` lo baja
-//            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y? }  el escudo del club
+//            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y?, gris?, oro?, tono? }  el escudo del club; `gris` lo
+//            pasa a grises con ese brillo (los bordados plateados de Vélez y Gimnasia 2014), `oro: true` además lo dora y
+//            `tono` le corre el color esos grados
 //   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
 //   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"lotto-etiqueta"|"puma"|"fila"|"topper"|"topper-2001"|"kdy"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas?,
 //            mangasFondo?, tipoMangas?, pecho?, tam? }
 //            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
 //            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas);
 //            `tipoMangas` = otro dibujo para la manga (el símbolo solo: "topper-simbolo"); `mangasFondo` = el logo de la manga va más abajo y en un cuadrado (Lotto 2014); `pecho: false` = solo en las mangas;
+//            `mangasEn: [x, y, escala]` = dónde va el logo de la manga izquierda de la imagen (la otra se espeja) y qué tan grande; varios = una lista de esas;
 //            `tam` = escala del logo del pecho (default 1); `d` = clave de window.KIT_LETRAS, igual que en `textos`; `contorno` = filete del puma o de la palabra
 //   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
 //            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
@@ -305,6 +308,12 @@
       return out + solapa + '<g transform="translate(' + W + ',0) scale(-1,1)">' + solapa + '</g>';
     }
     out += '<path d="M' + curva(0, true) + ' L' + curva(1, false) + ' Z" fill="' + c + '" stroke="' + linea + '" stroke-width="0.4" stroke-linejoin="round"/>';
+    // `hombros`: la parte de arriba del cuello en V va de otro color y solo queda el de adelante (Independiente 2014).
+    if (cu.hombros && enV) {
+      var hs = 0.38, ox = 25.7 - an * 0.95, oy = 4.75 + an * 0.24, of = hondo + an * (cu.suave ? 1.12 : 1.3);
+      var tramo = '<path d="M25.7,4.75 L' + (25.7 + (32 - 25.7) * hs).toFixed(2) + ',' + (4.75 + (hondo - 4.75) * hs).toFixed(2) + ' L' + (ox + (32 - ox) * hs).toFixed(2) + ',' + (oy + (of - oy) * hs).toFixed(2) + ' L' + ox.toFixed(2) + ',' + oy.toFixed(2) + ' Z" fill="' + color(cu.hombros, c) + '" stroke="' + linea + '" stroke-width="0.4" stroke-linejoin="round"/>';
+      out += tramo + '<g transform="translate(' + W + ',0) scale(-1,1)">' + tramo + '</g>';
+    }
     var rib = cu.ribetes || [], en = cu.ribetesEn || (rib.length === 1 ? [0.35] : rib.map(function (_, i) { return (i + 0.6) / (rib.length + 0.2); }));
     rib.forEach(function (rc, i) { out += '<path d="M' + curva(en[i] != null ? en[i] : 0.5, true) + '" fill="none" stroke="' + color(rc, c) + '" stroke-width="' + (cu.grosor || 0.55) + '" stroke-linejoin="round"/>'; });
     // Un lado de la V monta sobre el otro.
@@ -344,7 +353,8 @@
     if (e.img) {
       if (!/^escudos\/[a-z0-9-]+\.png$/.test(e.img)) return '';
       var an = e.ancho || 9, ex = e.x != null ? Number(e.x) || 32 : e.lugar === 'izquierda' ? 41.6 : 32, ey = e.y != null ? e.y : 17.8;
-      return '<image href="' + e.img + '" x="' + (ex - an / 2).toFixed(2) + '" y="' + (ey - an / 2).toFixed(2) + '" width="' + an + '" height="' + an + '" preserveAspectRatio="xMidYMid meet"/>';
+      return '<image href="' + e.img + '" x="' + (ex - an / 2).toFixed(2) + '" y="' + (ey - an / 2).toFixed(2) + '" width="' + an + '" height="' + an + '" preserveAspectRatio="xMidYMid meet"' +
+        (e.gris ? ' style="filter:grayscale(1) brightness(' + (Number(e.gris) || 1) + ')' + (e.oro ? ' sepia(1) saturate(3.4)' : '') + '"' : e.tono ? ' style="filter:hue-rotate(' + (Number(e.tono) || 0) + 'deg)"' : '') + '/>';
     }
     // Escudo genérico (forma y colores del club, sin el dibujo real), chico y entre el cuello y la franja.
     var x = e.lugar === 'izquierda' ? 40 : 32, y = e.y != null ? e.y : e.lugar === 'izquierda' ? 15.2 : 16.6, k = e.tamano || 0.62;
@@ -441,8 +451,13 @@
     if (m.mangas && m.mangasFondo) {
       var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(tm, cm, m.texto, dm) + '</g>';
       out += '<g transform="translate(8,17) rotate(-43) scale(0.62)">' + cuadro + '<g transform="translate(56,17) rotate(43) scale(0.62)">' + cuadro;
-    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(tm, cm, m.texto, dm) + '</g>' +
-      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(tm, cm, m.texto, dm) + '</g>';
+    } else if (m.mangas) {
+      (m.mangasEn && m.mangasEn[0] && m.mangasEn[0].length ? m.mangasEn : [m.mangasEn || []]).forEach(function (en) {
+        var mx = Number(en[0]) || 10.6, my = Number(en[1]) || 13.8, mk = Number(en[2]) || 0.62;
+        out += '<g transform="translate(' + mx + ',' + my + ') rotate(-40) scale(' + mk + ')">' + logo(tm, cm, m.texto, dm) + '</g>' +
+          '<g transform="translate(' + (W - mx) + ',' + my + ') rotate(40) scale(' + mk + ')">' + logo(tm, cm, m.texto, dm) + '</g>';
+      });
+    }
     return out;
   }
 
@@ -451,9 +466,16 @@
     if (p.forma === 'buho' || p.forma === 'flecha') {
       var pf = color(p.color, '#20243a'), pb = color(p.borde, '#ffffff'), dib;
       if (p.forma === 'buho') {
-        var ojo = '<circle cx="-1.15" cy="-0.9" r="1.05" fill="' + pb + '"/><circle cx="-1" cy="-0.9" r="0.42" fill="' + pf + '"/>';
-        dib = '<path d="M-2.6,-3 L-1,-2.1 H1 L2.6,-3 V0.9 Q2.6,3 0,3 Q-2.6,3 -2.6,0.9 Z" fill="' + pf + '" stroke="' + pb + '" stroke-width="0.4" stroke-linejoin="round"/>' +
-          ojo + '<g transform="scale(-1,1)">' + ojo + '</g><path d="M-1.5,1.2 H1.5 M-1,2.1 H1" stroke="' + pb + '" stroke-width="0.45" stroke-dasharray="0.6 0.35"/>';
+        // El búho del Banco Hipotecario: alto, con los ojos como soles y las plumas en serrucho abajo.
+        var rayos = '', sol;
+        for (var i = 0; i < 16; i++) {
+          var a = i * Math.PI / 8, c1 = Math.cos(a), s1 = Math.sin(a);
+          rayos += 'M' + (0.62 * c1).toFixed(2) + ',' + (0.62 * s1).toFixed(2) + ' L' + (1.35 * c1).toFixed(2) + ',' + (1.35 * s1).toFixed(2) + ' ';
+        }
+        sol = '<path d="' + rayos + '" stroke="' + pb + '" stroke-width="0.26"/><circle r="0.52" fill="none" stroke="' + pb + '" stroke-width="0.24"/><circle r="0.2" fill="' + pb + '"/>';
+        dib = '<path d="M-3,-4.2 L-1.6,-3.5 H1.6 L3,-4.2 V2.6 L2.4,3.6 L1.8,2.9 L1.2,3.9 L0.6,3.2 L0,4.1 L-0.6,3.2 L-1.2,3.9 L-1.8,2.9 L-2.4,3.6 L-3,2.6 Z" fill="' + pf + '"/>' +
+          '<g transform="translate(-1.5,-1.7)">' + sol + '</g><g transform="translate(1.5,-1.7)">' + sol + '</g>' +
+          '<path d="M-0.4,-0.5 H0.4 L0,0.5 Z" fill="' + pb + '"/><path d="M-2.3,0.7 L-1.9,2.4 M-1.4,1 L-1.2,2.8 M-0.5,1.1 L-0.4,2.9 M0.5,1.1 L0.4,2.9 M1.4,1 L1.2,2.8 M2.3,0.7 L1.9,2.4" stroke="' + pb + '" stroke-width="0.32"/>';
       } else {
         dib = '<rect x="-2" y="-2.8" width="4" height="5.6" rx="0.3" fill="' + pf + '"/><path d="M-2,1.5 L0,0.1 L2,1.5 V2.8 L0,1.4 L-2,2.8 Z" fill="' + pb + '"/>';
       }

@@ -28,7 +28,6 @@ ANCHO = 500   # unidades enteras: con coordenadas relativas el archivo queda en 
 # inclina (grados). La clave es el texto del auspiciante en previa-racing-kits.py.
 LETRAS = {
     "Quilmes": ("Quilmes", "oleo-script", 700, "normal", {"inclina": 6}),
-    "SanCor": ("SanCor", "lobster", 400, "normal", {}),
     "CartaSur": ("CartaSur", "carter-one", 400, "normal", {}),
     "LA CAPITAL": ("LA CAPITAL", "alfa-slab-one", 400, "normal", {"ancho": 1.05}),
     "BINGO": ("BINGO", "libre-caslon-text", 700, "normal", {}),
@@ -48,7 +47,6 @@ LETRAS = {
     "DIRECTV": ("DIRECTV", "source-sans-3", 700, "normal", {"aire": 0.02}),
     "Mendoza": ("MendozA", "nunito", 800, "normal", {}),
     "CATA": ("CATA", "montserrat", 900, "italic", {}),
-    "de una pasión": ("de una pasión", "fira-sans-condensed", 600, "italic", {}),
     # Las letras en arco de «LAUCHA», el buzo de Lucchetti (Banfield 2001).
     **{q: (q, "archivo-black", 400, "normal", {}) for q in "LAUCH"},
     "RACING": ("RACING", "barlow-semi-condensed", 700, "normal", {"aire": 0.16}),
@@ -108,6 +106,17 @@ LETRAS = {
     "LA": ("LA", "archivo-black", 400, "normal", {}),
     "NUEVA": ("NUEVA", "archivo-black", 400, "normal", {}),
     "seguros": ("seguros", "nunito", 900, "italic", {}),
+    "LIDERAR": ("LIDERAR", "fira-sans", 700, "normal", {"aire": 0.02}),
+    "PLP": ("PLP", "archivo", 800, "normal", {"ancho": 1.1}),
+    "RapiCuotas": ("RapiCuotas", "nunito", 900, "italic", {}),
+    "NETSHOES": ("NETSHOES", "exo-2", 800, "normal", {"aire": 0.03}),
+    "reusch": ("reusch", "nunito", 900, "normal", {}),
+    "OLYMPIKUS": ("OLYMPIKUS", "exo-2", 900, "italic", {}),
+    "Bahía Verde": ("Bahía Verde", "nunito", 800, "italic", {}),
+    "MUNICIPIO": ("MUNICIPIO", "barlow", 700, "normal", {}),
+    "LANÚS": ("LANÚS", "barlow", 700, "normal", {}),
+    ".NET": (".NET", "archivo", 800, "italic", {}),
+    "1967": ("1967", "archivo-black", 400, "normal", {}),
     "EL SURCO": ("EL SURCO", "barlow", 700, "normal", {"aire": 0.05}),
     "despegar": ("despegar", "nunito", 900, "normal", {}),
     "Sinteplast": ("Sinteplast", "nunito", 900, "italic", {}),
@@ -140,6 +149,8 @@ ESTAMPA = Path(__file__).resolve().parent / "datos" / "estampa-belgrano-2001.jso
 # Los auspiciantes con letra propia (Quilmes, CartaSur, Royal, SKY, flecha BUS, Penalty) y el gallo de Le Coq: calcados de las
 # fotos de las camisetas de 2001 que mandó Fede.
 LOGOS = Path(__file__).resolve().parent / "datos" / "logos-rivales-2001.json"
+# «dueño de una pasión», el Topper con la flecha arriba, Quilmes y SanCor: calcados de los cuadros de 2014.
+LOGOS_2014 = Path(__file__).resolve().parent / "datos" / "logos-2014.json"
 
 
 class Trazo(BasePen):
@@ -227,6 +238,7 @@ if __name__ == "__main__":
     out.update(DIBUJOS)
     out.update(json.loads(ESTAMPA.read_text("utf-8")))
     out.update(json.loads(LOGOS.read_text("utf-8")))
+    out.update(json.loads(LOGOS_2014.read_text("utf-8")))
     SALIDA.write_text("// Los auspiciantes de las camisetas de Racing 2001 y 2014, en contornos. Lo genera scripts/previa-racing-letras.py.\n"
                       "// Tipografías libres (SIL OFL): " + ", ".join(sorted({v[1] for v in LETRAS.values()})) + ".\n"
                       "window.KIT_LETRAS = " + json.dumps(out, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
