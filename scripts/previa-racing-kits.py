@@ -47,6 +47,11 @@ def estrellas(x, y, n, color, tam=1):
     return out
 
 
+# Una vuelta en 28 puntos, para dibujar óvalos inclinados.
+VUELTA = [(round(__import__("math").cos(i * 0.2244), 4), round(__import__("math").sin(i * 0.2244), 4)) for i in range(28)]
+AMARILLO_CENTRAL = "#f3a42b"
+
+
 def flor(x, y, r, color, filete=None):
     """La flor de Parmalat (Estudiantes 2001), calcada de la foto: un círculo y doce gotas con la punta hacia afuera.
     `r` = la mitad del alto; `filete` = el borde claro que la separa de los bastones."""
@@ -82,6 +87,44 @@ def etiqueta_mitre(x=18.2, y=41.6):
     """La etiqueta gris y negra que las Mitre de 2001 llevaban abajo, a la izquierda de la imagen."""
     return [{"d": f"M{x},{y} h4.2 v1.3 h-4.2 Z", "color": "#c9ccd2"}, {"d": f"M{x},{y + 1.3} h4.2 v1.2 h-4.2 Z", "color": "#15161c"},
             {"d": f"M{x + .8},{y + 1.9} h2.4", "borde": B, "grosor": 0.35}]
+
+
+def girado(d, x, y, giro):
+    """Los puntos de `d` (lista de (dx, dy)) girados y puestos en (x, y): para lo que va sobre la manga."""
+    from math import cos, pi, sin
+    a = giro * pi / 180
+    return "M" + " L".join(f"{x + dx * cos(a) - dy * sin(a):.2f},{y + dx * sin(a) + dy * cos(a):.2f}" for dx, dy in d)
+
+
+def leyenda(x, y, r, color, n=18, largo=0.8, grosor=0.42):
+    """Las letritas alrededor de un escudo redondo: a este tamaño no se leen, van como rayitas."""
+    from math import cos, pi, sin
+    rayas = [(x + k * cos(a), y + k * sin(a)) for i in range(n) if i != n // 4 for a in [2 * pi * i / n] for k in (r - largo / 2, r + largo / 2)]
+    return {"d": " ".join(f"M{a[0]:.2f},{a[1]:.2f} L{b[0]:.2f},{b[1]:.2f}" for a, b in zip(rayas[::2], rayas[1::2])), "borde": color, "grosor": grosor}
+
+
+def disco(x, y, r, **color):
+    return {"d": f"M{x - r:.2f},{y} a{r},{r} 0 1,0 {2 * r:.2f},0 a{r},{r} 0 1,0 {-2 * r:.2f},0 Z", **color}
+
+
+def cinta_mitre(fondo, trama, vivo, palabra="Mitre"):
+    """La cinta de la Mitre de 2001 por el hombro y la manga: fondo con malla, vivo abajo y la palabra repetida."""
+    return ([{"d": "M25.4,4.9 L12.5,8 L1.5,18.5 L3.9,21.1 L14.4,11 L23.4,8.3 Z", "color": fondo, "trama": trama, "espejo": True},
+             {"d": "M23.4,8.3 L14.4,11 L3.9,21.1", "borde": vivo, "grosor": 0.4, "espejo": True}],
+            [t for x, y, g in ((19.6, 8.5, 15), (12.4, 11.6, 43), (6, 17.7, 43)) for t in dos_lados(palabra, B, x, y, 2.1, 4.3, g)])
+
+
+def ovalo_cti(x, y):
+    """El óvalo azul de CTI, apenas inclinado, con el puntito verde de la i."""
+    return [{"d": girado([(4.9 * c, 3.2 * k) for c, k in VUELTA], x, y, -14) + " Z", "color": "#2348b0", "borde": B, "grosor": 0.7},
+            {"d": f"M{x + 2.9:.2f},{y - 1.9:.2f} h.9 l-.2,.8 h-.9 Z", "color": "#c9d63a"}]
+
+
+def globito(x, y, r, color="#d3222e"):
+    """El globo de Huracán en chico."""
+    return [disco(x, y - r * 0.35, r, borde=color, grosor=0.22),
+            {"d": f"M{x - r:.2f},{y - r * .35:.2f} H{x + r:.2f} M{x},{y - r * 1.35:.2f} V{y + r * .65:.2f} M{x - r * .5:.2f},{y + r * .6:.2f} L{x - r * .35:.2f},{y + r * 1.4:.2f} H{x + r * .35:.2f} L{x + r * .5:.2f},{y + r * .6:.2f}",
+             "borde": color, "grosor": 0.22}]
 
 
 def dos_lados(t, color, x, y, tam, ancho, giro, **extra):
@@ -570,47 +613,81 @@ KITS_2001 = {
         escudo={"fondo": "#d01220", "borde": B, "lugar": "izquierda"},
         short="#141c40", medias="#141c40", mediasFranjas={"color": B, "n": 1, "desde": 1.2, "alto": 2.4}),
     "rosariocentral-2001": kit(
-        "Rosario Central", "2001", "Titular Puma a bastones azules y amarillos con mangas azules (Cablehogar)",
-        "Cuadros de Central en el Apertura 2001 (ante Newell's, Huracán e Independiente)",
-        camiseta="#f3c317", dibujo={"tipo": "bastones", "colores": ["#1a2360", "#f3c317"], "n": 7},
-        mangas="#1a2360", mangasLisas=True, corte="raglan",
-        cuello={"tipo": "redondo", "color": "#f3c317", "ribetes": ["#1a2360"], "ribetesEn": [0.9], "grosor": 0.45},
-        puños={"color": "#f3c317", "ribetes": ["#1a2360", B], "paso": 0.05, "grosor": 0.02},
-        # La charretera amarilla del hombro.
-        piezas=[{"d": "M20.6,6.1 L12.5,8 L8.2,12.1 C11.4,12 14,12.8 16.6,14.6 C18.4,11.6 20.8,9.2 23.8,7.5 Z", "color": "#f3c317", "espejo": True}],
-        escudo={"fondo": "#1a2360", "borde": "#f3c317", "lugar": "izquierda"},
-        textos=[{"t": "CABLEHOGAR", "color": B, "y": 32, "tam": 3.8, "ancho": 23, "fondo": "#1a2360", "forma": "rect"}],
-        short="#1a2360", medias="#1a2360", mediasDetalle="#f3c317", arquero=gk("#17171a")),
+        "Rosario Central", "2001", "Titular Puma a bastones azules y amarillos con el puma al medio (Cablehogar)",
+        "Foto de la camiseta que mandó Fede y cuadros de Central en el Apertura 2001",
+        camiseta="#262d5a", mangas="#262d5a", mangasLisas=True,
+        cuello={"tipo": "redondo", "color": AMARILLO_CENTRAL, "ribetes": ["#1c2146", "#1c2146"], "ribetesEn": [0.1, 0.34], "grosor": 0.3, "ancho": 2.1},
+        puños={"color": AMARILLO_CENTRAL, "ribetes": ["#1c2146"] * 3, "paso": 0.045, "grosor": 0.016},
+        piezas=[
+            # Los dos bastones del medio, cortados por el paño azul de Cablehogar.
+            {"d": "M22.8,4.6 L28.8,4.6 L28.8,19.9 Q26,20 23.4,21 Z", "color": AMARILLO_CENTRAL, "espejo": True},
+            {"d": "M23.4,29.4 H28.8 V50 H24 Z", "color": AMARILLO_CENTRAL, "espejo": True},
+            # Los de los costados: nacen en el hombro, siguen la sisa y el paño azul les entra en punta redonda.
+            {"d": "M16.6,6.4 L12.5,8 C10.6,9.6 9.8,10.8 9.6,12.4 C11.6,13 13,14.2 13.7,16.4 C14.5,19.4 14.1,22 14.3,24.6 C14.6,27 15.4,28.4 16.3,29.6 "
+                  "C15.6,33 15.4,37 15.8,42 C16.2,45.4 17,48 18,50 H20.6 C20.6,42 20.4,34 19.2,28.6 C17.6,28.2 16.4,27 16.4,25.2 C16.4,23.4 17.6,22 18.8,21.4 C17.6,16.6 16.4,12 16.6,6.4 Z",
+             "color": AMARILLO_CENTRAL, "espejo": True},
+            # El parche del Monumento a la Bandera.
+            {"d": "M18.2,11.6 H21.4 V16.4 H18.2 Z", "color": "#1a1c2c", "borde": AMARILLO_CENTRAL, "grosor": 0.4},
+            {"d": "M19.8,12.4 L20.2,14.6 H19.4 Z M18.9,14.8 H20.7 M18.8,15.6 H20.8", "color": AMARILLO_CENTRAL, "borde": AMARILLO_CENTRAL, "grosor": 0.25},
+            # El escudo va bordado en un círculo azul con filete.
+            disco(44.2, 14.9, 4.1, color="#262d5a", borde="#f3cf52", grosor=0.5),
+            # La H de Cablehogar.
+            {"d": "M31.2,25.6 L31.9,22.9", "borde": "#6d6a2a", "grosor": 1.3}, {"d": "M33,24 L33.7,21.1", "borde": AMARILLO_CENTRAL, "grosor": 1.3},
+            {"d": "M32.3,27.8 L33,25.2", "borde": "#4f69b8", "grosor": 1.3}, {"d": "M34.2,25.6 L34.9,22.9", "borde": "#e0152c", "grosor": 1.3}],
+        escudo={"lugar": "izquierda", "x": 44.2, "y": 14.9, "ancho": 6.6},
+        textos=[{"t": "CABLE", "color": B, "x": 24.1, "y": 25.5, "tam": 3.6, "ancho": 12.8}, {"t": "OGAR", "color": B, "x": 40.8, "y": 25.5, "tam": 3.6, "ancho": 10.6}],
+        short="#262d5a", medias="#262d5a", mediasDetalle=AMARILLO_CENTRAL, arquero=gk("#17171a")),
     "newells-2001": kit(
-        "Newell's", "2001", "Titular Mitre roja y negra a mitades (La Capital)", V01 + ": ante Racing",
-        camiseta="#bb1226", dibujo={"tipo": "mitades", "color": "#161616"},
-        cuello={"tipo": "redondo", "color": "#161616", "ancho": 1.5}, puños={"color": "#161616", "ribetes": [B], "grosor": 0.06},
-        escudo={"fondo": "#bb1226", "borde": "#161616", "banda": "#161616", "lugar": "izquierda"},
-        textos=[{"t": "LA CAPITAL", "color": B, "y": 30.6, "tam": 4.6, "ancho": 25, "letra": "serif"}],
-        short="#161616", medias="#161616", mediasFranjas={"color": B, "n": 1, "desde": 1.2, "alto": 2},
-        # Mangas rojas arriba y negras abajo, y el vivo blanco de la costura (se ve del lado negro).
-        piezas=[{"d": "M12.5,8 L1.5,18.5 L4.75,22 L14.6,13.2 L18.4,6.6 Z", "color": "#bb1226", "espejo": True},
-                {"d": "M14.6,13.2 L4.75,22 L8,25.5 L14,20.5 L15.6,15.8 Z", "color": "#161616", "espejo": True},
-                {"d": "M50,20.5 Q46,12 38.6,6.4", "borde": B, "grosor": 0.6}, {"d": "M14,20.5 Q18,12 25.4,6.4", "borde": "#161616", "grosor": 0.5}]),
+        "Newell's", "2001", "Titular Mitre roja y negra a mitades con la cinta en los hombros (Diario La Capital)",
+        "Foto de la camiseta que mandó Fede y cuadros del partido ante Racing",
+        camiseta="#d0242a", corte="raglan", dibujo={"tipo": "mitades", "color": "#17181b"}, mangas="#17181b", costura="#f1ece6", costuraAncho=0.45,
+        cuello={"tipo": "redondo", "color": "#17181b", "ribetes": [B], "ribetesEn": [0], "grosor": 0.4, "ancho": 2.3, "hondo": 8.2},
+        puños={"color": "#101114"},
+        # Manga: la cinta con la palabra, el paño rojo y el negro. Costado: dos vivos finos, negros de un lado y rojos del otro.
+        piezas=[{"d": "M25.4,6.4 L23.4,8.3 L14.4,11 L3.9,21.1 L6,23.3 L13.4,15.4 L18.7,13.2 C20.6,10.8 22.6,8.8 26,6.6 Z", "color": "#d0242a", "espejo": True},
+                *cinta_mitre("#1d1f24", "#54575e", "#cfcac4")[0],
+                {"d": "M14,21.4 C16.6,24 17.4,27 17.3,31 L16.8,49 M14,23.2 C15.8,25.2 16.4,28 16.3,31 L15.8,49", "borde": "#17181b", "grosor": 0.35},
+                {"d": "M50,21.4 C47.4,24 46.6,27 46.7,31 L47.2,49 M50,23.2 C48.2,25.2 47.6,28 47.7,31 L48.2,49", "borde": "#d0242a", "grosor": 0.35},
+                {"d": "M21,19.9 H32.2 V26.2 H21 Z", "color": "#17181b"}, {"d": "M31.6,22.9 L34,22.3 V23.7 L31.4,24.2 Z", "color": "#3f8fd6"},
+                *estrellas(40, 11.7, 5, B, 0.56), *etiqueta_mitre(19.2, 38.6)],
+        escudo={"lugar": "izquierda", "x": 40, "y": 15.7, "ancho": 6.6},
+        textos=[{"t": "", "d": "mitre-flecha", "color": B, "x": 32, "y": 10.1, "tam": 1, "ancho": 1.9},
+                {"t": "Diario", "color": B, "x": 25.5, "y": 21.6, "tam": 1.6, "ancho": 4.2},
+                {"t": "LA CAPITAL", "color": B, "y": 25, "tam": 4.6, "ancho": 20.6, "letra": "serif"}, *cinta_mitre("", "", "")[1]],
+        short="#161616", medias="#161616", mediasFranjas={"color": B, "n": 1, "desde": 1.2, "alto": 2}),
     "talleres-2001": kit(
-        "Talleres", "2001", "Titular a bastones azul marino y blancos con mangas azules (CTI Móvil)",
-        "Cuadros de Talleres en el Apertura 2001 (ante Racing, Independiente, Huracán y Boca)",
-        camiseta=B, corte="raglan", dibujo={"tipo": "bastones", "colores": [B, "#1d2350"], "n": 7},
-        mangas="#1d2350", mangasLisas=True, puños={"color": "#1d2350", "ribetes": ["#cfd8ee"], "grosor": 0.07},
-        costura="#cfd8ee", costuraAncho=0.6,
-        cuello={"tipo": "redondo", "color": "#1d2350", "ribetes": ["#cfd8ee"], "ribetesEn": [0], "grosor": 0.4, "ancho": 1.7},
-        escudo={"fondo": B, "borde": "#1d2350", "lugar": "izquierda"},
-        # La tira de logos de la manga y el óvalo del auspiciante.
-        piezas=[{"d": "M17.4,8.3 L13.2,9.5 L4.2,18.2", "borde": "#8fa3d4", "grosor": 0.45, "espejo": True},
-                {"d": "M18.6,28.4 C18.6,25.8 21.2,24.6 24.4,24.6 C27.6,24.6 30.2,25.8 30.2,28.4 C30.2,31 27.6,32.2 24.4,32.2 C21.2,32.2 18.6,31 18.6,28.4 Z",
-                 "color": "#2457b8", "borde": B, "grosor": 0.9}],
-        textos=[{"t": "CTI", "color": B, "x": 24.4, "y": 30.2, "tam": 5, "ancho": 9, "estilo": "italic", "gordo": True},
-                {"t": "MÓVIL", "color": "#15193a", "x": 38.6, "y": 30.2, "tam": 4.7, "ancho": 15, "gordo": True, "contorno": B},
-                *(t for x, y in ((12.4, 12.9), (9.4, 15.8), (6.4, 18.7)) for t in dos_lados("Mitre", B, x, y, 1.8, 3.4, 43))],
+        "Talleres", "2001", "Titular Mitre a bastones azules y blancos con mangas azules y bordó (CTI Móvil)",
+        "Foto de la camiseta que mandó Fede y cuadros de Talleres en el Apertura 2001",
+        camiseta=B, corte="raglan", mangas="#232a5e", mangasLisas=True, puños=B, costura="#e8ecf4", costuraAncho=0.45,
+        cuello={"tipo": "redondo", "color": "#232a5e", "ribetes": [B], "ribetesEn": [0], "grosor": 0.45, "ancho": 2.2, "hondo": 8.4},
+        piezas=[
+            # Tres bastones azules con un hilo al costado y los paños curvos de los lados.
+            {"d": "M29.8,5 H34.2 V50 H29.8 Z", "color": "#232a5e"}, {"d": "M21.4,5 H25.6 V50 H21.4 Z", "color": "#232a5e", "espejo": True},
+            {"d": "M29.3,8 V50 M34.7,8 V50", "borde": "#9c94a8", "grosor": 0.18}, {"d": "M20.9,8 V50 M26.1,8 V50", "borde": "#9c94a8", "grosor": 0.18, "espejo": True},
+            {"d": "M13.6,19.6 C16.4,21.4 17.9,24.6 17.9,29 V50 H13.6 Z", "color": "#232a5e", "espejo": True},
+            {"d": "M13.8,20.6 C16,22.4 17.1,25.2 17.1,29 V50", "borde": "#e8ecf4", "grosor": 0.32, "espejo": True},
+            # Manga raglán por encima de los bastones: azul, el paño bordó y la cinta.
+            {"d": "M26.4,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 Q18,12 26.5,6.2 Z", "color": "#232a5e", "espejo": True},
+            {"d": "M25.4,6.4 L23.4,8.3 L14.4,11 L3.9,21.1 L6.2,23.5 L13.6,15.6 L18.1,13.9 C20.2,11 22.6,8.8 26,6.6 Z", "color": "#4d1d30", "espejo": True},
+            *cinta_mitre("#2b3569", "#5f6ca3", "#dfe5f2")[0],
+            # Los puños blancos quedan arriba de todo y, en la manga derecha del jugador, la banderita a rayas.
+            {"d": "M1.5,18.5 L8,25.5 L9.2,24.5 L2.6,17.4 Z", "color": B, "espejo": True},
+            {"d": girado([(-1.3, -1.2), (1.3, -1.2), (1.3, 1.2), (-1.3, 1.2)], 8.2, 19.4, -43) + " Z", "color": B},
+            {"d": " ".join(girado([(k, -1), (k, 1)], 8.2, 19.4, -43) for k in (-0.85, -0.05, 0.75)), "borde": "#1b2148", "grosor": 0.42},
+            # El escudo redondo de esa camiseta.
+            disco(40.6, 15.4, 3.3, color="#b03a48", borde="#f3eef0", grosor=0.4), leyenda(40.6, 15.4, 2.75, "#f6e9ea", 20, 0.6, 0.34),
+            disco(40.6, 15.4, 2.15, color=B),
+            {"d": "M39.2,14 Q40.6,13.2 42,14 V15.8 Q41.8,17 40.6,17.3 Q39.4,17 39.2,15.8 Z", "color": B, "borde": "#232a5e", "grosor": 0.3},
+            {"d": "M39.7,14.1 V16.4 M40.6,13.8 V17 M41.5,14.1 V16.4", "borde": "#232a5e", "grosor": 0.45},
+            *ovalo_cti(24.6, 22.6), *etiqueta_mitre(20.4, 41.2)],
+        escudo=False,
+        textos=[{"t": "", "d": "mitre-flecha", "color": B, "x": 32, "y": 10.1, "tam": 1, "ancho": 1.9},
+                {"t": "CTi", "color": B, "x": 24.4, "y": 24.3, "tam": 4.7, "ancho": 7.4},
+                {"t": "MÓVIL", "color": "#15193a", "x": 37, "y": 24.4, "tam": 4.7, "ancho": 13.6, "contorno": B}, *cinta_mitre("", "", "")[1]],
         short=B, medias=B, mediasDetalle="#1d2350", arquero=gk("#17181d", medias=B)),
     "belgrano-2001": kit(
         "Belgrano", "2001", "Titular Mitre celeste con la cinta de letras en los hombros (CTI Móvil)",
-        "Foto de una camiseta de juego de esa Mitre (The Vintage Boys Club; la de la foto lleva la cara de Rodrigo) y cuadros de Belgrano en 2001",
+        "Fotos de una camiseta de juego de esa Mitre (The Vintage Boys Club) y de la estampa de Rodrigo que mandó Fede; cuadros de Belgrano en 2001",
         camiseta="#3fb0e2", ruedo="#15161c", puños={"color": "#3fb0e2", "ribetes": ["#15161c"], "grosor": 0.07},
         cuello={"tipo": "v", "suave": True, "color": "#15161c", "ribetes": [B], "ribetesEn": [0], "grosor": 0.45, "ancho": 1.8, "hondo": 9.6},
         # La cinta oscura con «Mitre» en blanco por el hombro y la manga, la sisa negra, su vivo y el del costado.
@@ -619,30 +696,43 @@ KITS_2001 = {
                 {"d": "M17.8,12.4 C16,14.6 14.8,17.4 14,20.5 L8,25.5 L5.4,22.7 C9.6,20.4 13.6,15.6 17.8,12.4 Z", "color": "#15161c", "espejo": True},
                 {"d": "M25.4,7.6 C22.4,8.8 19.8,10.4 17.8,12.4", "borde": "#15161c", "grosor": 0.45, "espejo": True},
                 {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#15161c", "grosor": 1.1, "espejo": True},
-                {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#f1d9c2", "grosor": 0.3, "espejo": True}, *etiqueta_mitre(19),
-                {"d": "M19,17.6 C19,15.2 21.4,14 24.4,14 C27.4,14 29.8,15.2 29.8,17.6 C29.8,20 27.4,21.2 24.4,21.2 C21.4,21.2 19,20 19,17.6 Z",
-                 "color": "#2f62c8", "borde": B, "grosor": 0.9}],
-        escudo={"fondo": B, "borde": "#5cb0e8", "lugar": "izquierda", "y": 26, "ancho": 7.2},
-        textos=[{"t": "CTI", "color": B, "x": 24.4, "y": 19.3, "tam": 4.7, "ancho": 8.4, "estilo": "italic", "gordo": True},
-                {"t": "MÓVIL", "color": "#15161c", "x": 38, "y": 19.3, "tam": 4.4, "ancho": 14.4, "gordo": True, "contorno": B},
+                {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#f1d9c2", "grosor": 0.3, "espejo": True}, *etiqueta_mitre(18.4, 44), *ovalo_cti(25, 14.7)],
+        escudo={"fondo": B, "borde": "#5cb0e8", "lugar": "izquierda", "x": 41.6, "y": 19.3, "ancho": 5.8},
+        # La estampa: «¡No me olviden!» y la cara de Rodrigo, muerto en 2000, debajo del escudo.
+        textos=[{"t": "CTi", "color": B, "x": 24.8, "y": 16.4, "tam": 4.7, "ancho": 7.2},
+                {"t": "MÓVIL", "color": "#15161c", "x": 37, "y": 16.3, "tam": 4.7, "ancho": 13, "contorno": B},
+                *({"t": "", "d": f"rodrigo-{n}", "huecos": True, "color": c, "x": 31.6, "y": 32.7, "tam": 0.01, "ancho": 21.4}
+                  for n, c in (("0", "#17181c"), ("1", "#45464b"), ("2", "#77787c"), ("3", "#adaeb1"), ("4", "#e4e4e2"), ("frase", "#101114"), ("firma", "#101114"))),
                 *(t for x, y, g in ((20.3, 8.1, 15), (15.4, 9.6, 17), (10.8, 12.9, 43), (7, 16.5, 43)) for t in dos_lados("Mtr", "#eef3f8", x, y, 2.1, 3.4, g))],
         short="#15161c", shortRibete="#aeb8c6", medias="#15161c",
         mediasFranjas={"color": "#dfe6ee", "n": 2, "desde": 1.6, "alto": 0.6, "paso": 0.8}),
     "huracan-2001": kit(
-        "Huracán", "2001", "Titular Envión blanca con cuello rojo y panel rojo en el pecho",
-        "Cuadros de Huracán en el Apertura 2001 (ante Racing y Colón)",
-        camiseta=B, puños=B,
-        cuello={"tipo": "redondo", "color": "#dc2a30", "ancho": 2.9, "hondo": 8.4, "ribetes": ["#1a1a20"], "ribetesEn": [0.78], "grosor": 0.5},
-        # El panel rojo entre dos vivos, la V blanca de arriba, el vivo del hombro y Fox Sports.
-        piezas=[{"d": "M26.6,10 L27.4,25.6 M37.4,10 L36.6,25.6", "borde": "#1a1a20", "grosor": 0.45},
-                {"d": "M27.8,10 H36.2 L35.4,25.4 H28.6 Z", "color": "#dc2a30"},
-                {"d": "M27.8,10.4 H36.2 L32,16.4 Z", "color": B, "borde": "#1a1a20", "grosor": 0.35},
-                {"d": "M21.6,7.2 C15.4,8.6 11.4,12.4 4.6,20.8", "borde": "#1a1a20", "grosor": 0.45, "espejo": True},
-                {"d": "M17.6,17.4 C17.6,15.6 19.6,14.8 22.2,14.8 C24.8,14.8 26,15.6 26,17.4 C26,19.2 24.8,20 22.2,20 C19.6,20 17.6,19.2 17.6,17.4 Z",
-                 "color": B, "borde": "#1a1a20", "grosor": 0.45}],
-        textos=[{"t": "FOX", "color": "#14162a", "y": 31.8, "tam": 4.4, "ancho": 13, "gordo": True},
-                {"t": "SPORTS", "color": "#14162a", "y": 36.8, "tam": 4.4, "ancho": 20, "gordo": True}],
-        escudo={"fondo": B, "borde": "#d3222e", "lugar": "izquierda", "x": 42.2},
+        "Huracán", "2001", "Titular Envión blanca con cuello polo rojo y paños rojos al medio y a los costados (Fox Sports)",
+        "Foto de la camiseta que mandó Fede y cuadros de Huracán en el Apertura 2001",
+        camiseta=B, corte="raglan", costura="#cfcac0", costuraAncho=0.25, puños={"color": B, "ribetes": ["#cfcac0"], "paso": 0.08, "grosor": 0.02},
+        cuello={"tipo": "solapa", "abierto": 3.1, "color": "#d32f36", "ribetes": [B], "grosor": 0.7, "hondo": 10.6, "interior": "#e3dfd6"},
+        piezas=[
+            # El paño del medio con su vivo a cada lado y la V blanca del cuello.
+            {"d": "M28.7,8 H35.3 V50 H28.7 Z", "color": "#c1132a"}, {"d": "M27.3,8 V50", "borde": "#c1132a", "grosor": 0.75, "espejo": True},
+            {"d": "M27.9,9.6 H36.1 L32.8,15.2 H31.2 Z", "color": B, "borde": "#d9d3c8", "grosor": 0.25},
+            # Los paños de los costados, cortados por el blanco y una raya.
+            {"d": "M13.8,20.6 L15.9,16.6 Q17.6,21 17.6,29.6 H13.8 Z", "color": "#c1132a", "espejo": True},
+            {"d": "M13.8,33.8 H17.8 V35 H13.8 Z", "color": "#c1132a", "espejo": True}, {"d": "M13.8,36 H17.8 L18.2,50 H13.8 Z", "color": "#c1132a", "espejo": True},
+            # El vivo del hombro al puño.
+            {"d": "M22.6,7 C18.4,7.6 15.4,8.4 13.2,10.2 L2.8,20", "borde": "#c1132a", "grosor": 0.45, "espejo": True},
+            # Donde va la publicidad la tela es blanca.
+            {"d": "M21.4,19.7 H42.6 V38.2 H21.4 Z", "color": B},
+            {"d": "M22.4,26.2 V21.1 Q22.4,19.8 23.7,19.8 H40.3 Q41.6,19.8 41.6,21.1 V26.2 Z", "color": "#1b459b"},
+            {"d": "M21.8,33.1 H42.2", "borde": "#16161b", "grosor": 0.75},
+            # El óvalo de Envión y el escudo redondo.
+            {"d": girado([(4.6 * c, 3 * k) for c, k in VUELTA], 22.9, 15.4, -9) + " Z", "color": B, "borde": "#16161b", "grosor": 0.35},
+            disco(41, 15.4, 3.5, color=B, borde="#d3222e", grosor=0.4), leyenda(41, 15.4, 2.75, "#d3222e", 24, 0.65, 0.26),
+            *globito(32, 12.5, 1.05), {"d": "M20,40.6 h4.6 v2.4 h-4.6 Z", "color": "#16161b", "borde": "#c9302c", "grosor": 0.35},
+            {"d": "M22.6,40.8 h1.9 v2 h-1.9 Z", "color": "#c9302c"}, {"d": "M20.5,42 h1.7", "borde": B, "grosor": 0.4}],
+        textos=[{"t": "FOX", "color": B, "y": 25.3, "tam": 6.2, "ancho": 13.8}, {"t": "SPORTS", "color": "#16161b", "y": 31.6, "tam": 5.4, "ancho": 18.6},
+                {"t": "PONEMOS TODO", "color": "#16161b", "y": 36.6, "tam": 3.4, "ancho": 20.6},
+                {"t": "", "d": "envion-vibora", "color": "#16161b", "x": 23.4, "y": 14, "tam": 0.01, "ancho": 3.6, "giro": -6}],
+        escudo={"lugar": "izquierda", "x": 41, "y": 15.4, "ancho": 4.6},
         short=B, shortRibete="#d3222e", medias=B, mediasFranjas={"color": "#d3225a", "n": 1, "desde": 3.2, "alto": 0.8}),
     "sanlorenzo-2001": kit(
         "San Lorenzo", "2001", "Titular Signia azulgrana a bastones con medias rojas (CableVisión)",
@@ -838,7 +928,7 @@ POR_PARTIDO_2001 = {
     "rc2001-f19": ("racing-2001-celeste", "velez-2001"),
 }
 # Camisetas armadas con fotos de otro partido de la misma temporada o que se vieron a medias.
-SIN_VER_2001 = {("rc2001-f06", "belgrano"), ("rc2001-f09", "union"), ("rc2001-f14", "chacarita")}
+SIN_VER_2001 = {("rc2001-f09", "union"), ("rc2001-f14", "chacarita")}
 ARQUEROS.update({
     ("rc2001-f07", "racingclub"): GK_NEGRO,
     ("rc2001-f11", "racingclub"): GK_CELESTE_GRIS,
@@ -870,10 +960,10 @@ MARCAS = {
     "godoycruz-2014": m("lotto-etiqueta", "#c8402c", tam=0.82, mangas=True, mangasFondo="#d0142c", colorMangas=B),
     "argentinosjuniors-2001": m("texto", "#d3141f", "envión", x=22.1, y=17.4, tam=0.9),
     "independiente-2001": m("texto", B, "TOPPER", x=21.6, y=18.2, tam=0.95, mangas=True, tipoMangas="topper-simbolo"),
-    "rosariocentral-2001": m("puma", B),
-    "newells-2001": m("texto", B, "Mitre"),
-    "belgrano-2001": m("texto", "#15161c", "Mtr", x=21.6, y=24.4, tam=0.8),
-    "huracan-2001": m("texto", "#141414", "envión", x=21.8, tam=0.75),
+    "rosariocentral-2001": m("puma", B, x=32, y=14.7, tam=1.12, contorno="#15161c"),
+    "newells-2001": m("texto", "#141518", "Mitre", x=24.6, y=16, tam=0.72),
+    "belgrano-2001": m("texto", "#15161c", "Mtr", x=22, y=20.2, tam=0.62),
+    "huracan-2001": m("texto", "#16161b", "envión", x=22.8, y=16.2, tam=0.86),
     "sanlorenzo-2001": m("texto", B, "SIGNIA", x=32, y=18, tam=0.72),
     "union-2001": m("texto", "#1d2450", "Mitre"),
     "colon-2001": m("puma", B, mangas=True),
@@ -881,7 +971,7 @@ MARCAS = {
     "boca-2001": m("nike", B, x=32, y=22.1, tam=0.8),
     "gimnasialp-2001": m("puma", "#1e2658"),
     "nuevachicago-2001": m("texto", B, "penalty", x=20.6, tam=0.85),
-    "talleres-2001": m("texto", B, "Mitre", x=21.45, tam=0.6),
+    "talleres-2001": m("texto", "#20222f", "Mitre", x=22.4, y=16.2, tam=0.72, contorno="#eceff5"),
     "chacarita-2001": m("texto", "#e8343c", "Mitre", x=32.1, y=14.6, tam=0.6),
     "river-2001": m("adidas", "#141414", tam=0.8),
     "velez-2001": m("fila", B),
@@ -954,7 +1044,7 @@ def del_club(buzo, slug, marca, parche=None):
             out["marca"].pop("colorMangas", None)
         else:
             out["marca"]["colorMangas"] = B
-        for k in ("fondo", "x", "y", "tam"):
+        for k in ("fondo", "x", "y", "tam", "contorno"):
             out["marca"].pop(k, None)
         out["marca"]["y"] = out["escudo"].get("y", Y_PECHO)
     if parche and "insignia" not in out:

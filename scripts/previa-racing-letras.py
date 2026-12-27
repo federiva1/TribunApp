@@ -30,8 +30,7 @@ LETRAS = {
     "Quilmes": ("Quilmes", "oleo-script", 700, "normal", {"inclina": 6}),
     "SanCor": ("SanCor", "lobster", 400, "normal", {}),
     "CartaSur": ("CartaSur", "carter-one", 400, "normal", {}),
-    "LA CAPITAL": ("LA CAPITAL", "alfa-slab-one", 400, "normal", {"ancho": 0.9}),
-    "AdeS": ("AdeS", "libre-caslon-text", 700, "normal", {"aire": -0.02}),
+    "LA CAPITAL": ("LA CAPITAL", "alfa-slab-one", 400, "normal", {"ancho": 1.05}),
     "ROYAL": ("ROYAL", "playfair-display", 700, "normal", {"aire": 0.03}),
     "BINGO": ("BINGO", "libre-caslon-text", 700, "normal", {}),
     "BAHÍA": ("BAHÍA", "libre-caslon-text", 700, "normal", {}),
@@ -56,9 +55,12 @@ LETRAS = {
     "TELEVISION SATELITAL": ("TELEVISION SATELITAL", "barlow", 700, "normal", {"aire": 0.04}),
     "AMANCO": ("AMANCO", "cinzel", 900, "normal", {"ancho": 1.1}),
     "TUBOSISTEMAS": ("TUBOSISTEMAS", "archivo-black", 400, "normal", {"aire": 0.02}),
-    "CABLEHOGAR": ("CABLEHOGAR", "barlow-condensed", 700, "normal", {"aire": 0.03}),
-    "CTI": ("CTI", "montserrat", 900, "italic", {}),
-    "MÓVIL": ("MÓVIL", "montserrat", 900, "italic", {}),
+    # La H de Cablehogar son cuatro pastillas de colores: van aparte, en la camiseta.
+    "CABLE": ("CABLE", "fira-sans", 700, "italic", {"aire": 0.05}),
+    "OGAR": ("OGAR", "fira-sans", 700, "italic", {"aire": 0.02}),
+    "CTi": ("CTı", "montserrat", 800, "italic", {}),
+    "Diario": ("Diario", "barlow-condensed", 700, "normal", {"aire": 0.02}),
+    "MÓVIL": ("MÓVIL", "exo-2", 800, "italic", {"ancho": 1.25}),
     "CableVisión": ("CableVisión", "fira-sans", 700, "normal", {}),
     "200": ("200", "barlow-condensed", 800, "normal", {"ancho": 0.86}),
     "VET": ("VET", "barlow", 800, "italic", {}),
@@ -100,11 +102,21 @@ LETRAS = {
     "UM": ("UM", "archivo", 800, "normal", {}),
     "UNIVERSIDAD": ("UNIVERSIDAD", "barlow", 700, "normal", {}),
     "DE MENDOZA": ("DE MENDOZA", "barlow", 700, "normal", {}),
-    "FOX": ("FOX", "archivo-black", 400, "normal", {}),
-    "SPORTS": ("SPORTS", "archivo-black", 400, "normal", {}),
+    "FOX": ("FOX", "anton", 400, "normal", {"ancho": 1.42, "aire": -0.02}),
+    "SPORTS": ("SPORTS", "anton", 400, "normal", {"ancho": 1.15, "aire": 0.01}),
+    "PONEMOS TODO": ("PONEMOS TODO", "archivo-black", 400, "normal", {"ancho": 0.85}),
     "flecha": ("flecha", "source-sans-3", 900, "italic", {"inclina": 4}),
     "BUS": ("BUS", "archivo", 900, "italic", {"ancho": 1.2}),
 }
+
+# Lo que no es letra, en el mismo cuadro de 500 unidades: la flechita de Mitre (camisetas de 2001) y la viborita de Envión.
+DIBUJOS = {
+    "mitre-flecha": "M-250-170L250 0L-250 170L-190 70L40 0L-190-70Z",
+    "envion-vibora": "M-250-20C-120-90 20-120 130-100C210-85 250-40 240 10C230 60 170 90 120 60C90 40 95 0 125-10C130 20 160 30 175 5C185-30 150-60 90-65C-10-72-120-50-250-20Z",
+}
+# La cara de Rodrigo con «¡No me olviden!», la dedicatoria y la firma (Belgrano 2001): calcada de la foto de la prenda en
+# capas de grises, de la más oscura a la más clara.
+ESTAMPA = Path(__file__).resolve().parent / "datos" / "estampa-belgrano-2001.json"
 
 
 class Trazo(BasePen):
@@ -189,6 +201,8 @@ def dibujo(fuentes, texto, familia, peso, estilo, op):
 if __name__ == "__main__":
     fuentes = Path(sys.argv[1])
     out = {k: dibujo(fuentes, *v) for k, v in LETRAS.items()}
+    out.update(DIBUJOS)
+    out.update(json.loads(ESTAMPA.read_text("utf-8")))
     SALIDA.write_text("// Los auspiciantes de las camisetas de Racing 2001 y 2014, en contornos. Lo genera scripts/previa-racing-letras.py.\n"
                       "// Tipografías libres (SIL OFL): " + ", ".join(sorted({v[1] for v in LETRAS.values()})) + ".\n"
                       "window.KIT_LETRAS = " + json.dumps(out, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
