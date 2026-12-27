@@ -252,6 +252,10 @@
     "losandes": [
       "Los Andes",
       "LAD"
+    ],
+    "vascodagama": [
+      "Vasco da Gama",
+      "VAS"
     ]
   },
   "personas": {
@@ -973,6 +977,10 @@
     },
     "tomas-oconnor": {
       "nombre": "Tomás O'Connor",
+      "rol": "Volante"
+    },
+    "juan-sforza": {
+      "nombre": "Juan Sforza",
       "rol": "Volante"
     }
   },
@@ -2734,11 +2742,11 @@
       "persona": "TA-J-000496",
       "origen": "bocajuniors",
       "destino": "clubatleticoplatense",
-      "fecha": "2026-12-26",
-      "horaRevision": "22:31",
-      "estado": "negociación",
+      "fecha": "2026-12-27",
+      "horaRevision": "13:03",
+      "estado": "confirmado",
       "etiqueta": "Préstamo",
-      "detalle": "Tras su paso por Gimnasia de La Plata, Renzo Giampaoli está cerca de sumarse a Platense. Boca lo cedería por un año con opción de compra.",
+      "detalle": "Boca cedió a Renzo Giampaoli a Platense por un año con opción de compra. El defensor viene de jugar a préstamo en Gimnasia de La Plata.",
       "propietario": "bocajuniors",
       "clubDeportivo": "gimnasialp",
       "duracionMeses": 12,
@@ -2762,8 +2770,17 @@
         {
           "medio": "@Iren_Taboada",
           "url": "https://x.com/Iren_Taboada/status/2136992233714864332"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2137215395715277131"
+        },
+        {
+          "medio": "Tribuna",
+          "url": "https://tribuna.com/es/news/2026-12-27-boca-juniors-define-el-futuro-de-dos-promesas-y-los-cede-a-prestamo-a-platense-y-godoy-cr/"
         }
-      ]
+      ],
+      "tituloSEO": "Renzo Giampaoli llega a Platense a préstamo desde Boca"
     },
     {
       "id": "N-20261223-17",
@@ -4517,18 +4534,15 @@
     {
       "id": "N-20261226-12",
       "persona": "matias-mansilla",
-      "origen": "union",
-      "destino": "estudiantes",
-      "fecha": "2026-12-26",
-      "horaRevision": "17:23",
-      "estado": "seguimiento",
-      "etiqueta": "Fin de préstamo",
-      "detalle": "Matías Mansilla debe volver a Estudiantes tras su préstamo en Unión. Independiente Medellín se interesó por el arquero, todavía sin acuerdo.",
+      "origen": "estudiantes",
+      "destino": "independientemedellin",
+      "fecha": "2026-12-27",
+      "horaRevision": "13:03",
+      "estado": "negociación",
+      "etiqueta": "Gestiones avanzadas",
+      "detalle": "Estudiantes e Independiente Medellín ultiman los detalles del pase de Matías Mansilla. El arquero viene de jugar a préstamo en Unión y todavía falta cerrar la operación.",
       "propietario": "estudiantes",
       "clubDeportivo": "union",
-      "relacionados": [
-        "independientemedellin"
-      ],
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -4541,6 +4555,14 @@
         {
           "medio": "@Info_EDLP_",
           "url": "https://x.com/Info_EDLP_/status/2136886838652514530"
+        },
+        {
+          "medio": "@Nicobozza",
+          "url": "https://x.com/Nicobozza/status/2137203295206662401"
+        },
+        {
+          "medio": "Win Sports",
+          "url": "https://www.winsports.co/futbol-internacional/noticias/medellin-ficharia-a-arquero-proveniente-del-futbol-argentino-488033"
         }
       ]
     },
@@ -5805,6 +5827,34 @@
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
         }
       ]
+    },
+    {
+      "id": "mercado-2027-juan-sforza",
+      "persona": "juan-sforza",
+      "origen": "talleres",
+      "destino": "vascodagama",
+      "propietario": "vascodagama",
+      "fuentes": [
+        {
+          "medio": "@JoanAguinaga",
+          "url": "https://x.com/JoanAguinaga/status/2137073949775405385"
+        },
+        {
+          "medio": "Talleres",
+          "url": "https://www.clubtalleres.com.ar/juan-sebastian-sforza-nuevo-refuerzo-de-talleres/"
+        },
+        {
+          "medio": "Showsport",
+          "url": "https://canalshowsport.com.ar/cuatro-bajas-confirmadas-en-talleres-quienes-dejaran-el-club/"
+        }
+      ],
+      "fecha": "2026-12-27",
+      "horaRevision": "13:03",
+      "estado": "confirmado",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Juan Sforza no seguirá en Talleres. El volante debe regresar a Vasco da Gama cuando termine su préstamo el 31 de diciembre. Su futuro en Brasil todavía está por definirse.",
+      "dorsalOrigen": 15,
+      "tituloSEO": "Juan Sforza deja Talleres y debe volver a Vasco da Gama"
     }
   ]
 }

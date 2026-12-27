@@ -28,6 +28,8 @@ El DT visible en club.html se toma de data/dt_actuales.json por slug. Actualizar
 
 ## Mercado de pases 2027
 
+- En un pase confirmado con origen y destino, si el jugador estaba cedido a un tercer club, indicar el equipo donde jugaba en `clubDeportivo`. El generador lo quita también de ese plantel y conserva su identidad en el destino. El mapa une al propietario con el nuevo club.
+
 - Si la baja es oficial y el pase sigue pendiente, conservar el ID con `origen`, `destino`, `salidaConfirmada: true` y el estado de la negociación. En la vista de origen se cuenta una baja. En el destino y el mapa sigue pendiente. `js/generar-seo.cjs` aplica solo la baja al plantel. Cuando se confirme el pase, actualizar la misma ficha a `confirmado` y quitar `salidaConfirmada`. Si se cae, conservar la salida oficial con el destino que corresponda o sin destino. Cubierto por `scripts/test-mercado-browser.cjs`.
 
 - El encabezado de las 13 páginas con #site-header usa css/header.css. Inicio usa css/inicio.css y colorTarjeta() sobre la grilla única de 2027. No recuperar zonas ni playoffs de la rama noticias.

@@ -54,7 +54,9 @@ function plantelClub(slug) {
   const lista = bases.get(slug).filter((p,i,a) => !p.fid || a.findIndex(j => j.fid === p.fid) === i)
     .map(p => ({...p}));
   for (const m of pases) {
-    const baja = m.origen === slug || (m.club === slug && m.etiqueta === 'Retiro');
+    // El dueño del pase puede ceder al jugador desde otro club de la Liga.
+    const anterior = m.origen && m.destino && m.clubDeportivo !== m.destino ? m.clubDeportivo : null;
+    const baja = m.origen === slug || anterior === slug || (m.club === slug && m.etiqueta === 'Retiro');
     if (!baja && m.destino !== slug) continue;
     const {nombre, rol} = mercadoPublico.personas[m.persona];
     const puesto = m.rol || rol;
@@ -71,7 +73,7 @@ function plantelClub(slug) {
       }
       assert.ok(puestos[puesto], 'Revisar puesto de ' + nombre);
       // Si cambia de club en la Liga, conservar su identidad pero no su dorsal.
-      const origen = bases.get(m.origen)?.filter(coincide) || [];
+      const origen = [anterior, m.origen].map(c => bases.get(c)?.filter(coincide)).find(js => js?.length) || [];
       const fid = origen.length === 1 ? origen[0].fid : undefined;
       lista.push({name:nombre, position:puestos[puesto], num:'', fid, mercadoId});
     }
