@@ -13,6 +13,8 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  atlanta:                  { type: 'stripesV', colors: ['#073b8f','#ffce00'], div: 7 },
+  flamengo:                 { type: 'stripesH', colors: ['#bd1025','#101010'], div: 5 },
   vascodagama:              { type: 'sashR', colors: ['#141414','#fff'] },
   deportivomaipu:           { type: 'sashR', colors: ['#da1024','#fff'] },
   arsenalsarandi:           { type: 'sashR', colors: ['#45bce7','#ec1e2a'] },
