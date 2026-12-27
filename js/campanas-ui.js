@@ -232,6 +232,10 @@
   // Los partidos que anuncia la previa: la final o las dos semis (el archivo de las semis los llama `semis`).
   const previaCruces = () => data.previa?.cruces || data.previa?.semis || [];
   const previaClubes = () => data.previa?.clubes || [];
+  // Con `previa.tipo: "campanas"` se elige entre campañas del mismo equipo: los partidos se agrupan por
+  // `previa.grupo` y el once a adivinar sigue saliendo de `previa.club`.
+  const esCampanas = () => data.previa?.tipo === "campanas";
+  const previaGrupo = (match) => match.previa?.grupo || previaClub(match);
   const nombreClub = (slug) => previaClubes().find(c => c.slug === slug)?.nombre || slug;
   // Cada partido tiene un identificador por equipo. La elección dura hasta volver al inicio.
   let hincha = null;
@@ -242,7 +246,7 @@
     if (desde) track("previa_hincha", { club: hincha, desde });
   }
   // Los partidos de una campaña (por defecto, la elegida); sin clubes, todos los de la colección.
-  const previaMatches = (club = hincha) => previaClubes().length ? data.matches.filter(m => previaClub(m) === club) : data.matches;
+  const previaMatches = (club = hincha) => previaClubes().length ? data.matches.filter(m => previaGrupo(m) === club) : data.matches;
   // El progreso de la previa: cada partido con el once de su club.
   const previaEntries = (club = hincha) => {
     const matches = previaMatches(club);
@@ -318,7 +322,36 @@
     fitPreviaTitle();
   }
   const anioDe = match => String(match.dateISO).slice(0,4);
+  // Portada de las campañas de un club: primero se elige la campaña y después, partido por partido.
+  function portadaCampanas(){
+    const campanas = previaClubes(), textos = data.previa.portada || {};
+    const escudo = (c) => crest(c.club, "");
+    if (!hincha) return `<section class="previa-hero previa-pick cup">
+      <div class="ribbon">${escape(textos.ribbon || data.previa.nombre)}</div>
+      <h1>¿Te acordás del <i>11</i>?</h1>
+      <div class="versus campanas">${campanas.map(c => {
+        const s = previaStatus(c.slug);
+        return `<button class="team previa-pick-club ${escape(c.slug)}" data-previa-hincha="${escape(c.slug)}">${escudo(c)}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${s.score} pts` : escape(c.subtitulo || "")}</span><b>${s.done ? "Continuar" : "Elegir"} →</b></button>`;
+      }).join("")}</div>
+      <h2>${escape(textos.titulo || "Elegí una campaña")}</h2>
+      <p>${escape(data.description)}</p>
+    </section>`;
+    const st = previaStatus(), matches = previaMatches(), entries = previaEntries(), next = st.remaining[0];
+    const actual = campanas.find(c => c.slug === hincha);
+    const corta = (m) => new Date(m.dateISO).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short" });
+    return `<section class="previa-campana run" id="previa-campana"><button class="back" data-action="previa-inicio">← Cambiar campaña</button>
+      <div class="clubtop ${escape(hincha)}">${escudo(actual)}<div><div class="ribbon">${escape(actual.subtitulo || data.previa.nombre)}</div><h1>${escape(actual.nombre)}</h1><p>${st.done} de ${st.total} formaciones · ${st.score} pts</p></div>
+      ${st.complete ? '<button class="primary" data-action="previa-end">Ver mi campaña →</button>' : `<button class="primary" data-previa-todo="${escape(next.id)}">${st.done ? "Seguir jugando" : "Jugar la campaña"} →</button>`}</div>
+      <h2>O elegí un partido</h2>
+      <div class="partidos">${matches.map(m => {
+        const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
+        const played = C.resultRevealed(m, mine), finished = formed && !left;
+        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong><span>${escape(m.homeSlug === previaClub(m) ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(m.home)} ${played ? escape(m.score) : "vs"} ${escape(m.away)}</small></span><b>${finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+        ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Jugar de nuevo</button>` : ""}</article>`;
+      }).join("")}</div></section>`;
+  }
   function portada(){
+ if (esCampanas()) return portadaCampanas();
  const cr=previaCruces()[0], clubs=previaClubes();
  if(!hincha) return `<section class="previa-hero previa-pick cup">
  <div class="ribbon">Trofeo de Campeones 2026</div>
@@ -358,12 +391,12 @@
   function showPreviaEnd(message = "") {
     round = null; view = "previa";
     const stats = previaStatus(), otro = previaClubes().find(c => c.slug !== hincha);
-    const con = hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
+    const con = esCampanas() ? "" : hincha ? ` con el 11 de ${escape(nombreClub(hincha))}` : "";
     // En la final: jugar la campaña del otro equipo o volver a los dos escudos.
-    const probar = hincha && otro ? `<button class="primary" data-previa-hincha="${escape(otro.slug)}">Jugar la campaña de ${escape(otro.nombre)} →</button>` : "";
-    const volver = hincha ? '<button class="secondary" data-action="previa-inicio">← Cambiar equipo</button>' : '<button class="secondary" data-action="home">Ver los partidos</button>';
-    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← La previa</button></div>
-      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">${hincha ? `CAMPAÑA DE ${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} puntos</h2><p>Jugaste los ${stats.total} partidos${con}. Ahora, a la cancha de verdad.</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
+    const probar = hincha && otro ? `<button class="primary" data-previa-hincha="${escape(otro.slug)}">${esCampanas() ? "Jugar" : "Jugar la campaña de"} ${escape(otro.nombre)} →</button>` : "";
+    const volver = hincha ? `<button class="secondary" data-action="previa-inicio">← Cambiar ${esCampanas() ? "campaña" : "equipo"}</button>` : '<button class="secondary" data-action="home">Ver los partidos</button>';
+    app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← ${esCampanas() ? "La campaña" : "La previa"}</button></div>
+      <section class="completion success previa-end" tabindex="-1"><span class="eyebrow">${hincha ? `${esCampanas() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(data.previa.clubes.find(c => c.slug === hincha)?.cierre || "") : "Ahora, a la cancha de verdad."}</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     if (ranking) ranking.render(hincha);
     if (!message) focusMain();
@@ -388,7 +421,7 @@
   }
   async function sharePrevia() {
     const stats = previaStatus();
-    const text = `TribunApp ⚽ ${data.title}\nHice ${stats.score} puntos en los ${stats.done} partidos de la previa.\n¿Vos te acordás del 11? ${location.origin}/previa`;
+    const text = `TribunApp ⚽ ${data.title}\nHice ${stats.score} punto${stats.score === 1 ? "" : "s"} en los ${stats.done} partidos de la ${esCampanas() ? "campaña" : "previa"}.\n¿Vos te acordás del 11? ${location.origin}${data.previa.ruta || "/previa"}`;
     try {
       if (navigator.share) { await navigator.share({ text }); return; }
       await navigator.clipboard.writeText(text);
@@ -502,7 +535,7 @@
     if (round.scores.result !== undefined) { const d = round.details.result; lines.push(`Resultado: ${d === "exacto" ? "exacto ✅ +4" : d === "ganador" ? "acerté el ganador ✔️ +1" : d === "salteado" || d === "revelado" ? "—" : "no 🙈"}`); }
     if (round.scores.scorers !== undefined) lines.push(`Goleadores: ${round.details.scorers || ""} (+${round.scores.scorers})`);
     lines.push(`Total: ${matchPoints()} de ${C.matchMax(m, round.formationSides, round.resultRevealed)} pts`);
-    lines.push(PREVIA ? `${location.origin}/previa` : `${location.origin}/futbolero?collection=${encodeURIComponent(data.id)}`);
+    lines.push(PREVIA ? `${location.origin}${data.previa?.ruta || "/previa"}` : `${location.origin}/futbolero?collection=${encodeURIComponent(data.id)}`);
     return lines.join("\n");
   }
   async function share() {
@@ -553,11 +586,11 @@
     }
     const sinGoles = !next && round.resultRevealed && !match.scorers.length && !records().some(e => e.matchId === match.id && e.mode === "scorers")
       ? '<p class="muted">Terminó sin goles: no hay desafío de goleadores.</p>' : "";
-    const go = last ? "Ver tu previa" : "Siguiente partido";
+    const go = last ? `Ver tu ${esCampanas() ? "campaña" : "previa"}` : "Siguiente partido";
     const onward = next ? `<button class="secondary previa-onward" data-action="skip-bonuses">${go} →</button>` : `<button class="primary previa-onward" data-action="next">${go} →</button>`;
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
       + `${round.mode === "scorers" ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
-      + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la previa.</p>` : ""}`
+      + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la ${esCampanas() ? "campaña" : "previa"}.</p>` : ""}`
       + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div></section>`;
   }
 
@@ -684,7 +717,7 @@
     const rulesFold = round.mode === "formation";
     const board = `<section class="match-board" aria-label="Partido">${PREVIA ? fechaBloque(match) : ""}<div class="scoreboard"><div class="score-team">${crest(match.homeSlug, "")}<span>${escape(match.home)}</span></div><strong class="score-value">${round.resultRevealed ? escape(match.score) : "? — ?"}</strong><div class="score-team away">${crest(match.awaySlug, "")}<span>${escape(match.away)}</span></div></div>${PREVIA ? "" : `<p class="match-meta"><span class="match-date">${escape(match.date)}${phase ? ` · ${escape(phase)}` : ""}</span>${match.stadium ? `<span class="venue">${escape(match.stadium)}</span>` : ""}</p>`}</section>`;
     const rulesBlock = `<p class="rules-strip${rulesFold && !round.rulesOpen ? " folded" : ""}" id="rules-strip">${rules}</p>`;
-    app.innerHTML = `<div class="section-bar game-bar${PREVIA ? " previa-game-bar" : ""}">${PREVIA ? '<button class="previa-back" data-action="home"><span class="previa-back-arrow" aria-hidden="true">←</span>Volver a la previa</button>' : `<button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div>`}<div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links">${PREVIA ? "" : '<button class="back" data-action="archive">Mi archivo ↗</button>'}${profileNav()}</div></div>
+    app.innerHTML = `<div class="section-bar game-bar${PREVIA ? " previa-game-bar" : ""}">${PREVIA ? `<button class="previa-back" data-action="home"><span class="previa-back-arrow" aria-hidden="true">←</span>Volver a ${esCampanas() ? "la campaña" : "la previa"}</button>` : `<button class="back" data-action="home" aria-label="Volver a la campaña">← <span class="game-bar-long">Volver a la campaña</span><span class="game-bar-short">Campaña</span></button><div class="game-id"><span class="eyebrow">${escape(data.title)}</span><span class="journey-strip"><span>${routes[selectedRoute].title} · ${status.done} / ${status.total} partidos${status.complete ? " · ✓ Medalla" : ""}</span></span></div>`}<div class="game-top${docked && !twoPitches ? " side-info" : ""}"><h1 class="sr-only">${info.title}</h1>${stageTrail()}<div class="points" aria-label="Puntos de este partido">${matchPoints()} pts</div>${rulesFold ? `<button type="button" class="help-btn" data-action="rules" aria-expanded="${!!round.rulesOpen}" aria-controls="rules-strip" title="Cómo se juega"><span aria-hidden="true">?</span><span class="sr-only">Cómo se juega</span></button>` : ""}</div><div class="game-links">${PREVIA ? "" : '<button class="back" data-action="archive">Mi archivo ↗</button>'}${profileNav()}</div></div>
       ${docked ? "" : board + (PREVIA && round.completed ? "" : rulesBlock)}
       ${round.mode === "result" && !round.completed ? `<form id="result-form" class="result-form"><div class="result-inputs"><label><span>${escape(match.home)}</span><input name="home" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.home)}"></label><span class="result-separator" aria-hidden="true">—</span><label><span>${escape(match.away)}</span><input name="away" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-label="Goles de ${escape(match.away)}"></label></div><button class="primary">Confirmar resultado</button></form>` : ""}
       ${completionPanel(status)}
@@ -882,7 +915,7 @@
     document.getElementById("skip-dialog")?.remove();
     const dialog = document.createElement("dialog");
     dialog.id = "skip-dialog"; dialog.className = "confirm-dialog"; dialog.setAttribute("aria-labelledby", "skip-dialog-title");
-    dialog.innerHTML = `<form method="dialog"><h2 id="skip-dialog-title">¿Saltear este partido?</h2><p>Pasás al siguiente sin terminar este 11. Lo que llevás no se guarda, pero podés volver a jugarlo desde ${PREVIA ? "la previa" : "la campaña"}.</p><div class="confirm-actions"><button value="skip" class="secondary">Sí, saltear</button><button value="stay" class="primary">Seguir jugando</button></div></form>`;
+    dialog.innerHTML = `<form method="dialog"><h2 id="skip-dialog-title">¿Saltear este partido?</h2><p>Pasás al siguiente sin terminar este 11. Lo que llevás no se guarda, pero podés volver a jugarlo desde ${PREVIA && !esCampanas() ? "la previa" : "la campaña"}.</p><div class="confirm-actions"><button value="skip" class="secondary">Sí, saltear</button><button value="stay" class="primary">Seguir jugando</button></div></form>`;
     document.body.append(dialog);
     const at = round;
     dialog.addEventListener("close", () => {
@@ -1098,8 +1131,8 @@
       if (!data.matches?.length || !data.previa) throw new Error("Previa sin partidos");
       teams = [...new Map(data.matches.flatMap(m => [[m.homeSlug, m.home], [m.awaySlug, m.away]]))].map(([slug, name]) => ({ slug, name }));
       // Horario y resultado de cada cruce desde liga.json; si tarda más de 2,5 s, se sigue con lo del archivo.
-      const liga = await Promise.race([fetch("data/fixtures/liga.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
-        new Promise(resolve => setTimeout(() => resolve([]), 2500))]);
+      const liga = previaCruces().length ? await Promise.race([fetch("data/fixtures/liga.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+        new Promise(resolve => setTimeout(() => resolve([]), 2500))]) : [];
       previaCruces().forEach(cruce => {
         const found = (Array.isArray(liga) ? liga : []).filter(m => m.home?.slug === cruce.home && m.away?.slug === cruce.away && m.fase)
           .sort((a, b) => String(b.status?.utcTime).localeCompare(String(a.status?.utcTime)))[0];
@@ -1109,11 +1142,11 @@
       const params = new URLSearchParams(location.search), requested = params.get("partido"), equipo = clubDe(params.get("equipo"));
       if (equipo) elegirHincha(equipo, "link");
       const pedido = data.matches.find(m => m.id === requested);
-      if (pedido && previaClubes().length) elegirHincha(previaClub(pedido), hincha === previaClub(pedido) ? "" : "link");
+      if (pedido && previaClubes().length) elegirHincha(previaGrupo(pedido), hincha === previaGrupo(pedido) ? "" : "link");
       if (pedido) playPrevia(requested);
       else showPrevia();
     } catch (error) {
-      app.innerHTML = '<div class="empty-state"><h1>No pudimos abrir la previa</h1><p class="muted">Revisá tu conexión e intentá de nuevo.</p><button class="primary" id="retry-load">Volver a intentar</button></div>';
+      app.innerHTML = '<div class="empty-state"><h1>No pudimos abrir la página</h1><p class="muted">Revisá tu conexión e intentá de nuevo.</p><button class="primary" id="retry-load">Volver a intentar</button></div>';
       document.getElementById("retry-load").addEventListener("click", () => location.reload());
       console.error("Previa:", error);
     }

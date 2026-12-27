@@ -863,3 +863,13 @@ plantel.html usa CLUBES_CONFIG de 2027. Los ascendidos usan SOLO_LOCAL porque la
 El inicio, plantel y club comparten CLUBES_CONFIG. La copia de 2026 conserva los datos anteriores.
 
 Un seguimiento con descartado en true queda en la cronología con la leyenda Descartado y se excluye del contador y la columna En carpeta.
+
+
+## Campañas de Racing campeón (rama `claude/previa-racing`, sin publicar)
+
+`previa-racing.html` (noindex, sin enlace en la web) reusa el juego de la previa con `previa.tipo: "campanas"`: se elige una campaña del mismo club y los partidos se agrupan por `previa.grupo`. No tiene rankings ni guardado en la cuenta, el progreso queda en el navegador.
+
+- Datos: `data/campanas/previa-racing.json`, generado con `python3 scripts/previa-racing.py` desde `scripts/datos/`. No editarlo a mano.
+- Camisetas: `scripts/previa-racing-kits.py` (el generador las vuelca en `kits.json` → `campanas["previa-racing"]`). Salen de cuadros de los resúmenes de Fútbol Para Todos. El rival sin buzo de arquero definido usa el genérico porque no se lo vio con claridad.
+- Está la campaña Transición 2014 (19 partidos). La del Apertura 2001 se activa sola cuando exista `scripts/datos/racing-2001-base.json` con las formaciones.
+- `scripts/test-previa-browser.cjs` espera el cartel `#previa-banner` en el inicio, que se quitó en #455: esa parte falla también en `master`.

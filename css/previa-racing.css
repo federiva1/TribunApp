@@ -1,0 +1,8 @@
+/* Campañas de Racing (previa-racing.html): se apoya en css/previa-trofeo.css. */
+#campanas .cup .versus.campanas{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));max-width:620px;margin:18px auto 0}
+#campanas .cup .versus.campanas .team{background:radial-gradient(ellipse at 50% -10%,#2b6f9e,#131a31 105%);border:1px solid #6cc3ee66;border-radius:14px;padding:22px 14px 18px}
+#campanas .cup .versus.campanas .team:is(:hover,:focus-visible){border-color:var(--gold)}
+#campanas .cup .versus.campanas .team img{width:84px;height:96px;object-fit:contain}
+.run .clubtop{background:radial-gradient(ellipse at 0 0,#2b6f9e55,#1b1b2b 70%)}
+.run .rowgame strong{min-width:2.6em}
+@media(max-width:580px){#campanas .cup .versus.campanas .team img{width:62px;height:70px}}

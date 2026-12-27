@@ -26,6 +26,9 @@
 //            triangulito en el fondo de la V (Central 2022 amarillo, 2023 blanco); `frente` = con "redondo", el cuello más
 //            hondo y una pieza de ese color adentro (Belgrano 2013: blanca debajo del cuello negro)
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda" }  escudo genérico (no el real)
+//   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
+//   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, forma?: "ovalo"|"rect", estilo?: "italic" }]  letras sobre el pecho (Racing 2001:
+//            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
 //   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color, n?, desde?, alto? },
@@ -43,6 +46,7 @@
 //   franjaV  { color }                      franja vertical central
 //   v        { color }                      V en el pecho (Vélez)
 //   zigzag   { color, paso?, desde? }       filas de zigzag finas, en tono (River suplente 2017-18)
+//   diagonales { color, paso?, grosor? }    rayas finas en diagonal (Tigre 2014)
 //   llamas   { colores:[...], desde? }      llamas que suben desde el ruedo hasta `desde` (Argentina suplente 2022)
 (function (root) {
   'use strict';
@@ -90,6 +94,11 @@
       for (i = 0; i < n; i++) out += '<rect x="0" y="' + (TOP - 1 + i * hh).toFixed(2) + '" width="' + W + '" height="' + (hh + 0.3).toFixed(2) + '" fill="' + color(cs[i % cs.length], base) + '"/>';
       return out;
     }
+    if (d.tipo === 'diagonales') {
+      var paso = d.paso || 7, gr = d.grosor || 1.6, cd = color(d.color, base);
+      for (i = -8; i < 16; i++) out += poly([[i * paso, 0], [i * paso + gr, 0], [i * paso + gr + 56, 56], [i * paso + 56, 56]], cd);
+      return out;
+    }
     if (d.tipo === 'bastones') {
       var fr = d.franjas || (function () {
         var cc = d.colores || [base, d.color], k = d.n || 7, arr = [];
@@ -109,6 +118,8 @@
           x += ww;
         });
       }
+      // `desde`: los bastones quedan solo de esa altura del torso para abajo (las mangas siguen).
+      if (d.desde != null) out += '<rect x="' + TX1 + '" y="0" width="' + (TX2 - TX1) + '" height="' + yTorso(d.desde).toFixed(2) + '" fill="' + base + '"/>';
       return out;
     }
     if (d.tipo === 'banda' || d.tipo === 'bandaR') {
@@ -239,6 +250,19 @@
     return out + '</g>';
   }
 
+  function textos(lista) {
+    return (lista || []).map(function (t) {
+      var x = t.x != null ? t.x : 32, y = t.y || 24, tam = t.tam || 5.4, c = color(t.color, '#ffffff'), ancho = t.ancho || 0, out = '';
+      if (t.fondo) {
+        var w = ancho ? ancho + 3 : 15, h = tam + 2.4, f = color(t.fondo, '#101014');
+        out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"/>'
+          : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"/>';
+      }
+      return out + '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700"' + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
+        (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(t.t) + '</text>';
+    }).join('');
+  }
+
   // Devuelve el <svg> de la figura. opts: { ancho, titulo }
   function kitFiguraSVG(kit, opts) {
     kit = kit || {};
@@ -286,12 +310,13 @@
         return '<rect x="' + cx.toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/><rect x="' + (W - cx - 0.75).toFixed(2) + '" y="20.5" width="0.75" height="36" fill="' + color(c, base) + '"/>';
       }).join('') +
       mangas(kit, base, id) +
+      (kit.tajos ? poly([[TX1, 33], [TX1 + 2.6, 36], [TX1, 43]], color(kit.tajos, base)) + poly([[TX2, 33], [TX2 - 2.6, 36], [TX2, 43]], color(kit.tajos, base)) : '') +
       (kit.costura ? '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' +
         '<path d="' + COSTURA[kit.corte === 'raglan' ? 'raglan' : 'normal'] + '" transform="translate(' + W + ',0) scale(-1,1)" fill="none" stroke="' + color(kit.costura, base) + '" stroke-width="0.7"/>' : '') +
       (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
-      '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) +
+      '</g>' + cuello(kit, base, m) + escudo(kit.escudo, base) + textos(kit.textos) +
       '<path d="' + SHIRT + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
     return '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>' +
