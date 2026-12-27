@@ -13,6 +13,12 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  udeconcepcion:            { type: 'solid', colors: ['#ffdc00'] },
+  ohiggins:                 { type: 'solid', colors: ['#7acdee'] },
+  deportivogarcilaso:       { type: 'solid', colors: ['#89d3f4'] },
+  cerrouy:                  { type: 'stripesV', colors: ['#61bde7','#fff'], div: 7 },
+  ferro:                    { type: 'solid', colors: ['#14643d'] },
+  deportivocali:            { type: 'solid', colors: ['#008753'] },
   queretaro:                { type: 'stripesV', colors: ['#141414','#1460b8'], div: 5 },
   ucatolicachile:           { type: 'band', colors: ['#ffffff','#1255ae'] },
   penarol:                  { type: 'stripesV', colors: ['#ffcb05','#101010'], div: 7 },
