@@ -32,12 +32,12 @@
 //   escudo:   { fondo, borde, banda?, estrellas?, lugar?: "centro"|"izquierda", y? }  escudo genérico (forma y colores); `y` lo baja
 //            (Racing 2001: debajo de las letras «RACING»)  o  { img: "escudos/x.png", ancho?, lugar?, x?, y? }  el escudo del club
 //   tajos:    "#hex",              cuña corta a cada costado, a la altura de la cintura (Racing 2014)
-//   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"puma"|"topper"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas?,
+//   marca:    { tipo: "nike"|"adidas"|"kappa"|"lotto"|"lotto-etiqueta"|"puma"|"fila"|"topper"|"topper-2001"|"kdy"|"texto", color, texto?, x?, y?, fondo?, mangas?, colorMangas?,
 //            mangasFondo?, pecho?, tam? }
 //            el logo del fabricante en el pecho derecho del jugador (enfrente del escudo); `mangas` lo repite en los
 //            hombros, con `colorMangas` si ahí va de otro color; `fondo` le pone un recuadro (camisetas a rayas finas);
 //            `mangasFondo` = el logo de la manga va más abajo y en un cuadrado (Lotto 2014); `pecho: false` = solo en las mangas;
-//            `tam` = escala del logo del pecho (default 1)
+//            `tam` = escala del logo del pecho (default 1); `d` = clave de window.KIT_LETRAS, igual que en `textos`
 //   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
 //            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
 //            (`borde`); `trama` le pone puntitos (malla); `espejo` lo repite del otro lado (Racing 2001)
@@ -47,6 +47,8 @@
 //             gordo?, espaciado?, giro?, contorno? }]  `gordo` = letra bien pesada, `espaciado` separa las letras en vez de
 //             estirarlas, `giro` en grados (logos en los hombros), `contorno` = color del filete de las letras, `letra: "serif"` = con remates (Quilmes 2014)  letras sobre el pecho (Racing 2001:
 //            «RACING» y el óvalo del auspiciante). `y` en unidades del dibujo (cuello ≈ 6, ruedo ≈ 49).
+//             `d` = clave de la palabra en contornos (window.KIT_LETRAS, js/kit-letras-racing.js): se dibuja como trazo y no
+//             depende de la tipografía del teléfono. Sin ese archivo o sin la clave, sale como texto.
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
 //   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color | colores, n?, desde?, alto?, paso? },
@@ -362,25 +364,57 @@
     return '<path d="M24.5,' + (y - 6) + ' h6.5 L41,' + y + ' L31,' + (y + 6) + ' h-6.5 L33,' + y + ' Z" fill="' + color(f.color, '#d0142c') + '" stroke="' + color(f.borde, '#141414') + '" stroke-width="1.2" stroke-linejoin="round"/>';
   }
 
-  function letras(x, y, tam, c, t) {
-    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-style="italic" font-size="' + tam + '" fill="' + c + '">' + esc(t) + '</text>';
+  // Palabras ya pasadas a contorno (js/kit-letras-racing.js: 500 unidades de ancho, centradas): salen iguales en todos
+  // los teléfonos. Si la página no carga ese archivo, la palabra se escribe con <text>.
+  function letraDibujada(clave) {
+    var lista = window.KIT_LETRAS;
+    return clave && lista && Object.prototype.hasOwnProperty.call(lista, clave) ? lista[clave] : '';
   }
 
-  // Los logos de los fabricantes, simplificados y centrados en (0,0): entran en unas 7 × 4 unidades.
-  function logo(tipo, c, texto) {
-    var path = function (d) { return '<path d="' + d + '" fill="' + c + '"/>'; };
-    if (tipo === 'nike') return path('M-3.4,0.4 C-3,1.9 -1.5,2 0.2,1.3 L3.8,-1.6 L-0.5,0.1 C-1.7,0.55 -2.7,0.3 -2.3,-1.1 C-3,-0.7 -3.5,-0.2 -3.4,0.4 Z');
-    if (tipo === 'adidas') return [0, 1, 2].map(function (i) {
-      var x0 = -1.7 + i * 1.75, h = 1.5 + i * 1.05, k = h * 0.55;
-      return poly([[x0, 1.8], [x0 + 1.25, 1.8], [x0 + 1.25 - k, 1.8 - h], [x0 - k, 1.8 - h]], c);
-    }).join('');
-    if (tipo === 'kappa') {
-      var mitad = '<circle cx="-1" cy="-1.3" r="0.75" fill="' + c + '"/>' + path('M-0.2,-0.4 C-1.7,-0.2 -2.6,0.7 -3.1,1.9 L-1.9,1.9 C-1.6,1.1 -1,0.8 -0.2,0.9 Z');
-      return mitad + '<g transform="scale(-1,1)">' + mitad + '</g>';
+  function letras(x, y, tam, c, t, ancho) {
+    return '<text x="' + x + '" y="' + y + '"' + (ancho ? ' textLength="' + ancho + '" lengthAdjust="spacingAndGlyphs"' : '') + ' text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-style="italic" font-size="' + tam + '" fill="' + c + '">' + esc(t) + '</text>';
+  }
+
+  // Contornos de marcas en una grilla de 24 × 24 (puma, nike, adidas, fila, samsung y sky: Simple Icons, CC0;
+  // kappa, lotto y topper, dibujados sobre fotos de las prendas).
+  var TRAZOS = {
+    puma: 'M23.845 3.008c-.417-.533-1.146-.106-1.467.08-2.284 1.346-2.621 3.716-3.417 5.077-.626 1.09-1.652 1.89-2.58 1.952-.686.049-1.43-.084-2.168-.405-1.807-.781-2.78-1.792-3.017-1.97-.487-.37-4.23-4.015-7.28-4.164 0 0-.372-.75-.465-.763-.222-.025-.45.451-.616.501-.15.053-.413-.512-.565-.487-.153.02-.302.586-.6.877-.22.213-.486.2-.637.463-.052.096-.034.265-.093.42-.127.32-.551.354-.555.697 0 .381.357.454.669.72.248.212.265.362.554.461.258.088.632-.187.964-.088.277.081.543.14.602.423.054.256 0 .658-.34.613-.112-.015-.598-.174-1.198-.11-.725.077-1.553.309-1.634 1.11-.041.447.514.97 1.055.866.371-.071.196-.506.399-.716.267-.27 1.772.944 3.172.944.593 0 1.031-.15 1.467-.605.04-.029.093-.102.155-.11a.632.632 0 01.195.088c1.131.897 1.984 2.7 6.13 2.721.582.007 1.25.279 1.796.777.48.433.764 1.125 1.037 1.825.418 1.053 1.161 2.069 2.292 3.203.06.068.99.78 1.06.833.012.01.084.167.053.255-.02.69-.123 2.67 1.365 2.753.366.02.275-.231.275-.41-.005-.341-.065-.685.113-1.04.253-.478-.526-.709-.509-1.756.019-.784-.645-.651-.984-1.25-.19-.343-.368-.532-.35-.946.073-2.38-.517-3.948-.805-4.327-.227-.294-.423-.403-.207-.54 1.24-.815 1.525-1.574 1.525-1.574.66-1.541 1.256-2.945 2.075-3.57.166-.12.589-.44.852-.56.763-.362 1.173-.578 1.388-.788.356-.337.635-1.053.294-1.48z',
+    nike: 'M24 7.8L6.442 15.276c-1.456.616-2.679.925-3.668.925-1.12 0-1.933-.392-2.437-1.177-.317-.504-.41-1.143-.28-1.918.13-.775.476-1.6 1.036-2.478.467-.71 1.232-1.643 2.297-2.8a6.122 6.122 0 00-.784 1.848c-.28 1.195-.028 2.072.756 2.632.373.261.886.392 1.54.392.522 0 1.11-.084 1.764-.252L24 7.8z',
+    adidas: 'm24 19.535-8.697-15.07-4.659 2.687 7.145 12.383Zm-8.287 0L9.969 9.59 5.31 12.277l4.192 7.258ZM4.658 14.723l2.776 4.812H1.223L0 17.41Z',
+    fila: 'M8.814 8.027c-.614 0-1.113.498-1.113 1.113v5.72a1.113 1.113 0 0 0 2.226 0V9.14c0-.614-.498-1.113-1.113-1.113m-2.849.078H1.113a1.113 1.113 0 0 0 0 2.226h4.852a1.113 1.113 0 0 0 0-2.226m17.411 4.417L21.03 8.705c-.275-.444-.65-.658-1.125-.658-.488 0-.904.229-1.162.658l-2.715 4.5c-.186.308-.4.436-.753.436h-2.019a.275.275 0 0 1-.285-.284V9.102c0-.613-.497-1.075-1.11-1.075-.614 0-1.11.463-1.11 1.076v5.215c0 .784.774 1.544 1.544 1.544h4.064c.576 0 .963-.42 1.292-.996l2.114-3.627c.018-.04.053-.091.093-.091.043 0 .07.051.091.088l1.384 2.22c.058.094.069.141.032.225-.033.077-.108.093-.23.093h-1.943a1.044 1.044 0 1 0 0 2.088h3.17c.77 0 1.638-.734 1.638-1.693 0-.608-.117-.822-.624-1.647M5.431 10.954H1.113c-.615 0-1.113.498-1.113 1.113v2.715a1.113 1.113 0 1 0 2.226 0v-1.268c0-.185.15-.334.334-.334h2.87a1.113 1.113 0 0 0 0-2.226',
+    samsung: 'M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522',
+    sky: 'M7.387 13.656c0 1.423-.933 2.454-2.823 2.675-1.35.147-3.337-.025-4.294-.148-.025-.147-.074-.343-.074-.49 0-1.252.663-1.522 1.3-1.522.664 0 1.694.123 2.455.123.834 0 1.104-.295 1.104-.565 0-.368-.343-.515-1.006-.638l-1.767-.343C.785 12.453 0 11.423 0 10.343c0-1.325.933-2.454 2.798-2.65 1.398-.148 3.116.024 4.049.122.024.172.049.32.049.491 0 1.252-.663 1.522-1.276 1.522-.491 0-1.227-.099-2.086-.099-.884 0-1.227.246-1.227.54 0 .32.343.442.883.54l1.718.32c1.742.294 2.479 1.3 2.479 2.527m3.092 1.521c0 .761-.295 1.203-1.792 1.203-.196 0-.368-.025-.54-.05V6.22c0-.76.27-1.57 1.767-1.57.196 0 .393.024.565.049zm6.085 3.927c.197.098.59.22 1.105.245.859.025 1.325-.319 1.693-1.08L24 7.913a2.5 2.5 0 0 0-.957-.22c-.589 0-1.399.122-1.914 1.325l-1.497 3.534-2.945-4.81c-.196-.05-.662-.148-1.006-.148-1.03 0-1.62.393-2.233 1.031l-2.871 3.141 2.306 3.632c.418.663.982 1.006 1.89 1.006.589 0 1.104-.147 1.325-.245l-2.773-4.196 1.963-2.086 3.24 5.08Z',
+    lotto: 'M1.6,9 L15.9,3.2 L24,11 L19.6,12.8 L22.4,15 L8.1,20.8 L0,13 L4.4,11.2 Z M8.4,12.5 L11.2,14.2 L15.6,11.5 L12.8,9.8 Z',
+    topper: 'M2.4,14.4 C9,11.7 15.6,9 22.4,4.6 C18.4,9.8 16.4,14 15.6,20.6 C14,17.2 11.4,15 2.4,14.4 Z M4.8,8.6 C8.8,8.2 13,7.4 17,5.8 C14.8,8 12.4,9.4 9.6,10.4 C8.4,9.6 6.8,9 4.8,8.6 Z'
+  };
+  var OMINI = 'M10.3,6.2 C11.5,7 11.9,8.8 11.9,11 V20.8 H8.4 C7.4,18.6 6.6,16.8 5.7,15 C4.7,16.9 3.7,18.9 3,20.8 H-0.6 C0.8,17.2 2.5,13.7 4.2,11 C4.8,10.1 5.8,10 6.5,10.9 C7.3,12.1 8,13.3 8.7,14.5 C8.8,12.8 8.7,11.4 8.5,10.2 L6.7,11 L6.1,9.9 L8,8.4 C8,7.2 9,6 10.3,6.2 Z M7.1,4 C7.1,2.6 8.2,1.7 9.5,1.8 C10.9,1.9 11.7,3 11.5,4.3 C11.3,5.6 10.2,6.4 9,6.2 C7.8,6 7.1,5.2 7.1,4 Z';
+
+  // Un contorno centrado en (0,0) con el ancho pedido.
+  function trazo(n, ancho, c) {
+    return '<path transform="scale(' + (ancho / 24) + ') translate(-12,-12)" fill-rule="evenodd" d="' + TRAZOS[n] + '" fill="' + c + '"/>';
+  }
+
+  // Los logos de los fabricantes, centrados en (0,0): entran en unas 7 × 5 unidades.
+  function logo(tipo, c, texto, d) {
+    if (letraDibujada(d)) return '<path transform="scale(0.0152)" d="' + esc(letraDibujada(d)) + '" fill="' + c + '"/>';
+    if (tipo === 'puma') return trazo('puma', 7.6, c);
+    if (tipo === 'nike') return trazo('nike', 8, c);
+    if (tipo === 'adidas') return trazo('adidas', 5.8, c);
+    if (tipo === 'fila') return trazo('fila', 8, c);
+    if (tipo === 'lotto') return trazo('lotto', 5.8, c);
+    // La etiqueta de Lotto 2014: el rombo en su cuadrado rojo y la palabra al lado, todo en un rectángulo con filete.
+    if (tipo === 'lotto-etiqueta') {
+      return '<rect x="-4.4" y="-1.35" width="8.8" height="2.7" rx="0.35" fill="' + c + '" stroke="#ffffff" stroke-width="0.35"/><rect x="-4.05" y="-1" width="2" height="2" fill="#d0142c"/>' +
+        '<g transform="translate(-3.05,0)">' + trazo('lotto', 1.6, '#ffffff') + '</g><path transform="translate(1.1,0.15) scale(0.0104)" d="' + esc(letraDibujada('lotto')) + '" fill="#ffffff"/>';
     }
-    if (tipo === 'lotto') return '<path fill-rule="evenodd" d="M0,-2.2 L3.4,0 L0,2.2 L-3.4,0 Z M0,-0.85 L-1.35,0 L0,0.85 L1.35,0 Z" fill="' + c + '"/>';
-    if (tipo === 'puma') return path('M-3.8,1.7 C-2.8,0.7 -2.2,-0.8 -0.4,-1 C0.7,-1.2 1.6,-0.8 2.4,-1.6 C3,-2.4 4,-2.1 3.6,-1.2 C3,-0.6 2.6,-0.5 2.3,0.1 L3.6,1.2 L2.7,1.5 L1.2,0.4 C0.3,0.3 -0.4,0.6 -1.1,1.2 L-0.5,2 L-1.5,2 L-2,1 C-2.5,1.3 -3,1.6 -3.8,1.7 Z');
-    if (tipo === 'topper') return letras(0, -0.3, 2.7, c, 'TOPPER') + path('M-3.6,0.5 L3.9,0 L-1.7,2.9 L-0.5,1.1 Z');
+    if (tipo === 'kappa') {
+      var figura = '<path d="' + OMINI + '" fill="' + c + '"/>';
+      return '<g transform="scale(0.27) translate(-12,-11.5)">' + figura + '<g transform="translate(24,0) scale(-1,1)">' + figura + '</g></g>';
+    }
+    // Topper cambió el orden: en 2001 la palabra iba arriba del símbolo y en 2014, abajo.
+    if (tipo === 'topper') return '<g transform="translate(0,-1.3)">' + trazo('topper', 5, c) + '</g>' + letras(0, 2.9, 2.2, c, 'TOPPER', 6.6);
+    if (tipo === 'topper-2001') return letras(0, -0.5, 2.3, c, 'TOPPER', 7) + '<g transform="translate(0,1.5)">' + trazo('topper', 5.4, c) + '</g>';
+    if (tipo === 'kdy') return '<g fill="none" stroke="' + c + '" stroke-width="0.85" stroke-linecap="round"><path d="M-1.5,-2.4 L-0.7,-1.7 M-0.5,-1.5 C-0.9,-0.6 -1.4,0.1 -2.1,0.8 M2,-2.7 C1.2,-1.9 0.5,-1.4 0,-0.8 C0.7,-0.4 1.2,0.1 1.5,0.8"/></g>' + letras(0, 3, 2.2, c, 'KDY', 5.4);
     return texto ? letras(0, 1.1, 3.1, c, texto) : '';
   }
 
@@ -389,13 +423,13 @@
     var c = color(m.color, '#ffffff'), x = m.x != null ? m.x : 22.4, y = m.y != null ? m.y : 17.6;
     var out = m.pecho === false ? '' : '<g transform="translate(' + x + ',' + y + ')' + (m.tam ? ' scale(' + (Number(m.tam) || 1) + ')' : '') + '">' +
       (m.fondo ? '<rect x="-4.6" y="-2.1" width="9.2" height="4.4" rx="0.8" fill="' + color(m.fondo, '#ffffff') + '"/>' : '') +
-      logo(m.tipo, c, m.texto) + '</g>';
-    var cm = color(m.colorMangas, c);
+      logo(m.tipo, c, m.texto, m.d) + '</g>';
+    var cm = color(m.colorMangas, c), tm = m.tipo === 'lotto-etiqueta' ? 'lotto' : m.tipo;
     if (m.mangas && m.mangasFondo) {
-      var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(m.tipo, cm, m.texto) + '</g>';
+      var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(tm, cm, m.texto, m.d) + '</g>';
       out += '<g transform="translate(8,17) rotate(-43) scale(0.62)">' + cuadro + '<g transform="translate(56,17) rotate(43) scale(0.62)">' + cuadro;
-    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>' +
-      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(m.tipo, cm, m.texto) + '</g>';
+    } else if (m.mangas) out += '<g transform="translate(10.6,13.8) rotate(-40) scale(0.62)">' + logo(tm, cm, m.texto, m.d) + '</g>' +
+      '<g transform="translate(53.4,13.8) rotate(40) scale(0.62)">' + logo(tm, cm, m.texto, m.d) + '</g>';
     return out;
   }
 
@@ -425,7 +459,16 @@
         out += t.forma === 'rect' ? '<rect x="' + (x - w / 2) + '" y="' + (y - tam + 0.2).toFixed(2) + '" width="' + w + '" height="' + h.toFixed(2) + '" rx="0.8" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>'
           : '<ellipse cx="' + x + '" cy="' + (y - tam * 0.36).toFixed(2) + '" rx="' + (w / 2) + '" ry="' + (h / 2 + 0.4).toFixed(2) + '" fill="' + f + '"' + (t.borde ? ' stroke="' + color(t.borde, f) + '" stroke-width="0.6"' : '') + '/>';
       }
-      out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.letra === 'serif' ? 'Rockwell, Georgia, Times New Roman, serif" font-weight="900"' : t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
+      var trazoT = letraDibujada(t.d);
+      // En un recuadro, la palabra va centrada en él.
+      var yT = (t.fondo && t.forma === 'rect' ? y - tam / 2 + 1.4 : y - tam * 0.36).toFixed(2);
+      if (TRAZOS[t.d]) {
+        out += '<g transform="translate(' + x + ',' + (y - tam * 0.36).toFixed(2) + ')">' + trazo(t.d, ancho || 20, c) + '</g>';
+      } else if (trazoT) {
+        var k = (ancho || 20) / 500;
+        out += '<path transform="translate(' + x + ',' + yT + ') scale(' + k + ')" d="' + esc(trazoT) + '" fill="' + c + '"' +
+          (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="' + (0.9 / k).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke"' : '') + '/>';
+      } else out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.letra === 'serif' ? 'Rockwell, Georgia, Times New Roman, serif" font-weight="900"' : t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
         (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"' : '') +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
       var giro = Number(t.giro) || 0;

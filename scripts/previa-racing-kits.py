@@ -6,6 +6,11 @@ equipo en cada partido; lo que no está ahí usa el porDefecto. `confirmado` = s
 `aplicar()` le suma a cada camiseta y buzo el escudo real (escudos/{slug}.png) y la marca del fabricante (`MARCAS`).
 """
 
+import json
+import re
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
 C, B, AZUL = "#63b9ea", "#ffffff", "#141c3f"
 
 
@@ -51,6 +56,17 @@ def flor(x, y, r, color):
         q = lambda rr, aa: f"{x + rr * sin(aa):.2f},{y - rr * cos(aa):.2f}"
         d.append(f"M{q(r * .2, a)} C{q(r * .7, a - w)} {q(r * 1.05, a - w * .8)} {q(r, a)} C{q(r * 1.05, a + w * .8)} {q(r * .7, a + w)} {q(r * .2, a)} Z")
     return [{"d": " ".join(d), "color": color}]
+
+
+def dos_lados(t, color, x, y, tam, ancho, giro, **extra):
+    """El mismo texto en los dos hombros o las dos mangas: (x, y) y `giro` son los del lado izquierdo de la imagen."""
+    base = {"t": t, "color": color, "y": y, "tam": tam, "ancho": ancho, **extra}
+    return [{**base, "x": x, "giro": -giro}, {**base, "x": round(64 - x, 2), "giro": giro}]
+
+
+# La pelotita del Banco Ciudad, a la izquierda del nombre.
+PELOTA_CIUDAD = [{"d": "M18.2,28.8 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z", "color": B},
+                 {"d": "M18.7,27.8 Q19.8,28.9 20.9,27.8 M18.7,29.8 Q19.8,28.7 20.9,29.8", "borde": "#22294a", "grosor": 0.32}]
 
 
 def rayas_tigre(roja, azul):
@@ -147,11 +163,10 @@ KITS = {
         # Un bastón rojo ancho al medio, uno a cada lado y un hilo rojo en los costados.
         dibujo={"tipo": "bastones", "repetir": 1, "franjas": [["#262d49", 1.1], ["#d3172e", 0.4], ["#262d49", 0.75], ["#d3172e", 1],
                 ["#262d49", 1.15], ["#d3172e", 1.75], ["#262d49", 1.15], ["#d3172e", 1], ["#262d49", 0.75], ["#d3172e", 0.4], ["#262d49", 1.1]]},
-        # Las letras blancas de los hombros y la etiqueta del pecho.
-        piezas=[{"d": "M12.9,9.7 L11.8,10.8 M10.9,11.7 L10.2,12.4 M9.4,13.1 L8.6,13.9", "borde": B, "grosor": 1.1, "espejo": True},
-                {"d": "M18.9,15.4 h7 v4 h-7 Z", "color": B},
-                {"d": "M19.7,16.7 h5.4", "borde": "#c8142f", "grosor": 0.9}, {"d": "M19.9,18.3 h4", "borde": "#1c2247", "grosor": 0.5}],
-        textos=[{"t": "●BancoCiudad", "color": B, "y": 30.4, "tam": 4.3, "ancho": 26, "gordo": True}],
+        # La banderita argentina debajo de la etiqueta de Lotto y «despegar» en los hombros.
+        piezas=[{"d": "M18.9,18.2 h7 v2.7 h-7 Z", "color": "#6db7e8"}, {"d": "M18.9,19.1 h7 v0.9 h-7 Z", "color": B}, *PELOTA_CIUDAD],
+        textos=[{"t": "Banco Ciudad", "color": B, "x": 34, "y": 30.4, "tam": 4.3, "ancho": 23, "gordo": True},
+                *dos_lados("despegar", B, 12.9, 11.3, 2, 6.2, 43)],
         short=B, medias=B, mediasFranjas={"colores": ["#262d49", "#d3172e"], "n": 6, "desde": 1.2, "alto": 0.7, "paso": 0.75},
         arquero=gk("#1d2333", medias="#d9dde3")),
     "tigre-2014": kit(
@@ -165,13 +180,16 @@ KITS = {
         "Arsenal", "2014", "Titular Lotto blanca con banda roja y costados celestes", V14 + ": partido ante Racing",
         camiseta=B, laterales="#8fd3f0",
         dibujo={"tipo": "bandaR", "color": "#d52a45", "ancho": 9, "pendiente": 1.0, "centro": 36},
-        costados=["#8fd3f0"],
         cuello={"tipo": "redondo", "color": B, "ancho": 1.7}, puños={"color": B, "ribetes": ["#79c6ea"], "grosor": 0.07},
-        # El óvalo del auspiciante (no se llega a leer) y «CBSé» en el hombro que no cruza la banda.
-        piezas=[{"d": "M23.4,30.8 C23.4,28 27.4,27 32,27 C36.6,27 40.6,28 40.6,30.8 C40.6,33.6 36.6,34.6 32,34.6 C27.4,34.6 23.4,33.6 23.4,30.8 Z",
-                 "color": "#6a2f1c", "borde": "#f0a53a", "grosor": 0.9},
-                {"d": "M27.2,30.1 h9.6", "borde": B, "grosor": 1.1}, {"d": "M29.2,32.2 h5.6", "borde": B, "grosor": 0.6}],
-        textos=[{"t": "CBSé", "color": "#d52a45", "x": 18.4, "y": 11, "tam": 3.2, "giro": -22, "gordo": True, "estilo": "italic"}],
+        # «La Nueva» (seguros) en dorado con filete bordó, el parche negro del medio y «CBSé» en el hombro que no cruza la banda.
+        piezas=[{"d": "M30.1,14.6 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z", "color": "#23252e"},
+                {"d": "M31,14.6 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 Z", "borde": "#c9ccd6", "grosor": 0.35},
+                {"d": "M22.4,33.6 C27,35.4 37,35.4 41.6,33.6", "borde": "#6a2f1c", "grosor": 1.3},
+                {"d": "M22.4,33.6 C27,35.4 37,35.4 41.6,33.6", "borde": "#f0a53a", "grosor": 0.6}],
+        textos=[{"t": "CBSé", "color": "#d52a45", "x": 18.4, "y": 11, "tam": 3.2, "ancho": 8, "giro": -22, "gordo": True, "estilo": "italic"},
+                {"t": "LA", "color": "#f4b13c", "y": 27.2, "tam": 4, "ancho": 7.4, "gordo": True, "contorno": "#6a2f1c"},
+                {"t": "NUEVA", "color": "#f4b13c", "y": 32.6, "tam": 5, "ancho": 20, "gordo": True, "contorno": "#6a2f1c"},
+                {"t": "seguros", "color": "#6a2f1c", "y": 38, "tam": 2.6, "ancho": 9, "gordo": True, "estilo": "italic"}],
         short=B, shortRibete="#8fd3f0", medias="#79b8e8", mediasFranjas={"color": "#d52a45", "n": 1, "desde": 8, "alto": 2},
         arquero=gk("#c8162b", short="#181818")),
     "independiente-2014": kit(
@@ -199,34 +217,37 @@ KITS = {
         cuello={"tipo": "redondo", "color": "#151515", "ancho": 1.6}, puños="#c8102e",
         piezas=[{"d": "M1.5,18.5 L8,25.5 L9.6,24.2 L3.2,16.9 Z", "color": "#151515"},
                 {"d": "M50,27 L48.6,34 L50,41 Z", "color": "#c8102e"},
-                {"d": "M53.4,11.2 L56.6,14.4", "borde": B, "grosor": 0.9}, {"d": "M43.6,44 a0.8,0.8 0 1,0 1.6,0 a0.8,0.8 0 1,0 -1.6,0 Z", "color": B}],
-        textos=[{"t": "BancoCiudad", "color": B, "y": 30.4, "tam": 4.3, "ancho": 23, "gordo": True}],
+                *PELOTA_CIUDAD],
+        textos=[{"t": "Banco Ciudad", "color": B, "x": 34, "y": 30.4, "tam": 4.3, "ancho": 23, "gordo": True}],
         short=B, medias=B, mediasDetalle="#c8102e",
         # De un cuadro de la misma temporada (el celeste de los videos ante Racing es Saja).
         arquero=gk("#c9c8c3", cuello={"tipo": "redondo", "color": "#17181c"}, puños={"color": "#17181c", "ribetes": ["#c8102e"], "grosor": 0.07, "paso": 0.1},
-                   textos=[{"t": "BancoCiudad", "color": "#17181c", "y": 30.4, "tam": 4.3, "ancho": 23, "gordo": True}])),
+                   textos=[{"t": "Banco Ciudad", "color": "#17181c", "y": 30.4, "tam": 4.3, "ancho": 23, "gordo": True}])),
     "belgrano-2014": kit(
         "Belgrano", "2014", "Suplente blanca con cuello y puños celeste violáceo", V14 + ": partido ante Racing",
         camiseta=B, cuello={"tipo": "solapa", "color": "#8ea2e0"},
         puños={"color": B, "ribetes": [B, "#8ea2e0"], "paso": 0.06, "grosor": 0.17},
-        # Letras oscuras en los hombros, el logo redondo del pecho y la línea del auspiciante de abajo.
-        piezas=[{"d": "M13.6,9.9 L12.5,10.9 M11.6,11.7 L10.9,12.4 M10.1,13.1 L9.3,13.9", "borde": "#2b3048", "grosor": 1, "espejo": True},
-                {"d": "M32,25.6 A3.6,3.6 0 1 1 31.99,25.6 Z", "borde": "#2b3048", "grosor": 1.1},
-                {"d": "M32,27.6 A1.6,1.6 0 1 1 31.99,27.6 Z", "color": "#2b3048"},
-                {"d": "M19.6,17.6 h5.4", "borde": "#5a6078", "grosor": 0.7},
-                {"d": "M26.4,36.6 h11.2", "borde": "#2b3048", "grosor": 1.3}],
+        # «URQUIZA» en los hombros, el logo redondo del medio y, abajo, Tersuave de un lado y Provincia del otro.
+        piezas=[{"d": "M32,22.6 A3.3,3.3 0 1 1 31.99,22.6 Z", "color": B, "borde": "#1f2434", "grosor": 0.7},
+                {"d": "M32,24.1 A1.8,1.8 0 1 1 31.99,24.1 Z", "borde": "#1f2434", "grosor": 0.5}, {"d": "M30.9,25.9 h2.2", "borde": "#1f2434", "grosor": 0.8}],
+        textos=[{"t": "Tersuave", "color": "#1f2434", "x": 24, "y": 34.6, "tam": 3, "ancho": 13.4, "gordo": True},
+                {"t": "Provincia", "color": "#1f7a45", "x": 40.4, "y": 34.6, "tam": 3, "ancho": 12.4, "gordo": True},
+                *dos_lados("URQUIZA", "#1f2434", 12.9, 11.2, 1.9, 6.4, 43)],
         escudo={"fondo": "#8ea2e0", "borde": "#2b3560", "lugar": "izquierda"}, short=B, medias=B,
-        arquero=gk("#23884c", cuello="#151515", short="#151515", medias=B)),
+        arquero=gk("#23884c", cuello="#151515", short="#151515", medias=B,
+                   textos=[{"t": "Tersuave", "color": B, "x": 24, "y": 30, "tam": 3, "ancho": 13.4, "gordo": True},
+                           {"t": "Provincia", "color": B, "x": 40.4, "y": 30, "tam": 3, "ancho": 12.4, "gordo": True}])),
     "rafaela-2014": kit(
         "Atlético de Rafaela", "2014", "Titular blanca con un bastón celeste ancho al medio (SanCor)",
         V14 + ": los dos goles a Racing",
         camiseta=B, mangas="#2585dc", mangasLisas=True, puños=B, cuello={"tipo": "redondo", "color": B},
-        laterales="#2585dc", piezas=[{"d": "M27,5 H37 V52 H27 Z", "color": "#2585dc"},
-                                     {"d": "M16.4,8.6 h4.6 v2.6 h-4.6 Z", "color": "#e58aa4"},
-                                     {"d": "M17.2,45.4 h8.4", "borde": "#232a3a", "grosor": 1.3},
-                                     {"d": "M8.8,14.6 L6.4,17.2", "borde": "#bfe0fb", "grosor": 1, "espejo": True}],
-        textos=[{"t": "SanCor", "color": B, "y": 30.8, "tam": 5.4, "ancho": 16, "fondo": "#1747a6", "forma": "ovalo",
-                 "estilo": "italic", "gordo": True}],
+        laterales="#2585dc", piezas=[{"d": "M27,5 H37 V52 H27 Z", "color": "#2585dc"}],
+        # SanCor en el óvalo, «Sancor Seguros» en los hombros, «Prevención Salud» en las mangas y el logo dorado con las iniciales.
+        textos=[{"t": "SanCor", "color": B, "y": 30.8, "tam": 5.4, "ancho": 16, "fondo": "#1747a6", "borde": B, "forma": "ovalo",
+                 "estilo": "italic", "gordo": True},
+                *dos_lados("SANCOR", "#d6336c", 19.5, 9.9, 1.5, 6.4, 18), *dos_lados("SEGUROS", "#d6336c", 20.1, 11.7, 1.5, 6.6, 18),
+                *dos_lados("Prevención", B, 8.5, 15.6, 1.5, 6.6, 43), *dos_lados("Salud", B, 9.4, 17.5, 1.4, 3.6, 43),
+                {"t": "AR", "color": "#c79a2e", "x": 21.4, "y": 18.6, "tam": 2.8, "ancho": 4, "gordo": True}],
         short=B, medias=B, mediasDetalle="#2585dc"),
     "estudiantes-2014": kit(
         "Estudiantes", "2014", "Titular Adidas a bastones rojos y blancos, mangas rojas y puños blancos (DIRECTV)",
@@ -241,10 +262,14 @@ KITS = {
         short=B, shortRibete="#d8222c", shortTiras=2, medias=B, mediasFranjas={"color": "#d8222c", "n": 3, "desde": 1.2, "alto": 0.8, "paso": 0.8},
         arquero=gk("#1a1c20")),
     "velez-2014": kit(
-        "Vélez", "2014", "Azul con pantalón blanco", V14 + ": partido ante Racing",
-        camiseta="#2146a6", cuello={"tipo": "redondo", "color": "#2146a6", "ancho": 1.6},
+        "Vélez", "2014", "Azul con la V más oscura en el pecho y pantalón blanco", V14 + ": partido ante Racing",
+        camiseta="#1f5bbd", cuello={"tipo": "v", "color": "#1f5bbd", "ancho": 1.4, "hondo": 9.4, "suave": True},
+        mangas="#1f5bbd", mangasLisas=True,
+        piezas=[{"d": "M14,8 L22.4,6 L32,16.6 L41.6,6 L50,8 V16.4 L32,30.4 L14,16.4 Z", "color": "#27385f"},
+                {"d": "M32,12.6 l0.7,1.4 1.5,0.2 -1.1,1 0.3,1.5 -1.4,-0.7 -1.4,0.7 0.3,-1.5 -1.1,-1 1.5,-0.2 Z", "color": "#9fb0cf"}],
         puños={"color": B, "ribetes": ["#1f8a4c", B, "#d4283a"], "paso": 0.035, "grosor": 0.03}, short=B, medias=B,
-        mediasFranjas={"color": "#5a2030", "n": 1, "desde": 9.6, "alto": 0.9}, textos=[{"t": "SAMSUNG", "color": B, "y": 30.2, "tam": 4.6, "ancho": 23, "gordo": True}],
+        mediasFranjas={"color": "#5a2030", "n": 1, "desde": 9.6, "alto": 0.9}, textos=[{"t": "SAMSUNG", "d": "samsung", "color": B, "y": 36, "tam": 4.6, "ancho": 24, "gordo": True},
+                *dos_lados("UM", B, 8.6, 15.7, 3, 5, 43), *dos_lados("UNIVERSIDAD", B, 9.8, 17.3, 1.1, 5, 43), *dos_lados("DE MENDOZA", B, 10.8, 18.4, 1.1, 5, 43)],
         arquero=gk("#ea3b8b", short="#17181c")),
     "olimpo-2014": kit(
         "Olimpo", "2014", "Titular Kappa amarilla a bastones negros (Bingo Bahía)", V14 + ": partido ante Racing",
@@ -272,37 +297,54 @@ KITS = {
         # Se lo ve de lejos: blanco con la franja azul, como la titular del club.
         arquero=gk(B, dibujo={"tipo": "franja", "color": "#1b2650", "desde": 44, "hasta": 70})),
     "banfield-2014": kit(
-        "Banfield", "2014", "Titular blanca con banda verde y medias a rayas", V14 + ": partido ante Racing",
-        camiseta=B, dibujo={"tipo": "bandaR", "color": "#13703a", "ancho": 6, "pendiente": 0.9, "centro": 30},
-        cuello={"tipo": "v", "color": "#13703a", "ancho": 2.4}, puños={"color": B, "ribetes": ["#13703a"], "grosor": 0.07},
+        "Banfield", "2014", "Titular Penalty blanca con banda verde (Banco Provincia) y medias a rayas",
+        V14 + ": partido ante Racing; cuadros de sus goles en ese torneo",
+        camiseta=B, dibujo={"tipo": "bandaR", "color": "#13703a", "ancho": 8.6, "pendiente": 0.95, "centro": 31},
+        cuello={"tipo": "v", "color": B, "ancho": 2.6, "hondo": 10.4, "ribetes": ["#13703a", "#13703a"], "ribetesEn": [0.35, 0.8], "grosor": 0.45},
+        puños={"color": B, "ribetes": ["#13703a"], "grosor": 0.07},
+        # La «b» del Banco Provincia y las dos líneas que subrayan CartaSur en los hombros.
+        piezas=[{"d": "M18.6,25 h2 v2.4 h1.4 a2.7,2.7 0 0,1 0,5.4 h-3.4 Z M20.6,29.1 v2 h1.2 a1,1 0 0,0 0,-2 Z", "color": "#1d9150", "borde": B, "grosor": 0.5},
+                {"d": "M7.6,17 L13.4,11.6 M8.3,17.8 L14.1,12.4", "borde": "#1b1d22", "grosor": 0.35, "espejo": True}],
+        textos=[{"t": "Banco", "color": "#1d9150", "x": 33.4, "y": 28.4, "tam": 4, "ancho": 13, "gordo": True, "contorno": B},
+                {"t": "Provincia", "color": "#1d9150", "x": 36.2, "y": 33.8, "tam": 4, "ancho": 18.6, "gordo": True, "contorno": B},
+                *dos_lados("CartaSur", "#1b1d22", 9.4, 14, 2, 6.8, 43)],
         short=B, shortRibete="#13703a", medias=B,
         mediasFranjas={"color": "#13703a", "n": 5, "desde": 3.4, "alto": 1.5, "paso": 0.4},
         arquero=gk("#f07a22", short="#17181c", medias="#17181c")),
     "quilmes-2014": kit(
         "Quilmes", "2014", "Azul marino con pantalón blanco (Quilmes)", V14 + ": partido ante Racing",
         camiseta="#16233d", cuello={"tipo": "redondo", "color": "#16233d", "ancho": 1.6},
-        # En la manga: el recuadro celeste del auspiciante y «NEC» en el hombro.
-        piezas=[{"d": "M12.9,16.6 L9.2,20.6 L11,22.7 L13.8,20.2 Z", "color": "#4aa6dc", "espejo": True},
-                {"d": "M12.6,10 L10.4,12", "borde": B, "grosor": 1, "espejo": True},
-                {"d": "M19.6,17 h5.6", "borde": "#cfd6e2", "grosor": 0.7}],
-        textos=[{"t": "Quilmes", "color": B, "y": 31.4, "tam": 7, "ancho": 24, "estilo": "italic", "letra": "serif", "contorno": "#0b1120"}],
+        # En la manga: el recuadro celeste y «NEC» en el hombro.
+        piezas=[{"d": "M12.9,16.6 L9.2,20.6 L11,22.7 L13.8,20.2 Z", "color": "#4aa6dc", "espejo": True}],
+        textos=[*dos_lados("NEC", B, 12.2, 11.9, 2, 5.6, 43),
+                {"t": "Quilmes", "color": B, "y": 31.4, "tam": 7, "ancho": 24, "estilo": "italic", "letra": "serif", "contorno": "#0b1120"}],
         short=B, shortRibete="#16233d", shortTiras=1, medias=B, mediasFranjas={"color": "#16233d", "n": 2, "desde": 2.2, "alto": 0.7, "paso": 0.6}),
     "rosariocentral-2014": kit(
-        "Rosario Central", "2014", "Titular amarilla y azul con pantalón blanco", V14 + ": partido ante Racing",
+        "Rosario Central", "2014", "Titular Olympikus amarilla y azul con cuello azul y pantalón blanco (Banco Municipal)",
+        V14 + ": partido ante Racing; cuadros de sus partidos con Quilmes y Banfield en ese torneo",
         camiseta="#f2bf16", dibujo={"tipo": "bastones", "colores": ["#f2bf16", "#1b1f4e"], "n": 7},
-        cuello={"tipo": "v", "color": "#1b1f4e", "ribetes": ["#f2bf16"], "ancho": 1.8, "hondo": 10}, short=B, medias=B, arquero=gk("#1b1b1f")),
+        cuello={"tipo": "solapa", "color": "#1b1f4e", "hondo": 9.6}, puños="#1b1f4e",
+        # El triángulo amarillo debajo del cuello y el auspiciante en un panel azul con su logo dorado.
+        piezas=[{"d": "M27,7 H37 L32,16.2 Z", "color": "#f2bf16", "borde": "#1b1f4e", "grosor": 0.3},
+                {"d": "M16.2,26.4 H47.8 V33 H16.2 Z", "color": "#1b1f4e", "borde": "#f2bf16", "grosor": 0.5},
+                {"d": "M18,29.7 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0 Z", "color": "#f2bf16"}],
+        textos=[{"t": "olympikus", "color": B, "x": 21.9, "y": 18, "tam": 2.4, "ancho": 7.6, "gordo": True, "estilo": "italic", "contorno": "#1b1f4e"},
+                {"t": "Banco Municipal", "color": "#fdf6dc", "x": 34.8, "y": 31, "tam": 3.4, "ancho": 23.6, "gordo": True},
+                *dos_lados("Sinteplast", B, 8.6, 16.8, 1.8, 6, 43, fondo="#2c62b8", borde=B, forma="ovalo")],
+        short=B, medias=B, arquero=gk("#1b1b1f", marca=m("texto", B, "olympikus"),
+                                       textos=dos_lados("Sinteplast", B, 8.6, 16.8, 1.8, 6, 43, fondo="#2c62b8", borde=B, forma="ovalo"))),
     "godoycruz-2014": kit(
         "Godoy Cruz", "2014", "Azul Lotto con rayitas blancas abajo, cuello y pantalón blancos",
         V14 + ": la final del torneo ante Racing",
         camiseta="#2039a0", dibujo={"tipo": "bastones", "franjas": [["#2039a0", 1.55], ["#dfe6fb", 0.3]], "repetir": 8, "desde": 44},
         mangas="#2039a0", mangasLisas=True,
         cuello={"tipo": "v", "color": B, "ancho": 1.4}, puños={"color": "#2039a0", "ribetes": [B], "grosor": 0.07},
-        # La marca dorada del pecho y el parche de colores arriba del rombo de la manga.
-        piezas=[{"d": "M20.4,17.4 h4.4", "borde": "#e0a24a", "grosor": 1},
+        # El parche de colores arriba del rombo de la manga y la franja clara debajo de «MendozA».
+        piezas=[{"d": "M23.4,28.6 h17.2", "borde": "#a9c6f2", "grosor": 0.8},
                 {"d": "M12.4,9.6 L15.2,12.8 L12.9,14.9 L10.1,11.7 Z", "color": "#e2552f", "borde": "#9cc3ef", "grosor": 0.5, "espejo": True},
                 {"d": "M12.4,9.9 L13.8,11.4 L11.8,13.3 L10.4,11.7 Z", "color": "#3f7fd0", "espejo": True}],
-        textos=[{"t": "Mendoza", "color": B, "y": 27.4, "tam": 5, "ancho": 20, "estilo": "italic", "gordo": True, "contorno": "#2039a0"},
-                {"t": "CASINO", "color": "#d8202e", "y": 38.4, "tam": 4.8, "ancho": 19, "gordo": True, "contorno": B}],
+        textos=[{"t": "Mendoza", "color": B, "y": 26.8, "tam": 4.4, "ancho": 19, "gordo": True, "contorno": "#2039a0"},
+                {"t": "CATA", "color": B, "y": 37.6, "tam": 4.8, "ancho": 15, "gordo": True, "estilo": "italic", "contorno": "#d8202e"}],
         short=B, shortRibete="#2039a0", medias=B, mediasDetalle="#2039a0",
         arquero=gk("#83306f", short="#17181c", medias="#17181c")),
 }
@@ -358,7 +400,7 @@ def racing_letras(color, y=23.4):
 
 
 def topper(color, mangas=True, **extra):
-    return {"tipo": "topper", "color": color, "x": 32, "y": 15.6, "mangas": mangas, **extra}
+    return {"tipo": "topper-2001", "color": color, "x": 32, "y": 15.6, "mangas": mangas, **extra}
 
 
 # Arquero de Racing: gris claro con hombros azul marino (es el que se ve casi siempre), el de Huracán negro.
@@ -389,7 +431,7 @@ def ovalo_sky(cy):
 
 
 # Alturas de la «RACING», de arriba a abajo y sin tocarse: TOPPER, RACING, escudo, óvalo de SKY y la leyenda.
-Y_TOPPER, Y_RACING, Y_ESCUDO, Y_OVALO, Y_LEYENDA = 16.7, 22.6, 26.3, 35.0, 43.3
+Y_TOPPER, Y_RACING, Y_ESCUDO, Y_OVALO, Y_LEYENDA = 16.1, 22.4, 26.3, 35.0, 43.3
 
 
 def molde_2001(baston, hombro, malla, trama, vivo, manga=None):
@@ -408,18 +450,18 @@ def letras_2001(racing, sky_letras, satelital, hombros=B):
     return [{"t": "RACING", "color": racing, "y": Y_RACING, "tam": 4.3, "ancho": 23, "espaciado": True, "gordo": True},
             {"t": "SKY", "color": sky_letras, "y": Y_OVALO + 2.4, "tam": 6.4, "ancho": 13, "estilo": "italic", "gordo": True},
             {"t": "TELEVISION SATELITAL", "color": satelital, "y": Y_LEYENDA, "tam": 2.3, "ancho": 18.5, "gordo": True},
-            {"t": "SKY", "color": hombros, "y": 11.8, "x": 18.3, "tam": 2.8, "giro": -36, "gordo": True, "estilo": "italic"},
+            {"t": "SKY", "color": hombros, "y": 11.8, "x": 18.3, "tam": 2.8, "ancho": 5.4, "giro": -36, "gordo": True, "estilo": "italic"},
             {"t": "TOPPER", "color": hombros, "y": 11.4, "x": 45.9, "tam": 2.1, "ancho": 7, "giro": 36, "gordo": True}]
 
 
 def topper_2001(color):
-    return {"tipo": "topper", "color": color, "x": 32, "y": Y_TOPPER, "tam": 0.82}
+    return {"tipo": "topper-2001", "color": color, "x": 32, "y": Y_TOPPER, "tam": 0.6}
 
 
 GK_GRIS = racing_gk("#c9ced8")
 GK_CELESTE_GRIS = racing_gk("#92abcd")
 GK_NEGRO = gk("#15161b", cuello={"tipo": "redondo", "color": "#15161b", "ribetes": ["#8d877c"]},
-              short="#15161b", medias="#15161b", corte="raglan", laterales="#8d877c", costura="#8d877c", marca=m("topper", B))
+              short="#15161b", medias="#15161b", corte="raglan", laterales="#8d877c", costura="#8d877c", marca=m("topper-2001", B))
 
 KITS_2001 = {
     "racing-2001-titular": kit(
@@ -470,10 +512,9 @@ KITS_2001 = {
     "independiente-2001": kit(
         "Independiente", "2001", "Titular Topper roja con pantalón azul (AdeS)", V01 + ": el clásico ante Racing",
         camiseta="#d01220", cuello={"tipo": "redondo", "color": B, "ancho": 1.5, "hondo": 8.8}, puños={"color": "#d01220", "ribetes": ["#e9a7ac"], "grosor": 0.06},
-        # Las cuñas blancas a los costados del cuello, el logo de los hombros y el panel blanco de abajo.
+        # Las cuñas blancas a los costados del cuello y el panel blanco de abajo.
         piezas=[{"d": "M22.4,7.4 L24,6.8 L21.6,12.4 L20.4,12.2 Z", "color": B, "espejo": True},
-                {"d": "M10.2,12.6 L7.4,15.4", "borde": B, "grosor": 1.2, "espejo": True},
-                {"d": "M14,30 C16.6,33.6 17.2,40 15.8,46.4 L14,46.6 Z", "color": B, "espejo": True}],
+                {"d": "M14,31 C15.4,35 15.7,40 14.9,46.4 L14,46.6 Z", "color": B, "espejo": True}],
         escudo={"fondo": "#d01220", "borde": B, "lugar": "izquierda"},
         textos=[{"t": "AdeS", "color": B, "y": 31, "tam": 9, "ancho": 20.5, "letra": "serif"}],
         short="#141c40", medias="#141c40", mediasFranjas={"color": B, "n": 1, "desde": 1.2, "alto": 2.4}),
@@ -510,11 +551,11 @@ KITS_2001 = {
         escudo={"fondo": B, "borde": "#1d2350", "lugar": "izquierda"},
         # La tira de logos de la manga y el óvalo del auspiciante.
         piezas=[{"d": "M17.4,8.3 L13.2,9.5 L4.2,18.2", "borde": "#8fa3d4", "grosor": 0.45, "espejo": True},
-                {"d": "M12.6,12 L11.6,13 M9.9,14.7 L8.9,15.7 M7.2,17.4 L6.2,18.4", "borde": B, "grosor": 1.4, "espejo": True},
                 {"d": "M18.6,28.4 C18.6,25.8 21.2,24.6 24.4,24.6 C27.6,24.6 30.2,25.8 30.2,28.4 C30.2,31 27.6,32.2 24.4,32.2 C21.2,32.2 18.6,31 18.6,28.4 Z",
                  "color": "#2457b8", "borde": B, "grosor": 0.9}],
         textos=[{"t": "CTI", "color": B, "x": 24.4, "y": 30.2, "tam": 5, "ancho": 9, "estilo": "italic", "gordo": True},
-                {"t": "MÓVIL", "color": "#15193a", "x": 38.6, "y": 30.2, "tam": 4.7, "ancho": 15, "gordo": True, "contorno": B}],
+                {"t": "MÓVIL", "color": "#15193a", "x": 38.6, "y": 30.2, "tam": 4.7, "ancho": 15, "gordo": True, "contorno": B},
+                *(t for x, y in ((12.4, 12.9), (9.4, 15.8), (6.4, 18.7)) for t in dos_lados("mitre", B, x, y, 1.6, 3.2, 43))],
         short=B, medias=B, mediasDetalle="#1d2350", arquero=gk("#17181d", medias=B)),
     "belgrano-2001": kit(
         "Belgrano", "2001", "Titular Mitre celeste con la cinta de letras en los hombros (CTI Móvil)",
@@ -524,7 +565,6 @@ KITS_2001 = {
         # La cinta oscura con «Mitre» en blanco por el hombro y la manga, la sisa negra, su vivo y el del costado.
         piezas=[{"d": "M24.2,5.2 L12.5,8 L1.5,18.5 L3.7,20.9 L14.2,10.9 L23,8.5 Z", "color": "#2c303c", "espejo": True},
                 {"d": "M23,9 L14.4,11.5 L4.1,21.3", "borde": "#15161c", "grosor": 0.4, "espejo": True},
-                {"d": "M21.4,7.3 L19.4,7.9 M16.2,8.8 L14.2,9.5 M11.4,11.6 L9.9,13 M7.4,15.4 L5.9,16.9", "borde": "#eef3f8", "grosor": 1.1, "espejo": True},
                 {"d": "M17.8,12.4 C16,14.6 14.8,17.4 14,20.5 L8,25.5 L5.4,22.7 C9.6,20.4 13.6,15.6 17.8,12.4 Z", "color": "#15161c", "espejo": True},
                 {"d": "M25.4,7.6 C22.4,8.8 19.8,10.4 17.8,12.4", "borde": "#15161c", "grosor": 0.45, "espejo": True},
                 {"d": "M14.9,33 C16.2,38 16.4,43 16,49", "borde": "#15161c", "grosor": 0.45, "espejo": True},
@@ -532,7 +572,8 @@ KITS_2001 = {
                  "color": "#2f62c8", "borde": B, "grosor": 0.9}],
         escudo={"fondo": B, "borde": "#5cb0e8", "lugar": "izquierda", "y": 26, "ancho": 7.2},
         textos=[{"t": "CTI", "color": B, "x": 24.4, "y": 19.3, "tam": 4.7, "ancho": 8.4, "estilo": "italic", "gordo": True},
-                {"t": "MÓVIL", "color": "#15161c", "x": 38, "y": 19.3, "tam": 4.4, "ancho": 14.4, "gordo": True, "contorno": B}],
+                {"t": "MÓVIL", "color": "#15161c", "x": 38, "y": 19.3, "tam": 4.4, "ancho": 14.4, "gordo": True, "contorno": B},
+                *(t for x, y, g in ((20.3, 8.1, 15), (15.4, 9.6, 17), (10.8, 12.9, 43), (7, 16.5, 43)) for t in dos_lados("mitre", "#eef3f8", x, y, 1.6, 3.4, g))],
         short="#15161c", shortRibete="#aeb8c6", medias="#15161c",
         mediasFranjas={"color": "#dfe6ee", "n": 2, "desde": 1.6, "alto": 0.6, "paso": 0.8}),
     "huracan-2001": kit(
@@ -540,15 +581,15 @@ KITS_2001 = {
         "Cuadros de Huracán en el Apertura 2001 (ante Racing y Colón)",
         camiseta=B, puños=B,
         cuello={"tipo": "redondo", "color": "#dc2a30", "ancho": 2.9, "hondo": 8.4, "ribetes": ["#1a1a20"], "ribetesEn": [0.78], "grosor": 0.5},
-        # El panel rojo entre dos vivos, la V blanca de arriba, el vivo del hombro y la estampa oscura (no se llega a leer).
+        # El panel rojo entre dos vivos, la V blanca de arriba, el vivo del hombro y Fox Sports.
         piezas=[{"d": "M26.6,10 L27.4,25.6 M37.4,10 L36.6,25.6", "borde": "#1a1a20", "grosor": 0.45},
                 {"d": "M27.8,10 H36.2 L35.4,25.4 H28.6 Z", "color": "#dc2a30"},
                 {"d": "M27.8,10.4 H36.2 L32,16.4 Z", "color": B, "borde": "#1a1a20", "grosor": 0.35},
                 {"d": "M21.6,7.2 C15.4,8.6 11.4,12.4 4.6,20.8", "borde": "#1a1a20", "grosor": 0.45, "espejo": True},
                 {"d": "M17.6,17.4 C17.6,15.6 19.6,14.8 22.2,14.8 C24.8,14.8 26,15.6 26,17.4 C26,19.2 24.8,20 22.2,20 C19.6,20 17.6,19.2 17.6,17.4 Z",
-                 "color": B, "borde": "#1a1a20", "grosor": 0.45},
-                {"d": "M25,31.4 C25,28.4 28,27 32,27 C36,27 39,28.4 39,31.4 C39,34.4 36,35.8 32,35.8 C28,35.8 25,34.4 25,31.4 Z", "color": "#22243f"},
-                {"d": "M28,31.4 h0.9 M30.3,31.4 h1.3 M33,31.4 h0.6 M35,31.4 h1", "borde": "#c9cbdb", "grosor": 1.3}],
+                 "color": B, "borde": "#1a1a20", "grosor": 0.45}],
+        textos=[{"t": "FOX", "color": "#14162a", "y": 31.8, "tam": 4.4, "ancho": 13, "gordo": True},
+                {"t": "SPORTS", "color": "#14162a", "y": 36.8, "tam": 4.4, "ancho": 20, "gordo": True}],
         escudo={"fondo": B, "borde": "#d3222e", "lugar": "izquierda", "x": 42.2},
         short=B, shortRibete="#d3222e", medias=B, mediasFranjas={"color": "#d3225a", "n": 1, "desde": 3.2, "alto": 0.8}),
     "sanlorenzo-2001": kit(
@@ -566,15 +607,15 @@ KITS_2001 = {
         textos=[{"t": "CableVisión", "color": B, "y": 34.6, "tam": 5.2, "ancho": 25, "gordo": True}],
         short="#2a3a9c", medias="#b8203a", mediasDetalle="#1d2662"),
     "union-2001": kit(
-        "Unión", "2001", "Suplente Mitre blanca con cuello azul, vivos rojos en los hombros y la flecha",
-        "Cuadros del partido ante Racing; la flecha, de fotos de Unión de esa temporada",
+        "Unión", "2001", "Suplente Mitre blanca con cuello azul, vivos rojos en los hombros (flecha BUS)",
+        "Cuadros del partido ante Racing; el auspiciante, de cuadros de Unión con Central y de la presentación de esa camiseta",
         camiseta=B, puños={"color": B, "ribetes": ["#1d2450"], "grosor": 0.06},
         cuello={"tipo": "solapa", "color": B, "ribetes": ["#1d2450"], "grosor": 1.8, "hondo": 11.4},
         piezas=[{"d": "M21.6,6.6 C16.4,8.4 13.4,11.4 4.6,20.6", "borde": "#cc1526", "grosor": 1.1, "espejo": True},
                 {"d": "M22.4,7.8 C17.4,9.6 14.6,12.4 5.8,21.8", "borde": "#1d2450", "grosor": 0.45, "espejo": True},
-                {"d": "M23.4,24.6 L30.6,23.6 L41,30 L30.6,36.4 L23.4,35.4 L31.6,30 Z", "borde": "#1d2450", "grosor": 3.4},
-                {"d": "M23.4,24.6 L30.6,23.6 L41,30 L30.6,36.4 L23.4,35.4 L31.6,30 Z", "borde": B, "grosor": 2.2},
-                {"d": "M23.4,24.6 L30.6,23.6 L41,30 L30.6,36.4 L23.4,35.4 L31.6,30 Z", "color": "#cc1526", "borde": "#cc1526", "grosor": 0.9}],
+                {"d": "M22.8,30.4 H42.4 L41,35.8 H21.4 Z", "color": "#cc1526"}],
+        textos=[{"t": "flecha", "color": "#1d2450", "x": 31.4, "y": 29.2, "tam": 5, "ancho": 17.6, "gordo": True, "estilo": "italic"},
+                {"t": "BUS", "color": B, "x": 32, "y": 34.7, "tam": 4, "ancho": 15, "gordo": True, "estilo": "italic"}],
         escudo={"fondo": B, "borde": "#cc1526", "lugar": "izquierda"},
         short=B, medias=B, mediasDetalle="#cc1526", arquero=gk("#3a1a21", short="#141416", medias=B)),
     "colon-2001": kit(
@@ -583,8 +624,9 @@ KITS_2001 = {
         camiseta="#c5171f", corte="raglan", costura="#151515", costuraAncho=2.8, laterales="#151515",
         cuello={"tipo": "redondo", "color": "#c5171f", "ribetes": ["#151515"], "ribetesEn": [0.95], "grosor": 0.5},
         puños={"color": "#c5171f", "ribetes": ["#151515"], "grosor": 0.06},
-        textos=[{"t": "200", "color": B, "y": 30, "tam": 7.4, "ancho": 13, "gordo": True},
-                {"t": "VET", "color": "#151515", "y": 35.2, "tam": 4, "ancho": 9, "fondo": B, "forma": "rect", "gordo": True}],
+        piezas=[{"d": "M25.6,32.4 H39.4 V36.2 H25.6 Z", "color": B}],
+        textos=[{"t": "200", "color": B, "y": 30.4, "tam": 7.4, "ancho": 13.8, "gordo": True},
+                {"t": "VET", "color": "#151515", "x": 35, "y": 35.6, "tam": 3.4, "ancho": 7, "gordo": True}],
         short=B, medias="#151515", mediasDetalle="#c5171f", mediasFranjas={"color": B, "n": 2, "desde": 13.4, "alto": 0.7, "paso": 0.8},
         arquero=gk("#12151f", cuello={"tipo": "redondo", "color": "#12151f", "ribetes": [B]}, corte="raglan",
                    mangas="#2850b8", mangasLisas=True, costura=B, marca=m("puma", B, x=32, y=15.4),
@@ -638,20 +680,26 @@ KITS_2001 = {
         arquero=gk("#151515", piezas=[{"d": "M14,20.5 L18.4,24 V50 H13 Z", "color": "#4a4d52", "trama": "#8d9197", "espejo": True},
                                       {"d": "M12.5,8 L1.5,18.5 L4.2,21.4 L14,12 Z", "color": "#4a4d52", "trama": "#8d9197", "espejo": True}])),
     "chacarita-2001": kit(
-        "Chacarita", "2001", "Titular Mitre a bastones rojos y negros con filetes blancos", V01 + ": ante Racing",
+        "Chacarita", "2001", "Titular Mitre a bastones rojos y negros con filetes blancos (SKY)",
+        V01 + ": ante Racing; el frente, de un cuadro con River de esa temporada",
+        # Bastón negro al medio (con la marca, el escudo y el auspiciante), rojo a cada lado y negro en los costados.
         camiseta="#c1141f",
-        dibujo={"tipo": "bastones", "franjas": [["#c1141f", 2.0], ["#151515", 2.0], [B, 0.45]], "repetir": 2},
-        cuello={"tipo": "v", "color": "#151515"}, puños="#151515",
-        piezas=[{"d": "M25,5 L14.5,8.4 L12.5,8 L9,11.3 L14.2,14.4 L22,8 Z", "color": "#151515", "espejo": True},
-                {"d": "M25.6,5.4 C23,10 19,14.4 14,18.2", "borde": B, "grosor": 0.8, "espejo": True}],
+        dibujo={"tipo": "bastones", "repetir": 1, "franjas": [["#151515", 1.0], [B, 0.36], ["#c1141f", 2.1], [B, 0.36], ["#151515", 2.7],
+                [B, 0.36], ["#c1141f", 2.1], [B, 0.36], ["#151515", 1.0]]},
+        mangas="#c1141f", mangasLisas=True, cuello={"tipo": "v", "color": B, "ancho": 1.5, "hondo": 10.2}, puños="#151515",
+        piezas=[{"d": "M25,4 L12.5,7 L9,11.3 L14.2,14.4 L22,8 Z", "color": "#151515", "espejo": True},
+                {"d": "M25.2,5.6 C21,9.4 17,12.6 14,18.2", "borde": B, "grosor": 0.7, "espejo": True}],
+        escudo={"lugar": "centro", "y": 20.6},
+        textos=[{"t": "SKY", "color": B, "y": 34, "tam": 5.4, "ancho": 11.4, "fondo": "#0d0d10", "borde": "#ef8b22", "forma": "ovalo", "gordo": True,
+                 "estilo": "italic"}],
         short="#151515", medias="#151515", mediasDetalle="#c1141f"),
     "river-2001": kit(
         "River Plate", "2001", "Titular Adidas con la banda y las tres tiras rojas, cuello negro (Quilmes)",
         "Cuadros de River en el Apertura 2001 (ante Racing, Unión, Boca y Central)",
         camiseta=B, dibujo={"tipo": "bandaR", "color": "#d6202c", "ancho": 8},
+        corte="raglan", mangas=B, mangasLisas=True, costura="#141414", costuraAncho=0.45,
         tiras={"color": "#b51f30", "n": 3, "hasta": "hombro"}, cuello={"tipo": "solapa", "color": "#141414", "hondo": 12},
-        piezas=[{"d": "M14,20.5 Q18,13.4 24.6,8.6", "borde": "#141414", "grosor": 0.4, "espejo": True},
-                {"d": "M2.4,17.8 L8.8,24.7", "borde": "#141414", "grosor": 0.8, "espejo": True}],
+        piezas=[{"d": "M2.4,17.8 L8.8,24.7", "borde": "#141414", "grosor": 0.8, "espejo": True}],
         textos=[{"t": "Quilmes", "color": "#141414", "y": 33.4, "tam": 6, "ancho": 22, "estilo": "italic", "contorno": B}],
         short="#141414", shortRibete=B, shortTiras=3, medias=B, mediasDetalle="#141414",
         arquero=gk("#16171c", corte="raglan", tiras={"color": "#a4a8af", "n": 3, "hasta": "cuello"},
@@ -676,10 +724,13 @@ KITS_2001 = {
         piezas=[{"d": "M26.6,9.4 L31.4,16 M16.6,16.2 H32", "borde": B, "grosor": 1.2, "espejo": True},
                 {"d": "M27.8,9 L32,15", "borde": "#1f2444", "grosor": 0.5, "espejo": True},
                 {"d": "M16.6,16.2 C15.6,17.6 14.8,19 14.5,21 V50", "borde": B, "grosor": 0.9, "espejo": True},
-                {"d": "M22,18.8 L25.2,24 H18.8 Z", "borde": B, "grosor": 0.55}, {"d": "M20.8,23.1 C21.2,21.6 21.8,21.2 22.2,20.6 L22.9,21.6 L22.6,22.2 L23.4,23.1 Z", "color": B},
-                {"d": "M29,32.6 C28.8,30.8 35.2,30.8 35,32.6 C36.2,33 36.2,35.2 34.6,35.8 L33.6,39.4 H30.4 L29.4,35.8 C27.8,35.2 27.8,33 29,32.6 Z", "borde": B, "grosor": 0.8},
-                {"d": "M31.2,34 V38 M32.8,34 V38", "borde": B, "grosor": 0.7},
-                {"d": "M26.4,31.6 L24.4,31 L25.6,33 L24.2,34.4 L25.8,35.6 L24.8,37.4 L26.6,38.2 L25.8,40.4 L29.4,40.6 L30.6,41.8", "borde": B, "grosor": 0.7, "espejo": True}],
+                {"d": "M22,18.4 L25.4,24 H18.6 Z", "borde": B, "grosor": 0.45},
+                {"d": "M20.4,23.2 C20.5,22.4 21.1,22.1 21.4,21.4 C21.5,20.9 21.9,20.6 22.3,20.7 L22.9,21.2 L22.4,21.5 C22.5,22 22.9,22 23.3,21.7 C23.7,22.2 23.6,22.8 23.2,23.2 Z", "color": B},
+                {"d": "M29.2,32.4 C29.4,30.7 34.6,30.7 34.8,32.4 L34.1,33.2 H29.9 Z", "color": B},
+                {"d": "M30.8,34.2 C27.4,33.4 26.4,35.2 27.7,37 C28.7,38.4 30,38.9 30,41", "borde": B, "grosor": 0.75, "espejo": True},
+                {"d": "M30.5,35.6 H33.5 V39.2 C33.5,40.6 30.5,40.6 30.5,39.2 Z", "color": B}, {"d": "M32,36.6 V39.4", "borde": "#611229", "grosor": 0.7},
+                {"d": "M28.8,41.8 H35.2", "borde": B, "grosor": 0.7},
+                {"d": "M25.8,31.6 C25.4,33 23.8,33.4 21.8,32.2 L23.8,34.8 L23,36.6 L24.8,38.4 L24,40.8 L25.2,42.4", "borde": B, "grosor": 0.7, "espejo": True}],
         escudo={"fondo": "#611229", "borde": B, "lugar": "izquierda", "y": 21.6, "ancho": 7.2},
         textos=[{"t": "ROYAL", "color": B, "y": 29.4, "tam": 5.2, "ancho": 18.5, "letra": "serif"}],
         short=B, medias="#22202c", mediasDetalle="#611229"),
@@ -726,29 +777,31 @@ ARQUEROS.update({
 })
 
 
-# Fabricante de cada camiseta: visto en los cuadros o listado en las fuentes de la temporada. Sin dato
-# confirmado (Belgrano, Rafaela, Banfield y Central 2014; Talleres y Banfield 2001) no se dibuja ninguno.
+# Fabricante de cada camiseta: visto en los cuadros o listado en las fuentes de la temporada. Sin dato confirmado
+# (Rafaela 2014 y Banfield 2001) no se dibuja ninguno. El de Central 2014 (Olympikus) va en sus `textos`.
 MARCAS = {
-    "racing-2014-titular": m("topper", AZUL),
-    "racing-2014-suplente": m("topper", B),
-    "racing-2014-negra": m("topper", B),
+    "racing-2014-titular": m("topper", AZUL, x=22, y=15.6, tam=0.86),
+    "racing-2014-suplente": m("topper", B, x=22, y=15.6, tam=0.86),
+    "racing-2014-negra": m("topper", B, x=22, y=15.6, tam=0.86),
     "defensayjusticia-2014": m("texto", "#146b2a", "Lyon"),
-    "sanlorenzo-2014": m("lotto", B, mangas=True, mangasFondo="#d0142c", pecho=False),
+    "sanlorenzo-2014": m("lotto-etiqueta", "#8e1023", y=16.4, tam=0.8, mangas=True, mangasFondo="#d0142c", colorMangas=B),
     "tigre-2014": m("kappa", B, mangas=True, pecho=False),
-    "arsenal-2014": m("lotto", "#d52a45", mangas=True, mangasFondo="#c8142f", colorMangas=B),
-    "independiente-2014": m("puma", B),
-    "lanus-2014": m("texto", B, "KDY"),
+    "arsenal-2014": m("lotto-etiqueta", "#d52a45", tam=0.82, mangas=True, mangasFondo="#c8142f", colorMangas=B),
+    "independiente-2014": m("puma", B, mangas=True),
+    "lanus-2014": m("kdy", B),
     "newells-2014": m("topper", B),
     "boca-1415-titular": m("nike", "#f4c51d"),
     "estudiantes-2014": m("adidas", "#14204a", x=32, y=17.6, tam=0.8),
     "velez-2014": m("topper", B),
+    "belgrano-2014": m("lotto-etiqueta", "#1f2434", tam=0.86, mangas=True, mangasFondo="#1f2434", colorMangas=B),
     "olimpo-2014": m("kappa", "#151515", mangas=True, pecho=False),
     "gimnasialp-2014": m("texto", B, "penalty"),
-    "quilmes-2014": m("lotto", B, mangas=True, mangasFondo="#d0142c", pecho=False),
+    "banfield-2014": m("texto", "#13703a", "penalty", tam=0.9),
+    "quilmes-2014": m("lotto-etiqueta", "#16233d", tam=0.86, mangas=True, mangasFondo="#d0142c", colorMangas=B),
     "river-1415-titular": m("adidas", "#e3101f"),
-    "godoycruz-2014": m("lotto", B, mangas=True, mangasFondo="#d0142c", pecho=False),
+    "godoycruz-2014": m("lotto-etiqueta", "#c8402c", tam=0.82, mangas=True, mangasFondo="#d0142c", colorMangas=B),
     "argentinosjuniors-2001": m("texto", B, "envión", y=17.8, tam=0.85),
-    "independiente-2001": m("topper", B),
+    "independiente-2001": m("topper-2001", B),
     "rosariocentral-2001": m("puma", B),
     "newells-2001": m("texto", B, "mitre"),
     "belgrano-2001": m("texto", "#15161c", "Mitre", x=21.6, y=24.4, tam=0.8),
@@ -760,9 +813,10 @@ MARCAS = {
     "boca-2001": m("nike", B, x=32, y=22.1, tam=0.8),
     "gimnasialp-2001": m("puma", "#1e2658"),
     "nuevachicago-2001": m("texto", B, "penalty", x=20.6, tam=0.85),
-    "chacarita-2001": m("texto", B, "mitre"),
+    "talleres-2001": m("texto", B, "mitre", x=21.45, tam=0.6),
+    "chacarita-2001": m("texto", "#e8343c", "mitre", x=32.1, y=14.6, tam=0.6),
     "river-2001": m("adidas", "#141414", tam=0.8),
-    "velez-2001": m("texto", B, "FILA"),
+    "velez-2001": m("fila", B),
 }
 # Detalles que solo van en la copia de las camisetas compartidas con otras campañas (Boca y River 2014):
 # la foto de la prenda de la temporada (footyheadlines.com) muestra el BBVA grande en el pecho.
@@ -796,6 +850,24 @@ ESCUDO_ANCHO = {
 Y_PECHO = 17.4
 
 
+# Las palabras que ya están pasadas a contorno en js/kit-letras-racing.js (scripts/previa-racing-letras.py).
+LETRAS = set(json.loads(re.search(r"window\.KIT_LETRAS = (\{.*\});", (RAIZ / "js" / "kit-letras-racing.js").read_text("utf-8"),
+                                  re.S).group(1)))
+
+
+def con_letras(prenda):
+    """Los auspiciantes y las marcas escritas apuntan a su contorno (`d`): no dependen de la tipografía del teléfono."""
+    out = {**prenda}
+    if out.get("textos"):
+        out["textos"] = [{**t, "d": t["t"]} if t["t"] in LETRAS else t for t in out["textos"]]
+    texto = (out.get("marca") or {}).get("texto")
+    if texto in LETRAS:
+        out["marca"] = {**out["marca"], "d": texto}
+    if out.get("arquero"):
+        out["arquero"] = con_letras(out["arquero"])
+    return out
+
+
 def claro(color):
     r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
     return (r * 299 + g * 587 + b * 114) / 1000 > 150
@@ -805,7 +877,9 @@ def del_club(buzo, slug, marca, parche=None):
     """El buzo del arquero con el escudo y, si no trae otra, la marca del equipo en un color que se vea."""
     out = con_escudo(buzo, slug, None)
     if marca and "marca" not in out:
-        out["marca"] = {**marca, "color": "#15161c" if claro(out["camiseta"]) else B}
+        out["marca"] = dict(marca)
+        if marca["tipo"] != "lotto-etiqueta":   # la etiqueta trae su propio fondo
+            out["marca"]["color"] = "#15161c" if claro(out["camiseta"]) else B
         if not marca.get("mangasFondo"):
             out["marca"].pop("colorMangas", None)
         else:
@@ -861,10 +935,10 @@ def aplicar(kits, matches):
             if marca:
                 prenda["marca"] = {"y": Y_PECHO, **marca}
             prenda["arquero"] = con_cuello(del_club(original.get("arquero") or GK_SIN_VER, slug, marca))
-            kits["kits"][propia] = prenda
+            kits["kits"][propia] = con_letras(prenda)
             entrada = {"kit": propia, "estado": ver, "fuente": V01 if mid in POR_PARTIDO_2001 else V14}
             if (mid, slug) in ARQUEROS:
-                entrada["arquero"] = con_cuello(del_club(ARQUEROS[(mid, slug)], slug, marca, original.get("insignia")))
+                entrada["arquero"] = con_letras(con_cuello(del_club(ARQUEROS[(mid, slug)], slug, marca, original.get("insignia"))))
             fila[slug] = entrada
         camp["partidos"][mid] = fila
     kits["campanas"]["previa-racing"] = camp
