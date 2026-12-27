@@ -31,7 +31,6 @@ LETRAS = {
     "SanCor": ("SanCor", "lobster", 400, "normal", {}),
     "CartaSur": ("CartaSur", "carter-one", 400, "normal", {}),
     "LA CAPITAL": ("LA CAPITAL", "alfa-slab-one", 400, "normal", {"ancho": 1.05}),
-    "ROYAL": ("ROYAL", "playfair-display", 700, "normal", {"aire": 0.03}),
     "BINGO": ("BINGO", "libre-caslon-text", 700, "normal", {}),
     "BAHÍA": ("BAHÍA", "libre-caslon-text", 700, "normal", {}),
     "Lago": ("Lago", "libre-caslon-text", 700, "normal", {}),
@@ -53,6 +52,8 @@ LETRAS = {
     "RACING": ("RACING", "barlow-semi-condensed", 700, "normal", {"aire": 0.16}),
     "SKY": ("SKY", "exo-2", 900, "italic", {}),
     "TELEVISION SATELITAL": ("TELEVISION SATELITAL", "barlow", 700, "normal", {"aire": 0.04}),
+    "TELEVISION": ("TELEVISION", "barlow", 700, "normal", {"aire": 0.05}),
+    "SATELITAL": ("SATELITAL", "barlow", 700, "normal", {"aire": 0.05}),
     "AMANCO": ("AMANCO", "cinzel", 900, "normal", {"ancho": 1.1}),
     "TUBOSISTEMAS": ("TUBOSISTEMAS", "archivo-black", 400, "normal", {"aire": 0.02}),
     # La H de Cablehogar son cuatro pastillas de colores: van aparte, en la camiseta.
@@ -61,11 +62,22 @@ LETRAS = {
     "CTi": ("CTı", "montserrat", 800, "italic", {}),
     "Diario": ("Diario", "barlow-condensed", 700, "normal", {"aire": 0.02}),
     "MÓVIL": ("MÓVIL", "exo-2", 800, "italic", {"ancho": 1.25}),
-    "CableVisión": ("CableVisión", "fira-sans", 700, "normal", {}),
+    "CableVisión": ("CableVisión", "archivo", 700, "normal", {"aire": -0.03}),
     "200": ("200", "barlow-condensed", 800, "normal", {"ancho": 0.86}),
     "VET": ("VET", "barlow", 800, "italic", {}),
-    "parmalat": ("parmalat", "archivo", 700, "normal", {"aire": -0.03}),
-    "manera": ("manera", "nunito", 800, "normal", {}),
+    "parmalat": ("parmalat", "archivo", 700, "normal", {"aire": -0.035, "ancho": 0.94}),
+    "manera": ("manera", "archivo", 700, "normal", {}),
+    "FIDEOS": ("FIDEOS", "libre-caslon-text", 700, "normal", {"aire": 0.02}),
+    "signia": ("signia", "nunito", 800, "normal", {}),
+    # «adidas» a secas es el logo de las tres tiras.
+    "adidas-palabra": ("adidas", "montserrat", 700, "normal", {"aire": -0.02}),
+    "CASLA": ("CASLA", "league-gothic", 400, "normal", {"ancho": 0.8, "aire": 0.02}),
+    "nanque": ("nanque", "nunito", 900, "normal", {"ancho": 1.25}),
+    "le coq sportif": ("le coq sportif", "varela-round", 400, "normal", {"aire": -0.02}),
+    "PENALTY": ("PENALTY", "archivo", 900, "italic", {"ancho": 0.9}),
+    "C.A.N.CH.": ("C.A.N.CH.", "barlow-condensed", 700, "normal", {"aire": 0.02, "ancho": 1.1}),
+    "YBK": ("YBK", "barlow-condensed", 700, "normal", {}),
+    "creativa": ("creativa", "barlow-condensed", 700, "normal", {}),
     "TOPPER": ("TOPPER", "exo-2", 800, "italic", {}),
     "penalty": ("penalty", "nunito", 900, "italic", {}),
     "Mitre": ("Mitre", "alfa-slab-one", 400, "normal", {"inclina": 12, "ancho": 0.8}),
@@ -79,7 +91,6 @@ LETRAS = {
     "envión": ("envión", "exo-2", 800, "italic", {}),
     "Lyon": ("LYON", "barlow", 800, "italic", {"aire": 0.04}),
     "KDY": ("KDY", "exo-2", 900, "italic", {}),
-    "SIGNIA": ("SIGNIA", "barlow", 800, "normal", {"aire": 0.05}),
     "lotto": ("lotto", "nunito", 900, "normal", {"ancho": 1.2}),
     "olympikus": ("olympikus", "exo-2", 800, "italic", {}),
     "Banco": ("Banco", "nunito", 900, "normal", {}),
@@ -105,18 +116,28 @@ LETRAS = {
     "FOX": ("FOX", "anton", 400, "normal", {"ancho": 1.42, "aire": -0.02}),
     "SPORTS": ("SPORTS", "anton", 400, "normal", {"ancho": 1.15, "aire": 0.01}),
     "PONEMOS TODO": ("PONEMOS TODO", "archivo-black", 400, "normal", {"ancho": 0.85}),
-    "flecha": ("flecha", "source-sans-3", 900, "italic", {"inclina": 4}),
-    "BUS": ("BUS", "archivo", 900, "italic", {"ancho": 1.2}),
 }
 
 # Lo que no es letra, en el mismo cuadro de 500 unidades: la flechita de Mitre (camisetas de 2001) y la viborita de Envión.
 DIBUJOS = {
+    # El «200» de Colón 2001, alto y de trazo recto (el 2 parece una Z).
+    # El frente liso del cuello de Gimnasia 2001 (en centésimos): ahí se cortan los vivos azules.
+    "cuello-frente": "M-250-150Q0-60 250-150L300 40Q0 130-300 40Z",
+    "200-vet": "M-228-181H-92V-96L-163 108H-96V181H-250V112L-181-108H-228ZM-72-181H78V181H-72ZM-18-124V124H24V-124ZM100-181H250V181H100ZM154-124V124H196V-124Z",
+    # El óvalo inclinado de SKY (Chacarita 2001).
+    "sky-2001-ovalo": "M94-193C152-196 226-164 243-118C250-96 247-74 239-52C224-8 200 46 168 79C134 114 86 145 37 163C-10 181-66 200-112 196C-152 192-196 178-215 144C-236 108-254 62-249 22C-245-22-222-66-187-99C-148-136-88-160-37-174C6-186 50-191 94-193Z",
+    # Nanque (Banfield 2001): dos mitades negras con la estrella de cuatro puntas al medio.
+    "nanque-ojo": "M-250 0C-214-86-130-150-40-160H40C130-150 214-86 250 0C214 86 130 150 40 160H-40C-130 150-214 86-250 0ZM0-118C-14-44-52-10-190 0C-52 10-14 44 0 118C14 44 52 10 190 0C52-10 14-44 0-118Z",
     "mitre-flecha": "M-250-170L250 0L-250 170L-190 70L40 0L-190-70Z",
+    "estrella": "M0-250L58-81L238-77L95 31L147 202L0 100L-147 202L-95 31L-238-77L-58-81Z",
     "envion-vibora": "M-250-20C-120-90 20-120 130-100C210-85 250-40 240 10C230 60 170 90 120 60C90 40 95 0 125-10C130 20 160 30 175 5C185-30 150-60 90-65C-10-72-120-50-250-20Z",
 }
 # La cara de Rodrigo con «¡No me olviden!», la dedicatoria y la firma (Belgrano 2001): calcada de la foto de la prenda en
 # capas de grises, de la más oscura a la más clara.
 ESTAMPA = Path(__file__).resolve().parent / "datos" / "estampa-belgrano-2001.json"
+# Los auspiciantes con letra propia (Quilmes, CartaSur, Royal, SKY, flecha BUS, Penalty) y el gallo de Le Coq: calcados de las
+# fotos de las camisetas de 2001 que mandó Fede.
+LOGOS = Path(__file__).resolve().parent / "datos" / "logos-rivales-2001.json"
 
 
 class Trazo(BasePen):
@@ -203,6 +224,7 @@ if __name__ == "__main__":
     out = {k: dibujo(fuentes, *v) for k, v in LETRAS.items()}
     out.update(DIBUJOS)
     out.update(json.loads(ESTAMPA.read_text("utf-8")))
+    out.update(json.loads(LOGOS.read_text("utf-8")))
     SALIDA.write_text("// Los auspiciantes de las camisetas de Racing 2001 y 2014, en contornos. Lo genera scripts/previa-racing-letras.py.\n"
                       "// Tipografías libres (SIL OFL): " + ", ".join(sorted({v[1] for v in LETRAS.values()})) + ".\n"
                       "window.KIT_LETRAS = " + json.dumps(out, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
