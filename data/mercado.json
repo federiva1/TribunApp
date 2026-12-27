@@ -256,6 +256,18 @@
     "vascodagama": [
       "Vasco da Gama",
       "VAS"
+    ],
+    "atlanta": [
+      "Atlanta",
+      "ATL"
+    ],
+    "flamengo": [
+      "Flamengo",
+      "FLA"
+    ],
+    "atleticomg": [
+      "Atlético Mineiro",
+      "CAM"
     ]
   },
   "personas": {
@@ -985,6 +997,22 @@
     },
     "braian-cufre": {
       "nombre": "Braian Cufré",
+      "rol": "Defensor"
+    },
+    "misael-sosa": {
+      "nombre": "Misael Sosa",
+      "rol": "Delantero"
+    },
+    "alex-luna": {
+      "nombre": "Alex Luna",
+      "rol": "Volante"
+    },
+    "martin-garay": {
+      "nombre": "Martín Garay",
+      "rol": "Volante"
+    },
+    "santiago-arias": {
+      "nombre": "Santiago Arias",
       "rol": "Defensor"
     }
   },
@@ -4768,11 +4796,11 @@
       "persona": "miguel-barbieri",
       "origen": "udeconcepcion",
       "destino": "sarmiento",
-      "fecha": "2026-12-26",
-      "horaRevision": "22:31",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "Miguel Barbieri habría acordado su llegada a Sarmiento de Junín. El defensor llegaría libre desde Universidad de Concepción y firmaría por un año.",
+      "fecha": "2026-12-27",
+      "horaRevision": "16:09",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Miguel Barbieri es nuevo refuerzo de Sarmiento de Junín. El defensor llega libre de Universidad de Concepción de Chile y firmará por un año.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -4786,7 +4814,9 @@
           "medio": "tribuna.com",
           "url": "https://tribuna.com/es/news/2026-12-26-miguel-barbieri-es-nuevo-refuerzo-de-sarmiento-de-junin/"
         }
-      ]
+      ],
+      "duracionMeses": 12,
+      "tituloSEO": "Miguel Barbieri se suma a Sarmiento de Junín"
     },
     {
       "id": "N-20261226-27",
@@ -5887,6 +5917,82 @@
         {
           "medio": "Tribuna",
           "url": "https://tribuna.com/es/news/2026-12-27-braian-cufre-es-nuevo-refuerzo-de-godoy-cruz/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-misael-sosa",
+      "persona": "misael-sosa",
+      "origen": "godoycruz",
+      "destino": "atlanta",
+      "fecha": "2026-12-27",
+      "horaRevision": "16:09",
+      "estado": "confirmado",
+      "etiqueta": "Salida",
+      "dorsalOrigen": 20,
+      "tituloSEO": "Misael Sosa dejó Godoy Cruz y se sumó a Atlanta",
+      "detalle": "Misael Sosa dejó Godoy Cruz y es nuevo refuerzo de Atlanta. El delantero seguirá su carrera en la Primera Nacional.",
+      "fuentes": [
+        {
+          "medio": "La Página Bodeguera",
+          "url": "https://www.bodegue.net/2026/12/27/nuevo-destino-para-misael-sosa/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-alex-luna",
+      "persona": "alex-luna",
+      "club": "instituto",
+      "relacionados": [
+        "flamengo",
+        "atleticomg"
+      ],
+      "fecha": "2026-12-27",
+      "horaRevision": "16:09",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Flamengo retomó los contactos para conocer la situación de Alex Luna. Atlético Mineiro también sigue al mediocampista de Instituto.",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
+        },
+        {
+          "medio": "Flamengo RJ",
+          "url": "https://www.flamengorj.com.br/noticia/alex-luna-flamengo-galatasaray-2026/"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-martin-garay",
+      "persona": "martin-garay",
+      "club": "tigre",
+      "fecha": "2026-12-27",
+      "horaRevision": "18:17",
+      "estado": "negociación",
+      "etiqueta": "Renovación",
+      "detalle": "Tigre está cerca de renovar el contrato de Martín Garay. Nelson Vivas pidió que se quede y el volante dejó de lado otras propuestas para seguir en el Matador. Falta cerrar el acuerdo.",
+      "fuentes": [
+        {
+          "medio": "@garcialuciano27 · captura",
+          "url": "https://x.com/garcialuciano27"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-santiago-arias",
+      "persona": "santiago-arias",
+      "origen": "independiente",
+      "destino": null,
+      "fecha": "2026-12-27",
+      "horaRevision": "18:17",
+      "estado": "seguimiento",
+      "etiqueta": "Posible salida",
+      "detalle": "Santiago Arias evalúa dejar Independiente y volver a Colombia. El club tendría una deuda con el lateral y vería con buenos ojos una salida para reducir el gasto en salarios.",
+      "fuentes": [
+        {
+          "medio": "@LSrago · captura",
+          "url": "https://x.com/LSrago"
         }
       ]
     }
