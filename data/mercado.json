@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-27",
+  "corte": "2026-12-28",
   "externos": {
     "sanmartindesanjuan": [
       "San Martín de San Juan",
@@ -272,6 +272,10 @@
     "botafogo": [
       "Botafogo",
       "BOT"
+    ],
+    "saopaulo": [
+      "São Paulo",
+      "SPFC"
     ]
   },
   "personas": {
@@ -1022,6 +1026,22 @@
     "alvaro-montoro": {
       "nombre": "Álvaro Montoro",
       "rol": "Volante"
+    },
+    "rodrigo-fernandez": {
+      "nombre": "Rodrigo Fernández",
+      "rol": "Delantero"
+    },
+    "nazareno-colombo": {
+      "nombre": "Nazareno Colombo",
+      "rol": "Defensor"
+    },
+    "franco-zapiola": {
+      "nombre": "Franco Zapiola",
+      "rol": "Volante"
+    },
+    "lucas-merolla": {
+      "nombre": "Lucas Merolla",
+      "rol": "Defensor"
     }
   },
   "movimientos": [
@@ -1727,11 +1747,10 @@
     {
       "id": "mercado-2027-TA-J-000945",
       "persona": "TA-J-000945",
-      "club": "sarmiento",
-      "fecha": "2026-12-23",
-      "estado": "seguimiento",
-      "etiqueta": "Posibles ofertas",
-      "detalle": "Belgrano es dueño del pase de Julián Mavilla y tiene una opción de repesca. El volante sigue a préstamo en Sarmiento hasta diciembre de 2027. Las ofertas de Lanús y Gimnasia de Mendoza aún no están confirmadas.",
+      "fecha": "2026-12-28",
+      "estado": "confirmado",
+      "etiqueta": "Compra",
+      "detalle": "Gimnasia de Mendoza compró a Belgrano el 50% del pase de Julián Mavilla. El volante, que jugaba a préstamo en Sarmiento, tendrá contrato por tres años.",
       "fuentes": [
         {
           "medio": "Cadena 3",
@@ -1752,17 +1771,19 @@
         {
           "medio": "@Info_Celeste01",
           "url": "https://x.com/Info_Celeste01/status/2135732460780392453"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ],
       "propietario": "belgrano",
       "clubDeportivo": "sarmiento",
-      "opcionRepesca": true,
-      "vencimiento": "2027-12",
-      "relacionados": [
-        "belgrano",
-        "gimnasiamendoza",
-        "lanus"
-      ]
+      "horaRevision": "16:38",
+      "origen": "belgrano",
+      "destino": "gimnasiamendoza",
+      "duracionMeses": 36,
+      "tituloSEO": "Gimnasia de Mendoza compró el 50% del pase de Julián Mavilla"
     },
     {
       "id": "mercado-2027-TA-J-000783",
@@ -2376,10 +2397,10 @@
       "persona": "milton-casco",
       "origen": "atleticonacional",
       "destino": "gimnasialp",
-      "fecha": "2026-12-22",
-      "estado": "seguimiento",
-      "etiqueta": "Conversaciones",
-      "detalle": "Casco reconoció que charla con Gimnasia para volver a La Plata. Su contrato con Atlético Nacional termina el 31 de diciembre.",
+      "fecha": "2026-12-28",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Milton Casco vuelve a Gimnasia de La Plata. El lateral llega libre de Atlético Nacional y tendrá contrato por un año.",
       "fuentes": [
         {
           "medio": "@Alanponceeee",
@@ -2388,8 +2409,15 @@
         {
           "medio": "Diario Hoy",
           "url": "https://diariohoy.net/el-clasico/milton-casco-confirmo-que-negocia-con-gimnasia-seria-muy-lindo-volver-291550"
+        },
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
         }
-      ]
+      ],
+      "horaRevision": "00:18",
+      "duracionMeses": 12,
+      "tituloSEO": "Milton Casco vuelve a Gimnasia de La Plata"
     },
     {
       "id": "N-20261222-25",
@@ -3071,13 +3099,13 @@
     {
       "id": "N-20261223-31",
       "persona": "enzo-diaz",
-      "origen": null,
+      "origen": "saopaulo",
       "destino": "racingclub",
-      "fecha": "2026-12-23",
-      "horaRevision": "19:50",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "Enzo Díaz tendría un acuerdo de palabra con Racing por dos años. Falta confirmar la firma.",
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Enzo Díaz llega libre de São Paulo a Racing. El lateral tiene prevista la revisión médica antes de firmar por dos años, con opción a un tercero.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -3090,8 +3118,14 @@
         {
           "medio": "elintransigente.com",
           "url": "https://elintransigente.com/2026/12/23/racing-descarto-mateo-blanco-porque-prioriza-boca-avanza-elias-gomez/"
+        },
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
         }
-      ]
+      ],
+      "duracionMeses": 24,
+      "tituloSEO": "Enzo Díaz llega libre de São Paulo a Racing"
     },
     {
       "id": "N-20261223-32",
@@ -3372,12 +3406,12 @@
       "id": "N-20261224-07",
       "persona": "gaston-benedetti",
       "origen": "estudiantes",
-      "destino": null,
-      "fecha": "2026-12-24",
-      "horaRevision": "11:52",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Peñarol y Coritiba se interesaron por el lateral de Estudiantes. Se evalúa una cesión, todavía sin destino confirmado.",
+      "destino": "botafogo",
+      "fecha": "2026-12-28",
+      "horaRevision": "12:18",
+      "estado": "confirmado",
+      "etiqueta": "Préstamo",
+      "detalle": "Estudiantes y Botafogo intercambian documentos por el préstamo de Gastón Benedetti. Acordaron una cesión por un año con un cargo de 150.000 euros y una opción de compra de 1,5 millones de euros por el 70% del pase.",
       "fuentes": [
         {
           "medio": "@AgusZabaleta95",
@@ -3390,8 +3424,15 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-estudiantes-de-la-plata-benedetti-rodriguez-id776251.html"
+        },
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
         }
-      ]
+      ],
+      "dorsalOrigen": 13,
+      "duracionMeses": 12,
+      "tituloSEO": "Estudiantes acordó el préstamo de Gastón Benedetti a Botafogo"
     },
     {
       "id": "N-20261224-08",
@@ -4528,12 +4569,12 @@
       "id": "N-20261226-10",
       "persona": "cristian-tarragona",
       "origen": "union",
-      "destino": "newellsoldboys",
-      "fecha": "2026-12-26",
-      "horaRevision": "17:23",
-      "estado": "negociación",
-      "etiqueta": "Oferta",
-      "detalle": "Newell’s le hizo una oferta a Cristian Tarragona. El delantero también negocia con Unión la renovación de su contrato, que vence a fin de año.",
+      "destino": "lanus",
+      "fecha": "2026-12-28",
+      "horaRevision": "12:18",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Cristian Tarragona deja Unión y llega libre a Lanús. El delantero jugará dos temporadas en el equipo de Mauricio Pellegrino.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -4546,8 +4587,15 @@
         {
           "medio": "radiogol.com.ar",
           "url": "https://www.radiogol.com.ar/deportes/union/alerta-en-union-newells-negocia-formalmente-por-cristian-tarragona-240283/"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
-      ]
+      ],
+      "dorsalOrigen": 25,
+      "duracionMeses": 24,
+      "tituloSEO": "Cristian Tarragona llega libre a Lanús desde Unión"
     },
     {
       "id": "N-20261226-11",
@@ -4583,11 +4631,11 @@
       "persona": "matias-mansilla",
       "origen": "estudiantes",
       "destino": "independientemedellin",
-      "fecha": "2026-12-27",
-      "horaRevision": "18:41",
+      "fecha": "2026-12-28",
+      "horaRevision": "00:18",
       "estado": "negociación",
-      "etiqueta": "Posible oferta",
-      "detalle": "Independiente Medellín habría presentado una oferta por Matías Mansilla. Se evalúa un préstamo o una transferencia que podría incluir parte de los derechos económicos de Edwin Cetré. Estudiantes aún no definió el futuro del arquero.",
+      "etiqueta": "Gestiones avanzadas",
+      "detalle": "Matías Mansilla tendría encaminada su llegada a Independiente Medellín por dos años, con opción a otro. Estudiantes recibiría entre US$ 1 millón y US$ 1,5 millones más el 50 % de los derechos económicos de Edwuin Cetré.",
       "propietario": "estudiantes",
       "clubDeportivo": "union",
       "fuentes": [
@@ -4614,6 +4662,10 @@
         {
           "medio": "@MateoGonzalez_8 · captura",
           "url": "https://x.com/MateoGonzalez_8"
+        },
+        {
+          "medio": "@LaDylaT2025 · captura",
+          "url": "https://x.com/LaDylaT2025"
         }
       ]
     },
@@ -5575,11 +5627,11 @@
       "persona": "fernando-zuqui",
       "origen": "ucatolicachile",
       "destino": "godoycruz",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
+      "fecha": "2026-12-28",
+      "horaRevision": "00:18",
       "estado": "negociación",
-      "etiqueta": "Gestiones",
-      "detalle": "Godoy Cruz inició gestiones para que vuelva Fernando Zuqui. El volante viene de jugar en Universidad Católica de Chile y todavía no hay acuerdo.",
+      "etiqueta": "Acuerdo verbal",
+      "detalle": "Fernando Zuqui acordó de palabra su regreso a Godoy Cruz. El volante llegaría libre tras su paso por Universidad Católica de Chile y firmaría por una temporada.",
       "fuentes": [
         {
           "medio": "eleditormendoza.com.ar",
@@ -5588,6 +5640,10 @@
         {
           "medio": "mdzol.com",
           "url": "https://www.mdzol.com/deportes/2026/12/11/fernando-zuqui-a-godoy-cruz-que-hay-de-cierto-y-como-estan-las-negociaciones-2001549.html"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ]
     },
@@ -5596,11 +5652,11 @@
       "persona": "ramiro-carrera",
       "origen": "lanus",
       "destino": "centralcordobadesantiago",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
-      "estado": "negociación",
-      "etiqueta": "Gestiones",
-      "detalle": "Central Córdoba negocia la llegada de Ramiro Carrera. El volante viene de Lanús y todavía falta el anuncio oficial del club santiagueño.",
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "confirmado",
+      "etiqueta": "Presentado",
+      "detalle": "Central Córdoba de Santiago del Estero presentó a Ramiro Carrera. El volante llega de Lanús y firmó hasta diciembre de 2028.",
       "fuentes": [
         {
           "medio": "elliberal.com.ar",
@@ -5613,8 +5669,15 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        },
+        {
+          "medio": "@MDePasesArg · captura",
+          "url": "https://x.com/MDePasesArg"
         }
-      ]
+      ],
+      "dorsalOrigen": 23,
+      "duracionMeses": 24,
+      "tituloSEO": "Central Córdoba presentó a Ramiro Carrera"
     },
     {
       "id": "N-20261227-19",
@@ -5836,16 +5899,15 @@
     {
       "id": "N-20261227-28",
       "persona": "valentino-simoni",
-      "origen": "gimnasiamendoza",
-      "destino": "bocajuniors",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
-      "estado": "seguimiento",
-      "etiqueta": "Fin de préstamo",
-      "detalle": "Valentino Simoni debe volver a Boca cuando termine su préstamo en Gimnasia de Mendoza. El club aún debe definir su futuro.",
+      "origen": "bocajuniors",
+      "destino": "barracascentral",
+      "fecha": "2026-12-28",
+      "horaRevision": "12:18",
+      "estado": "confirmado",
+      "etiqueta": "Préstamo",
+      "detalle": "Tras su paso por Gimnasia de Mendoza, Valentino Simoni jugará un año a préstamo en Barracas Central. Boca y Barracas todavía discuten si incluirán una opción de compra.",
       "propietario": "bocajuniors",
       "clubDeportivo": "gimnasiamendoza",
-      "vencimiento": "2026-12",
       "fuentes": [
         {
           "medio": "infobae.com",
@@ -5854,8 +5916,14 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        },
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
         }
-      ]
+      ],
+      "duracionMeses": 12,
+      "tituloSEO": "Boca cede a Valentino Simoni a Barracas Central"
     },
     {
       "id": "N-20261227-29",
@@ -6048,6 +6116,97 @@
           "url": "https://x.com/MateoGonzalez_8"
         }
       ]
+    },
+    {
+      "id": "mercado-2027-blondel-argentinos",
+      "persona": "lucas-blondel",
+      "origen": "bocajuniors",
+      "destino": "argentinosjuniors",
+      "fecha": "2026-12-27",
+      "horaRevision": "19:57",
+      "estado": "negociación",
+      "etiqueta": "Préstamo",
+      "detalle": "Argentinos Juniors le presentó a Boca una oferta por Lucas Blondel. El Bicho busca sumar al lateral derecho a préstamo por un año con opción de compra.",
+      "propietario": "bocajuniors",
+      "clubDeportivo": "huracan",
+      "duracionMeses": 12,
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2137320850957431012"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-rodrigo-fernandez",
+      "persona": "rodrigo-fernandez",
+      "origen": "argentinosjuniors",
+      "destino": "godoycruz",
+      "fuentes": [
+        {
+          "medio": "@nahuelfutbol · captura",
+          "url": "https://x.com/nahuelfutbol"
+        }
+      ],
+      "fecha": "2026-12-28",
+      "horaRevision": "00:18",
+      "estado": "negociación",
+      "etiqueta": "Extensión de préstamo",
+      "detalle": "Godoy Cruz negocia con Argentinos Juniors la extensión del préstamo de Rodrigo Fernández por un año. La cesión sería con cargo y los clubes aún deben definir el monto de la opción de compra por una parte del pase.",
+      "propietario": "argentinosjuniors",
+      "clubDeportivo": "godoycruz",
+      "duracionMeses": 12
+    },
+    {
+      "id": "mercado-2027-nazareno-colombo",
+      "persona": "nazareno-colombo",
+      "origen": "racingclub",
+      "destino": "argentinosjuniors",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
+        }
+      ],
+      "fecha": "2026-12-28",
+      "horaRevision": "00:18",
+      "estado": "seguimiento",
+      "etiqueta": "Sondeo",
+      "detalle": "Argentinos Juniors consultó por un préstamo de Nazareno Colombo. Racing solo acepta una venta y pide US$ 2 millones por el defensor."
+    },
+    {
+      "id": "mercado-2027-franco-zapiola",
+      "persona": "franco-zapiola",
+      "origen": "clubatleticoplatense",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "destino": "vitoria",
+      "fecha": "2026-12-28",
+      "horaRevision": "12:18",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Vitória de Brasil sigue a Franco Zapiola por su rendimiento en Platense. Estudiantes de La Plata conserva una parte del pase del volante."
+    },
+    {
+      "id": "mercado-2027-lucas-merolla",
+      "persona": "lucas-merolla",
+      "origen": null,
+      "destino": "huracan",
+      "fuentes": [
+        {
+          "medio": "@SoyQuemeroTV · captura",
+          "url": "https://x.com/SoyQuemeroTV"
+        }
+      ],
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "negociación",
+      "etiqueta": "Gestiones",
+      "detalle": "Huracán se comunicó con Lucas Merolla y el defensor dio el visto bueno para volver al Globo. Las partes todavía negocian las condiciones de su regreso."
     }
   ]
 }
