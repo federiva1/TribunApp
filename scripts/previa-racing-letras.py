@@ -129,6 +129,13 @@ LETRAS = {
     "FOX": ("FOX", "anton", 400, "normal", {"ancho": 1.42, "aire": -0.02}),
     "SPORTS": ("SPORTS", "anton", 400, "normal", {"ancho": 1.15, "aire": 0.01}),
     "PONEMOS TODO": ("PONEMOS TODO", "archivo-black", 400, "normal", {"ancho": 0.85}),
+    # Las que suman las camisetas de los torneos completos (scripts/torneos-kits.py).
+    "Francés": ("Francés", "open-sans", 400, "normal", {}),
+    "espíritu grande": ("espíritu grande", "nunito", 400, "normal", {}),
+    "Auditoría": ("Auditoría", "nunito", 700, "normal", {}),
+    "7": ("7", "archivo-black", 400, "normal", {"ancho": 0.9}),
+    "40": ("40", "archivo-black", 400, "normal", {}),
+    "75": ("75", "archivo", 700, "normal", {"ancho": 1.1}),
 }
 
 # Lo que no es letra, en el mismo cuadro de 500 unidades: la flechita de Mitre (camisetas de 2001) y la viborita de Envión.

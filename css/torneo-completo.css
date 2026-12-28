@@ -1,4 +1,4 @@
-/* Apertura 2001 (apertura-2001.html): se apoya en css/previa-trofeo.css. */
+/* Torneos completos (apertura-2001.html y transicion-2014.html): se apoya en css/previa-trofeo.css. */
 #campanas .cup .equipos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px auto 0}
 .equipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 11px;color:#fff;background:#171b2b;border:1px solid #ffffff20;border-radius:12px;cursor:pointer}
 .equipo:is(:hover,:focus-visible){border-color:var(--gold);background:#1e2438}
@@ -12,3 +12,6 @@
 @media(max-width:350px){#campanas .cup .equipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #campanas .cup + .local-note{justify-content:center;text-align:center}
 @media(max-width:580px){.run .rowgame small{font-size:15px}}
+/* Nombre y apellido (dos con el mismo apellido) o apellido compuesto: un renglón por palabra, en una caja justa. */
+.pitch .fig-name:has(.fw + .fw){width:min-content}
+@media(max-width:600px){.pitch .fig[style*="--room"] .fig-name{padding:1px 3px;font-size:min(11px,2.95cqw)}.pitch .fig[style*="--room"] .fig-num{font-size:min(11px,2.95cqw)}}
