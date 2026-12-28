@@ -45,6 +45,8 @@
 //   piezas:   [{ d, color?, borde?, grosor?, trama?, espejo? }]  paneles libres copiados de una foto: `d` es un path en
 //            las coordenadas del dibujo (viewBox 0 0 64 84), recortado por la camiseta; sin `color` es solo un vivo
 //            (`borde`); `trama` le pone puntitos (malla); `espejo` lo repite del otro lado (Racing 2001)
+//            [{ calco, color, x, y, ancho, borde?, grosor? }]  un dibujo de window.KIT_LETRAS centrado en (x, y), debajo del
+//            cuello, el escudo y las letras (el dragón del arquero de Racing 2014)
 //   insignia: { color, borde?, lados?: "ambas", forma?: "buho"|"flecha" }  parche en la manga izquierda del jugador (o en
 //            las dos): un cuadrado o, con `forma`, los del Banco Hipotecario de Racing 2014 (el búho y el rojo con la flecha)
 //   textos:   [{ t, color, y, tam?, x?, ancho?, fondo?, borde?, forma?: "ovalo"|"rect", estilo?: "italic",
@@ -251,6 +253,12 @@
   // `piezas`: paneles que no salen de las opciones de arriba, con sus coordenadas.
   function piezas(lista, base, id) {
     return (lista || []).map(function (q, i) {
+      var calco = q && letraDibujada(q.calco);
+      if (calco) {
+        var esc500 = (Number(q.ancho) || 20) / 500;
+        return '<path transform="translate(' + (Number(q.x) || 0) + ',' + (Number(q.y) || 0) + ') scale(' + esc500 + ')" d="' + esc(calco) + '" fill="' + color(q.color, base) + '" fill-rule="evenodd"' +
+          (q.borde ? ' stroke="' + color(q.borde, base) + '" stroke-width="' + ((Number(q.grosor) || 0.6) / esc500).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke"' : '') + '/>';
+      }
       if (!q || !/^[MLHVCSQAZmlhvcsqaz0-9 ,.\-]+$/.test(q.d || '')) return '';
       var trazo = q.borde ? ' stroke="' + color(q.borde, base) + '" stroke-width="' + (Number(q.grosor) || 0.6) + '" stroke-linejoin="round" stroke-linecap="round"' : '';
       var forma = function (fill, extra) {

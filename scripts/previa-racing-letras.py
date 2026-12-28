@@ -30,9 +30,7 @@ LETRAS = {
     "Quilmes": ("Quilmes", "oleo-script", 700, "normal", {"inclina": 6}),
     "CartaSur": ("CartaSur", "carter-one", 400, "normal", {}),
     "LA CAPITAL": ("LA CAPITAL", "alfa-slab-one", 400, "normal", {"ancho": 1.05}),
-    "BINGO": ("BINGO", "libre-caslon-text", 700, "normal", {}),
-    "BAHÍA": ("BAHÍA", "libre-caslon-text", 700, "normal", {}),
-    "Lago": ("Lago", "libre-caslon-text", 700, "normal", {}),
+    "Lago": ("Lago", "alfa-slab-one", 400, "normal", {"aire": 0.03}),
     "DAR SALUD": ("DAR SALUD", "libre-caslon-text", 700, "normal", {"aire": 0.04}),
     "QUÍMICOS": ("QUÍMICOS", "barlow", 700, "normal", {"aire": 0.06}),
     "ELECTROQUÍMICOS": ("ELECTROQUÍMICOS", "barlow", 700, "normal", {"aire": 0.06}),
@@ -40,18 +38,20 @@ LETRAS = {
     "Banco Ciudad": ("Banco Ciudad", "fira-sans", 700, "normal", {}),
     "Macro": ("Macro", "source-sans-3", 700, "normal", {}),
     "Kappa": ("Kappa", "nunito", 900, "normal", {"ancho": 1.15}),
-    "CBSé": ("CBSé", "nunito", 900, "italic", {}),
+    "CBSé": ("CBSé", "archivo-black", 400, "normal", {"ancho": 0.8, "inclina": 4}),
     "»OCA": ("»OCA", "nunito", 900, "normal", {}),
     "YAMAHA": ("YAMAHA", "archivo-black", 400, "normal", {}),
     "BBVA": ("BBVA", "archivo", 800, "normal", {"aire": 0.02}),
-    "DIRECTV": ("DIRECTV", "source-sans-3", 700, "normal", {"aire": 0.02}),
+    "DIRECTV": ("DIRECTV", "barlow-semi-condensed", 700, "normal", {"aire": 0.03}),
     "Mendoza": ("MendozA", "nunito", 800, "normal", {}),
     "CATA": ("CATA", "montserrat", 900, "italic", {}),
     # Las letras en arco de «LAUCHA», el buzo de Lucchetti (Banfield 2001).
     **{q: (q, "archivo-black", 400, "normal", {}) for q in "LAUCH"},
     "RACING": ("RACING", "barlow-semi-condensed", 700, "normal", {"aire": 0.16}),
     "SKY": ("SKY", "exo-2", 900, "italic", {}),
-    "TELEVISION SATELITAL": ("TELEVISION SATELITAL", "barlow", 700, "normal", {"aire": 0.04}),
+    # La palabra ancha y chata del pecho de Racing 2001.
+    "RACING-2001": ("RACING", "saira", 600, "normal", {"ancho": 1.62, "aire": 0.2}),
+    "TELEVISION SATELITAL": ("TELEVISION SATELITAL", "open-sans", 700, "normal", {"ancho": 0.92}),
     "TELEVISION": ("TELEVISION", "barlow", 700, "normal", {"aire": 0.05}),
     "SATELITAL": ("SATELITAL", "barlow", 700, "normal", {"aire": 0.05}),
     "AMANCO": ("AMANCO", "cinzel", 900, "normal", {"ancho": 1.1}),
@@ -85,7 +85,7 @@ LETRAS = {
     "Lotería de": ("Lotería de", "nunito", 800, "normal", {}),
     "la Provincia": ("la Provincia", "nunito", 800, "normal", {}),
     "BAHÍA BLANCA": ("BAHÍA BLANCA", "nunito", 900, "normal", {}),
-    "Gobierno de Bahía Blanca": ("Gobierno de Bahía Blanca", "archivo", 600, "normal", {}),
+    "Gobierno de Bahía Blanca": ("Gobierno de Bahía Blanca", "archivo", 700, "normal", {}),
     "Polacrin.": ("Polacrin.", "nunito", 900, "normal", {}),
     "SAJA": ("SAJA", "archivo-black", 400, "normal", {}),
     "envión": ("envión", "exo-2", 800, "italic", {}),
@@ -96,34 +96,36 @@ LETRAS = {
     "Banco": ("Banco", "nunito", 900, "normal", {}),
     "Provincia": ("Provincia", "nunito", 900, "normal", {}),
     "Banco Municipal": ("Banco Municipal", "libre-caslon-text", 700, "normal", {}),
-    "Tersuave": ("Tersuave", "alfa-slab-one", 400, "normal", {"ancho": 0.85}),
     "URQUIZA": ("URQUIZA", "montserrat", 900, "italic", {}),
     "NEC": ("NEC", "archivo", 800, "normal", {"ancho": 1.25}),
     "SANCOR": ("SANCOR", "montserrat", 800, "normal", {}),
     "SEGUROS": ("SEGUROS", "montserrat", 800, "normal", {}),
     "Prevención": ("Prevención", "nunito", 800, "normal", {}),
     "Salud": ("Salud", "nunito", 800, "normal", {}),
-    "LA": ("LA", "archivo-black", 400, "normal", {}),
-    "NUEVA": ("NUEVA", "archivo-black", 400, "normal", {}),
-    "seguros": ("seguros", "nunito", 900, "italic", {}),
     "LIDERAR": ("LIDERAR", "fira-sans", 700, "normal", {"aire": 0.02}),
     "PLP": ("PLP", "archivo", 800, "normal", {"ancho": 1.1}),
-    "RapiCuotas": ("RapiCuotas", "nunito", 900, "italic", {}),
+    "RapiCuota$": ("RapiCuota$", "carter-one", 400, "normal", {"aire": 0.03}),
     "NETSHOES": ("NETSHOES", "exo-2", 800, "normal", {"aire": 0.03}),
     "reusch": ("reusch", "nunito", 900, "normal", {}),
     "OLYMPIKUS": ("OLYMPIKUS", "exo-2", 900, "italic", {}),
     "Bahía Verde": ("Bahía Verde", "nunito", 800, "italic", {}),
     "MUNICIPIO": ("MUNICIPIO", "barlow", 700, "normal", {}),
     "LANÚS": ("LANÚS", "barlow", 700, "normal", {}),
-    ".NET": (".NET", "archivo", 800, "italic", {}),
-    "1967": ("1967", "archivo-black", 400, "normal", {}),
+    "NET": ("NET", "exo-2", 300, "normal", {}),
     "EL SURCO": ("EL SURCO", "barlow", 700, "normal", {"aire": 0.05}),
     "despegar": ("despegar", "nunito", 900, "normal", {}),
     "Sinteplast": ("Sinteplast", "nunito", 900, "italic", {}),
-    "AR": ("AR", "archivo", 800, "normal", {}),
-    "UM": ("UM", "archivo", 800, "normal", {}),
+    "UM": ("UM", "libre-caslon-text", 700, "normal", {}),
     "UNIVERSIDAD": ("UNIVERSIDAD", "barlow", 700, "normal", {}),
-    "DE MENDOZA": ("DE MENDOZA", "barlow", 700, "normal", {}),
+    "DE MORÓN": ("DE MORÓN", "barlow", 700, "normal", {}),
+    # La marca Penalty de 2014 (Gimnasia y Banfield): el ala va aparte, calcada.
+    "PENALTY-2014": ("PENALTY", "exo-2", 700, "italic", {"ancho": 1.15, "aire": 0.02}),
+    "20°": ("20º", "archivo", 800, "normal", {}),
+    "CAMPEÓN": ("CAMPEÓN", "archivo", 700, "normal", {}),
+    "MUNDIAL": ("MUNDIAL", "archivo", 700, "normal", {}),
+    "CHEVROLET": ("CHEVROLET", "montserrat", 700, "normal", {}),
+    "Polacrin": ("Polacrin", "nunito", 900, "normal", {}),
+    "20 AÑOS": ("20 AÑOS", "barlow", 700, "normal", {}),
     "FOX": ("FOX", "anton", 400, "normal", {"ancho": 1.42, "aire": -0.02}),
     "SPORTS": ("SPORTS", "anton", 400, "normal", {"ancho": 1.15, "aire": 0.01}),
     "PONEMOS TODO": ("PONEMOS TODO", "archivo-black", 400, "normal", {"ancho": 0.85}),
@@ -131,6 +133,8 @@ LETRAS = {
 
 # Lo que no es letra, en el mismo cuadro de 500 unidades: la flechita de Mitre (camisetas de 2001) y la viborita de Envión.
 DIBUJOS = {
+    # La cinta con los colores de Italia adentro del cuello de Vélez 2014: va tres veces, una por color.
+    "cinta-cuello": "M-250-30Q0 60 250-30L246-8Q0 84-246-8Z",
     # El «200» de Colón 2001, alto y de trazo recto (el 2 parece una Z).
     # El frente liso del cuello de Gimnasia 2001 (en centésimos): ahí se cortan los vivos azules.
     "cuello-frente": "M-250-150Q0-60 250-150L300 40Q0 130-300 40Z",
@@ -149,7 +153,8 @@ ESTAMPA = Path(__file__).resolve().parent / "datos" / "estampa-belgrano-2001.jso
 # Los auspiciantes con letra propia (Quilmes, CartaSur, Royal, SKY, flecha BUS, Penalty) y el gallo de Le Coq: calcados de las
 # fotos de las camisetas de 2001 que mandó Fede.
 LOGOS = Path(__file__).resolve().parent / "datos" / "logos-rivales-2001.json"
-# «dueño de una pasión», el Topper con la flecha arriba, Quilmes y SanCor: calcados de los cuadros de 2014.
+# «dueño de una pasión», el Topper con la flecha arriba, Quilmes, SanCor y el dragón del buzo de Saja, calcados de los cuadros
+# de 2014; La Nueva, JHG, Tersuave, Provincia, Bingo Bahía, la Copa de 1967 y demás, de las fotos de las prendas.
 LOGOS_2014 = Path(__file__).resolve().parent / "datos" / "logos-2014.json"
 
 
