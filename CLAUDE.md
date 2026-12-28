@@ -911,7 +911,7 @@ Un seguimiento con descartado en true queda en la cronología con la leyenda Des
 - **Cómo buscar una camiseta** (método de Fede, 27/12): el partido en YouTube y, sin bajar el video, sus cuatro cuadros `https://i.ytimg.com/vi/{id}/hqdefault.jpg`, `hq1`, `hq2` y `hq3` (a veces `maxresdefault`) en una sola hoja de contactos. Google Imágenes no abre desde la nube (pide verificar que no es un robot): si hace falta una foto de ahí, la manda Fede.
 - Buzos de 2001 sacados así: Olave (Belgrano), Saja (San Lorenzo, gris y azul: reemplaza al negro), Lucchetti (Banfield), Pontiroli (Lanús) y Rocha (Independiente), de cerca; Huracán, Gimnasia y Chacarita, de lejos (valen los colores). Constantes `*_2001` en `scripts/previa-racing-kits.py`.
 
-## Apertura 2001 completo (rama `claude/previa-racing`, sin publicar)
+## Apertura 2001 completo (rama `claude/previa-torneos-2001-2014`, sin publicar)
 
 `apertura-2001.html` (noindex, sin enlace) lleva el mismo juego a los 20 equipos: se elige el equipo y se juegan sus partidos con su once, el resultado y los goleadores.
 
@@ -920,5 +920,17 @@ Un seguimiento con descartado en true queda en la cronología con la leyenda Des
 - Hay 161 de los 190 partidos. Los onces salen de La Nación y, donde faltaba, del sitio de estadísticas de River y de Pasión Granate (Lanús). Los goles se compararon con RSSSF. Si las fuentes no coinciden quedó La Nación: F3 Independiente–Newell's (Crosa), F4 Gimnasia–Boca (Scotti), F5 Boca–Chacarita (Schiavi), F10 Chacarita–Belgrano (Goux) y F19 Independiente–Banfield (Sala en contra).
 - Faltan 29 porque no se encontró el once de los dos equipos: F1 Chicago–San Lorenzo, Banfield–Newell's, Huracán–Chacarita, Unión–Gimnasia, Estudiantes–Colón, Vélez–Independiente; F3 Talleres–Argentinos; F5 Vélez–Colón, Banfield–Gimnasia, Newell's–Belgrano, Unión–Argentinos; F7 Chicago–Argentinos, Newell's–Colón, Unión–Talleres, Estudiantes–Central; F9 Banfield–Argentinos, Newell's–Chacarita, Belgrano–Gimnasia; F12 Huracán–Banfield; F13 Banfield–Unión, Belgrano–Argentinos; F15 Independiente–Unión, Colón–Argentinos; F16 Estudiantes–Independiente; F17 Chacarita–Argentinos; F18 Banfield–Vélez, Unión–San Lorenzo; F19 Chacarita–Talleres, Newell's–Boca. No inventar formaciones: con una fuente se suman a la base.
 - La clave de cada jugador en la base es su nombre completo cuando se conoce. Dos del mismo apellido en un once van con nombre y apellido y el generador corta si quedan iguales.
-- Camisetas: la titular de cada equipo en todos los partidos (`SOLO_APERTURA` y `vestir()` en `previa-racing-kits.py`). Independiente cambió en la fecha 7: `independiente-2001-estrellas`, con el escudo al medio. En F16 Lucchetti jugó ante Boca con el buzo «Laucha». Se vieron suplentes que todavía no están dibujadas: River a bastones ante Huracán (F2) e Independiente de blanco ante Newell's (F3).
+- Camisetas: qué usó cada equipo en cada fecha está en `USOS_2001` de `scripts/torneos-kits.py` y las 19 que se dibujaron para el torneo, en `SUPLENTES_2001`. Los partidos de Racing copian las de su campaña (`rc2001-fNN`). La de casi siempre de Vélez (blanca con la V azul), Huracán (mangas rojas), Banfield (a bastones) y Unión (flechas rojas y pantalón azul) no es la que usaron ante Racing.
+- `SIN_VER_2001` son los partidos sin video o vistos de muy lejos: llevan la de siempre y quedan como `probable` en `kits.json`. Del frente de la azul de Huracán y de las blancas de Colón, Chacarita, Central y Newell's no se consiguió un cuadro claro: siguen el molde de la titular. De la negra de Banfield no se llega a ver si llevaba auspiciante. Los arqueros usan el buzo que ya tenía cada club.
+- Clarín, Olé, worldfootball, El Gráfico y estadisticascasla.com no se pueden leer desde la nube. No insistir por ahí con los 29 que faltan.
 - El Clausura 2001 queda para más adelante; las camisetas pueden ser otras (Independiente llevaba AdeS).
+
+## Transición 2014 completa (rama `claude/previa-torneos-2001-2014`, sin publicar)
+
+`transicion-2014.html` (noindex, sin enlace) es el mismo juego con los 190 partidos de los 20 equipos. Usa `css/torneo-completo.css`, compartido con `apertura-2001.html`.
+
+- Datos: `data/campanas/transicion-2014.json`, generado con `python3 scripts/transicion-2014.py` desde `scripts/datos/`. No editarlo a mano. Orden para regenerar todo: `previa-racing-letras.py` (si cambió una palabra), `previa-racing.py`, `apertura-2001.py` y `transicion-2014.py`.
+- Los onces, goles y resultados salen de ESPN. Correcciones: goles repetidos en Racing–Rafaela (F10), Independiente–Tigre y Newell's–Godoy Cruz (F13), el gol en contra de Servio en Banfield–Defensa, Galmarini en Tigre–Lanús (F14) y el once de Olimpo en la fecha 6, armado con el relato y la síntesis publicada (Champagne se dedujo). Los puestos de Central y Boca en la fecha 17 se acomodaron a mano.
+- Camisetas: `USOS_2014`, `SUPLENTES` y `SIN_VER_2014` de `scripts/torneos-kits.py`, con el mismo formato que las de 2001. Salen de cuadros de Fútbol para Todos. Belgrano (F17), Olimpo (F11) y Vélez (F19) quedaron como probables. Los arqueros llevan el buzo que ya tenía cada club, sin revisar partido por partido.
+- `scripts/previa-racing-kits.py` es de la campaña de Racing: lo de los torneos va en `scripts/torneos-kits.py`, que lo importa. Si cambia una camiseta de Racing, traer el cambio a esta rama y regenerar las tres colecciones.
+- Un solo cruce de nombres en la cancha (8 px) entre los 351 partidos de las dos colecciones.

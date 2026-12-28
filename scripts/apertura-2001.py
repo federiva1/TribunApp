@@ -4,8 +4,8 @@ y le asigna las camisetas en data/campanas/kits.json -> campanas["apertura-2001"
   - Partidos: scripts/datos/apertura-2001-base.json. Los once salen de la nota de La Nación de cada partido (`fuente`);
     el fixture, los días y las canchas, de es.wikipedia (Anexo: Torneo Apertura 2001). Ver el campo `fuentes`.
   - Los 19 de Racing salen de scripts/datos/racing-2001-base.json, la misma fuente que previa-racing.
-  - Camisetas: las de scripts/previa-racing-kits.py. Cada equipo va con la titular en todos los partidos;
-    Independiente cambia de titular desde la fecha 7 y Lucchetti (Banfield) lleva otro buzo ante Boca.
+  - Camisetas: qué usó cada equipo en cada fecha está en scripts/torneos-kits.py (USOS_2001). Las de los partidos de
+    Racing son las de previa-racing.
 
 Cada partido se guarda una sola vez; js/campanas-ui.js arma el de cada club (`previa.porClub`). Correr después de
 scripts/previa-racing.py, que deja las camisetas en kits.json.
@@ -176,23 +176,7 @@ def main():
     SALIDA.write_text(json.dumps(coleccion, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
     kits = json.loads(KITS_JSON.read_text(encoding="utf-8"))
-    camisetas = modulo("previa_racing_kits", "previa-racing-kits.py")
-    por_partido = camisetas.POR_PARTIDO_2001
-    ropa = {"racingclub": "racing-2001-celeste"}
-    for m in modulo("previa_racing", "previa-racing.py").campana_2001():
-        rival = m["awaySlug"] if m["homeSlug"] == "racingclub" else m["homeSlug"]
-        ropa[rival] = por_partido[m["id"]][1]
-    assert set(ropa) == set(equipos) and all(k in kits["kits"] for k in ropa.values())
-    # Desde la fecha 7 Independiente cambió de camiseta. Ante Boca, el arquero de Banfield jugó con otro buzo.
-    partidos = {}
-    for m in matches:
-        lados = (m["homeSlug"], m["awaySlug"])
-        if "independiente" in lados and m["fecha"] >= 7:
-            partidos.setdefault(m["id"], {})["independiente"] = {"kit": "independiente-2001-estrellas", "estado": "confirmado", "fuente": camisetas.V01}
-        if set(lados) == {"banfield", "bocajuniors"}:
-            partidos.setdefault(m["id"], {})["banfield"] = {"kit": ropa["banfield"], "estado": "confirmado", "fuente": camisetas.V01,
-                                                            "arquero": camisetas.arquero_suelto(camisetas.LAUCHA_2001, "banfield", ropa["banfield"])}
-    kits["campanas"][COLECCION] = {"porDefecto": ropa, "partidos": partidos}
+    modulo("torneos_kits", "torneos-kits.py").aplicar_2001(kits, matches)
     KITS_JSON.write_text(json.dumps(kits, ensure_ascii=False), encoding="utf-8")
     argv, sys.argv = sys.argv, ["formatear-kits", str(KITS_JSON)]
     modulo("formatear", "kits/formatear-kits.py")

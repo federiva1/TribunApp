@@ -371,3 +371,269 @@ def aplicar_2014(kits, matches):
                 fila[slug]["arquero"] = base.arquero_suelto(buzo, slug, kid.replace("-escudo", ""))
         partidos[q["id"]] = fila
     kits["campanas"]["transicion-2014"] = {"porDefecto": {s: t for s, (t, _) in USOS_2014.items()}, "partidos": partidos}
+
+
+# ------------------------------------------------------------------ Apertura 2001
+V01 = base.V01
+K1 = base.KITS_2001
+cinta_mitre, etiqueta_mitre = base.cinta_mitre, base.etiqueta_mitre
+_MARINO, _GRANATE = "#1f2c66", "#6a1c31"
+
+
+def pintar(que, mapa):
+    """La misma camiseta (o parte de ella) con otros colores: el molde de 2001 era el mismo para la titular y la suplente."""
+    if isinstance(que, dict):
+        return {k: pintar(v, mapa) for k, v in que.items()}
+    if isinstance(que, (list, tuple)):
+        return [pintar(v, mapa) for v in que]
+    return mapa.get(que, que) if isinstance(que, str) else que
+
+
+def subir(piezas, dx, dy):
+    """Corre un dibujo entero (cada path adentro de su propio traslado: las `piezas` admiten cualquier comando)."""
+    import re
+    out = []
+    for q in piezas:
+        partes = re.findall(r"([MLHVCQAZmlhvcqaz])([^MLHVCQAZmlhvcqaz]*)", q["d"])
+        d = []
+        for c, resto in partes:
+            n = [float(v) for v in re.findall(r"-?\d*\.?\d+", resto)]
+            if c == "H":
+                n = [v + dx for v in n]
+            elif c == "V":
+                n = [v + dy for v in n]
+            elif c == "A":
+                n = [v + (dx if i % 7 == 5 else dy if i % 7 == 6 else 0) for i, v in enumerate(n)]
+            elif c in "MLCQ":
+                n = [v + (dy if i % 2 else dx) for i, v in enumerate(n)]
+            d.append(c + " ".join(f"{v:g}" for v in (round(v, 2) for v in n)))
+        out.append({**q, "d": " ".join(d)})
+    return out
+
+
+def _ojitos(tinta, fondo, filete):
+    """La cinta de Nanque por el hombro y la manga: el ojo de la marca repetido (Banfield)."""
+    puntos = ((21.4, 7.1, 15), (17.2, 8.2, 15), (13.2, 9.7, 40), (10.2, 12.5, 43), (7.2, 15.3, 43), (4.6, 17.8, 43))
+    return ([{"d": "M25,4.8 L12.5,8 L1.5,18.5 L4.2,21.4 L14.6,11.4 L23.2,8.9 Z", "color": fondo, "espejo": True},
+             {"d": "M23.2,8.9 L14.6,11.4 L4.2,21.4", "borde": filete, "grosor": 0.5, "espejo": True}],
+            [q for x, y, g in puntos for q in dos_calcos("nanque-ojo", tinta, x, y, 2.1, g)])
+
+
+_h, _v, _c, _s, _g, _l, _a = (K1[k] for k in ("huracan-2001", "velez-2001", "colon-2001", "sanlorenzo-2001", "gimnasialp-2001", "lanus-2001", "argentinosjuniors-2001"))
+_b, _n, _r, _ch, _rc, _u = (K1[k] for k in ("banfield-2001", "newells-2001", "river-2001", "chacarita-2001", "rosariocentral-2001", "union-2001"))
+_ROJO_H = "#c1132a"
+_AZUL_H = "#2148a8"
+# Fox Sports con su paño blanco, Envión, el escudo redondo y la etiqueta: iguales en las tres camisetas de Huracán.
+_FRENTE_H = _h["piezas"][7:]
+_LADOS_H = _h["piezas"][3:6]
+_NAN = _b["piezas"]
+
+SUPLENTES_2001 = {
+    "argentinosjuniors-2001-blanca": {
+        **_a, "nombre": "Suplente Envión blanca con la pechera roja en punta y pantalón rojo (Amanco)", "fuente": V01 + ": ante Central y Estudiantes",
+        "camiseta": B, "mangas": B, "mangasLisas": True, "puños": B, "cuello": {**_a["cuello"], "color": "#d3141f", "ribetes": [B], "grosor": 0.55},
+        "piezas": [
+            {**_a["piezas"][0], "color": "#d3141f"}, {**_a["piezas"][1], "borde": "#b9bcc4"}, {**_a["piezas"][2], "borde": B, "grosor": 0.6},
+            {**_a["piezas"][3], "borde": B}, {**_a["piezas"][4], "color": B}, *puno("#d3141f", 0.06), *pintar(_a["piezas"][5:9], {"#2f5aa8": B}),
+            *pintar(_a["piezas"][9:11], {B: "#1a1c24"}), {**_a["piezas"][12], "color": "#d3141f"}, _a["piezas"][13], {**_a["piezas"][14], "borde": B}],
+        "textos": [{**_a["textos"][0], "color": "#1a1c24", "contorno": "#1a1c24"}, _a["textos"][1]],
+        "short": "#d3141f", "medias": "#d3141f"},
+    "velez-2001-blanca": {
+        **_v, "nombre": "Titular Fila blanca con la V azul, cuello azul en V, las barras del costado y pantalón azul", "fuente": V01 + ": ante Newell's, Belgrano, Boca y Central",
+        "camiseta": "#f7f8fa", "cuello": {"tipo": "v", "color": _MARINO, "ancho": 2.3, "hondo": 9.6, "ribetes": ["#f7f8fa"], "ribetesEn": [0.96], "grosor": 0.3},
+        "piezas": [
+            # El vivo que cruza el pecho de hombro a hombro y la V, con el escudo arriba.
+            {"d": "M13.4,19.2 C18,16.6 25,15.9 32,15.9", "borde": _MARINO, "grosor": 0.42, "espejo": True},
+            {"d": "M14.2,20.4 L32,27.4 L49.8,20.4 V25.4 L32,34.6 L14.2,25.4 Z", "color": "#24409c"},
+            *({"d": f"M13.4,{y} H17.8", "borde": "#24409c", "grosor": 1.4, "espejo": True} for y in (31.6, 34.2, 36.8, 39.4, 42)), *subir(_v["piezas"][10:14], 0, 6.8), *subir(_v["piezas"][15:18], 0, -1.7),
+            *pintar(_v["piezas"][18:19], {"#f7f8fa": "#24409c"}), {**_v["piezas"][20], "borde": "#f7f8fa"}],
+        "textos": [{**_v["textos"][0], "color": "#f7f8fa"}],
+        "short": "#2449ab", "medias": "#f7f8fa", "mediasDetalle": "#24409c"},
+    "huracan-2001-roja": {
+        **_h, "nombre": "Envión blanca con mangas y costados rojos, cuello polo blanco y pantalón rojo (Fox Sports)",
+        "fuente": V01 + ": ante Lanús, Estudiantes, Chicago, Boca y San Lorenzo; el molde, de una foto de la prenda (The Vintage Boys Club)",
+        "mangas": _ROJO_H, "mangasLisas": True, "costura": B, "costuraAncho": 0.55, "puños": {"color": _ROJO_H, "ribetes": [B], "paso": 0.08, "grosor": 0.02},
+        "cuello": {**_h["cuello"], "color": "#f4f2ee", "ribetes": [_ROJO_H], "grosor": 0.35},
+        "piezas": [{**_h["piezas"][2], "color": _ROJO_H, "borde": _ROJO_H}, *_LADOS_H, {**_h["piezas"][6], "borde": B}, *_FRENTE_H],
+        "short": _ROJO_H, "shortRibete": B},
+    "huracan-2001-azul": {
+        **_h, "nombre": "Suplente Envión azul con dos bastones blancos y pantalón azul (Fox Sports)",
+        "fuente": V01 + ": ante Argentinos y Unión, de espaldas y de costado. El frente sigue el molde de las otras dos",
+        "camiseta": _AZUL_H, "mangas": _AZUL_H, "mangasLisas": True, "costura": B, "costuraAncho": 0.5, "puños": {"color": _AZUL_H, "ribetes": [B], "paso": 0.08, "grosor": 0.02},
+        "cuello": {**_h["cuello"], "color": _AZUL_H, "ribetes": [B], "grosor": 0.5},
+        "piezas": [{"d": "M21.6,6 H26 V51 H21.6 Z", "color": B, "espejo": True}, {**_h["piezas"][2], "borde": _AZUL_H}, {**_h["piezas"][6], "borde": B}, *_FRENTE_H],
+        "short": _AZUL_H, "shortRibete": B, "mediasFranjas": {"color": _AZUL_H, "n": 1, "desde": 3.2, "alto": 0.8}},
+    "independiente-2001-blanca": {
+        **K1["independiente-2001"], "nombre": "Suplente Topper blanca con cuello azul, vivos finos y el escudo azul en el pecho", "fuente": V01 + ": ante Newell's y San Lorenzo; foto de El Gráfico",
+        "camiseta": "#fbfbfd", "cuello": {"tipo": "redondo", "color": "#1b2140", "ancho": 1.7, "hondo": 8.4}, "puños": {"color": "#fbfbfd"}, "costura": "#8088a6", "costuraAncho": 0.32,
+        "piezas": [{"d": "M14.4,21 C17,28 17.4,38 16.8,50", "borde": "#8088a6", "grosor": 0.32, "espejo": True},
+                   # El escudo cuadrado, en azul, con las letras cruzadas.
+                   {"d": "M38.4,14.4 H44.8 V20.4 Q41.6,22.4 38.4,20.4 Z", "color": "#28367a"},
+                   {"d": "M42.6,16 C40.4,15.2 39.4,16.6 39.4,18 C39.4,19.6 40.6,20.6 42.6,19.8 M40.6,20.2 L41.8,15.6 L43,20.2 M41,18.8 H42.7 M43.9,15.4 V19.8", "borde": "#fbfbfd", "grosor": 0.46}],
+        "escudo": False, "short": "#fbfbfd", "medias": "#fbfbfd", "mediasFranjas": {"color": "#28367a", "n": 1, "desde": 1.4, "alto": 0.5}},
+    "sanlorenzo-2001-blanca": {
+        **_s, "nombre": "Suplente Signia blanca con rayitas finas y la cinta azul de Signia en los hombros (CableVisión)", "fuente": V01 + ": ante Newell's, Colón, Chacarita, Lanús y Central",
+        "camiseta": "#f8f8fb", "mangas": "#f8f8fb", "cuello": {"tipo": "redondo", "color": "#cf2238", "ribetes": ["#23379a"], "ribetesEn": [0.95], "grosor": 0.4, "ancho": 1.9, "hondo": 8.5},
+        "piezas": [
+            *({"d": f"M{x},4 V51", "borde": c, "grosor": 0.32, "espejo": True} for x, c in ((29.6, "#c9566a"), (27.6, "#7f86b8"), (23, "#c9566a"), (21, "#7f86b8"))),
+            {"d": "M14,20.6 C16.4,24 17,28 17,33 L16.6,51", "borde": "#c9566a", "grosor": 0.4, "espejo": True},
+            {**_s["piezas"][7], "color": "#4a6cc6", "borde": "#c8d2ee", "grosor": 0.4}, {**_s["piezas"][8], "borde": "#e6ecfa"}, {**_s["piezas"][9], "borde": "#cf2238"},
+            *puno("#cf2238", 0.1), {**_s["piezas"][12], "color": "#23379a"}, {**_s["piezas"][13], "borde": B}, *_s["piezas"][14:17]],
+        "textos": [_s["textos"][0], {**_s["textos"][1], "color": "#d2202f"}],
+        "short": "#2a45b0", "shortRibete": "#c8d2ee", "medias": "#f8f8fb", "mediasDetalle": "#f8f8fb", "mediasFranjas": {"color": "#2f3a7c", "n": 5, "desde": 2, "alto": 0.8, "paso": 1.6}},
+    "banfield-2001-bastones": {
+        **_b, "nombre": "Titular Nanque a bastones verdes y blancos con la cinta de la marca en las mangas (CartaSur)", "fuente": V01 + ": ante River, Central y Boca",
+        "dibujo": None, "cuello": {**_b["cuello"], "color": "#137a3b", "ribetes": ["#0c5a2a"], "tapeta": "#f8f6f1"},
+        "piezas": [{"d": "M21.8,3 H28.4 V51 H21.8 Z M13,12 H16.4 V51 H13 Z", "color": "#178a43", "espejo": True},
+                   # Manga: la cinta blanca con los ojitos, un paño verde y el puño.
+                   {"d": "M24,8.6 L14.6,11.4 L4.2,21.4 L5.9,23.2 L14.4,15.4 L21.4,12.6 Z", "color": "#178a43", "espejo": True},
+                   *_ojitos("#17181b", "#f8f6f1", "#0c5a2a")[0], *puno("#137a3b", 0.12)],
+        "medias": B, "mediasDetalle": "#178a43"},
+    "colon-2001-blanca": {
+        **_c, "nombre": "Suplente Puma blanca con la franja del hombro y los costados negros (200 VET)", "fuente": V01 + ": ante Banfield e Independiente. El frente sigue el molde de la titular",
+        "camiseta": "#fafafa", "dibujo": None, "cuello": {**_c["cuello"], "color": "#17171b", "ribetes": ["#fafafa"], "ribetesEn": [0.45]},
+        "piezas": [{"d": "M24.4,4.6 C18,8 12.6,13.6 9.6,24.6 L12.2,22.6 C14,16.2 18.4,11 26,7.4 Z", "color": "#17171b", "espejo": True},
+                   {"d": "M14.4,20.8 C18.4,24 19,28 18.4,33 C18,37 16.4,42 14,46.4 L14,43 C15.8,39.6 16.4,36 16.6,32.4 C16.8,28 16.4,25 14,23 Z", "color": "#17171b", "espejo": True},
+                   *puno("#17171b", 0.09), *_c["piezas"][8:]],
+        "textos": [{**_c["textos"][0], "contorno": B, "color": "#17171b"}, _c["textos"][1]],
+        "short": "#fafafa", "shortRibete": "#17171b", "medias": "#fafafa", "mediasDetalle": "#17171b", "mediasFranjas": None},
+    "chacarita-2001-blanca": {
+        **_ch, "nombre": "Suplente Mitre blanca con dos vivos negros, los costados bordó y pantalón blanco (SKY)", "fuente": V01 + ": ante Independiente, de espaldas y de costado. El auspiciante es el de la titular",
+        "camiseta": "#f8f7f4", "mangas": "#f8f7f4", "cuello": {**_ch["cuello"], "color": "#19181a", "ribetes": ["#c8172a"]},
+        "piezas": [
+            {"d": "M13,20 L14.4,20.6 C17.4,25 18,31 17.4,38 L18,51 H12 Z", "color": "#5c1626", "borde": "#19181a", "grosor": 0.5, "espejo": True},
+            {"d": "M32,14.4 H14.6 L6,22.6", "borde": "#19181a", "grosor": 0.6, "espejo": True}, {"d": "M32,42.4 H17.6", "borde": "#19181a", "grosor": 0.6, "espejo": True},
+            *cinta_mitre("#f8f7f4", "#e3e0d8", "#19181a")[0], *puno("#a5162a", 0.12)],
+        "escudo": {"lugar": "izquierda", "x": 41.2, "y": 18.8, "ancho": 7},
+        "textos": [*pintar(cinta_mitre("", "", "")[1], {B: "#19181a"}), *_ch["textos"][2:6]],
+        "short": "#f8f7f4", "shortRibete": "#19181a", "medias": "#151515", "mediasDetalle": "#a5162a"},
+    "river-2001-bastones": {
+        **_r, "nombre": "Suplente Adidas a bastones rojos y blancos con filetes negros, mangas y cuello negros (Quilmes)", "fuente": V01 + ": ante Huracán y Gimnasia",
+        "camiseta": B, "dibujo": None, "mangas": "#17171b", "costura": "#17171b", "tiras": {"color": B, "n": 3, "hasta": "hombro"},
+        "cuello": {**_r["cuello"], "ribetes": ["#17171b"], "interior": "#f1efef"},
+        "piezas": [{"d": "M24.4,3 H29.6 V51 H24.4 Z M14,20.8 C15,16.6 16.6,13.6 18.9,11.4 V51 H13 V20.8 Z", "color": "#d8202f", "espejo": True}, {"d": "M18.9,3 V51 M24.4,3 V51 M29.6,3 V51", "borde": "#17171b", "grosor": 0.42, "espejo": True}, *_r["piezas"][3:5],
+                   {"d": "M13,48.7 Q32,51 51,48.7", "borde": "#c01c2a", "grosor": 1}],
+        "escudo": {"lugar": "izquierda", "x": 40.8, "y": 17.4, "ancho": 7.2},
+        "textos": [{**_r["textos"][0], "x": 21.7, "y": 19.8, "ancho": 4.4, "color": "#17171b"}, _r["textos"][1]],
+        "medias": "#17171b", "mediasDetalle": "#17171b", "mediasFranjas": {"color": B, "n": 3, "desde": 1.2, "alto": 0.7, "paso": 0.7}},
+    "rosariocentral-2001-blanca": {
+        **_rc, "nombre": "Suplente Puma blanca con vivos azules, pantalón blanco y medias a rayas (Cablehogar)", "fuente": V01 + ": ante Chacarita, de lejos. El auspiciante es el de la titular",
+        "camiseta": "#fafaf8", "mangas": "#fafaf8", "cuello": {"tipo": "redondo", "color": "#262d5a", "ribetes": [base.AMARILLO_CENTRAL], "ribetesEn": [0.5], "grosor": 0.4, "ancho": 2.1},
+        "puños": {"color": "#262d5a", "ribetes": [base.AMARILLO_CENTRAL], "paso": 0.06, "grosor": 0.03},
+        "piezas": [{"d": "M14,20.6 C16.8,25 17.2,31 16.6,38 L17,51 H13 Z", "color": "#262d5a", "espejo": True},
+                   {"d": "M19.8,20.8 H44.2 Q47.2,20.8 47.2,24.2 Q47.2,27.8 44.2,27.8 H19.8 Q16.8,27.8 16.8,24.2 Q16.8,20.8 19.8,20.8 Z", "color": "#262d5a"}, *_rc["piezas"][5:]],
+        "short": "#fafaf8", "shortRibete": "#262d5a", "medias": "#262d5a", "mediasDetalle": "#262d5a",
+        "mediasFranjas": {"color": base.AMARILLO_CENTRAL, "n": 4, "desde": 1.8, "alto": 1.2, "paso": 1.8}},
+    "newells-2001-blanca": {
+        **_n, "nombre": "Suplente Mitre blanca con las mangas y los costados oscuros (Diario La Capital)", "fuente": V01 + ": ante Chicago, de espaldas. El auspiciante es el de la titular",
+        "camiseta": "#f7f6f4", "dibujo": None, "mangas": "#17181b", "mangasLisas": True, "cuello": {**_n["cuello"], "ribetes": ["#d0242a"]},
+        "piezas": [_n["piezas"][0], *_n["piezas"][1:3], {"d": "M14,20.6 C17,25 17.4,31 16.8,38 L17,51 H13 Z", "color": "#17181b", "borde": "#d0242a", "grosor": 0.5, "espejo": True},
+                   *pintar(_n["piezas"][7:12], {B: "#c9a24a"}), *_n["piezas"][12:]],
+        "textos": [_n["textos"][0], *({**q, "color": "#17181b"} for q in _n["textos"][1:3]), *_n["textos"][3:]],
+        "short": "#f7f6f4", "medias": "#f7f6f4", "mediasFranjas": {"color": "#17181b", "n": 1, "desde": 1.2, "alto": 2}},
+    "gimnasialp-2001-azul": {
+        **pintar({k: v for k, v in _g.items() if k != "arquero"}, {B: "#1f2758", "#f4f4f2": "#1f2758", "#232a5a": "#f6f7fa", "#3a4272": "#f6f7fa", "#eceeea": "#eceeea", "#7c89b6": "#39427a", "#717eac": "#39427a"}),
+        "nombre": "Suplente Puma azul con la franja y los vivos blancos, pantalón blanco (Fideos Manera)", "fuente": V01 + ": ante Huracán",
+        "short": "#f6f7fa", "shortRibete": "#1f2758", "medias": "#f6f7fa", "mediasDetalle": "#1f2758", "mediasFranjas": {"color": "#1f2758", "n": 2, "desde": 6, "alto": 1.3, "paso": 1.8},
+        "arquero": _g["arquero"]},
+    "lanus-2001-blanca": {
+        **_l, "nombre": "Suplente Le Coq Sportif blanca con la línea granate del pecho a las mangas y pantalón granate (Royal)", "fuente": V01 + ": ante Independiente, Newell's y Chacarita",
+        "camiseta": "#f6f5f3", "cuello": {**_l["cuello"], "color": "#f6f5f3", "interior": "#dcd8d4"},
+        "piezas": [{**_l["piezas"][0], "color": _GRANATE}, {**_l["piezas"][1], "borde": "#4d1526"}, {**_l["piezas"][2], "color": "#dcd8d4"}, {**_l["piezas"][3], "borde": "#4d1526", "grosor": 0.8},
+                   {**_l["piezas"][4], "color": _GRANATE}, *pintar(_l["piezas"][5:8], {"#f3f1ee": _GRANATE}), *_l["piezas"][8:]],
+        "textos": pintar(_l["textos"], {"#f3f1ee": "#4d1526", "#e6e0e0": "#4d1526"}), "short": _GRANATE, "shortRibete": B, "medias": "#f6f5f3", "mediasDetalle": _GRANATE},
+    "union-2001-bastones": {
+        **_u, "nombre": "Titular Mitre a bastones rojos y blancos con las flechas rojas en los hombros, la línea azul y pantalón azul (flecha BUS)", "fuente": V01 + ": ante Belgrano, Chicago, Boca, Huracán y Colón",
+        "cuello": {"tipo": "v", "color": "#f3f1ec", "ribetes": ["#1a2247"], "ribetesEn": [0.92], "grosor": 0.55, "ancho": 2, "hondo": 9.6},
+        "piezas": [
+            {"d": "M29.6,8 H34.4 V51 H29.6 Z", "color": "#c81a2e"}, {"d": "M20.6,8 H25.4 V51 H20.6 Z M14,20.8 C14.6,17.6 15.4,15 16.6,13.2 V51 H13 V20.8 Z", "color": "#c81a2e", "espejo": True},
+            # Hombro y manga: la cinta blanca con las flechas de Mitre en rojo y, debajo, la línea azul que llega al puño.
+            {"d": "M25.4,4.9 L12.5,8 L1.5,18.5 L4.4,21.6 L14.8,12.2 L23.6,9.4 Z", "color": B, "espejo": True},
+            *({"d": mover("M-1.5,-1.1 L1.5,0 L-1.5,1.1 M-1.5,0 L1.5,0", x, y, 0.9, g), "borde": "#c81a2e", "grosor": 0.62, "espejo": True}
+              for x, y, g in ((21.8, 7.4, 163), (17.6, 8.6, 160), (13.6, 10.4, 140), (10.4, 13.3, 137), (7.4, 16.1, 137), (4.6, 18.7, 137))),
+            {"d": "M24.6,8 L23.4,9.8 L14.9,12.7 L4.6,22", "borde": "#1a2247", "grosor": 1.15, "espejo": True}, *puno("#1a2247", 0.07),
+            *etiqueta_mitre(19.4, 43.4)],
+        "textos": [{**_u["textos"][0], "color": "#1a2247", "y": 28.4, "ancho": 21, "contorno": B, "contornoAncho": 1.5}, {**_u["textos"][1], "color": "#1a2247", "y": 33, "ancho": 22.4, "contorno": B, "contornoAncho": 1.5}],
+        "escudo": {"lugar": "centro", "y": 19.8, "ancho": 7.2}, "short": "#22338a", "mediasDetalle": "#cc1526"},
+}
+# El frente de la de bastones de Banfield: Nanque y el escudo sobre el bastón blanco del medio, y CartaSur abajo.
+SUPLENTES_2001["banfield-2001-bastones"]["piezas"] += [*subir(_NAN[-5:-3], -8.5, 2.6), *subir(_NAN[-3:], 0.4, 2.4)]
+SUPLENTES_2001["banfield-2001-bastones"]["textos"] = [
+    {**_b["textos"][0], "x": 32, "y": 13.4, "ancho": 3}, {**_b["textos"][1], "x": 32, "y": 15.2, "ancho": 4.4}, {**_b["textos"][2], "x": 32.1, "y": 29.5}, *_ojitos("#17181b", "", "")[1]]
+# En estos cambió solo el pantalón.
+SUPLENTES_2001["banfield-2001-negro"] = {**_b, "nombre": "Nanque blanca con la banda verde, pantalón y medias negros (CartaSur)", "fuente": V01 + ": ante Independiente (fecha 19)",
+                                         "short": NEGRO, "medias": NEGRO, "mediasDetalle": NEGRO, "mediasFranjas": {"color": B, "n": 1, "desde": 1.4, "alto": 1}}
+SUPLENTES_2001["banfield-2001-bastones-negro"] = {**SUPLENTES_2001["banfield-2001-bastones"], "nombre": "Titular Nanque a bastones verdes y blancos con pantalón y medias negros (CartaSur)",
+                                                  "fuente": V01 + ": ante Central y Chicago", "short": NEGRO, "medias": NEGRO, "mediasDetalle": NEGRO}
+SUPLENTES_2001["talleres-2001-azul"] = {**K1["talleres-2001"], "nombre": "Titular Mitre a bastones azules y blancos con pantalón azul (CTI Móvil)", "fuente": V01 + ": con pantalón azul", "short": "#232a5e", "shortRibete": B}
+# La negra de Banfield: el mismo molde de la banda, con la banda y el cuello verdes.
+SUPLENTES_2001["banfield-2001-negra"] = {
+    **_b, "nombre": "Suplente Nanque negra con la banda y el cuello verdes y la cinta de la marca en las mangas", "fuente": V01 + ": ante San Lorenzo, Belgrano y Colón. No se llega a ver si llevaba auspiciante",
+    "camiseta": "#14171b", "mangas": "#14171b", "dibujo": {**_b["dibujo"], "color": "#17764a"},
+    "cuello": {**_b["cuello"], "color": "#17764a", "ribetes": [B], "tapeta": "#14171b", "interior": "#0c2f20"},
+    "piezas": [{"d": "M55.4,-10 L10.4,52.5 M63.4,-10 L18.4,52.5", "borde": B, "grosor": 0.6},
+               *_ojitos("#14171b", "#dfeae3", "#17764a")[0], *puno("#17764a", 0.13), *_NAN[3:5]],
+    "textos": [{**_b["textos"][0], "color": B}, {**_b["textos"][1], "color": B}, *_ojitos("#14171b", "", "")[1]],
+    "short": NEGRO, "medias": NEGRO, "mediasDetalle": NEGRO}
+
+_ENVION, _MITRE = _M["huracan-2001"], _M["newells-2001"]
+base.MARCAS.update({
+    "argentinosjuniors-2001-blanca": {**_M["argentinosjuniors-2001"], "color": B}, "velez-2001-blanca": m("fila", "#1f2c66", x=23.4, y=14.4, tam=0.6),
+    "huracan-2001-roja": _ENVION, "huracan-2001-azul": _ENVION, "independiente-2001-blanca": m("texto", "#28367a", "TOPPER", x=22.4, y=17.8, tam=0.86),
+    "sanlorenzo-2001-blanca": {**_M["sanlorenzo-2001"], "color": "#23379a"}, "colon-2001-blanca": m("puma", "#17171b", x=32.3, y=15.2, tam=0.82, mangas=True),
+    "chacarita-2001-blanca": m("texto", "#19181a", "Mitre", x=23.6, y=18.8, tam=0.74), "river-2001-bastones": {**_M["river-2001"], "x": 21.7, "tam": 0.62},
+    "rosariocentral-2001-blanca": m("puma", "#262d5a", x=32, y=14.7, tam=1.12), "newells-2001-blanca": _MITRE,
+    "gimnasialp-2001-azul": m("puma", "#f6f7fa", x=24, y=16.4, tam=0.86), "union-2001-bastones": m("texto", "#17181d", "Mitre", x=32, y=14.6, tam=0.62), "talleres-2001-azul": _M["talleres-2001"],
+})
+
+# Qué camiseta usó cada equipo en el Apertura 2001, por fecha. La de Racing y la de su rival ese día están en previa-racing-kits.py.
+USOS_2001 = {
+    "argentinosjuniors": ("argentinosjuniors-2001", {"argentinosjuniors-2001-blanca": {2, 3, 4, 6, 7, 8, 11, 15}}),
+    "banfield": ("banfield-2001-bastones", {"banfield-2001-negra": {2, 3, 4, 5, 13}, "banfield-2001-bastones-negro": {6, 10, 15}, "banfield-2001-negro": {18, 19}}),
+    "belgrano": ("belgrano-2001", {}),
+    "bocajuniors": ("boca-2001", {}),
+    "chacarita": ("chacarita-2001", {"chacarita-2001-blanca": {8}}),
+    "colon": ("colon-2001", {"colon-2001-blanca": {4, 6, 15}}),
+    "estudiantes": ("estudiantes-2001", {}),
+    "gimnasialp": ("gimnasialp-2001", {"gimnasialp-2001-azul": {19}}),
+    "huracan": ("huracan-2001-roja", {"huracan-2001": {18}, "huracan-2001-azul": {4, 8}}),
+    "independiente": ("independiente-2001-estrellas", {"independiente-2001": {1, 4, 6}, "independiente-2001-blanca": {3, 5, 15}}),
+    "lanus": ("lanus-2001", {"lanus-2001-blanca": {10, 11, 16}}),
+    "newellsoldboys": ("newells-2001", {"newells-2001-blanca": {18}}),
+    "nuevachicago": ("nuevachicago-2001", {}),
+    "riverplate": ("river-2001", {"river-2001-bastones": {2, 14}}),
+    "rosariocentral": ("rosariocentral-2001", {"rosariocentral-2001-blanca": {18}}),
+    "sanlorenzo": ("sanlorenzo-2001", {"sanlorenzo-2001-blanca": {6, 9, 11, 13, 15}}),
+    "talleres": ("talleres-2001", {"talleres-2001-azul": {6, 13, 17}}),
+    "union": ("union-2001-bastones", {}),
+    "velezsarsfield": ("velez-2001-blanca", {"velez-2001": {8, 15, 18}}),
+}
+# Sin video del partido, o se los vio tan de lejos que no se distingue: va la de siempre.
+SIN_VER_2001 = {(s, f) for s, fechas in {
+    "argentinosjuniors": (12, 14, 19), "banfield": (6, 14), "belgrano": (16,), "chacarita": (3, 12), "colon": (8, 12, 14), "estudiantes": (8, 14, 19),
+    "huracan": (2, 5, 6, 13, 14, 16), "lanus": (14, 19), "sanlorenzo": (14, 19), "talleres": (8,), "union": (2, 3, 6, 14, 15, 16), "velezsarsfield": (13, 14),
+}.items() for f in fechas}
+
+
+def aplicar_2001(kits, matches):
+    """Suma las camisetas y dice cuál lleva cada equipo en cada partido del Apertura 2001 (`matches` de scripts/apertura-2001.py)."""
+    dueno = {k: s for s, (tit, otras) in USOS_2001.items() for k in (tit, *otras)}
+    for kid, prenda in SUPLENTES_2001.items():
+        kits["kits"][kid] = base.vestir({k: v for k, v in prenda.items() if v is not None}, kid, dueno[kid])
+    racing = kits["campanas"]["previa-racing"]["partidos"]
+    partidos = {}
+    for q in matches:
+        lados = (q["homeSlug"], q["awaySlug"])
+        if "racingclub" in lados:
+            partidos[q["id"]] = racing[f"rc2001-f{q['fecha']:02d}"]
+            continue
+        fila = {}
+        for slug in lados:
+            titular, otras = USOS_2001[slug]
+            kid = next((k for k, fechas in otras.items() if q["fecha"] in fechas), titular)
+            assert kid in kits["kits"], kid
+            fila[slug] = {"kit": kid, "estado": "probable" if (slug, q["fecha"]) in SIN_VER_2001 else "confirmado", "fuente": V01}
+        if set(lados) == {"banfield", "bocajuniors"}:   # Lucchetti jugó con el buzo «Laucha»
+            fila["banfield"]["arquero"] = base.arquero_suelto(base.LAUCHA_2001, "banfield", fila["banfield"]["kit"])
+        partidos[q["id"]] = fila
+    kits["campanas"]["apertura-2001"] = {"porDefecto": {"racingclub": "racing-2001-celeste", **{s: t for s, (t, _) in USOS_2001.items()}}, "partidos": partidos}
