@@ -505,7 +505,7 @@ SUPLENTES_2001 = {
             {"d": "M32,14.4 H14.6 L6,22.6", "borde": "#19181a", "grosor": 0.6, "espejo": True}, {"d": "M32,42.4 H17.6", "borde": "#19181a", "grosor": 0.6, "espejo": True},
             *cinta_mitre("#f8f7f4", "#e3e0d8", "#19181a")[0], *puno("#a5162a", 0.12)],
         "escudo": {"lugar": "izquierda", "x": 41.2, "y": 18.8, "ancho": 7},
-        "textos": [*pintar(cinta_mitre("", "", "")[1], {B: "#19181a"}), *_ch["textos"][2:6]],
+        "textos": [*pintar(cinta_mitre("", "", "")[1], {B: "#19181a"}), *_ch["textos"][2:7]],
         "short": "#f8f7f4", "shortRibete": "#19181a", "medias": "#151515", "mediasDetalle": "#a5162a"},
     "river-2001-bastones": {
         **_r, "nombre": "Suplente Adidas a bastones rojos y blancos con filetes negros, mangas y cuello negros (Quilmes)", "fuente": V01 + ": ante Huracán y Gimnasia",
