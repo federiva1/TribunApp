@@ -337,7 +337,7 @@ KITS = {
         camiseta="#f5da1c", dibujo={"tipo": "franja", "color": "#229a3c", "desde": 84, "hasta": 102},
         laterales="#229a3c", cuello={"tipo": "v", "color": "#f5da1c", "ribetes": ["#1f8a38"], "grosor": 0.85, "ribetesEn": [0.5]},
         # El león de la marca, el parche negro de la manga con su dibujo azul y la figurita al lado de «DAR SALUD».
-        piezas=[{"d": "M14,20.5 L8,25.5 L5.6,22.9 L13.5,15.4 Z", "color": "#229a3c", "espejo": True},
+        piezas=[{"d": "M14,20.5 L8,25.5 L5.6,22.9 L13.5,15.4 Z", "color": "#229a3c", "espejo": True}, {"d": "M17,42.4 H19 V52 H17 Z", "color": "#229a3c", "espejo": True},
                 {"d": mover(LEON, 19.9, 12.9, 0.46), "color": "#167233"}, {"d": mover(COLA_LEON, 19.9, 12.9, 0.46), "borde": "#167233", "grosor": 0.4},
                 *en_los_dos("M-2.6,-2.2 L2.6,-2.2 L2.6,2.2 L-2.6,2.2 Z", 7.6, 17.9, 1, 43, color="#17181d"),
                 *en_los_dos("M-1.8,-1.2 L-0.6,1.2 L0.2,-1.2 M0.6,1.3 L1.6,-1 M-1.6,1.4 L-1.2,0.4 M1.9,1.2 L1.3,0.2", 7.6, 17.9, 1, 43, borde="#5a9be0", grosor=0.42),
@@ -389,7 +389,7 @@ KITS = {
         piezas=[disco(32, 14.8, 2.1, color="#23252e"), disco(32, 14.8, 1.2, borde="#c9ccd6", grosor=0.35), {"d": "M31.4,15.4 V14.2 H32.6 V15.4", "borde": "#c9ccd6", "grosor": 0.35},
                 {"d": "M22.4,33.6 C27,35.4 37,35.4 41.6,33.6", "borde": "#6a2f1c", "grosor": 1.3},
                 {"d": "M22.4,33.6 C27,35.4 37,35.4 41.6,33.6", "borde": "#f0a53a", "grosor": 0.6}],
-        textos=[*dos_lados("CBSé", "#d52a45", 15.8, 11.1, 3, 6.4, 34, contorno=B, contornoAncho=0.6), *dos_lados("EL SURCO", "#23252e", 7, 21.2, 1.5, 4.6, 43),
+        textos=[*dos_lados("CBSé", "#d52a45", 15.8, 11.1, 3, 6.4, 34, contorno=B, contornoAncho=0.6), *dos_lados("EL SURCO", "#23252e", 10.1, 21, 1.5, 4.6, 43),
                 {"t": "LA", "color": "#f4b13c", "y": 27.2, "tam": 4, "ancho": 7.4, "gordo": True, "contorno": "#6a2f1c"},
                 {"t": "NUEVA", "color": "#f4b13c", "y": 32.6, "tam": 5, "ancho": 20, "gordo": True, "contorno": "#6a2f1c"},
                 {"t": "seguros", "color": "#6a2f1c", "y": 38, "tam": 2.6, "ancho": 9, "gordo": True, "estilo": "italic"}],
@@ -415,7 +415,7 @@ KITS = {
                 *sinteplast(9.3, 14.9, 0.66, 43, "#b9aab0")[0], *puno("#54182c", 0.1, "#b9aab0", 0.95, 0.3)],
         escudo=False,
         textos=[{"t": "YAMAHA", "color": B, "y": 32, "tam": 5.4, "ancho": 25.4, "gordo": True}, {"t": "KDY", "color": B, "x": 22.4, "y": 20.4, "tam": 1.9, "ancho": 6, "espaciado": 1},
-                *sinteplast(9.3, 14.9, 0.66, 43, "#b9aab0")[1], *dos_lados("MUNICIPIO", "#b9aab0", 6.3, 19.2, 1, 3.8, 43), *dos_lados("LANÚS", "#b9aab0", 7.1, 20.2, 1.1, 3.2, 43)],
+                *sinteplast(9.3, 14.9, 0.66, 43, "#b9aab0")[1], *dos_lados("MUNICIPIO", "#b9aab0", 9.1, 20, 1, 4, 43), *dos_lados("LANÚS", "#b9aab0", 10, 21.2, 1.2, 3.4, 43)],
         short="#54182c", medias="#54182c",
         # Marchesín, de negro con las letras doradas (cuadro de la fecha 16).
         arquero=gk("#17181c", escudo=False, piezas=[{"d": mover(KDY_ARCOS, 22.4, 15.8, 0.8, 14), "borde": "#c39a4e", "grosor": 0.7}, *escudo_lanus(41.6, 17.6, "#c39a4e"), *estrellas(41.6, 11.6, 3, "#c79a63", 0.95), *SINTEPLAST_DORADO[0]],
@@ -441,7 +441,7 @@ KITS = {
         textos=[{"t": "Tersuave", "color": "#1f2434", "x": 25.1, "y": 31.9, "tam": 3, "ancho": 12, "gordo": True},
                 {"t": ".NET", "color": "#1f2434", "x": 42.4, "y": 30.4, "tam": 2, "ancho": 5},
                 {"t": "Provincia", "color": "#1f7a45", "x": 40.4, "y": 33.6, "tam": 2.6, "ancho": 11, "gordo": True},
-                *dos_lados("URQUIZA", "#1f2434", 13.4, 11, 2.2, 7, 43)],
+                *dos_lados("URQUIZA", "#1f2434", 12.9, 12.3, 2, 6.4, 43)],
         escudo={"lugar": "izquierda", "tono": 32}, short=B, shortRibete="#1f2434", medias=B,
         arquero=gk("#23884c", cuello="#151515", short="#151515", medias=B,
                    piezas=[{"d": "M19.2,26.4 L31,26.4 C31.8,26.4 32.2,26.8 32.2,27.6 L32.2,30 C32.2,30.8 31.8,31.2 31,31.2 L19.2,31.2 C18.4,31.2 18,30.8 18,30 L18,27.6 C18,26.8 18.4,26.4 19.2,26.4 Z", "borde": B, "grosor": 0.5}],
@@ -556,9 +556,9 @@ KITS = {
         "Quilmes", "2014", "Lotto azul petróleo muy oscuro con pantalón blanco (Quilmes)", V14 + ": partido ante Racing",
         camiseta="#14242f", mangas="#14242f", mangasLisas=True, cuello={"tipo": "redondo", "color": "#14242f", "ancho": 1.6},
         # En la manga: el paño celeste con «Provincia» y «NEC» en el hombro. Las dos estrellas, doradas.
-        piezas=[pano_manga([(0.3, 0.5), (0.26, 1.1), (0.8, 1.1), (0.84, 0.5)], color="#4aa6dc"), *en_los_dos("M-1.9,0 L0,-1.9 L1.9,0 L0,1.9 Z", 6.9, 15.6, 1, 43, color="#d0142c"), *en_los_dos("M-0.8,-0.5 L0.3,-1 L0.8,0.5 L-0.3,1 Z", 6.9, 15.6, 0.9, 43, color=B), *estrellas(41.6, 12.4, 2, "#dcb04a", 0.8)],
+        piezas=[*en_los_dos("M-3,-1.5 L3,-1.5 L3,2.6 L-3,2.6 Z", 9.3, 20.2, 1, 43, color="#4aa6dc"), *estrellas(41.6, 12.4, 2, "#dcb04a", 0.8)],
         escudo={"lugar": "izquierda", "gris": 0.8, "ancho": 7.6},
-        textos=[*dos_lados("NEC", B, 13, 12.3, 2.7, 6, 43), *dos_lados("Provincia", "#14242f", 9.9, 20.5, 1.3, 4.7, 43),
+        textos=[*dos_lados("NEC", B, 13, 12.3, 2.7, 6, 43), *dos_lados("Provincia", "#14242f", 9.6, 21, 1.4, 5, 43),
                 calco("quilmes-2014", B, 32, 30.6, 26.4)],
         short=B, shortRibete="#16233d", shortTiras=1, medias=B, mediasFranjas={"color": "#16233d", "n": 2, "desde": 1.4, "alto": 0.8, "paso": 0.6},
         # Benítez, de oscuro: se lo vio solo de lejos.
@@ -918,7 +918,7 @@ KITS_2001 = {
     "belgrano-2001": kit(
         "Belgrano", "2001", "Titular Mitre celeste con la cinta de letras en los hombros (CTI Móvil)",
         "Fotos de una camiseta de juego de esa Mitre (The Vintage Boys Club) y de la estampa de Rodrigo que mandó Fede; cuadros de Belgrano en 2001",
-        camiseta="#3fb0e2", ruedo="#15161c", puños={"color": "#3fb0e2", "ribetes": ["#15161c"], "grosor": 0.07},
+        camiseta="#3fb0e2", ruedo="#15161c",
         cuello={"tipo": "v", "suave": True, "color": "#15161c", "ribetes": [B], "ribetesEn": [0], "grosor": 0.45, "ancho": 1.8, "hondo": 9.6},
         # La cinta oscura con «Mitre» en blanco por el hombro y la manga, la sisa negra, su vivo y el del costado.
         piezas=[{"d": "M24.2,5.2 L12.5,8 L1.5,18.5 L3.7,20.9 L14.2,10.9 L23,8.5 Z", "color": "#2c303c", "espejo": True},
@@ -926,7 +926,8 @@ KITS_2001 = {
                 {"d": "M17.8,12.4 C16,14.6 14.8,17.4 14,20.5 L8,25.5 L5.4,22.7 C9.6,20.4 13.6,15.6 17.8,12.4 Z", "color": "#15161c", "espejo": True},
                 {"d": "M25.4,7.6 C22.4,8.8 19.8,10.4 17.8,12.4", "borde": "#15161c", "grosor": 0.45, "espejo": True},
                 {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#15161c", "grosor": 1.1, "espejo": True},
-                {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#f1d9c2", "grosor": 0.3, "espejo": True}, *etiqueta_mitre(18.4, 44), *ovalo_cti(25, 14.7)],
+                {"d": "M14.6,21.4 C16.4,29 16.7,40 16.2,49", "borde": "#f1d9c2", "grosor": 0.3, "espejo": True}, *etiqueta_mitre(18.4, 44), *ovalo_cti(25, 14.7),
+                *puno("#15161c", 0.09)],
         escudo={"fondo": B, "borde": "#5cb0e8", "lugar": "izquierda", "x": 41.6, "y": 19.3, "ancho": 5.8},
         # La estampa: «¡No me olviden!» y la cara de Rodrigo, muerto en 2000, debajo del escudo.
         textos=[{"t": "CTi", "color": B, "x": 24.8, "y": 16.4, "tam": 4.7, "ancho": 7.2},
@@ -963,7 +964,7 @@ KITS_2001 = {
                 {"t": "PONEMOS TODO", "color": "#16161b", "y": 36.6, "tam": 3.4, "ancho": 20.6},
                 {"t": "", "d": "envion-vibora", "color": "#16161b", "x": 23.4, "y": 14, "tam": 0.01, "ancho": 3.6, "giro": -6}],
         escudo={"lugar": "izquierda", "x": 41, "y": 15.4, "ancho": 4.6},
-        short=B, shortRibete="#d3222e", medias=B, mediasFranjas={"color": "#d3225a", "n": 1, "desde": 3.2, "alto": 0.8}, arquero=GK_HURACAN_2001),
+        short=B, shortRibete="#d3222e", medias=B, mediasFranjas={"color": "#d3222e", "n": 1, "desde": 3.2, "alto": 0.8}, arquero=GK_HURACAN_2001),
     "sanlorenzo-2001": kit(
         "San Lorenzo", "2001", "Titular Signia azulgrana a bastones con la cinta de Signia en los hombros (CableVisión)",
         "Foto de la camiseta que mandó Fede y cuadros de San Lorenzo en el Apertura 2001",
@@ -972,7 +973,7 @@ KITS_2001 = {
         piezas=[
             # Siete bastones con el azul al medio; el paño azul del costado, con su vivo crudo desde la axila.
             {"d": "M29.9,4 H34.1 V51 H29.9 Z", "color": "#23279a"}, {"d": "M21.4,4 H25.7 V51 H21.4 Z", "color": "#23279a", "espejo": True},
-            {"d": "M13,20 L14.9,20 C16.5,24 17,28 17,33 L16.6,51 H13 Z", "color": "#23279a", "borde": "#efe2d6", "grosor": 0.42, "espejo": True},
+            {"d": "M13,20 L14.9,20 C16.5,24 17,28 17,33 L16.6,51 H13 Z", "color": "#23279a", "espejo": True}, {"d": "M14,20.6 C16.4,24 17,28 17,33 L16.6,51", "borde": "#efe2d6", "grosor": 0.42, "espejo": True},
             # Manga: paño azul, paño rojo, el vivo y azul abajo.
             pano_manga([(-0.02, 0.6), (-0.02, 0.9), (1, 0.8), (1, 0.6)], color="#e3142e"),
             pano_manga([(-0.02, 0.9), (1, 0.8)], borde="#efe2d6", grosor=0.42), {"d": "M12.6,8.4 L14,20.6", "borde": "#efe2d6", "grosor": 0.3, "espejo": True},
@@ -1116,7 +1117,7 @@ KITS_2001 = {
         textos=[{"t": "PENALTY", "color": B, "x": 31.4, "y": 16.1, "tam": 1.4, "ancho": 6.6},
                 {"t": "", "d": "penalty-2001", "huecos": True, "color": B, "contorno": "#111116", "contornoAncho": 0.9, "x": 32, "y": 24, "tam": 0.01, "ancho": 20.4},
                 {"t": "C.A.N.CH.", "color": "#1e1e26", "x": 43.2, "y": 13.36, "tam": 0.01, "ancho": 7},
-                *dos_lados("PENALTY", B, 13.2, 9.9, 0.01, 3.1, -46), *dos_lados("YBK", "#f0a51e", 7.3, 16.4, 0.01, 3.4, -46), *dos_lados("creativa", "#f0a51e", 5.9, 18.1, 0.01, 3.6, -46)],
+                *dos_lados("PENALTY", B, 13.3, 9.9, 0.01, 2.6, -46), *dos_lados("YBK", "#f0a51e", 7.3, 16.4, 0.01, 3.4, -46), *dos_lados("creativa", "#f0a51e", 5.9, 18.1, 0.01, 3.6, -46)],
         short="#121613", medias="#121613", mediasDetalle="#1b6e3e",
         arquero=gk("#151515", piezas=[{"d": "M14,20.5 L18.4,24 V50 H13 Z", "color": "#4a4d52", "trama": "#8d9197", "espejo": True},
                                       {"d": "M12.5,8 L1.5,18.5 L4.2,21.4 L14,12 Z", "color": "#4a4d52", "trama": "#8d9197", "espejo": True}],
@@ -1274,17 +1275,17 @@ MARCAS = {
     "racing-2014-suplente-1967": m("topper", B, d="topper-2014", x=22, y=16.6, tam=0.82),
     "racing-2014-negra": m("topper", "#cfe3f0", d="topper-2014", x=22, y=16.6, tam=0.72),
     "sanlorenzo-2014": m("lotto-etiqueta", "#8e1023", y=16.4, tam=0.8, mangas=True, mangasFondo="#d0142c", colorMangas=B),
-    "tigre-2014": m("kappa", B, mangas=True, pecho=False, mangasEn=[9.4, 14.8, 0.95]),
-    "arsenal-2014": m("lotto-etiqueta", "#d52a45", tam=0.82, mangas=True, mangasFondo="#c8142f", colorMangas=B),
+    "tigre-2014": m("kappa", B, mangas=True, pecho=False, mangasEn=[9.5, 15.3, 0.86]),
+    "arsenal-2014": m("lotto-etiqueta", "#d52a45", tam=0.82, mangas=True, mangasFondo="#c8142f", colorMangas=B, mangasEn=[7.5, 16.3, 0.54]),
     "independiente-2014": m("puma", B, tam=0.8, mangas=True, mangasEn=[7.4, 17.4, 0.5]),
     "newells-2014": m("topper", B, d="topper-2014", x=22.4, y=17.2, tam=0.8),
     "boca-1415-titular": m("nike", "#f4c51d"),
     "estudiantes-2014": m("adidas", B, x=32, y=15.6, tam=0.62),
     "velez-2014": m("topper", B, d="topper-2014", x=22, y=17.4, tam=0.72),
     "belgrano-2014": m("lotto-etiqueta", "#1f2434", tam=0.86, mangas=True, mangasFondo="#1f2434", colorMangas=B),
-    "olimpo-2014": m("kappa", "#151515", mangas=True, pecho=False, mangasEn=[11, 12.8, 1]),
+    "olimpo-2014": m("kappa", "#151515", mangas=True, pecho=False, mangasEn=[8.5, 15, 0.78]),
     "banfield-2014": m("texto", "#13703a", "penalty", tam=0.9),
-    "quilmes-2014": m("lotto-etiqueta", "#1c2f3d", tam=0.86),
+    "quilmes-2014": m("lotto-etiqueta", "#1c2f3d", tam=0.86, mangas=True, mangasFondo="#d0142c", colorMangas=B, mangasEn=[6.7, 15.8, 0.42]),
     "river-1415-titular": m("adidas", "#e3101f"),
     "godoycruz-2014": m("lotto-etiqueta", "#c8402c", tam=0.82, mangas=True, mangasFondo="#d0142c", colorMangas=B),
     "argentinosjuniors-2001": m("texto", "#d3141f", "envión", x=22.1, y=17.4, tam=0.9),
@@ -1335,7 +1336,7 @@ ESCUDO_ANCHO = {
     "rosariocentral": 8.2, "talleres": 8.2, "independiente": 8.1, "defensayjusticia": 8.1, "atleticorafaela": 8.9,
     "sanlorenzo": 8.5, "nuevachicago": 8.9, "union": 8.7, "newellsoldboys": 8.8, "bocajuniors": 8.7,
     "riverplate": 8.9, "quilmes": 9.0, "arsenal": 9.5, "olimpo": 9.4, "colon": 9.2, "estudiantes": 9.5,
-    "banfield": 9.4, "velezsarsfield": 9.6, "huracan": 9.6, "gimnasialp": 9.4, "chacarita": 12.2,
+    "banfield": 9.4, "velezsarsfield": 9.6, "huracan": 9.6, "gimnasialp": 9.4, "chacarita": 9.8,
 }
 
 

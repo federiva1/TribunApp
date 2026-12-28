@@ -449,8 +449,9 @@
       logo(m.tipo, c, m.texto, m.d, color(m.contorno, '')) + '</g>';
     var cm = color(m.colorMangas, c), dm = m.tipoMangas ? null : m.d, tm = m.tipoMangas || (m.tipo === 'lotto-etiqueta' ? 'lotto' : m.tipo);
     if (m.mangas && m.mangasFondo) {
+      var pf = m.mangasEn || [8, 17, 0.62];
       var cuadro = '<rect x="-3.7" y="-3.5" width="7.4" height="7" rx="0.6" fill="' + color(m.mangasFondo, c) + '"/>' + logo(tm, cm, m.texto, dm) + '</g>';
-      out += '<g transform="translate(8,17) rotate(-43) scale(0.62)">' + cuadro + '<g transform="translate(56,17) rotate(43) scale(0.62)">' + cuadro;
+      out += '<g transform="translate(' + pf[0] + ',' + pf[1] + ') rotate(-43) scale(' + pf[2] + ')">' + cuadro + '<g transform="translate(' + (W - pf[0]) + ',' + pf[1] + ') rotate(43) scale(' + pf[2] + ')">' + cuadro;
     } else if (m.mangas) {
       (m.mangasEn && m.mangasEn[0] && m.mangasEn[0].length ? m.mangasEn : [m.mangasEn || []]).forEach(function (en) {
         var mx = Number(en[0]) || 10.6, my = Number(en[1]) || 13.8, mk = Number(en[2]) || 0.62;

@@ -183,13 +183,13 @@ def main():
     campanas = []
     if c2001:
         campanas.append({"slug": "2001", "club": "racingclub", "nombre": "Apertura 2001",
-                         "subtitulo": "El fin de 35 años", "cierre": "El Apertura que cortó 35 años sin títulos."})
+                         "kit": "racing-2001-celeste", "subtitulo": "El fin de 35 años", "cierre": "El Apertura que cortó 35 años sin títulos."})
     campanas.append({"slug": "2014", "club": "racingclub", "nombre": "Transición 2014",
-                     "subtitulo": "El campeón de Cocca y Milito", "cierre": "El título del regreso de Milito."})
+                     "kit": "racing-2014-titular", "subtitulo": "El campeón de Cocca y Milito", "cierre": "El título del regreso de Milito."})
     coleccion = {
         "id": COLECCION, "title": "Las campañas de Racing", "version": 1, "year": 2014,
         "achievement": "Racing campeón",
-        "description": "Revivan los campeonatos de Racing partido a partido: escribí el once de memoria y sumá con "
+        "description": "Reviví los campeonatos de Racing partido por partido: escribí el once de memoria y sumá con "
                        "el resultado y los goleadores.",
         "provenance": "Fichas públicas de ESPN y es.wikipedia, con las correcciones de scripts/previa-racing.py.",
         "previa": {

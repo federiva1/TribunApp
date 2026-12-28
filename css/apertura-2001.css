@@ -6,7 +6,9 @@
 .equipo strong{font:600 18px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.2px;text-wrap:balance;margin-top:4px}
 .equipo span{font:400 15px/1.1 'Barlow Condensed',sans-serif;color:#bcc4d7;margin-top:auto}
 .run .rowgame strong{min-width:1.25em}
+.run .rowgame small{font:400 17px/1.2 'Barlow Condensed',sans-serif}
 .run .rowgame img{width:34px;height:38px;object-fit:contain;flex:none}
 @media(max-width:580px){#campanas .cup .equipos{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.equipo{padding:10px 3px 9px}.equipo img{width:42px;height:46px}.equipo strong{font-size:15px}.equipo span{font-size:13px}}
 @media(max-width:350px){#campanas .cup .equipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #campanas .cup + .local-note{justify-content:center;text-align:center}
+@media(max-width:580px){.run .rowgame small{font-size:15px}}
