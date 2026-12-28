@@ -272,6 +272,10 @@
     "botafogo": [
       "Botafogo",
       "BOT"
+    ],
+    "saopaulo": [
+      "São Paulo",
+      "SPFC"
     ]
   },
   "personas": {
@@ -1034,6 +1038,10 @@
     "franco-zapiola": {
       "nombre": "Franco Zapiola",
       "rol": "Volante"
+    },
+    "lucas-merolla": {
+      "nombre": "Lucas Merolla",
+      "rol": "Defensor"
     }
   },
   "movimientos": [
@@ -1739,11 +1747,10 @@
     {
       "id": "mercado-2027-TA-J-000945",
       "persona": "TA-J-000945",
-      "club": "sarmiento",
-      "fecha": "2026-12-23",
-      "estado": "seguimiento",
-      "etiqueta": "Posibles ofertas",
-      "detalle": "Belgrano es dueño del pase de Julián Mavilla y tiene una opción de repesca. El volante sigue a préstamo en Sarmiento hasta diciembre de 2027. Las ofertas de Lanús y Gimnasia de Mendoza aún no están confirmadas.",
+      "fecha": "2026-12-28",
+      "estado": "confirmado",
+      "etiqueta": "Compra",
+      "detalle": "Gimnasia de Mendoza compró a Belgrano el 50% del pase de Julián Mavilla. El volante, que jugaba a préstamo en Sarmiento, tendrá contrato por tres años.",
       "fuentes": [
         {
           "medio": "Cadena 3",
@@ -1764,17 +1771,19 @@
         {
           "medio": "@Info_Celeste01",
           "url": "https://x.com/Info_Celeste01/status/2135732460780392453"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ],
       "propietario": "belgrano",
       "clubDeportivo": "sarmiento",
-      "opcionRepesca": true,
-      "vencimiento": "2027-12",
-      "relacionados": [
-        "belgrano",
-        "gimnasiamendoza",
-        "lanus"
-      ]
+      "horaRevision": "16:38",
+      "origen": "belgrano",
+      "destino": "gimnasiamendoza",
+      "duracionMeses": 36,
+      "tituloSEO": "Gimnasia de Mendoza compró el 50% del pase de Julián Mavilla"
     },
     {
       "id": "mercado-2027-TA-J-000783",
@@ -3090,13 +3099,13 @@
     {
       "id": "N-20261223-31",
       "persona": "enzo-diaz",
-      "origen": null,
+      "origen": "saopaulo",
       "destino": "racingclub",
-      "fecha": "2026-12-23",
-      "horaRevision": "19:50",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "Enzo Díaz tendría un acuerdo de palabra con Racing por dos años. Falta confirmar la firma.",
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Enzo Díaz llega libre de São Paulo a Racing. El lateral tiene prevista la revisión médica antes de firmar por dos años, con opción a un tercero.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -3109,8 +3118,14 @@
         {
           "medio": "elintransigente.com",
           "url": "https://elintransigente.com/2026/12/23/racing-descarto-mateo-blanco-porque-prioriza-boca-avanza-elias-gomez/"
+        },
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
         }
-      ]
+      ],
+      "duracionMeses": 24,
+      "tituloSEO": "Enzo Díaz llega libre de São Paulo a Racing"
     },
     {
       "id": "N-20261223-32",
@@ -5637,11 +5652,11 @@
       "persona": "ramiro-carrera",
       "origen": "lanus",
       "destino": "centralcordobadesantiago",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
-      "estado": "negociación",
-      "etiqueta": "Gestiones",
-      "detalle": "Central Córdoba negocia la llegada de Ramiro Carrera. El volante viene de Lanús y todavía falta el anuncio oficial del club santiagueño.",
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "confirmado",
+      "etiqueta": "Presentado",
+      "detalle": "Central Córdoba de Santiago del Estero presentó a Ramiro Carrera. El volante llega de Lanús y firmó hasta diciembre de 2028.",
       "fuentes": [
         {
           "medio": "elliberal.com.ar",
@@ -5654,8 +5669,15 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        },
+        {
+          "medio": "@MDePasesArg · captura",
+          "url": "https://x.com/MDePasesArg"
         }
-      ]
+      ],
+      "dorsalOrigen": 23,
+      "duracionMeses": 24,
+      "tituloSEO": "Central Córdoba presentó a Ramiro Carrera"
     },
     {
       "id": "N-20261227-19",
@@ -6168,6 +6190,23 @@
       "estado": "seguimiento",
       "etiqueta": "Interés",
       "detalle": "Vitória de Brasil sigue a Franco Zapiola por su rendimiento en Platense. Estudiantes de La Plata conserva una parte del pase del volante."
+    },
+    {
+      "id": "mercado-2027-lucas-merolla",
+      "persona": "lucas-merolla",
+      "origen": null,
+      "destino": "huracan",
+      "fuentes": [
+        {
+          "medio": "@SoyQuemeroTV · captura",
+          "url": "https://x.com/SoyQuemeroTV"
+        }
+      ],
+      "fecha": "2026-12-28",
+      "horaRevision": "16:38",
+      "estado": "negociación",
+      "etiqueta": "Gestiones",
+      "detalle": "Huracán se comunicó con Lucas Merolla y el defensor dio el visto bueno para volver al Globo. Las partes todavía negocian las condiciones de su regreso."
     }
   ]
 }
