@@ -22,6 +22,7 @@ var KITS = {
   sportivobelgrano:         { type: 'solid', colors: ['#008449'] },
   losandes:                 { type: 'stripesV', colors: ['#e5232c','#fff'], div: 7 },
   udeconcepcion:            { type: 'solid', colors: ['#ffdc00'] },
+  melgar:                   { type: 'halves', colors: ['#141414','#d71920'] },
   ohiggins:                 { type: 'solid', colors: ['#7acdee'] },
   deportivogarcilaso:       { type: 'solid', colors: ['#89d3f4'] },
   cerrouy:                  { type: 'stripesV', colors: ['#61bde7','#fff'], div: 7 },
