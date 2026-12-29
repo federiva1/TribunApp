@@ -83,6 +83,22 @@ BANDA_TIGRE = "M14,15 L18.1,13.5 L24.3,11.9 L33.5,9.8 L50.5,5.8 L50.5,20.6 L45,2
 HOMBROS = "M24.6,4 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 C15.4,16.4 18.4,13.4 26.8,10.2 Z"
 AURI = "#f3b11f"
 
+# Buzos de arquero de la Transición 2014 vistos de cerca (el resto de los equipos lleva el de su camiseta).
+# Servio (Banfield): el mismo Penalty en negro con los hombros grises y en celeste con las mangas negras.
+def gk_banfield(cuerpo, mangas, cuello, letras, detalle):
+    return gk(cuerpo, cuello={"tipo": "redondo", "color": cuello, "ancho": 1.4, "hondo": 8.6}, mangas=mangas, mangasLisas=True, corte="raglan", costura=mangas, costuraAncho=1.4, short=NEGRO, medias=NEGRO,
+              escudo={"lugar": "izquierda", "x": 41.6, "y": 17.4, "ancho": 9}, marca=None, piezas=penalty(letras, 21.8, 18.6)[0],
+              textos=[*penalty(letras, 21.8, 18.6)[1], calco("provincia-p-2014", detalle, 23.2, 29, 6), calco("banco-provincia-2014", detalle, 35.2, 29.6, 14.4), *dos_calcos("cartasur-2014", letras if mangas == NEGRO else NEGRO, 10.2, 16.6, 8.4, 43)])
+
+
+GK_BANFIELD_NEGRO = gk_banfield("#17181c", "#7d7c85", "#17181c", "#c9ccd3", "#c9ccd3")
+GK_BANFIELD_CELESTE = gk_banfield("#54aede", NEGRO, NEGRO, "#16181f", "#16181f")
+GK_BANFIELD_CELESTE["textos"] = [t for t in GK_BANFIELD_CELESTE["textos"] if t.get("d") != "cartasur-2014"] + dos_calcos("cartasur-2014", "#aeb7c4", 10.2, 16.6, 8.4, 43)
+# Monetti (Gimnasia): celeste con los hombros y las mangas negras.
+GK_GIMNASIA_CELESTE = gk("#5cb0e6", cuello={"tipo": "redondo", "color": NEGRO, "ancho": 2, "hondo": 8.8}, mangas=NEGRO, mangasLisas=True, corte="raglan", costura=NEGRO, costuraAncho=1.6, short=NEGRO, medias=NEGRO, marca=None, escudo=False,
+                         piezas=[*penalty(NEGRO, 21, 18.4)[0], {"calco": "gelp-forma-2014", "color": "#2c3a72", "borde": "#f2f3f7", "grosor": 0.5, "x": 42, "y": 18, "ancho": 6.6}, {"calco": "escudo-gelp-2014", "color": B, "x": 42, "y": 18, "ancho": 6.6}],
+                         textos=[*penalty(NEGRO, 21, 18.4)[1], {"t": "PLP", "color": NEGRO, "x": 32.2, "y": 22.4, "tam": 3.3, "ancho": 7.4}, {"t": "LIDERAR", "color": NEGRO, "x": 32, "y": 33.4, "tam": 5.2, "ancho": 23}, *dos_lados("RapiCuota$", B, 9.4, 17, 2.5, 9.6, 43)])
+
 SUPLENTES = {
     "newells-2014-roja": kit(
         "Newell's", "2014", "Suplente Topper rojo oscuro entera con puños negros (Banco Ciudad)", V14 + ": Maxi Rodríguez ante Boca",
@@ -111,7 +127,7 @@ SUPLENTES = {
                 {"t": "LIDERAR", "color": B, "x": 32, "y": 32.6, "tam": 5.4, "ancho": 23, "gordo": True}, *dos_lados("RapiCuota$", "#1a2040", 9.4, 16.4, 2.5, 9.6, 43)],
         short=B, medias=B,
         # Monetti, de celeste con pantalón negro ante Central.
-        arquero=gk("#4aaee0", cuello="#17324a", short=NEGRO, medias=NEGRO, escudo={"lugar": "izquierda"}, marca=m("texto", "#17324a", "penalty", tam=0.9))),
+        arquero=GK_GIMNASIA_CELESTE),
     "sanlorenzo-2014-blanca": kit(
         "San Lorenzo", "2014", "Suplente Lotto blanca con mangas y costados azules y rayas de un solo lado (Banco Ciudad)", V14 + ": ante Tigre, Olimpo y Newell's",
         camiseta=B, mangas="#262d49", mangasLisas=True, corte="raglan", cuello={"tipo": "v", "color": "#c61a2e", "hondo": 9.8, "ancho": 1.5}, ruedo="#c61a2e",
@@ -127,14 +143,14 @@ SUPLENTES = {
         piezas=[*listas_ciclon("#c61a2e", "#e9ecf4"), *puno("#c61a2e", 0.08), {"d": "M18.6,18.4 h7 v2.7 h-7 Z", "color": "#8ec9ec"}, {"d": "M18.6,19.3 h7 v0.9 h-7 Z", "color": B},
                 *pelota(B, "#1f2440"), *en_los_dos("M-1.3,0.2 L0.4,-0.5 L1.5,-1.4 L0.9,0 L1.3,1.2 L0.2,0.4 L-0.8,1 L-0.6,0.4 Z", 17.6, 8.6, 0.72, 43, color=B)],
         escudo={"lugar": "izquierda", "x": 41.2, "y": 18.4, "ancho": 6.6}, textos=[ciudad(B), *dos_lados("despegar", B, 12.7, 12.9, 2.9, 8.2, 43)],
-        short="#1f2440", medias="#1f2440", arquero=gk("#d9dde3", short="#d9dde3")),
+        short="#1f2440", medias="#1f2440", arquero=KITS["sanlorenzo-2014"]["arquero"]),
     "banfield-2014-naranja": kit(
         "Banfield", "2014", "Suplente Penalty naranja con la franja verde y blanca (Banco Provincia)", V14 + ": ante Estudiantes y Defensa",
         **{k: v for k, v in KITS["banfield-2014"]["arquero"].items() if k not in ("textos", "short", "medias")}, mangas="#f4691c", mangasLisas=True,
         textos=[*[t for t in KITS["banfield-2014"]["arquero"]["textos"] if t.get("d") != "cartasur-2014"], *dos_calcos("cartasur-2014", "#1b1d22", 10.2, 16.6, 8.4, 43)],
         short="#13633d", medias="#13633d",
         # Servio, de celeste en el partido con Defensa.
-        arquero=gk("#8cc3e6", cuello="#17324a", short=NEGRO, medias=NEGRO, escudo={"lugar": "izquierda"}, marca=None)),
+        arquero=GK_BANFIELD_CELESTE),
     "estudiantes-2014-blanca": kit(
         "Estudiantes", "2014", "Suplente Adidas blanca con un bastón rojo que se deshace hacia abajo (DIRECTV)", V14 + ": ante Banfield, Olimpo e Independiente",
         camiseta=B, mangas=B, mangasLisas=True, tiras={"color": NEGRO, "hasta": "hombro", "grosor": 0.72}, cuello={"tipo": "solapa", "color": B, "hondo": 10.4, "interior": "#d8dade"},
@@ -335,7 +351,7 @@ USOS_2014 = {
     "lanus": ("lanus-2014", {"lanus-2014-blanca": (13,)}),
     "newellsoldboys": ("newells-2014", {"newells-2014-roja": (1, 11), "newells-2014-blanca": (7,), "newells-2014-blanca-7": (19,)}),
     "bocajuniors": ("boca-1415-titular-escudo", {"boca-2014-blanca": (11, 15)}),
-    "belgrano": ("belgrano-2014-titular", {"belgrano-2014": (5, 9, 13)}),
+    "belgrano": ("belgrano-2014-titular", {"belgrano-2014": (5, 9, 13, 17)}),
     "atleticorafaela": ("rafaela-2014", {"rafaela-2014-azul": (5, 6, 7, 8, 11, 12, 13)}),
     "estudiantes": ("estudiantes-2014", {"estudiantes-2014-blanca": (2, 3, 5, 7, 10, 12, 14, 15, 16, 18)}),
     "velezsarsfield": ("velez-2014-titular", {"velez-2014": (9, 10, 12, 13, 14, 15, 17), "velez-2014-tricolor": (8, 11, 18, 19)}),
@@ -347,8 +363,107 @@ USOS_2014 = {
     "rosariocentral": ("rosariocentral-2014", {"rosariocentral-2014-blanca": (4, 5, 6)}),
     "godoycruz": ("godoycruz-2014", {"godoycruz-2014-blanca": (5, 6, 7, 8, 12, 17, 18), "godoycruz-2014-bordo": (9,)}),
 }
-# Vistos solo de lejos o no vistos: queda la camiseta más probable.
-SIN_VER_2014 = {("belgrano", 17), ("olimpo", 11), ("velezsarsfield", 19)}
+# Vistos solo de lejos o no vistos: queda la camiseta más probable. Hoy no hay ninguno.
+SIN_VER_2014 = set()
+
+
+def gk_estudiantes(color, tiras, cuello):
+    """Silva: DIRECTV grande, la estrella dorada sobre el escudo y las tres tiras en el hombro y en el puño."""
+    return gk(color, cuello={"tipo": "redondo", "color": cuello, "ancho": 1.4, "hondo": 8.2}, mangas=color, mangasLisas=True, medias=color, short=color, marca=m("adidas", tiras, x=23, y=18, tam=0.8), escudo={"lugar": "izquierda", "x": 41.4, "y": 19, "ancho": 9},
+              piezas=[{"d": "M25,5.6 L12.6,8.6 M24.6,7.4 L11.6,10.6 M24.2,9.2 L10.8,12.7", "borde": tiras, "grosor": 0.86, "espejo": True}, *(pano_manga([(q, 0.3), (q, 0.7)], borde=tiras, grosor=0.8) for q in (0.86, 0.93, 1)), *estrellas(41.4, 13.2, 1, "#c9a24a", 0.9)],
+              textos=[{"t": "DIRECTV", "color": B, "y": 31.6, "tam": 5.2, "ancho": 24, "gordo": True}])
+
+
+def gk_boca(color, cuello, letras):
+    """Orion con el Nike de verde lima o de azul."""
+    return gk(color, cuello={"tipo": "redondo", "color": cuello, "ancho": 1.5, "hondo": 8.6}, mangas=color, mangasLisas=True, medias=color, short=NEGRO if letras == B else color, marca=m("nike", B, x=22.6, y=18), escudo={"lugar": "izquierda", "y": 18.4},
+              textos=[{"t": "BBVA", "color": letras, "y": 31.6, "tam": 6.4, "ancho": 17.4, "gordo": True}])
+
+
+def gk_lanus(color, letras, estrella):
+    """El KDY de Marchesín e Ibáñez: el del kit titular en otros colores."""
+    negro = KITS["lanus-2014"]["arquero"]
+    cinta = base.sinteplast(8.7, 16.2, 0.74, 43, letras)
+    return gk(color, cuello={"tipo": "redondo", "color": color, "ancho": 1.6}, mangas=color, mangasLisas=True, escudo=False, marca=None, short=color, medias=color,
+              piezas=[{**negro["piezas"][0], "borde": letras}, *base.escudo_lanus(41.6, 17.6, letras), *estrellas(41.6, 11.6, 3, estrella, 0.95), *cinta[0]],
+              textos=[{"t": "YAMAHA", "color": B, "y": 32, "tam": 5.4, "ancho": 25.4, "gordo": True}, {"t": "KDY", "color": letras, "x": 22.4, "y": 20.4, "tam": 1.9, "ancho": 6, "espaciado": 1}, *cinta[1]])
+
+
+def _hombros(color, **extra):
+    """Mangas y hombros de otro color, con la costura desde el cuello."""
+    return {"mangas": color, "mangasLisas": True, "corte": "raglan", "costura": color, "costuraAncho": 1.5, **extra}
+
+
+_OLIMPO = KITS["olimpo-2014"]["arquero"]
+_ARS = gk("#f1f2f5", cuello={"tipo": "redondo", "color": NEGRO, "ribetes": ["#c8142f"], "ribetesEn": [0.1], "grosor": 0.4, "ancho": 1.8, "hondo": 9}, short=NEGRO, medias=NEGRO, **_hombros(NEGRO),
+          escudo={"lugar": "izquierda", "x": 41.6, "y": 19, "ancho": 9.2}, marca=m("lotto-etiqueta", "#15161c", x=24, y=18, tam=0.68, mangas=True, mangasFondo="#c8142f", colorMangas=B, mangasEn=[9.7, 15.9, 0.62]),
+          # Lo de adelante quedó tapado por el micrófono: solo se le vio el paño celeste que sube hacia el escudo.
+          piezas=[{"d": "M50.6,15 C48.4,18.6 47.6,22 48,27 C48.4,34 47.8,43 46.4,50.8 H50.6 Z", "color": "#7cc6ee"}])
+_VERDE_EDLP, _GRIS_EDLP = gk_estudiantes("#1f8a45", "#c9e02c", "#1a7a3c"), gk_estudiantes("#39404f", "#7fe03a", "#39404f")
+_LIMA, _AZUL_BOCA = gk_boca("#4ccf3c", "#2f9e2b", "#1f5a1c"), gk_boca("#1f6fd6", "#15489c", B)
+_GRIS_CAI = gk("#a9adb4", dibujo={"tipo": "bastones", "repetir": 4, "franjas": [["#a9adb4", 1], ["#85898f", 1]]}, mangas="#a9adb4", mangasLisas=True, cuello={"tipo": "v", "color": "#c9ccd2", "ancho": 1.8, "hondo": 10, "interior": NEGRO}, short=NEGRO, medias=NEGRO,
+               marca=m("puma", B, tam=0.8), escudo={"lugar": "izquierda", "ancho": 8.4}, piezas=KITS["independiente-2014"]["arquero"]["piezas"][1:],
+               textos=[*KITS["independiente-2014"]["arquero"]["textos"], *dos_lados("Auditoría", B, 9.4, 15.6, 2, 7, 43), *dos_lados("Salud", B, 10.2, 17.6, 2, 4.4, 43)])
+_AZUL_LAN = gk_lanus("#2052c4", "#e3e8f2", "#e3e8f2")
+_NOB = KITS["newells-2014"]["arquero"]
+_GRIS_OLI = {**_OLIMPO, "camiseta": "#8f8e8c", "mangas": "#8f8e8c", "cuello": {"tipo": "redondo", "color": B, "ancho": 1.8, "hondo": 9}, "short": "#8f8e8c", "medias": "#8f8e8c",
+             "marca": m("kappa", NEGRO, mangas=True, pecho=False, mangasEn=[9.4, 15.6, 1.1]),
+             "piezas": [*base.escudo_olimpo(42.4, 18.2, "#f4b21b"), *estrellas(42.4, 12.8, 3, "#f4d35a", 0.55), {"d": mover(base.MONO_CHEVROLET, 32, 34.6, 2.2), "color": "#d9ac3c", "borde": "#8d6f2c", "grosor": 0.25}],
+             "textos": [{"t": "Kappa", "color": NEGRO, "x": 21.6, "y": 18, "tam": 2.2, "ancho": 7}, {"t": "Lago", "color": "#1c1d20", "y": 30.2, "tam": 6.4, "ancho": 14}]}
+_VERDE_RIVER = base.ARQUEROS[("espn-399350", "riverplate")]
+
+
+def gk_river(color, costado, tiras, letras=B):
+    """Barovero: el Adidas verde de casi siempre en otros colores."""
+    piezas = [{**_VERDE_RIVER["piezas"][0], "color": costado}, {**_VERDE_RIVER["piezas"][1], "borde": tiras}, *puno(costado, 0.12)]
+    return {**_VERDE_RIVER, "camiseta": color, "mangas": color, "short": color, "medias": color, "cuello": {**_VERDE_RIVER["cuello"], "color": color}, "marca": m("adidas", tiras, y=17.4), "piezas": piezas,
+            "textos": [{**t, "color": letras} for t in _VERDE_RIVER["textos"]]}
+
+
+_RIVER_ROJO = gk_river("#e3202c", "#c4141f", B)
+_TURQUESA = base.gk_velez("#2bb3c8", "#17181c", short=NEGRO, medias=NEGRO)
+_V6 = base.gk_velez("#2263c4", "#1a4fa8", piezas=[KITS["velez-2014"]["piezas"][0]], short="#2263c4", medias="#2263c4")
+_GRIS_BEL = base.gk_belgrano("#b9bdc2")
+
+# Los buzos que se vieron distintos al de siempre, partido por partido: (club, fecha).
+ARQUEROS_2014 = {
+    ("arsenal", 1): _ARS, ("arsenal", 8): _ARS,
+    # Conde ante Olimpo: Reusch azul con «Prevención Salud» en los hombros.
+    ("atleticorafaela", 9): gk("#1c4fae", cuello={"tipo": "redondo", "color": B, "ancho": 1.7, "hondo": 8.8}, mangas="#1c4fae", mangasLisas=True, corte="raglan", costura="#8fc3ee", costuraAncho=0.4, short="#1c4fae", medias=B, marca=None,
+                               escudo={"lugar": "izquierda", "x": 42, "y": 18.4, "ancho": 8.4},
+                               piezas=[{"d": "M13.2,29 C20,23.6 44,23.6 50.8,29 V34 C44,28.4 20,28.4 13.2,34 Z", "color": "#2f86d8"}, ovalo(32, 33.4, 12.9, 5.6, color="#5b9fd9", borde=B, grosor=0.55), ovalo(32, 33.4, 12.6, 3.9, color="#10338f"),
+                                       *[e for i, dy in enumerate((0.35, 0, 0, 0.35)) for e in estrellas(39.4 + i * 1.7, 12.8 + dy, 1, "#d9c06a", 0.6)]],
+                               textos=[calco("sancor-2014", B, 32, 33.4, 19.6), calco("reusch-2014", B, 24.4, 18.6, 9), *dos_lados("Prevención", B, 17.8, 10.4, 2.6, 9.6, 34), *dos_lados("Salud", B, 18.4, 13, 2.6, 5.4, 34)]),
+    ("banfield", 8): GK_BANFIELD_NEGRO, ("banfield", 17): GK_BANFIELD_NEGRO, ("banfield", 18): GK_BANFIELD_CELESTE,
+    # Olave de gris; Heredia, en la décima, con el pecho a rayitas celestes.
+    ("belgrano", 2): _GRIS_BEL, ("belgrano", 12): _GRIS_BEL, ("belgrano", 19): _GRIS_BEL,
+    ("belgrano", 10): gk("#5f9ccc", cuello={"tipo": "redondo", "color": "#1d1b24", "ancho": 1.5}, **_hombros("#4a4450"), short="#1d1b24", medias="#1d1b24", escudo={"lugar": "centro", "y": 21.4, "ancho": 6.4},
+                         piezas=[{"d": " ".join(f"M13.4,{y} H50.6" for y in range(11, 51, 2)), "borde": "#3c5a80", "grosor": 0.55}], textos=[calco("tersuave-2014", B, 32, 31, 15), *dos_lados("URQUIZA", B, 10.6, 16.4, 2.8, 8.6, 43)],
+                         marca=m("lotto-etiqueta", B, x=23, y=18, tam=0.7)),
+    ("bocajuniors", 2): _LIMA, ("bocajuniors", 5): _LIMA, ("bocajuniors", 6): _LIMA,
+    ("bocajuniors", 8): _AZUL_BOCA, ("bocajuniors", 9): _AZUL_BOCA, ("bocajuniors", 12): _AZUL_BOCA,
+    ("estudiantes", 2): _VERDE_EDLP, ("estudiantes", 3): _VERDE_EDLP, ("estudiantes", 12): _GRIS_EDLP,
+    ("gimnasialp", 2): GK_GIMNASIA_CELESTE,
+    ("independiente", 12): _GRIS_CAI, ("independiente", 14): _GRIS_CAI, ("independiente", 15): _GRIS_CAI, ("independiente", 19): _GRIS_CAI,
+    ("lanus", 10): gk_lanus("#161b38", "#c9a45c", "#e3e8f2"), ("lanus", 12): _AZUL_LAN, ("lanus", 14): _AZUL_LAN, ("lanus", 19): _AZUL_LAN,
+    # Ustari en el clásico, con la blanca suplente de los de campo y el pantalón negro; ante Arsenal, de rosa.
+    ("newellsoldboys", 12): {**{k: v for k, v in SUPLENTES["newells-2014-blanca"].items() if k in ("camiseta", "mangas", "mangasLisas", "cuello", "piezas", "textos")}, "short": NEGRO, "medias": NEGRO, "mediasDetalle": "#c8102e",
+                             "escudo": {"lugar": "izquierda"}, "marca": base.MARCAS["newells-2014-blanca"]},
+    ("newellsoldboys", 17): {**_NOB, "camiseta": "#f2558c", "mangas": "#f2558c", "cuello": {"tipo": "redondo", "color": "#2a2329", "ancho": 1.4}, "puños": {"color": "#2a2329", "grosor": 0.12},
+                             "piezas": [{"d": " ".join(f"M{x},8 V50" for x in range(16, 50, 2)), "borde": "#e0447c", "grosor": 0.4}], "textos": [_NOB["textos"][0]]},
+    ("olimpo", 1): _GRIS_OLI, ("olimpo", 9): _GRIS_OLI, ("olimpo", 10): _GRIS_OLI,
+    ("olimpo", 4): {**_OLIMPO, "camiseta": "#2147c4", "mangas": "#2147c4", "cuello": {"tipo": "redondo", "color": "#1a3aa4", "ancho": 1.6}, "short": "#2147c4", "medias": "#2147c4"},
+    ("quilmes", 8): base.gk_quilmes("#6fc3e0", "#e4eef4", "#4fb0d4", letras="#f4f7fa"),
+    ("riverplate", 1): _RIVER_ROJO, ("riverplate", 10): _RIVER_ROJO, ("riverplate", 11): _RIVER_ROJO,
+    ("riverplate", 18): gk_river("#1b1c21", "#111216", "#a3a7af"),
+    ("velezsarsfield", 6): {**_V6, "textos": [{**t, "y": 37.2} if t["t"] == "SAMSUNG" else t for t in _V6["textos"]]},
+    ("velezsarsfield", 8): base.gk_velez("#26282c", "#17181c", short="#17181c", medias="#17181c"),
+    ("velezsarsfield", 16): _TURQUESA, ("velezsarsfield", 17): _TURQUESA,
+    # Pellegrino en Núñez: celeste con vivos fucsia (visto de cuerpo entero, de costado).
+    ("defensayjusticia", 4): {**KITS["defensayjusticia-2014"]["arquero"], "camiseta": "#2f8fd6", "mangas": "#2f8fd6", "short": "#2f8fd6", "medias": "#2f8fd6", "dibujo": None,
+                              "cuello": {"tipo": "v", "color": "#2f8fd6", "hondo": 9.6, "ancho": 1.3, "ribetes": ["#d9428c"], "ribetesEn": [0.3], "grosor": 0.6},
+                              "piezas": [*puno("#2f8fd6", 0.14, "#d9428c", 0.25, 0.6), {"d": "M14.6,24 C17,31 17.4,41 16.8,50", "borde": "#d9428c", "grosor": 0.7, "espejo": True}, *KITS["defensayjusticia-2014"]["arquero"]["piezas"][2:]]},
+}
 
 
 def aplicar_2014(kits, matches):
@@ -368,6 +483,9 @@ def aplicar_2014(kits, matches):
             fila[slug] = {"kit": kid, "estado": "probable" if (slug, q["fecha"]) in SIN_VER_2014 else "confirmado", "fuente": V14}
             if kid in ("boca-1415-titular-escudo", "river-1415-titular-escudo"):
                 buzo = base.ARQUEROS[("espn-399450" if slug == "bocajuniors" else "espn-399350", slug)]
+                fila[slug]["arquero"] = base.arquero_suelto(buzo, slug, kid.replace("-escudo", ""))
+            if (slug, q["fecha"]) in ARQUEROS_2014:
+                buzo = {k: v for k, v in ARQUEROS_2014[(slug, q["fecha"])].items() if v is not None or k == "marca"}
                 fila[slug]["arquero"] = base.arquero_suelto(buzo, slug, kid.replace("-escudo", ""))
         partidos[q["id"]] = fila
     kits["campanas"]["transicion-2014"] = {"porDefecto": {s: t for s, (t, _) in USOS_2014.items()}, "partidos": partidos}
