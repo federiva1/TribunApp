@@ -96,8 +96,7 @@ en producción. Google sigue habilitado.
 
 ## Ramas en curso: campañas de 2001 y 2014
 
-El juego de la previa con partidos históricos está en dos ramas, sin publicar. Fede decide cuándo sale cada una:
-primero la de Racing y después los torneos completos.
+Fede pidió una prueba integrada antes de publicar. La rama `codex/campanas-historicas` reúne la portada, Racing, los torneos, el juego dinámico y los rankings. Se revisa por PR, sin fusionar ni aplicar SQL hasta el OK de Fede. Las dos ramas originales quedan como referencia.
 
 - **`claude/previa-racing`**: `previa-racing.html`, con las campañas de Racing en el Apertura 2001 y la
   Transición 2014. Terminada.
