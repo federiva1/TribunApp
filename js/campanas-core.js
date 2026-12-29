@@ -79,7 +79,7 @@
   // Prioridad: nombre exacto (o alias) > parte del apellido > error de tipeo.
   function matchGuess(answer, candidates) {
     var guess = normalize(answer).replace(/[.'´`’]/g, "");
-    if (letterCount(guess) < 3) return { status: "none" };
+    if (!guess) return { status: "none" };
     var clean = function (v) { return normalize(v).replace(/[.'´`’]/g, ""); };
     var answers = function (p) { return [p.name].concat(p.accepted_answers || []).map(clean).filter(Boolean); };
     function pick(list, typo) {
@@ -91,6 +91,8 @@
     var exact = candidates.filter(function (c) { return answers(c.player).indexOf(guess) >= 0; }).map(function (c) { return c.key; });
     var found = pick(exact);
     if (found) return found;
+    // Ré y otros apellidos breves solo valen si coinciden exactamente.
+    if (letterCount(guess) < 3) return { status: "none" };
     var token = candidates.filter(function (c) { return surnameTokens(c.player).indexOf(guess) >= 0; }).map(function (c) { return c.key; });
     found = pick(token);
     if (found) return found;

@@ -14,6 +14,11 @@ function revisar(coleccion, cantidad) {
       const once = m[lado + 'XI'];
       assert.equal(once.length, 11, m.id);
       assert.equal(new Set(once.map(j => j.playerId)).size, 11, m.id);
+      const candidatos = once.map((player, i) => ({ player, key: lado + '-' + i }));
+      for (const { player, key } of candidatos) {
+        const nombres = [player.name, ...(player.accepted_answers || [])];
+        assert.ok(nombres.some(n => core.matchGuess(n, candidatos).key === key), m.id + ' ' + player.name);
+      }
       const prenda = kits.campanas[coleccion.id].partidos[m.id][m[lado + 'Slug']];
       assert.ok(kits.kits[prenda.kit], m.id);
       const goles = m.goalEvents.filter(g => (g.team === m[lado]) !== !!g.ownGoal);
@@ -58,3 +63,10 @@ for (const torneo of [require('../data/campanas/apertura-2001.json'), require('.
     }
   });
 }
+
+test('Los apellidos breves se aceptan solo por coincidencia exacta', () => {
+  const jugadores = [{ key: 'uno', player: { name: 'Ré' } }, { key: 'dos', player: { name: 'Rébola' } }];
+  assert.equal(core.matchGuess('re', jugadores).key, 'uno');
+  assert.equal(core.matchGuess('re', jugadores.slice(1)).status, 'none');
+  assert.equal(core.matchGuess('r', jugadores).status, 'none');
+});
