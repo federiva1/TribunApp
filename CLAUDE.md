@@ -869,6 +869,8 @@ Un seguimiento con descartado en true queda en la cronología con la leyenda Des
 
 ## Campañas de Racing campeón (rama `claude/previa-racing`, sin publicar)
 
+- 29/12. En 2014, `tres_puntas` de `scripts/previa-racing.py` abre los extremos de Boca y Tigre igual que en la Transición completa. La cancha de campañas dibuja un grupo SVG por uniforme y reutiliza el del primer jugador con `use` para el resto de ese equipo. Los grupos se renuevan al cambiar el partido. Los estilos de nombres y dorsales para las tres páginas están en `.pitch.historica` de `css/campanas.css`. Se calcula una sola vez la lista de goleadores por ronda. Pruebas con `node --test scripts/test-campanas-historicas.cjs scripts/test-previa.cjs`.
+
 `previa-racing.html` (indexable, todavía sin enlace desde la web) reusa el juego de la previa con `previa.tipo: "campanas"`: se elige una campaña del mismo club y los partidos se agrupan por `previa.grupo`. No tiene rankings ni guardado en la cuenta, el progreso queda en el navegador.
 
 - Datos: `data/campanas/previa-racing.json`, generado con `python3 scripts/previa-racing.py` desde `scripts/datos/`. No editarlo a mano.

@@ -646,43 +646,51 @@
     // La pista separa las letras con un espacio y las palabras con tres: se parte solo entre palabras.
     return level ? `<span class="fig-name hint">${figWords(C.hintMask(name, level).split("   "))}</span>` : '<span class="fig-name empty">?</span>';
   }
-  function figure(player, side, index, view, spot) {
-    const key = playerKey(side, index), info = kitFor(round.match, side), keeper = isKeeper(player);
-    const kit = keeper ? info.gk : info.kit;
+  function figure(player, side, index, view, uniforme, spot) {
+    const key = playerKey(side, index), svg = uniforme(player);
     const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%${spot.room < 30 ? `;--room:${spot.room.toFixed(1)}` : ""}"` : "";
-    if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, kit, style);
+    if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, svg, style);
     const solved = round.solved.has(key) || round.revealed.has(key);
     const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
     const open = view === "play" && round.selectedKey === key && !solved && !round.completed;
     return `<div class="fig ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
-      ? `<button type="button" class="fig-main" data-select="${key}" aria-label="${escape(label)}" aria-pressed="${round.selectedKey === key}">${kitFiguraSVG(kit)}</button>`
-      : `<span class="fig-main" role="img" aria-label="${escape(label)}">${kitFiguraSVG(kit)}</span>`}${labelRow(player, figureLabel(player, key, view))}${open ? guessPop(spot, key) : ""}</div>`;
+      ? `<button type="button" class="fig-main" data-select="${key}" aria-label="${escape(label)}" aria-pressed="${round.selectedKey === key}">${svg}</button>`
+      : `<span class="fig-main" role="img" aria-label="${escape(label)}">${svg}</span>`}${labelRow(player, figureLabel(player, key, view))}${open ? guessPop(spot, key) : ""}</div>`;
   }
-  function scorerFigure(candidate, kit, style = "") {
+  function scorerFigure(candidate, svg, style = "") {
+    const goles = round.golesReales ??= C.actualScorers(round.match);
     const count = round.selected.filter(id => id === candidate.id).length,
-      actual = C.actualScorers(round.match).filter(id => id === candidate.id).length,
-      own = round.completed ? C.actualScorers(round.match).filter((id, i) => id === candidate.id && round.match.goalEvents?.[i]?.ownGoal).length : 0,
+      actual = goles.filter(id => id === candidate.id).length,
+      own = round.completed ? goles.filter((id, i) => id === candidate.id && round.match.goalEvents?.[i]?.ownGoal).length : 0,
       out = round.eliminated.has(candidate.id) && !round.completed;
     const badge = round.completed ? (actual ? `<b class="goal-badge ok">⚽${actual > 1 ? "×" + actual : ""}${own ? " e/c" : ""}</b>` : count ? '<b class="goal-badge bad">✕</b>' : "")
       : count ? `<b class="goal-badge">⚽${count > 1 ? "×" + count : ""}</b>` : "";
-    return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${kitFiguraSVG(kit)}${badge}</button>${labelRow(candidate, `<span class="fig-name">${figName(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
+    return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${svg}${badge}</button>${labelRow(candidate, `<span class="fig-name">${figName(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
   }
   function pitch(side, view = "play") {
     const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi);
     const head = `<div class="pitch-head">${crest(match[side + "Slug"], "")}<h2>${escape(match[side])}</h2><span>${view === "reference" && !round.formationSides.includes(side) ? "RIVAL · REFERENCIA" : view === "scorers" ? "TITULARES" : "ONCE INICIAL"}</span></div>`;
+    const info = kitFor(match, side), usados = new Set();
+    function uniforme(player) {
+      const arquero = isKeeper(player), kit = arquero ? info.gk : info.kit;
+      if (!esCampanas()) return kitFiguraSVG(kit);
+      const grupo = `uniforme-${side}-${arquero ? "arquero" : "campo"}`;
+      if (usados.has(grupo)) return kitFiguraSVG(kit, { referencia: grupo });
+      usados.add(grupo);
+      return kitFiguraSVG(kit, { grupo });
+    }
     const figures = layout.mode === "unknown"
-      ? `<div class="pitch-grid">${xi.map((p, i) => figure(p, side, i, view)).join("")}</div>`
-      : xi.map((p, i) => figure(p, side, i, view, layout.spots.find(s => s.index === i))).join("");
+      ? `<div class="pitch-grid">${xi.map((p, i) => figure(p, side, i, view, uniforme)).join("")}</div>`
+      : xi.map((p, i) => figure(p, side, i, view, uniforme, layout.spots.find(s => s.index === i))).join("");
     let bench = "";
     if (view === "scorers") {
       const candidates = C.scorerCandidates(match).filter(p => p.team === match[side]);
       const subs = (match[side + "Subs"] || []).map(p => ({ ...p, id: match[side] + "|" + p.name, team: match[side] }));
       const others = candidates.filter(p => p.rosterUnknown);
-      const info = kitFor(match, side);
-      if (subs.length) bench += `<div class="bench"><span class="eyebrow">INGRESARON</span><div class="bench-row">${subs.map(p => scorerFigure(p, isKeeper(p) ? info.gk : info.kit)).join("")}</div></div>`;
-      if (others.length) bench += `<div class="bench"><span class="eyebrow">OTROS DE LA FICHA</span><div class="bench-row">${others.map(p => scorerFigure(p, info.kit)).join("")}</div></div>`;
+      if (subs.length) bench += `<div class="bench"><span class="eyebrow">INGRESARON</span><div class="bench-row">${subs.map(p => scorerFigure(p, uniforme(p))).join("")}</div></div>`;
+      if (others.length) bench += `<div class="bench"><span class="eyebrow">OTROS DE LA FICHA</span><div class="bench-row">${others.map(p => scorerFigure(p, uniforme(p))).join("")}</div></div>`;
     }
-    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${bench}</section>`;
+    return `<section class="team-pitch ${view}">${head}<div class="pitch ${layout.mode}${esCampanas() ? " historica" : ""}" role="group" aria-label="Cancha de ${escape(match[side])}"><div class="pitch-lines" aria-hidden="true"><span class="box top"></span><span class="circle"></span><span class="halfway"></span><span class="box bottom"></span></div>${figures}</div>${bench}</section>`;
   }
   function pitches() {
     const match = round.match;

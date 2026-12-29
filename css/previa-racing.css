@@ -17,6 +17,3 @@
 .run .rowgame small{font:400 17px/1.2 'Barlow Condensed',sans-serif}
 .run .rowgame img{width:34px;height:38px;object-fit:contain;flex:none}
 @media(max-width:580px){.prenda{width:124px}.clubtop .prenda{width:72px}.run .rowgame small{font-size:15px}}
-/* Nombre y apellido (dos con el mismo apellido) o apellido compuesto: un renglón por palabra, en una caja justa. */
-.pitch .fig-name:has(.fw + .fw){width:min-content}
-@media(max-width:600px){.pitch .fig[style*="--room"] .fig-name{padding:1px 3px;font-size:min(11px,2.95cqw)}.pitch .fig[style*="--room"] .fig-num{font-size:min(11px,2.95cqw)}}
