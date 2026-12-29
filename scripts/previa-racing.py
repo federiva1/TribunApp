@@ -103,6 +103,19 @@ def sin_repetidos(xi):
             j["accepted_answers"] = [a for a in j["accepted_answers"] if " " in a.strip()] or [j["fullName"]]
 
 
+def tres_puntas(xi):
+    """Tres delanteros juntos: los de los costados son extremos y los interiores van a los lados del cinco, como en el
+    resto de los 4-3-3. Con «CF-L» y «CF-R» quedaban los tres amontonados en el medio y los nombres se pisaban."""
+    puestos = {j["pos"] for j in xi}
+    if not {"CF-L", "F", "CF-R"} <= puestos:
+        return
+    cambio = {"CF-L": "LF", "CF-R": "RF"}
+    if "CM" in puestos and not puestos & {"LM", "RM"}:
+        cambio |= {"CM-L": "LM", "CM-R": "RM"}
+    for j in xi:
+        j["pos"] = cambio.get(j["pos"], j["pos"])
+
+
 def preparar(m, corta, zona, grupo, historia):
     m = json.loads(json.dumps(m))
     nombres = {}
@@ -114,6 +127,8 @@ def preparar(m, corta, zona, grupo, historia):
         xi = [jugador(p) for p in m[side + "XI"]]
         subs = [jugador(p) for p in m.get(side + "Subs", [])]
         sin_repetidos(xi)
+        if grupo == "2014":
+            tres_puntas(xi)
         m[side + "XI"], m[side + "Subs"] = xi, subs
         for j in xi + subs:
             nombres[j["playerId"]] = (j["name"], equipo)

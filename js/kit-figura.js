@@ -520,17 +520,21 @@
     }).join('');
   }
 
-  // Devuelve el <svg> de la figura. opts: { ancho, titulo }
+  // Devuelve el <svg> de la figura. opts: { ancho, titulo, grupo (id de dibujo), referencia (id a reutilizar) }
   function kitFiguraSVG(kit, opts) {
     kit = kit || {};
     opts = opts || {};
+    var ancho = opts.ancho || 44;
+    // Un dibujo por uniforme en cada cancha. El resto comparte el grupo, incluidos los escudos y degradados.
+    var svg = '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>';
+    var grupo = opts.grupo ? esc(opts.grupo) : '';
+    if (opts.referencia) return svg + '<use href="#' + esc(opts.referencia) + '"/></svg>';
     var id = 'kf' + (++uid);
     var base = color(kit.camiseta, '#8a93a6');
     var m = color(kit.mangas, base);
     var shortC = color(kit.short, '#20242e');
     var medias = color(kit.medias, shortC);
     var borde = 'rgba(0,0,0,.6)';
-    var ancho = opts.ancho || 44;
     var socks = '';
     [[17.5, 62], [36.5, 62]].forEach(function (s) {
       socks += '<path d="M' + s[0] + ',' + s[1] + ' h10 v16 q0,2.4 -2.4,2.4 h-5.2 q-2.4,0 -2.4,-2.4 Z" fill="' + medias + '" stroke="' + borde + '" stroke-width="0.9"/>';
@@ -579,10 +583,10 @@
       '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
       '<path d="' + (kit.cuello && kit.cuello.prolijo ? sinEscote(kit.cuello) : SHIRT) + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
-    return '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>' +
+    return svg +
       '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath><clipPath id="' + id + 's"><path d="' + SHORT + '"/></clipPath>' +
       '<linearGradient id="' + id + 'v" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".17"/><stop offset=".3" stop-color="#000" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".17"/></linearGradient></defs>' +
-      socks + shorts + shirt + '</svg>';
+      (grupo ? '<g id="' + grupo + '">' + socks + shorts + shirt + '</g>' : socks + shorts + shirt) + '</svg>';
   }
 
   var api = { kitFiguraSVG: kitFiguraSVG };

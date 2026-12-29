@@ -995,3 +995,7 @@ El 26/12 a las 22:31 se agregaron 13 fichas y se actualizaron seis. Argentinos p
 El 27/12 a las 11:05 se agregaron 27 fichas y se actualizaron las de Gonzalo Ríos y Luciano Herrera. La compra de Juan Strumia figura como N-20261227-03 porque el antecedente N-20261222-39 no estaba publicado. Las compras de Strumia, Esteban Fernández, Luciano Paredes y Santiago Roggero muestran el cambio de camiseta. Los diez regresos previstos por fin de préstamo siguen en seguimiento. El mercado reúne 184 fichas y el mapa muestra 61 noticias en 63 líneas.
 
 El 27/12 a las 13:03 se actualizaron Giampaoli y Mansilla y se agregó la salida de Sforza. Cuando el dueño del pase cede a un jugador que estaba en otro club, el plantel público también refleja la salida del último equipo. Giampaoli queda en Platense y conserva su identidad de Gimnasia de La Plata. Los planteles guardados se mantienen.
+
+## 29/12/2026 · Campañas históricas en pruebas
+
+Las formaciones de Boca y Tigre ante Racing en 2014 muestran los extremos más abiertos. En pantallas chicas se ajustaron los nombres compuestos y los dorsales para dejar lugar entre vecinos. La cancha reutiliza la camiseta entre compañeros para reducir el trabajo del navegador. El progreso sigue guardado en el dispositivo. Sin cambios en la portada ni publicación en master.
