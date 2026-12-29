@@ -489,8 +489,11 @@ KITS = {
                 {"d": "M21.4,26.4 h1.9 l2.3,2.4 -2.3,2.4 h-1.9 l2.3,-2.4 Z M24.6,26.4 h1.9 l2.3,2.4 -2.3,2.4 h-1.9 l2.3,-2.4 Z", "color": B}],
         textos=[{"t": "OCA", "color": B, "x": 36.2, "y": 31.4, "tam": 6.2, "ancho": 13.4, "gordo": True}],
         short="#dc1822", medias="#dc1822",
-        # El Ruso Rodríguez, de negro: se lo vio de costado y de espaldas (el frente, sin ver).
-        arquero=gk("#17181c", puños={"color": "#17181c", "ribetes": ["#b9bdc4"], "grosor": 0.05})),
+        # El Ruso Rodríguez, de negro con la pieza gris del cuello y el recuadro de OCA: de frente en otros partidos del torneo.
+        arquero=gk("#17181c", cuello={"tipo": "redondo", "color": "#17181c", "hondo": 9, "ancho": 1.4}, mangas="#17181c", mangasLisas=True, puños={"color": "#17181c", "ribetes": ["#b9bdc4"], "grosor": 0.05}, escudo={"lugar": "izquierda", "x": 41.8, "y": 18.6, "ancho": 8.6},
+                   piezas=[{"d": "M38.6,5.4 C38.4,8 36.8,10.6 34.4,12.4 L36.2,13.4 C39,11.4 40.6,8.8 41,6.2 Z", "color": "#7f848d"}, {"d": "M20.2,24.6 h23.6 v8.4 h-23.6 Z", "borde": B, "grosor": 0.6},
+                           {"d": "M21.4,26.4 h1.9 l2.3,2.4 -2.3,2.4 h-1.9 l2.3,-2.4 Z M24.6,26.4 h1.9 l2.3,2.4 -2.3,2.4 h-1.9 l2.3,-2.4 Z", "color": B}],
+                   textos=[{"t": "OCA", "color": B, "x": 36.2, "y": 31.4, "tam": 6.2, "ancho": 13.4, "gordo": True}])),
     "lanus-2014": kit(
         "Lanús", "2014", "Titular KDY granate con el escudo bordado en plateado (YAMAHA)", V14 + ": partido ante Racing",
         camiseta="#54182c", cuello={"tipo": "v", "color": "#54182c", "ribetes": ["#cfc3c6"], "ribetesEn": [0], "grosor": 0.35, "hondo": 9.8, "ancho": 1.6},
@@ -733,9 +736,11 @@ ARQUEROS = {
     # Orion, en el gol de Racing: naranja con las mangas amarillas.
     ("espn-399450", "bocajuniors"): gk("#f7981a", mangas="#f5d51c", mangasLisas=True, cuello="#f08c14", escudo={"lugar": "izquierda", "gris": 1.6},
                                        marca={"tipo": "nike", "color": "#2a2f45", "y": 17.4}),
-    ("espn-399350", "riverplate"): gk("#2f9a2c", cuello="#24801f", tiras={"color": "#e3e31a", "n": 3},
-                                       marca={"tipo": "adidas", "color": "#e3e31a", "y": 17.4},
-                                       textos=dos_lados("NETSHOES", B, 10.8, 20, 1.7, 6.6, 43)),
+    # Barovero: verde con los costados más oscuros, las tiras amarillas por el hombro y el BBVA grande.
+    ("espn-399350", "riverplate"): gk("#2f8f4a", cuello={"tipo": "redondo", "color": "#2f8f4a", "ancho": 1.8, "hondo": 8.4}, mangas="#2f8f4a", mangasLisas=True, marca={"tipo": "adidas", "color": "#dbe224", "y": 17.4},
+                                       piezas=[{"d": "M13.2,24 L15,26.6 C18,33 18.6,42 18,52 H13.2 Z", "color": "#216e40", "espejo": True},
+                                               {"d": "M25,5.6 L12.6,8.6 M24.6,7.2 L11.6,10.3 M24.2,8.8 L10.8,12", "borde": "#dbe224", "grosor": 0.7, "espejo": True}, *puno("#216e40", 0.12)],
+                                       textos=[{"t": "BBVA", "color": B, "y": 31.6, "tam": 6.4, "ancho": 17.4, "gordo": True}, *dos_lados("NETSHOES", B, 9.6, 17.4, 2.2, 8.6, 43)]),
 }
 
 
