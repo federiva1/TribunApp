@@ -1,8 +1,9 @@
 """Arma data/campanas/apertura-2001.json (los partidos del Apertura 2001, para jugar con cualquiera de los 20 equipos)
 y le asigna las camisetas en data/campanas/kits.json -> campanas["apertura-2001"].
 
-  - Partidos: scripts/datos/apertura-2001-base.json. Los once salen de la nota de La Nación de cada partido (`fuente`);
-    el fixture, los días y las canchas, de es.wikipedia (Anexo: Torneo Apertura 2001). Ver el campo `fuentes`.
+  - Partidos: scripts/datos/apertura-2001-base.json. Los once salen de la nota de La Nación de cada partido o de la
+    síntesis de El Litoral (`fuente`); el fixture, los días y las canchas, de es.wikipedia (Anexo: Torneo Apertura 2001).
+    Ver el campo `fuentes`.
   - Los 19 de Racing salen de scripts/datos/racing-2001-base.json, la misma fuente que previa-racing.
   - Camisetas: qué usó cada equipo en cada fecha está en scripts/torneos-kits.py (USOS_2001). Las de los partidos de
     Racing son las de previa-racing.
@@ -88,9 +89,16 @@ def once(slug, texto, plantel):
     return xi
 
 
-# de dónde sale el once: el número de la nota de La Nación, o uno de estos dos sitios
+# de dónde sale el once: el número de la nota de La Nación, "ellitoral/AAAA/MM/DD/NN" o uno de estos dos sitios
 FUENTES = {"estadisticasderiverplate": "https://estadisticasderiverplate.blogspot.com/",
            "pasiongranate": "https://pasiongranate.com.ar/temporada-2001-02/"}
+
+
+def enlace(fuente):
+    if fuente.startswith("ellitoral/"):
+        dia, pagina = fuente[len("ellitoral/"):].rsplit("/", 1)
+        return f"https://www.ellitoral.com/index.php/diarios/{dia}/deportes/DEPO-{pagina}.html"
+    return FUENTES.get(fuente) or f"https://www.lanacion.com.ar/deportes/futbol/-nid{fuente}/"
 
 
 def partido(p, equipos):
@@ -98,7 +106,7 @@ def partido(p, equipos):
     m = {"id": f"ap01-f{p['fecha']:02d}-{p['local']}-{p['visitante']}", "fecha": p["fecha"],
          "dateISO": dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
          "date": f"{dt.day:02d} de {MESES[dt.month - 1]} de {dt.year}", "stadium": p["cancha"],
-         "source": FUENTES.get(p["fuente"]) or f"https://www.lanacion.com.ar/deportes/futbol/-nid{p['fuente']}/"}
+         "source": enlace(p["fuente"])}
     lado = {"L": "home", "V": "away"}
     for clave, side, goles in (("local", "home", p["goles"][0]), ("visitante", "away", p["goles"][1])):
         slug = p[clave]
