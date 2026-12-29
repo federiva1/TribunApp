@@ -114,13 +114,12 @@ Antes de tocar algo:
 - Las fotos que manda Fede mandan sobre los cuadros de video. No se inventan formaciones, goles ni camisetas.
 
 Pendiente:
-- Ver el frente de estas suplentes de 2001: Huracán azul y las blancas de Colón, Chacarita, Central y Newell's. En la
-  negra de Banfield falta saber si llevaba publicidad.
-- Buzos de arqueros. En 2001, Newell's (no se vio nunca), Huracán, Gimnasia y Chacarita (de lejos). En 2014, Quilmes y
-  el blanco de Gimnasia (de lejos) y el frente del de Independiente.
+- Ver el frente de estas suplentes de 2001: Huracán azul y las blancas de Colón, Chacarita, Central y Newell's.
+- Buzos de arqueros. En 2001, Newell's (no se vio nunca) y los de Huracán y Gimnasia (de lejos). En 2014, el blanco de
+  Gimnasia (de lejos). Los demás están vistos de cerca, pero no en todas las fechas: donde no se vio va el habitual.
 - Los 29 partidos del Apertura 2001 sin los dos onces (la lista está en `CLAUDE.md` de la rama de los torneos).
 - Los partidos en los que no se vio qué camiseta usó un equipo llevan `"estado": "probable"` en
-  `data/campanas/kits.json`.
+  `data/campanas/kits.json`. Son 23 casos, todos de 2001 (`SIN_VER_2001` en `scripts/torneos-kits.py`).
 
 ## Cómo hablarle a Fede
 
