@@ -94,6 +94,34 @@ en producción. Google sigue habilitado.
   No importar, sincronizar ni reemplazar automáticamente el borrador o el plantel de la cuenta.
 - Antes de activar la 003, sumar la carga del calendario a /actualizar-fecha.
 
+## Ramas en curso: campañas de 2001 y 2014
+
+El juego de la previa con partidos históricos está en dos ramas, sin publicar. Fede decide cuándo sale cada una:
+primero la de Racing y después los torneos completos.
+
+- **`claude/previa-racing`**: `previa-racing.html`, con las campañas de Racing en el Apertura 2001 y la
+  Transición 2014. Terminada.
+- **`claude/previa-torneos-2001-2014`**: `apertura-2001.html` y `transicion-2014.html`, con los 20 equipos de
+  cada torneo. Incluye también la página de Racing.
+
+Antes de tocar algo:
+- Leé las secciones de estas campañas al final de `CLAUDE.md` de cada rama. Ahí están las fuentes, el orden de los
+  generadores y cómo se dibuja una camiseta.
+- Los JSON de `data/campanas/` se generan con los scripts. Se corrigen los datos de `scripts/datos/` o las
+  camisetas de `scripts/previa-racing-kits.py` y `scripts/torneos-kits.py`, nunca el JSON a mano.
+- Lo de Racing se corrige en su rama y se pasa a la de los torneos con cherry-pick. No mergear una rama en la otra:
+  la de Racing borró los archivos del Apertura 2001 completo, así que el merge choca y puede borrarlos.
+- Las fotos que manda Fede mandan sobre los cuadros de video. No se inventan formaciones, goles ni camisetas.
+
+Pendiente:
+- Ver el frente de estas suplentes de 2001: Huracán azul y las blancas de Colón, Chacarita, Central y Newell's. En la
+  negra de Banfield falta saber si llevaba publicidad.
+- Buzos de arqueros. En 2001, Newell's (no se vio nunca), Huracán, Gimnasia y Chacarita (de lejos). En 2014, Quilmes y
+  el blanco de Gimnasia (de lejos) y el frente del de Independiente.
+- Los 29 partidos del Apertura 2001 sin los dos onces (la lista está en `CLAUDE.md` de la rama de los torneos).
+- Los partidos en los que no se vio qué camiseta usó un equipo llevan `"estado": "probable"` en
+  `data/campanas/kits.json`.
+
 ## Cómo hablarle a Fede
 
 En español rioplatense y sin tecnicismos: qué cambió para el hincha y qué tiene que hacer él, si algo.
