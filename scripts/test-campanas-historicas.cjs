@@ -34,3 +34,27 @@ test('Racing tiene las dos campañas completas', () => {
     assert.equal(new Set(fechas).size, 19);
   }
 });
+
+for (const torneo of [require('../data/campanas/apertura-2001.json'), require('../data/campanas/transicion-2014.json')]) {
+  test(torneo.id + ' tiene 190 cruces y coincide con la campaña de Racing', () => {
+    revisar(torneo, 190);
+    assert.equal(torneo.previa.clubes.length, 20);
+    const cruces = torneo.matches.map(m => [m.homeSlug, m.awaySlug].sort().join('/'));
+    assert.equal(new Set(cruces).size, 190);
+    for (const club of torneo.previa.clubes) {
+      assert.equal(torneo.matches.filter(m => [m.homeSlug, m.awaySlug].includes(club.slug)).length, 19);
+    }
+    for (const m of torneo.matches) {
+      assert.ok(m.goalEvents.every(g => g.minute != null), m.id);
+      if (![m.homeSlug, m.awaySlug].includes('racingclub')) continue;
+      const r = racing.matches.find(x => x.dateISO === m.dateISO && x.homeSlug === m.homeSlug && x.awaySlug === m.awaySlug);
+      assert.ok(r, m.id);
+      assert.equal(m.score, r.score);
+      assert.deepEqual(m.scorers, r.scorers);
+      for (const lado of ['homeXI', 'awayXI']) {
+        const puestos = xi => xi.map(j => [j.playerId, j.pos]);
+        assert.deepEqual(puestos(m[lado]), puestos(r[lado]), m.id);
+      }
+    }
+  });
+}

@@ -999,3 +999,5 @@ El 27/12 a las 13:03 se actualizaron Giampaoli y Mansilla y se agregó la salida
 ## 29/12/2026 · Campañas históricas en pruebas
 
 Las formaciones de Boca y Tigre ante Racing en 2014 muestran los extremos más abiertos. En pantallas chicas se ajustaron los nombres compuestos y los dorsales para dejar lugar entre vecinos. La cancha reutiliza la camiseta entre compañeros para reducir el trabajo del navegador. El progreso sigue guardado en el dispositivo. Sin cambios en la portada ni publicación en master.
+
+En la rama de torneos se completaron los minutos de los 528 goles del Apertura 2001. Se identificó a Eduardo Escobar y se aceptan las variantes Leandro y Leonardo Di Paolo de las fichas de Chacarita. Las 23 camisetas sin imagen concluyente siguen como probables. La prueba de los 380 partidos compara posiciones, titulares y goles con las campañas de Racing.

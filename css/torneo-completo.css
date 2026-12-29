@@ -12,6 +12,3 @@
 @media(max-width:350px){#campanas .cup .equipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #campanas .cup + .local-note{justify-content:center;text-align:center}
 @media(max-width:580px){.run .rowgame small{font-size:15px}}
-/* Nombre y apellido (dos con el mismo apellido) o apellido compuesto: un renglón por palabra, en una caja justa. */
-.pitch .fig-name:has(.fw + .fw){width:min-content}
-@media(max-width:600px){.pitch .fig[style*="--room"] .fig-name{padding:1px 3px;font-size:min(11px,2.95cqw)}.pitch .fig[style*="--room"] .fig-num{font-size:min(11px,2.95cqw)}}
