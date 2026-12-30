@@ -1,6 +1,7 @@
 // HTML para el mercado y las noticias. Se reconstruye con cada despliegue.
 const assert = require('node:assert/strict');
 const { SLUG_ALIAS } = require('./clubes.js');
+const { fuentePublica, descripcionFuente } = require('./mercado.js');
 const { movimientos, personas, externos } = require('../data/mercado.json');
 
 module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc, cambiar }) {
@@ -75,12 +76,11 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
       '<script src="/js/clubes.js"></script><script src="/js/club-colors.js"></script><script src="/js/kits.js"></script>' + scripts);
   }
   function fuente(m) {
-    if (!m.fuenteX) return '';
-    const post = /^https:\/\/x\.com\/([a-zA-Z0-9_]{1,15})\/status\/\d+$/.exec(m.fuenteX);
-    assert.ok(post && m.fuentes.some(f => f.url === m.fuenteX), 'Revisar fuenteX de ' + m.id);
-    return '<div class="mk-origen-x"><span>Fuente</span><a href="' + esc(post[0]) +
-      '" target="_blank" rel="noopener noreferrer" aria-label="Ver publicación de @' + esc(post[1]) +
-      ' en X (nueva pestaña)">@' + esc(post[1]) + '</a></div>';
+    const f = fuentePublica(m);
+    if (!f) return '';
+    return '<div class="mk-fuente" data-tipo="' + f.tipo + '"><span>Fuente</span><a href="' + esc(f.url) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(descripcionFuente(f)) +
+      '">' + esc(f.medio) + '</a>' + (f.tipo === 'perfil' ? '<span>Perfil</span>' : '') + '</div>';
   }
   function resumen(m, club) {
     const estado = club && m.origen === club && m.salidaConfirmada ? 'confirmado' : m.estado;

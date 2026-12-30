@@ -4,7 +4,7 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Fuentes del mercado de pases
 
-En la vista previa del 30/12, las novedades de esta tanda llevan al pie la cuenta de X que publicó la información. El enlace abre el post original en otra pestaña. La redacción se mantiene breve y el carrusel de inicio conserva su diseño. Las noticias anteriores siguen sin mostrar sus antecedentes.
+Las tarjetas, el detalle del mapa y las notas individuales muestran al pie una sola fuente. Se abre en otra pestaña el post original de X o la nota del medio o club. Si se conoce la cuenta por una captura y falta el enlace al post, el pie indica «Perfil». Se omiten las referencias problemáticas y las de Tribuna.com. La redacción se mantiene breve y el carrusel de inicio conserva su diseño.
 
 ## Mapa de pases
 

@@ -20,13 +20,30 @@ function revisar(ruta, indexar) {
   assert.equal((html.match(/<h1\b/g)||[]).length, 1);
   return html;
 }
-assert.ok(JSON.parse(leer('data/mercado.json')).movimientos.every(m => !('fuentes' in m)));
+const { fuentePublica } = require('../js/mercado.js');
+for (const url of ['https://tribuna.com/es/news/1', 'https://www.tribuna.com/a', 'https://x.com/', 'javascript:alert(1)', 'http://otro.com/nota']) {
+  assert.equal(fuentePublica({fuentes:[{ medio:'Medio', url }]}), null);
+}
+const publicadas = new Map(JSON.parse(leer('data/mercado.json')).movimientos.map(m => [m.id, m]));
+assert.equal(publicadas.size, movimientos.length);
+const hrefFuente = m => 'href="' + publicadas.get(m.id).fuente.url.replaceAll('&', '&amp;') + '"';
 const general = revisar(mercado, true);
-const seleccionadas = movimientos.filter(m => m.fuenteX);
-assert.equal((general.match(/class="mk-origen-x"/g) || []).length, seleccionadas.length);
-for (const m of seleccionadas) {
-  assert.ok(m.fuentes.some(f => f.url === m.fuenteX));
-  assert.ok(general.includes('href="' + m.fuenteX + '"'));
+assert.equal((general.match(/class="mk-fuente"/g) || []).length, movimientos.filter(fuentePublica).length);
+assert.doesNotMatch(general, /tribuna\.com/i);
+for (const m of movimientos) {
+  const ficha = publicadas.get(m.id);
+  assert.ok(!('fuentes' in ficha));
+  const elegidas = m.fuentes.filter(f => f.principal);
+  assert.ok(elegidas.length <= 1, m.id);
+  const original = elegidas[0] || m.fuentes.at(-1);
+  if (!fuentePublica(m)) {
+    assert.ok(!ficha.fuente);
+    continue;
+  }
+  assert.equal(ficha.fuente.url, new URL(original.url).href);
+  assert.match(ficha.fuente.url, /^https:\/\/[^/]+\/.+/);
+  assert.ok(!ficha.fuente.medio.includes('captura'));
+  assert.ok(general.includes(hrefFuente(m)));
 }
 for (const {slug} of equipos) {
   const ruta = mercado + '/' + SLUG_ALIAS[slug];
@@ -47,8 +64,8 @@ for (const [id, ruta] of Object.entries(rutas)) {
   assert.ok(general.includes(`href="${ruta}"`));
   const html = revisar(ruta, true);
   const portada = html.match(/<article class="mk-portada\b[\s\S]*?<\/article>/)[0];
-  assert.equal(portada.includes('class="mk-origen-x"'), !!m.fuenteX);
-  if (m.fuenteX) assert.ok(portada.includes('href="' + m.fuenteX + '"'));
+  assert.equal((portada.match(/class="mk-fuente"/g) || []).length, publicadas.get(id).fuente ? 1 : 0);
+  if (publicadas.get(id).fuente) assert.ok(portada.includes(hrefFuente(m)));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.ok(!html.includes('mk-fuentes') && !html.includes('Fuentes y antecedentes'));
   assert.equal(ld.articleBody, m.detalle);
