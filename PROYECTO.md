@@ -2,6 +2,10 @@
 
 La ficha pública de cada club combina el plantel base con altas, bajas y retiros confirmados en orden cronológico. Las compras de jugadores ya presentes conservan el dorsal. La ficha del club, los planteles nuevos de «Armar plantel», los reinicios confirmados y el buscador de refuerzos usan la misma lista de data/planteles-club/. Abrir sin editar no crea un borrador. Un plantel ya guardado en el navegador o la cuenta conserva sus jugadores, descartes, números y once. No cambian los votos ni los partidos históricos.
 
+## Fuentes del mercado de pases
+
+En la vista previa del 30/12, las novedades de esta tanda llevan al pie la cuenta de X que publicó la información. El enlace abre el post original en otra pestaña. La redacción se mantiene breve y el carrusel de inicio conserva su diseño. Las noticias anteriores siguen sin mostrar sus antecedentes.
+
 ## Mapa de pases
 
 Una noticia puede unir a varios clubes. Si hay más de una negociación abierta por un jugador, el mapa muestra cada interesado por separado. Cuando se reabre un pase ya publicado y la salida sigue confirmada, se conserva el enlace de la nota con el destino por definir y se corrigen los planteles. Cada línea punteada de seguimiento conecta al club del jugador con una de las partes interesadas. El contador suma una sola noticia, aunque se vean varias líneas. Al elegir un interesado se muestra únicamente su vínculo. Al tocar una línea, el detalle identifica a los dos clubes de ese vínculo.

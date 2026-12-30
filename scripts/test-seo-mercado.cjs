@@ -22,6 +22,12 @@ function revisar(ruta, indexar) {
 }
 assert.ok(JSON.parse(leer('data/mercado.json')).movimientos.every(m => !('fuentes' in m)));
 const general = revisar(mercado, true);
+const seleccionadas = movimientos.filter(m => m.fuenteX);
+assert.equal((general.match(/class="mk-origen-x"/g) || []).length, seleccionadas.length);
+for (const m of seleccionadas) {
+  assert.ok(m.fuentes.some(f => f.url === m.fuenteX));
+  assert.ok(general.includes('href="' + m.fuenteX + '"'));
+}
 for (const {slug} of equipos) {
   const ruta = mercado + '/' + SLUG_ALIAS[slug];
   assert.ok(general.includes(`href="${ruta}"`));
@@ -40,6 +46,9 @@ for (const [id, ruta] of Object.entries(rutas)) {
   }
   assert.ok(general.includes(`href="${ruta}"`));
   const html = revisar(ruta, true);
+  const portada = html.match(/<article class="mk-portada\b[\s\S]*?<\/article>/)[0];
+  assert.equal(portada.includes('class="mk-origen-x"'), !!m.fuenteX);
+  if (m.fuenteX) assert.ok(portada.includes('href="' + m.fuenteX + '"'));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.ok(!html.includes('mk-fuentes') && !html.includes('Fuentes y antecedentes'));
   assert.equal(ld.articleBody, m.detalle);

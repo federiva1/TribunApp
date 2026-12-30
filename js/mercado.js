@@ -182,6 +182,18 @@
     else h.textContent = nombre;
   }
 
+  function mostrarFuente(padre, m) {
+    const post = /^https:\/\/x\.com\/([a-zA-Z0-9_]{1,15})\/status\/\d+$/.exec(m.fuenteX);
+    if (!post) return;
+    const pie = el(padre, 'div', 'mk-origen-x');
+    el(pie, 'span', null, 'Fuente');
+    const link = el(pie, 'a', null, '@' + post[1]);
+    link.href = post[0];
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', 'Ver publicación de @' + post[1] + ' en X (nueva pestaña)');
+  }
+
   function tarjeta(padre, m, opts = {}) {
     const p = persona(m);
     const a = el(padre, 'article', 'mk-nota ' + (ESTADOS[m.estado] || ESTADOS.seguimiento).cls);
@@ -192,6 +204,7 @@
     if (p.rol) el(cab, 'span', 'mk-rol', p.rol);
     recorrido(a, m, opts);
     if (m.detalle) el(a, 'p', 'mk-detalle', m.detalle);
+    mostrarFuente(a, m);
     return a;
   }
 
@@ -216,6 +229,7 @@
     tituloNota(txt, m, p.nombre);
     if (p.rol) el(txt, 'span', 'mk-rol', p.rol);
     if (m.detalle) el(txt, 'p', null, m.detalle);
+    mostrarFuente(txt, m);
     return a;
   }
 

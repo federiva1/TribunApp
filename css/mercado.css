@@ -126,6 +126,20 @@ button.mk-club:focus-visible { outline: 2px solid var(--tinta); outline-offset: 
 .mk-cab h3 { font: 700 19px/1.2 'DM Sans', sans-serif; letter-spacing: -.2px; }
 .mk-rol { color: var(--mk-tenue); font-size: 13px; }
 .mk-detalle { color: var(--mk-texto); font-size: 14.5px; line-height: 1.55; }
+.mk-origen-x {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 9px;
+  border-top: 1px solid #ffffff14; padding-top: 5px; margin-bottom: -6px;
+  font: 500 12.5px/1.4 'DM Sans', sans-serif; color: #a6b4d1;
+}
+.mk-origen-x a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+  color: #c5b7ff; font-weight: 600; text-decoration: none;
+}
+.mk-origen-x a::before { content: '𝕏'; font: 16px/1 sans-serif; color: #eef2ff; }
+.mk-origen-x a::after { content: '↗'; font-size: 14px; }
+.mk-origen-x a:is(:hover,:focus-visible) { color: #fff; text-decoration: underline; }
+.mk-dest-txt .mk-origen-x, .mk-portada .mk-origen-x { margin-top: 16px; }
+.mk-portada .mk-origen-x { font-size: 14px; padding-top: 10px; }
 .mk-foco { animation: mk-foco 2.6s ease; }
 @keyframes mk-foco {
   0%, 55% { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta), 0 0 34px rgba(85,225,165,.18); }

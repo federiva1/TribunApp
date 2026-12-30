@@ -296,6 +296,26 @@
     "sportivoluqueno": [
       "Sportivo Luqueño",
       "SLU"
+    ],
+    "tigresuanl": [
+      "Tigres UANL",
+      "TIG"
+    ],
+    "ajax": [
+      "Ajax",
+      "AJA"
+    ],
+    "atlas": [
+      "Atlas",
+      "ATL"
+    ],
+    "mitresde": [
+      "Mitre de Santiago del Estero",
+      "MIT"
+    ],
+    "copenhague": [
+      "Copenhague",
+      "FCK"
     ]
   },
   "personas": {
@@ -1197,6 +1217,42 @@
     },
     "juan-manuel-elordi": {
       "nombre": "Juan Manuel Elordi",
+      "rol": "Defensor"
+    },
+    "federico-milo": {
+      "nombre": "Federico Milo",
+      "rol": "Defensor"
+    },
+    "manuel-lanzini": {
+      "nombre": "Manuel Lanzini",
+      "rol": "Volante"
+    },
+    "gaston-avila": {
+      "nombre": "Gastón Ávila",
+      "rol": "Defensor"
+    },
+    "maher-carrizo": {
+      "nombre": "Maher Carrizo",
+      "rol": "Delantero"
+    },
+    "franco-ibarra": {
+      "nombre": "Franco Ibarra",
+      "rol": "Volante"
+    },
+    "marcos-machado": {
+      "nombre": "Marcos Machado",
+      "rol": "Delantero"
+    },
+    "fausto-vera": {
+      "nombre": "Fausto Vera",
+      "rol": "Volante"
+    },
+    "nicolas-goitea": {
+      "nombre": "Nicolás Goitea",
+      "rol": "Defensor"
+    },
+    "elias-gomez": {
+      "nombre": "Elías Gómez",
       "rol": "Defensor"
     }
   },
@@ -3255,12 +3311,11 @@
     {
       "id": "N-20261223-30",
       "persona": "miguel-merentiel",
-      "club": "bocajuniors",
-      "fecha": "2026-12-23",
-      "horaRevision": "19:50",
-      "estado": "seguimiento",
-      "etiqueta": "Oferta rechazada",
-      "detalle": "Boca habría rechazado la oferta de Tigres por Merentiel. No está confirmado qué porcentaje del pase incluía la propuesta.",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "negociación",
+      "etiqueta": "Oferta",
+      "detalle": "Tigres mejoró su oferta por Miguel Merentiel y puso 4 millones de dólares sobre la mesa por el 50% del pase. Boca tiene el 70% de la ficha y al delantero le queda un año de contrato.",
       "fuentes": [
         {
           "medio": "@CLMerlo",
@@ -3273,8 +3328,15 @@
         {
           "medio": "@GerGarciaGrova",
           "url": "https://x.com/GerGarciaGrova/status/2135853193498124645"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2138349247510479254"
         }
-      ]
+      ],
+      "origen": "bocajuniors",
+      "destino": "tigresuanl",
+      "fuenteX": "https://x.com/GerGarciaGrova/status/2138349247510479254"
     },
     {
       "id": "N-20261223-31",
@@ -3409,12 +3471,12 @@
       "id": "N-20261223-36",
       "persona": "agustin-marchesin",
       "origen": "bocajuniors",
-      "destino": null,
+      "destino": "independiente",
       "fecha": "2026-12-30",
-      "horaRevision": "11:38",
-      "estado": "negociación",
-      "etiqueta": "Oferta",
-      "detalle": "Agustín Marchesín dejó Boca y todavía no definió su próximo club. Tenía avanzada su llegada a Estudiantes, pero antes de firmar recibió una oferta de Independiente.",
+      "horaRevision": "16:16",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Agustín Marchesín dio marcha atrás con el acuerdo de palabra que tenía con Estudiantes. Tras dejar Boca, el arquero jugará dos temporadas en Independiente.",
       "fuentes": [
         {
           "medio": "@LuisFregossi",
@@ -3451,16 +3513,17 @@
         {
           "medio": "LocoXelRojo",
           "url": "https://locoxelrojo.com/independiente/2026/12/29/marchesin-el-arquero-apuntado-por-independiente/"
+        },
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2138311359234449507"
         }
       ],
       "dorsalOrigen": 25,
-      "tituloSEO": "Marchesín dejó Boca y evalúa las propuestas de Estudiantes e Independiente",
-      "salidaConfirmada": true,
-      "relacionados": [
-        "estudiantes",
-        "independiente"
-      ],
-      "rutaSEO": "agustin-marchesin-llega-a-estudiantes-desde-boca-2027"
+      "tituloSEO": "Agustín Marchesín jugará en Independiente por dos temporadas",
+      "rutaSEO": "agustin-marchesin-llega-a-estudiantes-desde-boca-2027",
+      "fuenteX": "https://x.com/GerGarciaGrova/status/2138311359234449507",
+      "duracionMeses": 24
     },
     {
       "id": "N-20261223-42",
@@ -6124,16 +6187,15 @@
     {
       "id": "N-20261227-27",
       "persona": "julian-ceballos",
-      "origen": "gimnasiamendoza",
-      "destino": "bocajuniors",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
-      "estado": "seguimiento",
-      "etiqueta": "Fin de préstamo",
-      "detalle": "Julián Ceballos debe regresar a Boca tras su préstamo en Gimnasia de Mendoza. Todavía no está definido si seguirá en el plantel.",
+      "origen": "bocajuniors",
+      "destino": "barracascentral",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "confirmado",
+      "etiqueta": "Préstamo",
+      "detalle": "Tras su paso por Gimnasia de Mendoza, Julián Ceballos jugará en Barracas Central. Boca lo cede por un año, sin cargo y sin opción de compra.",
       "propietario": "bocajuniors",
       "clubDeportivo": "gimnasiamendoza",
-      "vencimiento": "2026-12",
       "fuentes": [
         {
           "medio": "infobae.com",
@@ -6142,8 +6204,15 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/liga-profesional-de-futbol/mercado-de-pases-argentina-diciembre-enero-febrero-2027-id775433.html"
+        },
+        {
+          "medio": "@CLMerlo",
+          "url": "https://x.com/CLMerlo/status/2138287487726612781"
         }
-      ]
+      ],
+      "fuenteX": "https://x.com/CLMerlo/status/2138287487726612781",
+      "duracionMeses": 12,
+      "tituloSEO": "Boca cede a Julián Ceballos a Barracas Central"
     },
     {
       "id": "N-20261227-28",
@@ -7142,6 +7211,176 @@
       "detalle": "Guillermo Barros Schelotto quiere evaluar a Juan Manuel Elordi en Racing. Si Independiente Rivadavia no ofrece 500.000 dólares por el lateral, podría quedarse en la Academia.",
       "propietario": "racingclub",
       "clubDeportivo": "independienterivadavia"
+    },
+    {
+      "id": "mercado-2027-federico-milo",
+      "persona": "federico-milo",
+      "fuentes": [
+        {
+          "medio": "@juansuraci",
+          "url": "https://x.com/juansuraci/status/2138334640536740037"
+        }
+      ],
+      "origen": "godoycruz",
+      "destino": null,
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "confirmado",
+      "etiqueta": "Salida",
+      "detalle": "Federico Milo no seguirá en Godoy Cruz. El lateral quedó fuera del plantel para la temporada 2027 y todavía no se conoce su próximo destino.",
+      "fuenteX": "https://x.com/juansuraci/status/2138334640536740037"
+    },
+    {
+      "id": "mercado-2027-manuel-lanzini",
+      "persona": "manuel-lanzini",
+      "fuentes": [
+        {
+          "medio": "@DSportsRadio",
+          "url": "https://x.com/DSportsRadio/status/2138292617418858502"
+        }
+      ],
+      "origen": "velezsarsfield",
+      "destino": "racingclub",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Racing tiene en la mira a Manuel Lanzini. El volante renovó en octubre con Vélez hasta diciembre de 2027 y el Fortín solo evaluaría una venta.",
+      "fuenteX": "https://x.com/DSportsRadio/status/2138292617418858502"
+    },
+    {
+      "id": "mercado-2027-gaston-avila",
+      "persona": "gaston-avila",
+      "fuentes": [
+        {
+          "medio": "@Sebasrur",
+          "url": "https://x.com/Sebasrur/status/2138337338702893556"
+        }
+      ],
+      "origen": "ajax",
+      "destino": "riverplate",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "River se interesa por Gastón Ávila para reforzar la defensa. El zurdo tiene contrato con el Ajax hasta junio de 2028.",
+      "fuenteX": "https://x.com/Sebasrur/status/2138337338702893556"
+    },
+    {
+      "id": "mercado-2027-maher-carrizo",
+      "persona": "maher-carrizo",
+      "fuentes": [
+        {
+          "medio": "@AtaqueFutbolero",
+          "url": "https://x.com/AtaqueFutbolero/status/2138320346830741981"
+        }
+      ],
+      "origen": "ajax",
+      "destino": "velezsarsfield",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Vélez llamó a Maher Carrizo para tentarlo con jugar la Sudamericana. Boca y Racing también lo siguen. El delantero pertenece al Ajax y está a préstamo en Copenhague. Por ahora no hay una oferta formal.",
+      "fuenteX": "https://x.com/AtaqueFutbolero/status/2138320346830741981",
+      "relacionados": [
+        "bocajuniors",
+        "racingclub"
+      ],
+      "clubDeportivo": "copenhague"
+    },
+    {
+      "id": "mercado-2027-franco-ibarra",
+      "persona": "franco-ibarra",
+      "fuentes": [
+        {
+          "medio": "@info_1889",
+          "url": "https://x.com/info_1889/status/2138315984628756924"
+        }
+      ],
+      "origen": "rosariocentral",
+      "destino": "atlas",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "negociación",
+      "etiqueta": "Pase avanzado",
+      "detalle": "Franco Ibarra está cerca de pasar al Atlas de México. El volante tiene contrato con Rosario Central hasta diciembre de 2027.",
+      "fuenteX": "https://x.com/info_1889/status/2138315984628756924"
+    },
+    {
+      "id": "mercado-2027-marcos-machado",
+      "persona": "marcos-machado",
+      "fuentes": [
+        {
+          "medio": "@nahuelfutbol",
+          "url": "https://x.com/nahuelfutbol/status/2138308516263718935"
+        }
+      ],
+      "origen": "mitresde",
+      "destino": "godoycruz",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "negociación",
+      "etiqueta": "Negociación",
+      "detalle": "Godoy Cruz inició gestiones por Marcos Machado, delantero de Mitre de Santiago del Estero. Tras la salida de Martín Pino, el Tomba busca sumar dos centrodelanteros.",
+      "fuenteX": "https://x.com/nahuelfutbol/status/2138308516263718935"
+    },
+    {
+      "id": "mercado-2027-fausto-vera",
+      "persona": "fausto-vera",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova",
+          "url": "https://x.com/GerGarciaGrova/status/2138324062132634079"
+        }
+      ],
+      "origen": "atleticomg",
+      "destino": "independiente",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "negociación",
+      "etiqueta": "Primeros contactos",
+      "detalle": "Independiente abrió conversaciones por Fausto Vera. El volante viene de salir campeón con River y Atlético Mineiro, dueño de su pase, está dispuesto a negociar.",
+      "fuenteX": "https://x.com/GerGarciaGrova/status/2138324062132634079",
+      "clubDeportivo": "riverplate",
+      "propietario": "atleticomg"
+    },
+    {
+      "id": "mercado-2027-nicolas-goitea",
+      "persona": "nicolas-goitea",
+      "fuentes": [
+        {
+          "medio": "@TwNOBRosario",
+          "url": "https://x.com/TwNOBRosario/status/2138310861798178853"
+        }
+      ],
+      "origen": "newellsoldboys",
+      "destino": "mitresde",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "confirmado",
+      "etiqueta": "Fin de préstamo",
+      "detalle": "Newell’s decidió no pagar los 350.000 dólares de la opción de compra por el 50% del pase de Nicolás Goitea. El central vuelve a Mitre de Santiago del Estero.",
+      "fuenteX": "https://x.com/TwNOBRosario/status/2138310861798178853",
+      "tituloSEO": "Nicolás Goitea deja Newell’s y vuelve a Mitre"
+    },
+    {
+      "id": "mercado-2027-elias-gomez",
+      "persona": "elias-gomez",
+      "fuentes": [
+        {
+          "medio": "@cielosports",
+          "url": "https://x.com/cielosports/status/2138280581469208762"
+        }
+      ],
+      "origen": "velezsarsfield",
+      "destino": "estudiantes",
+      "fecha": "2026-12-30",
+      "horaRevision": "16:16",
+      "estado": "seguimiento",
+      "etiqueta": "Sondeo",
+      "detalle": "Estudiantes consultó por Elías Gómez. El lateral izquierdo de Vélez es una de las opciones que evalúa el Pincha para reforzar la defensa.",
+      "fuenteX": "https://x.com/cielosports/status/2138280581469208762"
     }
   ]
 }
