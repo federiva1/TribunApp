@@ -101,7 +101,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
 
     // --- Portada del mercado: destacada + 12 y "Ver N noticias más" ---
     await page.click('#ta-secciones a[href="#mercado"]');
-    await page.waitForFunction(() => !document.querySelector('.mk-foco'));
+    await page.waitForSelector('#ta-mercado .mk-balance', {state: 'detached'});
     assert.equal(await page.locator('.mk-clubes button[aria-label]').count(), equipos.length);
     for (const slug of ['deportivomadryn','godoycruz']) {
       assert.equal(await page.locator(`.mk-clubes img[src$="/${slug}.png"]`).count(), 1);
@@ -246,7 +246,7 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       assert.equal(await movil.page.evaluate(() => document.documentElement.scrollWidth), 340);
     }
     for (const m of movs.filter(m => m.salidaConfirmada && m.estado !== 'confirmado')) {
-      for (const [slug, grupo] of [[m.origen,'sale'],[m.destino,'neg']]) {
+      for (const [slug, grupo] of [[m.origen,'sale'], ...(m.destino ? [m.destino] : m.relacionados || []).map(c => [c,'neg'])]) {
         if (!equipos.some(e => e.slug === slug)) continue;
         await movil.page.goto(BASE + '/index.html#mercado/' + slug);
         await movil.page.waitForSelector('.mk-balance > img[src$="/' + slug + '.png"]');

@@ -28,9 +28,16 @@ for (const {slug} of equipos) {
   const hay = movimientos.some(m => [m.origen,m.destino,m.club,...(m.relacionados||[])].includes(slug));
   revisar(ruta, hay);
 }
+for (const m of movimientos.filter(m => m.salidaConfirmada && !m.destino && m.rutaSEO)) {
+  assert.equal(rutas[m.id], '/noticias/' + m.rutaSEO);
+}
 for (const [id, ruta] of Object.entries(rutas)) {
   const m = movimientos.find(m => m.id === id);
-  assert.equal(m.estado, 'confirmado');
+  if (m.estado !== 'confirmado') {
+    assert.ok(m.salidaConfirmada && m.origen && !m.destino && m.tituloSEO);
+    assert.equal(ruta, '/noticias/' + m.rutaSEO);
+    assert.ok(leer(ruta + '.html').includes('Salida confirmada · Destino por definir'));
+  }
   assert.ok(general.includes(`href="${ruta}"`));
   const html = revisar(ruta, true);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);

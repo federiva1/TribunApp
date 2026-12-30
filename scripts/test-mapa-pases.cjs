@@ -11,7 +11,7 @@ const pases = noticias.flatMap(m=>{
     return m.origen!==m.destino && liga.has(m.origen) && liga.has(m.destino) ? [m] : [];
   }
   const origen = m.origen || m.club || m.destino;
-  if (m.estado!=='seguimiento' || !liga.has(origen)) return [];
+  if (m.estado==='confirmado' || !liga.has(origen)) return [];
   return [...new Set(m.relacionados)].filter(c=>liga.has(c) && c!==origen)
     .map(destino=>({...m,origen,destino}));
 });
