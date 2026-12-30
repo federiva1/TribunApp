@@ -4,7 +4,7 @@ La ficha pública de cada club combina el plantel base con altas, bajas y retiro
 
 ## Mapa de pases
 
-Una noticia puede unir a varios clubes. Cada línea punteada de seguimiento conecta al club del jugador con una de las partes interesadas. El contador suma una sola noticia, aunque se vean varias líneas. Al elegir un interesado se muestra únicamente su vínculo. Al tocar una línea, el detalle identifica a los dos clubes de ese vínculo.
+Una noticia puede unir a varios clubes. Si hay más de una negociación abierta por un jugador, el mapa muestra cada interesado por separado. Cuando se reabre un pase ya publicado y la salida sigue confirmada, se conserva el enlace de la nota con el destino por definir y se corrigen los planteles. Cada línea punteada de seguimiento conecta al club del jugador con una de las partes interesadas. El contador suma una sola noticia, aunque se vean varias líneas. Al elegir un interesado se muestra únicamente su vínculo. Al tocar una línea, el detalle identifica a los dos clubes de ese vínculo.
 
 La revisión del 25/12 cubrió 127 fichas. El mapa pasó a mostrar 39 noticias en 42 líneas. Mavilla conecta a Sarmiento con Belgrano (opción de repesca), Lanús y Gimnasia de Mendoza. Cuello conecta a San Lorenzo con Racing e Independiente. El préstamo anterior de Zalazar en Gimnasia de La Plata queda como antecedente de la negociación entre Boca y Atlético Tucumán.
 

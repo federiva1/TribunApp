@@ -20,7 +20,9 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
     { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   for (const m of lista) {
     const club = [m.destino, m.club, m.origen].find(c => nombres.has(c));
-    if (!club || m.estado !== 'confirmado' || !m.detalle || !m.fuentes?.length || m.sinPagina) continue;
+    // Conservar el enlace de una baja ya publicada si se reabre la negociación del destino.
+    const bajaPublicada = m.salidaConfirmada && m.origen && !m.destino && m.rutaSEO && m.tituloSEO;
+    if (!club || (m.estado !== 'confirmado' && !bajaPublicada) || !m.detalle || !m.fuentes?.length || m.sinPagina) continue;
     const persona = personas[m.persona].nombre;
     const equipo = nombres.get(club);
     const dt = (m.rol || personas[m.persona].rol) === 'DT';
@@ -109,7 +111,7 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
       <a class="mk-volver" href="${ruta(club)}">← Mercado de ${nombre}</a>
       <article class="mk-portada ok" data-equipo="${club}">
         <header><img src="/escudos/${club}.png" width="54" height="54" alt="${nombre}">
-        <div><strong>Confirmado · ${esc(m.etiqueta)}</strong><time datetime="${m.fecha}">${fecha(m)}</time></div></header>
+        <div><strong>${m.estado === 'confirmado' ? 'Confirmado · ' + esc(m.etiqueta) : 'Salida confirmada · Destino por definir'}</strong><time datetime="${m.fecha}">${fecha(m)}</time></div></header>
         <h1>${esc(titulo)}</h1>${escena(m)}<p>${esc(m.detalle)}</p>
       </article>
       <nav class="mk-siguientes"><a href="${ruta(club)}">Ver mercado de ${nombre} →</a>${relacionados}</nav>

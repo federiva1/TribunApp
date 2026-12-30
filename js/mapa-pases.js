@@ -123,13 +123,13 @@ function porActividad(fondo,nodos,w,h,movil) {
   return radio;
 }
 
-// Un seguimiento sin pase definido puede involucrar a varios clubes. Conectar
+// Una operación sin destino definido puede involucrar a varios clubes. Conectar
 // cada uno con el club de referencia, nunca a los interesados entre sí.
 function vinculosMapa(m,liga) {
   const origen = m.origen || m.club || m.destino;
   if (!liga.has(origen)) return [];
   const destinos = m.origen && m.destino ? [m.destino]
-    : m.estado==='seguimiento' ? m.relacionados || [] : [];
+    : (m.estado==='seguimiento' || m.estado==='negociación') ? m.relacionados || [] : [];
   return [...new Set(destinos)].filter(c=>c!==origen && liga.has(c))
     .map(destino=>({m,origen,destino}));
 }
@@ -448,7 +448,7 @@ export function iniciarMapa(raiz, {clubes, movimientos, toca, nombre, corto, per
       const tipo = prestamo ? ' · Préstamo' : esRepesca(p,lineas) ? ' · Repesca' : '';
       el(texto,'small',sale && !prestamo?'mp-baja':'',estado+tipo);
       el(texto,'strong','',persona(p).nombre);
-      const ruta = recorrido.length>=2 ? recorrido.map(corto).join(p.estado==='seguimiento'?' · ':' → ')
+      const ruta = recorrido.length>=2 ? recorrido.map(corto).join(p.estado==='seguimiento' || recorrido.length>2 ? ' · ' : ' → ')
         : [p.etiqueta,recorrido[0]!==c && corto(recorrido[0])].filter(Boolean).join(' · ');
       el(texto,'span','',ruta);
       el(b,'span','mp-ir','›');
