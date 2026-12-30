@@ -3,6 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from functools import partial
+from urllib.parse import parse_qs, urlsplit
 import json
 
 from playwright.sync_api import sync_playwright
@@ -35,6 +36,17 @@ def entrar(p, demo=False):
         p.click('[data-modo="demo"]')
     p.fill('#ch-apodo', 'Hincha 10')
     p.click('#ch-acceso button[type=submit]')
+
+
+def verificar_fecha(p, fecha, faltan=None):
+    assert parse_qs(urlsplit(p.url).query).get('partido') == [f'2001-racingclub-{fecha}'], p.url
+    if faltan is not None:
+        assert p.locator('[data-select]').count() == faltan, (fecha, faltan, p.locator('.consigna').all_text_contents())
+
+
+def revelar_once(p):
+    for _ in range(2):
+        p.click('[data-action=give-up]')
 
 
 def campana(p, nombre, club, equipo):
@@ -138,14 +150,16 @@ def probar_flujos(p):
     p.click('.completion [data-action=home]')
     assert '1 de 19' in p.locator('.clubtop').inner_text()
     p.click('[data-action=rapida]')
-    for n in (1,3,2):
-        assert p.locator('[data-select]').count() == n
-        for _ in range(2):
-            p.click('[data-action=give-up]')
+    for fecha, n in [(2, 11), (3, 3), (4, 2)]:
+        verificar_fecha(p, fecha, n)
+        revelar_once(p)
         p.click('.previa-onward')
     assert '4 de 19' in p.locator('.previa-end').inner_text()
     p.click('[data-action=home]')
     p.click('[data-previa-play="2001-racingclub-5"]')
+    verificar_fecha(p, 5, 11)
+    revelar_once(p)
+    p.click('[data-bonus=result]')
     p.wait_for_selector('#result-form')
     p.click('[data-action=skip-result]')
     p.click('[data-action=home]')
@@ -173,6 +187,70 @@ def probar_flujos(p):
     p.close()
 
 
+def probar_recorrido(p):
+    # Un enlace directo también inicia con el equipo tapado. Dejamos la F4 ya jugada.
+    p.goto(base + 'previa-racing.html?equipo=2001&partido=2001-racingclub-4')
+    entrar(p)
+    p.wait_for_selector('[data-select]')
+    verificar_fecha(p, 4, 11)
+    revelar_once(p)
+    p.click('[data-action=home]')
+    p.click('[data-previa-play="2001-racingclub-3"]')
+    verificar_fecha(p, 3, 11)
+    assert p.locator('.fig-name.repite').count() == 0
+    p.click('.bar-search-btn')
+    for nombre in ['Bastía', 'Chatruc', 'Bedoya', 'Estévez']:
+        p.fill('#guess-input', nombre)
+        p.press('#guess-input', 'Enter')
+    p.reload()
+    p.wait_for_selector('.fig-name.ok')
+    verificar_fecha(p, 3, 7)
+    assert p.locator('.game-top .points').inner_text() == '3 pts'
+    assert 'TERMINAR' in p.locator('[data-action=give-up]').inner_text().upper()
+    revelar_once(p)
+    p.click('[data-action=home]')
+    assert p.locator('[data-previa-todo]').get_attribute('data-previa-todo') == '2001-racingclub-5'
+    p.click('[data-previa-todo]')
+    # La F5 repitió el once de F4, pero hubo dos altas respecto de F3.
+    verificar_fecha(p, 5, 2)
+    p.reload()
+    p.wait_for_selector('[data-select]')
+    verificar_fecha(p, 5, 2)
+    p.click('.bar-search-btn')
+    for nombre in ['Arano', 'Maceratesi']:
+        p.fill('#guess-input', nombre)
+        p.press('#guess-input', 'Enter')
+    p.wait_for_selector('[data-bonus=result]')
+    p.click('[data-action=home]')
+    assert '3 de 19' in p.locator('.clubtop').inner_text()
+    assert '3 pts' in p.locator('.clubtop').inner_text()
+
+    # Al elegir otra fecha se reinicia la ayuda. El recorrido sigue el orden real de juego.
+    p.click('[data-previa-play="2001-racingclub-6"]')
+    verificar_fecha(p, 6, 11)
+    for fecha in [6, 7, 8, 9, 10, 11, 15, 12, 13, 14, 16, 17, 18, 19]:
+        verificar_fecha(p, fecha)
+        if p.locator('#result-form').count():
+            p.click('[data-action=skip-result]')
+        else:
+            revelar_once(p)
+        p.click('.previa-onward')
+    # El final de esta tanda vuelve a la lista, sin abrir la F1 automáticamente.
+    assert '17 de 19' in p.locator('.clubtop').inner_text()
+    p.click('[data-action=rapida]')
+    for fecha, n in [(1, 11), (2, 1)]:
+        verificar_fecha(p, fecha, n)
+        revelar_once(p)
+        p.click('.previa-onward')
+    p.wait_for_selector('.previa-end')
+    p.click('[data-action=home]')
+    assert '19 de 19' in p.locator('.clubtop').inner_text()
+    assert p.locator('[data-action=rapida]').count() == 0
+    assert not errores, errores
+    print('Inicio libre, salto de jugados, regreso a la lista y rápida de dos OK', flush=True)
+    p.close()
+
+
 if __name__ == '__main__':
     errores = []
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(ROOT))) as server:
@@ -181,6 +259,7 @@ if __name__ == '__main__':
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
             probar_flujos(pagina(browser, 375, base))
+            probar_recorrido(pagina(browser, 375, base))
             for pagina_id, club_id, width in [('previa-racing', '2001', 375), ('previa-racing', '2014', 1366),
                                               ('apertura-2001', 'racingclub', 1366), ('transicion-2014', 'racingclub', 375),
                                               ('transicion-2014', 'estudiantes', 375)]:

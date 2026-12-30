@@ -70,3 +70,61 @@ test('Los apellidos breves se aceptan solo por coincidencia exacta', () => {
   assert.equal(core.matchGuess('re', jugadores.slice(1)).status, 'none');
   assert.equal(core.matchGuess('r', jugadores).status, 'none');
 });
+
+const historia = require('../js/campanas-historia.js');
+
+test('Cada fecha puede ser un debut sin revelar titulares ni cambiar el máximo de puntos', () => {
+  for (const torneo of [require('../data/campanas/apertura-2001.json'), require('../data/campanas/transicion-2014.json')]) {
+    const previos = new Map();
+    for (const m of historia.preparar(torneo).matches) {
+      const h = m.historiaJuego, anteriores = previos.get(h.campana) || [];
+      const inicio = historia.ocultos(m);
+      assert.equal(inicio.length, 11, m.id);
+      const puntos = h.indices.map(i => h.side + '-' + i);
+      assert.deepEqual(historia.aciertos({ match: m, solved: new Set(inicio), hints: {} }),
+        h.indices.map(i => m[h.side + 'XI'][i].playerId), m.id);
+      if (anteriores.length) assert.deepEqual(historia.ocultos(m, anteriores.at(-1)), puntos, m.id);
+      for (const a of anteriores) {
+        const vistos = new Set(a[a.historiaJuego.side + 'XI'].map(p => p.playerId));
+        const tapados = historia.ocultos(m, a);
+        for (const k of puntos) assert.ok(tapados.includes(k), m.id);
+        m[h.side + 'XI'].forEach((p, i) => {
+          if (!tapados.includes(h.side + '-' + i)) assert.ok(vistos.has(p.playerId), m.id);
+        });
+      }
+      anteriores.push(m);
+      previos.set(h.campana, anteriores);
+    }
+  }
+});
+
+test('El recorrido respeta los postergados y termina sin volver a las fechas anteriores', () => {
+  const partidos = historia.preparar(racing).matches.filter(m => m.previa.grupo === '2001');
+  const fecha = n => partidos.find(m => m.previa.corta === 'F' + n);
+  const restantes = partidos.filter(m => m !== fecha(4));
+  assert.equal(historia.siguiente(restantes, fecha(3)), fecha(5));
+  assert.equal(historia.ocultos(fecha(5), fecha(3)).length, 2);
+  assert.equal(historia.siguiente(restantes, fecha(11)), fecha(15));
+  assert.equal(historia.siguiente(restantes, fecha(15)), fecha(12));
+  assert.equal(historia.siguiente(restantes, fecha(19)), undefined);
+});
+
+test('Al retomar la misma fecha se recuperan también los nombres sin puntaje y se respeta el perfil', () => {
+  const m = historia.preparar(racing).matches[2];
+  const h = m.historiaJuego, ocultos = historia.ocultos(m);
+  const puntuables = h.indices.map(i => h.side + '-' + i);
+  const extra = ocultos.find(k => !puntuables.includes(k));
+  const r = {match:m, mode:'formation', ocultos, puntuables, points:0, hints:{}, solved:new Set(), revealed:new Set()};
+  const borrador = {mode:'formation', solved:[extra, ...puntuables], hints:{[puntuables[0]]:2}};
+  historia.restaurar(r, borrador, core);
+  assert.equal(r.points, 2);
+  assert.equal(r.solved.size, 4);
+  assert.equal(historia.aciertos(r).length, 2);
+  const mapa = new Map();
+  const storage = { getItem: k => mapa.get(k) ?? null, setItem: (k,v) => mapa.set(k,v) };
+  const abrir = key => historia.abrir(storage, {key}, assert.fail);
+  abrir('invitado.uno').posicion(h.campana, {id:m.id, anterior:null});
+  assert.equal(abrir('invitado.uno').posicion(h.campana).id, m.id);
+  assert.equal(abrir('demo.uno').posicion(h.campana), null);
+  assert.equal(abrir('invitado.uno').posicion('2014-racingclub'), null);
+});

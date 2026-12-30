@@ -264,13 +264,13 @@
     });
   };
   const previaStatus = (club = hincha) => C.routeStatus(previaMatches(club), previaEntries(club), data.id);
-  function playPrevia(id, opcion = "") {
+  function playPrevia(id, opcion = "", anterior) {
     const match = data.matches.find(m => m.id === id);
     if (!match) return;
     scope = previaClub(match);
     track("previa_jugar", { partido: id, club: scope });
     historicasUrl(id, opcion === "practica");
-    start(id, false, opcion);
+    start(id, false, opcion, anterior);
   }
   // Horario de cada cruce: de liga.json (si se reprograma, gana la API); sin él, lo del archivo.
   // (Las tarjetas de las semis con "Armá tu…" se sacaron de la previa el 2026-12-06, pedido de Fede.)
@@ -379,28 +379,32 @@
     </section>`;
     const st = previaStatus(), matches = previaMatches(), entries = previaEntries(), next = st.remaining[0];
     const actual = campanas.find(c => c.slug === hincha);
-    const pendientes = matches.filter(m => progress.cargar(m.id))
-      .sort((a,b) => Date.parse(progress.cargar(b.id).updatedAt) - Date.parse(progress.cargar(a.id).updatedAt));
-    const proximo = pendientes[0] || next;
+    const pendientes = matches.filter(m => progress.cargar(m.id));
+    const lugar = progress.posicion(matches[0].historiaJuego.campana);
+    const ultimo = matches.find(m => m.id === lugar?.id);
+    const retomar = ultimo && (pendientes.includes(ultimo) || st.remaining.includes(ultimo));
+    const seguir = ultimo && !retomar && Historia.siguiente(st.remaining, ultimo);
+    const proximo = retomar ? ultimo : seguir || next;
+    const rapida = Math.min(st.remaining.length, 3);
     const corta = (m) => new Date(m.dateISO).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short" });
     return `<section class="previa-campana run" id="previa-campana">
       <div class="clubtop ${escape(hincha)}">${escudo(actual)}<div><div class="ribbon">${escape(actual.subtitulo || data.previa.nombre)}</div><h1>${escape(actual.nombre)}</h1><p>${st.done} de ${st.total} partidos · ${enPuntos(st.score)}</p></div>
       <div class="hist-acciones">
         ${st.complete ? '<button class="primary" data-action="previa-end">Ver mi campaña →</button>' : ""}
-        ${proximo ? `<button class="primary" data-previa-todo="${escape(proximo.id)}">${pendientes.length || st.done ? "Seguir jugando" : "Jugar la campaña"}</button>` : ""}
-        <button class="secondary" data-action="rapida">Partida rápida <small>3 partidos</small></button>
+        ${proximo ? `<button class="primary" data-previa-todo="${escape(proximo.id)}"${seguir ? ' data-desde="' + escape(ultimo.id) + '"' : ""}>${retomar ? "Retomar" : seguir ? "Seguir jugando" : st.done ? "Jugar desde" : "Jugar la campaña"}${ultimo || st.done ? " · " + escape(proximo.previa.corta) : ""}</button>` : ""}
+        ${rapida ? `<button class="secondary" data-action="rapida">Partida rápida <small>${rapida} ${rapida === 1 ? "partido" : "partidos"}</small></button>` : ""}
       </div></div>
-      <div class="hist-reglas"><p><strong>¿Quién falta?</strong> En el primer partido, el décimo y el último adivinás el once entero. En los demás, los que repiten ya están en cancha. Sumá puntos extra con el resultado y los goleadores.</p>
-      <details><summary>Cómo sumar puntos</summary><p>Cada acierto vale 1 punto, incluso con una pista. Con dos pistas o si revelás al jugador, ya no suma. Acertar el resultado exacto vale 4 puntos y acertar solo el ganador o el empate vale 1. Cada gol vale 1 punto, hasta 4. Cada ayuda baja ese tope en 1.</p>
+      <div class="hist-reglas"><p><strong>Arrancá donde quieras.</strong> Armá el once y seguí hacia adelante. Te mostramos quiénes repiten y salteamos los partidos que ya jugaste. Si elegís otro para empezar, volvés a armar el once. En el décimo partido y en el último también van los 11.</p>
+      <details><summary>Cómo sumar puntos</summary><p>En los partidos 1, 10 y 19 suman los 11 titulares. En los demás solo suman los que se incorporaron al once respecto del partido anterior del torneo. Así cada fecha vale lo mismo empieces donde empieces. Cuando solo faltan jugadores que repiten, podés tocar «Terminar».</p><p>Cada titular que suma vale un punto, incluso con una pista. Con dos pistas o si revelás al jugador, ya no suma. Acertar el resultado exacto vale 4 puntos y acertar solo el ganador o el empate vale 1. Cada gol vale 1 punto, hasta 4. Cada ayuda baja ese tope en 1.</p>
       <p>Se conserva tu mejor puntaje por etapa. La partida rápida usa las mismas reglas. Con «Practicar el 11» podés adivinar el equipo entero sin cambiar tus puntos.</p></details></div>
       <h2>Elegí un partido</h2>
       <div class="partidos">${matches.map(m => {
         const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
         const played = C.resultRevealed(m, mine), finished = formed && !left, local = m.homeSlug === previaClub(m);
         const n = m.historiaJuego.indices.length;
-        const reto = n === 11 ? "Once completo" : n ? (n === 1 ? "1 por descubrir" : n + " por descubrir") : "Resultado y goles";
+        const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
         const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
-        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
         ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
       }).join("")}</div></section>`;
   }
@@ -512,7 +516,7 @@
   const isKeeper = (player) => C.positionRank(player.pos) === 0;
 
   // ---------- Partido ----------
-  function start(matchId, bothTeams = false, opcion = "") {
+  function start(matchId, bothTeams = false, opcion = "", anterior) {
     profile.save({ route: selectedRoute, mode: "formation" });
     const seen = records(), options = C.eligible(matchId ? scoped() : routeGames(), scope, "formation");
     const chosen = matchId ? options.find(m => m.id === matchId) : options.find(m => !seen.some(e => e.matchId === m.id && e.mode === "formation"));
@@ -535,7 +539,16 @@
       round.practica = opcion === "practica";
       round.intento = opcion ? [] : null;
       round.puntuables = round.practica ? activeKeys() : h.indices.map(i => playerKey(h.side, i));
-      round.formationTotal = round.puntuables.length;
+      // Elegir otra fecha corta la ayuda. Solo «Seguir», «Siguiente» o retomar el
+      // mismo partido conservan el último once del recorrido, también al recargar.
+      const lugar = progress.posicion(h.campana);
+      if (anterior === undefined && !opcion && lugar?.id === matchId) {
+        anterior = previaMatches().find(m => m.id === lugar.anterior && seen.some(e => e.matchId === m.id && e.mode === "formation"));
+      }
+      round.anterior = anterior || null;
+      round.ocultos = saved || round.practica ? round.puntuables : Historia.ocultos(chosen, anterior);
+      round.formationTotal = round.ocultos.length;
+      if (!saved && !opcion) progress.posicion(h.campana, { id: matchId, anterior: anterior?.id || null });
       if (saved) {
         for (const k of round.puntuables) {
           if (saved.solved?.includes(getPlayer(k).playerId)) round.solved.add(k);
@@ -543,6 +556,7 @@
         }
       }
       Historia.restaurar(round, progress.cargar(matchId), C);
+      if (!saved && round.formationTotal && !openKeys().length) complete(true);
       if (!saved && !round.formationTotal) {
         // Cuando se repitió el equipo, el marcador es la primera pregunta.
         round.mode = "result";
@@ -579,12 +593,12 @@
   function activeKeys() {
     return round.formationSides.flatMap(side => round.match[side + "XI"].map((p, i) => playerKey(side, i)));
   }
-  const openKeys = () => (round.puntuables || activeKeys()).filter(key => !round.solved.has(key) && !round.revealed.has(key));
+  const openKeys = () => (round.ocultos || activeKeys()).filter(key => !round.solved.has(key) && !round.revealed.has(key));
   const foundCount = () => round.solved.size + round.revealed.size;
   // Para compartir: 🟩 sin pistas · 🟨 con una · ⬜ dos o más, o revelado. En orden de cancha.
   function squares() {
     return round.formationSides.map(side => {
-      const xi = round.match[side + "XI"], layout = C.pitchLayout(xi);
+      const xi = round.match[side + "XI"], layout = C.pitchLayout(xi, esCampanas());
       const order = layout.spots.length ? layout.spots.slice().sort((a, b) => b.y - a.y || a.x - b.x).map(s => s.index) : xi.map((p, i) => i);
       return order.map(i => { const key = playerKey(side, i), h = round.hints[key] || 0;
         return round.revealed.has(key) || h >= 2 ? "⬜" : h === 1 ? "🟨" : "🟩"; }).join("");
@@ -598,12 +612,14 @@
     if (records().some(e => e.matchId === match.id && e.mode === "scorers")) return "";
     return round.resultRevealed && !match.scorers.length ? '<p class="muted">Terminó sin goles: no hay ronda de goleadores.</p>' : "";
   }
+  const sumaTitular = key => !round.puntuables || round.puntuables.includes(key);
+  const topeOnce = () => round.puntuables?.length ?? round.formationTotal;
   function stageTrail() {
     const played = round.intento || records().filter(e => e.matchId === round.match.id);
     return `<ol class="stage-trail" aria-label="Etapas del partido">${["formation", "result", "scorers"].map((mode, i) => {
       const entry = played.find(e => e.mode === mode), unavailable = mode === "scorers" && round.resultRevealed && !C.eligible([round.match], "all", "scorers").length;
-      const label = mode === "formation" && esCampanas() && round.formationTotal < 11 ? (round.formationTotal ? "Titulares" : "Mismo 11") : modes[mode].short, max = mode === "formation" ? round.formationTotal : mode === "result" ? 4 : round.resultRevealed ? C.scorerMax(round.match) : 4;
-      return `<li class="${round.mode === mode ? "active " : ""}${entry ? "done" : ""} ${unavailable ? "unavailable" : ""}" ${round.mode === mode ? 'aria-current="step"' : ""}><span class="stage-number" aria-hidden="true">${entry ? "✓" : i + 1}</span><span>${label}<small>${unavailable ? "Sin goles" : entry?.skipped ? (entry.detail === "revelado" ? "Revelado" : "Salteado") : entry ? `${Math.max(0, entry.bestScore)} de ${max} pts` : max === 0 ? "Sin cambios" : max === 1 ? "hasta 1 pt" : `hasta ${max} pts`}</small></span></li>`;
+      const label = mode === "formation" && esCampanas() && round.formationTotal < 11 ? (round.formationTotal ? "Titulares" : "Mismo 11") : modes[mode].short, max = mode === "formation" ? topeOnce() : mode === "result" ? 4 : round.resultRevealed ? C.scorerMax(round.match) : 4;
+      return `<li class="${round.mode === mode ? "active " : ""}${entry ? "done" : ""} ${unavailable ? "unavailable" : ""}" ${round.mode === mode ? 'aria-current="step"' : ""}><span class="stage-number" aria-hidden="true">${entry ? "✓" : i + 1}</span><span>${label}<small>${unavailable ? "Sin goles" : entry?.skipped ? (entry.detail === "revelado" ? "Revelado" : "Salteado") : max === 0 ? "Sin puntos" : entry ? `${Math.max(0, entry.bestScore)} de ${max} pts` : max === 1 ? "hasta 1 pt" : `hasta ${max} pts`}</small></span></li>`;
     }).join("")}</ol>`;
   }
   function shareText() {
@@ -650,6 +666,8 @@
     const match = round.match, next = pending(match)[0], last = status.complete;
     const plus = (n) => n ? `Sumaste ${n} punto${n === 1 ? "" : "s"} más.` : "No sumaste puntos.";
     const head = round.practica ? `<h2>Práctica · ${round.scores.formation} de 11</h2><p>Tu marca de la campaña sigue igual.</p>`
+      : round.mode === "formation" && round.formationTotal > topeOnce()
+        ? `<h2>Acertaste ${round.solved.size} de ${round.formationTotal} titulares</h2><p class="previa-sumaste">${topeOnce() ? "Sumaste " + enPuntos(round.scores.formation) + " por los cambios del once." : "El equipo se repitió. Podés sumar con el resultado."}</p>`
       : round.mode === "formation" && round.formationTotal === 1 ? `<h2>${round.scores.formation ? "¡Lo sacaste! +1 punto" : "Esta vez no sumaste"}</h2>`
       : round.mode === "formation" && round.formationTotal === 0 ? "<h2>Se repitió el once</h2>"
       : round.mode === "formation"
@@ -669,7 +687,8 @@
     }
     const sinGoles = !next && round.resultRevealed && !match.scorers.length && !records().some(e => e.matchId === match.id && e.mode === "scorers")
       ? '<p class="muted">Terminó sin goles: no hay desafío de goleadores.</p>' : "";
-    const go = recorrido ? (recorrido.index === recorrido.ids.length - 1 ? "Ver resumen" : "Siguiente partido") : last ? `Ver tu ${esCampanas() ? "campaña" : "previa"}` : "Siguiente partido";
+    const go = recorrido ? (recorrido.index === recorrido.ids.length - 1 ? "Ver resumen" : "Siguiente partido") : last ? `Ver tu ${esCampanas() ? "campaña" : "previa"}`
+      : esCampanas() && !Historia.siguiente(status.remaining, match) ? "Ver partidos pendientes" : "Siguiente partido";
     const onward = next ? `<button class="secondary previa-onward" data-action="skip-bonuses">${go} →</button>` : `<button class="primary previa-onward" data-action="next">${go} →</button>`;
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
       + `${round.mode === "scorers" || (esCampanas() && round.mode === "formation" && round.scores.scorers !== undefined) ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
@@ -701,7 +720,7 @@
   function figureLabel(player, key, view) {
     const name = playerName(player);
     if (view !== "play") return `<span class="fig-name">${figName(player.name)}</span>`;
-    if (round.puntuables && !round.puntuables.includes(key)) return `<span class="fig-name repite">${figName(player.name)}</span>`;
+    if (round.ocultos && !round.ocultos.includes(key)) return `<span class="fig-name repite">${figName(player.name)}</span>`;
     if (round.solved.has(key)) return `<span class="fig-name ${esCampanas() && round.hints[key] >= 2 ? "given" : "ok"}">${figName(player.name)}</span>`;
     if (round.revealed.has(key)) return `<span class="fig-name given">${figName(player.name)}</span>`;
     const level = round.hints[key] || 0;
@@ -712,7 +731,7 @@
     const key = playerKey(side, index), svg = uniforme(player);
     const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%${spot.room < 30 ? `;--room:${spot.room.toFixed(1)}` : ""}"` : "";
     if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, svg, style);
-    const solved = round.solved.has(key) || round.revealed.has(key) || (round.puntuables && !round.puntuables.includes(key));
+    const solved = round.solved.has(key) || round.revealed.has(key) || (round.ocultos && !round.ocultos.includes(key));
     const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
     const open = view === "play" && round.selectedKey === key && !solved && !round.completed;
     return `<div class="fig ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
@@ -730,7 +749,7 @@
     return `<div class="fig scorer ${out ? "out" : ""} ${round.completed && actual ? "goal-correct" : round.completed && count ? "goal-wrong" : round.completed ? "quiet" : ""}"${style}><button type="button" class="fig-main" data-goal="${escape(candidate.id)}" ${round.completed || out ? "disabled" : ""} aria-label="${escape(`Gol de ${candidate.name} (${candidate.team})${count ? `, ${count} elegido${count > 1 ? "s" : ""}` : ""}`)}">${svg}${badge}</button>${labelRow(candidate, `<span class="fig-name">${figName(candidate.name)}</span>`)}${count && !round.completed ? `<button type="button" class="fig-undo" data-undo="${escape(candidate.id)}" aria-label="Quitar un gol de ${escape(candidate.name)}">−</button>` : ""}</div>`;
   }
   function pitch(side, view = "play") {
-    const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi);
+    const match = round.match, xi = match[side + "XI"], layout = C.pitchLayout(xi, esCampanas());
     const head = `<div class="pitch-head">${crest(match[side + "Slug"], "")}<h2>${escape(match[side])}</h2><span>${view === "reference" && !round.formationSides.includes(side) ? "RIVAL · REFERENCIA" : view === "scorers" ? "TITULARES" : "ONCE INICIAL"}</span></div>`;
     const info = kitFor(match, side), usados = new Set();
     function uniforme(player) {
@@ -768,11 +787,12 @@
     if (round.mode !== "formation" || round.completed) return "";
     const player = round.selectedKey && getPlayer(round.selectedKey);
     const counter = `<span class="counter">${foundCount()} / ${round.formationTotal}<small>${round.points} pts</small></span>`;
+    const sinPuntosPendientes = esCampanas() && !openKeys().some(sumaTitular);
     const tool = (attrs, icon, label, extra = "") => `<button type="button" class="bar-btn${extra}" ${attrs}><span class="bar-ico" aria-hidden="true">${icon}</span><span class="bar-lbl">${label}</span></button>`;
     return `<aside class="play-bar${round.searchOpen ? " searching" : ""}" aria-label="Herramientas del juego">
       <p class="bar-msg${tone ? " " + tone : ""}${message ? " flash" : ""}" id="game-message" role="status" aria-live="polite">${escape(message)}</p>
       ${player ? "" : guessFormHTML("Un apellido…", " bar-search", '<button type="button" class="bar-close" data-action="search" aria-label="Cerrar el buscador">✕</button>')}
-      <div class="bar-tools">${counter}${tool(`data-action="search" aria-expanded="${!!round.searchOpen && !player}"`, "🔍", "Buscar", " bar-search-btn")}${tool('data-action="hint"', "💡", "Pista")}${round.formationSides.length === 1 ? tool(`data-action="toggle-rival" aria-expanded="${round.showRival}"`, "👕", round.showRival ? "Ocultar" : "Rival") : ""}${tool('data-action="give-up"', "🏳️", round.giveUpArmed ? "¿Seguro?" : "Me rindo")}${PREVIA ? "" : tool(`data-numbers="${showNumbers ? "off" : "on"}" aria-pressed="${showNumbers}" title="Mostrar u ocultar el número de camiseta"`, '<b class="bar-num">#</b>', "Número")}</div>
+      <div class="bar-tools">${counter}${tool(`data-action="search" aria-expanded="${!!round.searchOpen && !player}"`, "🔍", "Buscar", " bar-search-btn")}${tool('data-action="hint"', "💡", "Pista")}${round.formationSides.length === 1 ? tool(`data-action="toggle-rival" aria-expanded="${round.showRival}"`, "👕", round.showRival ? "Ocultar" : "Rival") : ""}${tool('data-action="give-up"', sinPuntosPendientes ? "✓" : "🏳️", round.giveUpArmed ? "¿Seguro?" : sinPuntosPendientes ? "Terminar" : "Me rindo")}${PREVIA ? "" : tool(`data-numbers="${showNumbers ? "off" : "on"}" aria-pressed="${showNumbers}" title="Mostrar u ocultar el número de camiseta"`, '<b class="bar-num">#</b>', "Número")}</div>
     </aside>`;
   }
   function showcaseLink() {
@@ -786,9 +806,12 @@
   function consigna() {
     const n = round.formationTotal;
     const paso = recorrido ? `${recorrido.tipo} · ${recorrido.index + 1} de ${recorrido.ids.length}` : "";
+    const puntos = topeOnce();
+    const valor = puntos === 0 ? "Puntos desde el resultado" : puntos === 1 ? "Suma el único nuevo" : `Suman los ${puntos} nuevos`;
     const texto = round.practica ? "Práctica del once · Sin puntos para el ranking"
       : round.mode === "result" && !n ? "Repitió el once. ¿Cómo salió?"
       : round.mode !== "formation" ? ""
+      : n > puntos ? `${n === 11 ? "Armá el 11" : "Faltan " + n} · ${valor}`
       : n === 11 ? "¿Te acordás de los 11 titulares?"
       : n === 1 ? "Repiten 10 titulares. ¿Quién falta?"
       : `Completá los ${n} nombres que faltan. Los demás repiten.`;
@@ -802,8 +825,9 @@
     const hadFocus = document.activeElement?.id === "guess-input";
     const activeButton = document.activeElement?.closest("button");
     const focusAction = activeButton ? ["select", "goal", "undo", "action", "bonus"].map(key => [key, activeButton.dataset[key]]).find(([, value]) => value !== undefined) : null;
-    const rules = round.mode === "formation"
-      ? `Encontrá ${round.formationSides.length === 1 ? `a los ${round.formationTotal} de ${escape(match[round.formationSides[0]])}` : "a los 22"}: tocá un jugador y escribí su apellido en la caja que aparece al lado (o usá 🔍 Buscar para escribir cualquier apellido). 1 punto por jugador, aunque hayas usado una pista; con dos pistas ya no suma.`
+    const rules = round.mode === "formation" && round.formationTotal > topeOnce()
+      ? `Tocá una camiseta o usá Buscar y escribí el apellido. ${topeOnce() ? "Solo suman los que entraron respecto del partido anterior del torneo. Cada uno vale un punto con hasta una pista." : "El técnico repitió el once. El primer desafío con puntos es el resultado."}`
+      : round.mode === "formation" ? `Encontrá ${round.formationSides.length === 1 ? `a los ${round.formationTotal} de ${escape(match[round.formationSides[0]])}` : "a los 22"}: tocá un jugador y escribí su apellido en la caja que aparece al lado (o usá 🔍 Buscar para escribir cualquier apellido). 1 punto por jugador, aunque hayas usado una pista; con dos pistas ya no suma.`
       : round.mode === "scorers"
         ? `Tocá al autor de cada gol (una vez por gol). 1 punto por gol acertado, hasta ${C.scorerMax(match)}. Cada ayuda baja ese máximo en 1.`
         : `¿Cómo terminó? ${esCampanas() ? "" : "Con alargue, sin penales. "}Exacto: +4. Si solo acertás el ganador o el empate: +1.`;
@@ -905,7 +929,7 @@
     const formationClub = round.formationSides.length === 1 ? round.match[round.formationSides[0] + "Slug"] : "all";
     const wasComplete = PREVIA && previaStatus().complete;
     if (esCampanas()) {
-      if (!round.formationTotal && round.mode === "result") {
+      if (round.mode === "result" && !Object.hasOwn(round.scores, "formation")) {
         const repetido = { ...round, mode: "formation", points: 0 };
         progress.guardar(repetido, false);
         tabla.save(repetido);
@@ -928,12 +952,12 @@
     const found = C.matchGuess(answer, candidates);
     const input = document.getElementById("guess-input");
     if (found.status === "ok") {
-      const key = found.key, player = getPlayer(key), points = C.pointsForPlayer(round.hints[key]);
+      const key = found.key, player = getPlayer(key), points = sumaTitular(key) ? C.pointsForPlayer(round.hints[key]) : 0;
       round.points += points; round.solved.add(key); round.justSolved = key;
       if (round.selectedKey === key) round.selectedKey = null;
       if (input) input.value = "";
       if (!openKeys().length) complete(true);
-      return renderRound(`${found.typo ? "Casi: era" : "¡Bien!"} ${player.name}${player.n != null ? ` (#${player.n})` : ""}. ${points ? "+1 punto." : "Ya no suma, pero queda en la cancha."}`, "good");
+      return renderRound(`${found.typo ? "Casi: era" : "¡Bien!"} ${player.name}${player.n != null ? ` (#${player.n})` : ""}. ${points ? "+1 punto." : sumaTitular(key) ? "Ya no suma, pero queda en la cancha." : "Repitió de la fecha anterior."}`, "good");
     }
     let text = "No está en este once. Probá con otro.";
     if (found.status === "ambiguous") text = "Hay más de uno con ese apellido: escribí también el nombre.";
@@ -978,7 +1002,7 @@
     }
     // El aviso queda para el lector de pantalla: la pista se ve en la caja del jugador.
     // (En la compu el aviso se ve en el panel del costado, que no tapa nada; las letras van en el nombre accesible del jugador.)
-    renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo. Si lo sacás, todavía vale 1 punto.` : "Segunda pista: la mitad de las letras. Ya no suma.", "quiet");
+    renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo.${sumaTitular(key) ? " Si lo sacás, todavía vale 1 punto." : ""}` : "Segunda pista: la mitad de las letras. Ya no suma.", "quiet");
     document.getElementById("guess-input")?.focus({ preventScroll: true });
   }
   function giveUp() {
@@ -1053,14 +1077,18 @@
   // Una serie acotada reutiliza las marcas de campaña. Al repetir solo se guardan mejoras.
   function serie(rapida) {
     const stats = previaStatus(), faltan = stats.remaining.map(m => m.id);
-    const jugados = previaMatches().map(m => m.id).filter(id => !faltan.includes(id));
-    const ids = rapida ? [...faltan, ...jugados].slice(0,3) : previaMatches().map(m => m.id);
+    const ids = rapida ? faltan.slice(0, 3) : previaMatches().map(m => m.id);
+    if (!ids.length) return showPrevia();
     recorrido = { tipo: rapida ? "Partida rápida" : "Revancha", ids, index: 0, antes: stats.score };
-    playPrevia(ids[0], faltan.includes(ids[0]) ? "" : "revancha");
+    playPrevia(ids[0], rapida ? "" : "revancha", null);
+  }
+  // Saltar una formación sin terminarla no revela a sus jugadores en la siguiente.
+  function ultimoOnce() {
+    return Object.hasOwn(round.scores, "formation") ? round.match : round.anterior;
   }
   function siguienteSerie() {
     const stats = previaStatus(), id = recorrido.ids[++recorrido.index];
-    if (id) return playPrevia(id, stats.remaining.some(m => m.id === id) ? "" : "revancha");
+    if (id) return playPrevia(id, stats.remaining.some(m => m.id === id) ? "" : "revancha", ultimoOnce());
     const ganados = stats.score - recorrido.antes;
     app.innerHTML = `<section class="completion previa-end success"><span class="eyebrow">${recorrido.tipo} · ${escape(nombreClub(hincha))}</span>
       <h2>+${enPuntos(ganados)}</h2><p>Tu campaña lleva ${enPuntos(stats.score)} en ${stats.done} de ${stats.total} partidos.</p>
@@ -1072,6 +1100,12 @@
     if (PREVIA) {
       const stats = previaStatus(), list = previaMatches(), at = list.findIndex(m => m.id === round.match.id);
       if (stats.complete) return showPreviaEnd();
+      if (esCampanas()) {
+        const proximo = Historia.siguiente(stats.remaining, round.match);
+        if (proximo) return playPrevia(proximo.id, "", ultimoOnce());
+        showPrevia();
+        return focusMain();
+      }
       // El que sigue en el orden de la previa (el de las 19 antes que el de las 22), salteando los ya jugados.
       const next = [...list.slice(at + 1), ...list.slice(0, at + 1)].find(m => stats.remaining.some(r => r.id === m.id));
       return playPrevia(next.id);
@@ -1124,7 +1158,8 @@
     if (esCampanas() && button.dataset.practica) return playPrevia(button.dataset.practica, "practica");
     if (PREVIA && button.dataset.previaTodo) {
       track("previa_jugar_todo", { club: hincha || "todos" });
-      return playPrevia(button.dataset.previaTodo);
+      const anterior = button.dataset.desde && previaMatches().find(m => m.id === button.dataset.desde);
+      return playPrevia(button.dataset.previaTodo, "", anterior);
     }
     if (PREVIA && button.dataset.previaPlay) return playPrevia(button.dataset.previaPlay);
     if (PREVIA && button.dataset.action === "previa-end") return showPreviaEnd();

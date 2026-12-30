@@ -1006,6 +1006,12 @@ En la rama de torneos se completaron los minutos de los 528 goles del Apertura 2
 
 El inicio y el menú llevan a Campañas. La portada destaca los títulos de Racing de 2001 y 2014 y ofrece los dos torneos enteros. Mis campañas permite volver a jugar con el mismo apodo. El progreso de Racing se comparte entre el especial y el torneo.
 
-El juego conserva el desafío de adivinar nombres. Se pide el once completo en el debut, a mitad de campaña y en el cierre. En el resto aparecen los que repiten de la fecha anterior en orden de juego. Si repiten todos se pregunta directamente el resultado. Para Racing hay 59 y 65 titulares por descubrir en lugar de 209 en cada torneo. También se puede jugar una tanda de tres, elegir un partido o practicar el once sin afectar el ranking. Repetir permite mejorar y nunca resta puntos.
+El juego conserva el desafío de adivinar nombres. Se pide el once completo en el debut, a mitad de campaña y en el cierre. En el resto aparecen los que repiten de la fecha anterior en orden de juego. Si repiten todos se pregunta directamente el resultado. Al jugar de corrido desde el debut de Racing hay 59 y 65 titulares por descubrir en lugar de 209 en cada torneo. También se puede jugar una tanda de tres, elegir un partido o practicar el once sin afectar el ranking. Repetir permite mejorar y nunca resta puntos.
 
 Los invitados eligen un apodo local. Las cuentas de prueba permiten simular el ranking en el mismo navegador. Con cuenta real, al habilitar la base, se guardará cada etapa terminada. El ranking de cada campaña usa puntos directos y el general permite hasta 1.000 por campaña. Los borradores quedan en el dispositivo. La prueba se revisa antes de integrar, con la base real y master sin cambios.
+
+### Inicio libre y posición del cinco
+
+El hincha puede empezar en cualquier partido con los once nombres tapados. Desde ahí avanza en orden de juego, salta lo ya jugado y al final vuelve a la lista si quedaron fechas anteriores. «Seguir jugando» conserva la referencia del último once. Elegir otro partido para empezar reinicia esa ayuda y mantiene las marcas. La rápida incluye hasta tres fechas pendientes. El puntaje por partido se mantiene fijo para que elegir otro comienzo no dé ventaja. Cuando solo quedan titulares que repiten se puede tocar «Terminar».
+
+En las dos campañas destacadas y en los torneos completos el cinco o el doble cinco se dibujan en la mitad del círculo central que mira al arco propio. En Racing ante Central de 2001, Bastía queda detrás de Chatruc y Barros Schelotto aunque lleve la camiseta 7.

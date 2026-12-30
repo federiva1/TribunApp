@@ -29,6 +29,29 @@
     return { ...data, id: collectionId, origen: data.id, matches };
   }
 
+  // Solo se muestran titulares del último once visto en esta corrida. Si hubo un salto,
+  // también se tapan los cambios de la fecha para no regalar respuestas que suman puntos.
+  function ocultos(partido, anterior) {
+    const h = partido.historiaJuego, previo = anterior?.historiaJuego;
+    const repiten = new Set(previo?.campana === h.campana && previo.orden < h.orden
+      ? anterior[previo.side + "XI"].map(p => p.playerId) : []);
+    return partido[h.side + "XI"].flatMap((p, i) =>
+      h.indices.includes(i) || !repiten.has(p.playerId) ? [h.side + "-" + i] : []);
+  }
+
+  function siguiente(pendientes, partido) {
+    return pendientes.find(m => m.historiaJuego.orden > partido.historiaJuego.orden);
+  }
+
+  // Las fichas del ranking son fijas, aunque el hincha elija empezar con un once distinto.
+  function aciertos(r) {
+    const h = r.match.historiaJuego;
+    return h.indices.filter(i => {
+      const k = h.side + "-" + i;
+      return r.solved.has(k) && !(r.hints[k] >= 2);
+    }).map(i => r.match[h.side + "XI"][i].playerId);
+  }
+
   let totales;
   function maximos() {
     if (!totales) totales = Promise.all(["apertura-2001", "transicion-2014"].map(async name => {
@@ -132,10 +155,7 @@
         updatedAt: new Date().toISOString() };
       if (mode === "formation") {
         row.formationClub = r.match.previa.club;
-        row.solved = [...r.solved].filter(k => (r.hints[k] || 0) < 2).map(k => {
-          const [side, i] = k.split("-");
-          return r.match[side + "XI"][i].playerId;
-        });
+        row.solved = aciertos(r);
       }
       if (r.practica) return row;
       if (r.intento) r.intento.push(row);
@@ -146,19 +166,31 @@
       escribir();
       return row;
     }
-    return { list: () => [...marcas.values()], guardar, recordar, cargar };
+    // Una sola posición por jugador y campaña. Los borradores de otras fechas no la cambian.
+    const posiciones = new Map();
+    function posicion(campana, valor) {
+      const k = "tribunapp.recorrido.v1." + encodeURIComponent(key) + "/" + campana;
+      try {
+        if (valor) {
+          posiciones.set(k, valor);
+          storage.setItem(k, JSON.stringify(valor));
+        } else if (!posiciones.has(k)) posiciones.set(k, JSON.parse(storage.getItem(k)));
+      } catch (e) { error(e); }
+      return posiciones.get(k);
+    }
+    return { list: () => [...marcas.values()], guardar, recordar, cargar, posicion };
   }
 
   function restaurar(r, draft, core) {
     if (r.intento || r.practica || !draft) return;
     if (!r.completed && draft.mode === "formation") {
-      for (const k of r.puntuables) {
+      for (const k of r.ocultos) {
         const nivel = draft.hints?.[k];
         if ([1,2,3].includes(nivel)) r.hints[k] = nivel;
         if (draft.revealed?.includes(k)) r.revealed.add(k);
         else if (draft.solved?.includes(k)) {
           r.solved.add(k);
-          r.points += core.pointsForPlayer(r.hints[k]);
+          if (r.puntuables.includes(k)) r.points += core.pointsForPlayer(r.hints[k]);
         }
       }
     } else if (r.completed && draft.mode !== "formation" && !Object.hasOwn(r.scores, draft.mode)) {
@@ -174,7 +206,7 @@
       r.points = 0;
     }
   }
-  const api = { preparar, maximos, abrir, leer, borradores, restaurar };
+  const api = { preparar, ocultos, siguiente, aciertos, maximos, abrir, leer, borradores, restaurar };
   if (typeof module === "object") module.exports = api;
   if (root) root.CampanasHistoria = api;
 })(typeof window === "undefined" ? null : window);

@@ -346,7 +346,31 @@
       line.forEach(function (s) { s.y += shift; });
     });
   }
-  function pitchLayout(players) {
+  // En las campañas el cinco va en el semicírculo del campo propio. Se fija después
+  // de equilibrar las líneas para que los carrileros de un 5-3-2 no lo empujen hacia el área rival.
+  function ubicarCinco(spots, espn) {
+    var codes = espn.codes;
+    var centro = codes.includes("DM") ? "DM" : "CM";
+    if (codes.includes(centro)) {
+      spots.forEach(function (s) {
+        var c = codes[s.index];
+        if (c === centro) s.y = 56;
+        // Si hay un cinco, los volantes a sus costados son interiores.
+        if (c === "CM-L" || c === "CM-R") s.y = Math.min(s.y, 46);
+      });
+      return;
+    }
+    // En el 4-2-3-1 ESPN llama LM/RM al doble cinco.
+    var par = espn.dibujo === "4-2-3-1" ? ["LM", "RM"] : ["CM-L", "CM-R"];
+    if (!par.every(function (c) { return codes.includes(c); })) return;
+    spots.forEach(function (s) {
+      var lado = par.indexOf(codes[s.index]);
+      if (lado < 0) return;
+      s.x = lado === 0 ? 40 : 60;
+      s.y = 54;
+    });
+  }
+  function pitchLayout(players, historica) {
     // `slot`: el puesto aproximado (scripts/campanas-puestos.cjs) de los onces que la fuente da solo por líneas.
     var approx = players.length > 0 && players.every(function (p) { return p.slot && POS_XY[String(p.slot).toUpperCase()]; });
     var codes = players.map(function (p) { return String((approx ? p.slot : p.pos) || "").toUpperCase(); });
@@ -377,8 +401,9 @@
         if (group.length < 2) return;
         group.forEach(function (s, k) { s.x = Math.max(9, Math.min(91, s.x + (k - (group.length - 1) / 2) * 20)); });
       });
+      balanceLines(spots);
+      if (historica) ubicarCinco(spots, espn);
     }
-    if (detailed) balanceLines(spots);
     // Fila apretada (tres centrales, tres volantes juntos): se abre a un mínimo de 20 % entre vecinos.
     // `room` = distancia al vecino más cercano de la misma fila, para que los nombres no se pisen.
     var sameRow = function (a, b) { return a !== b && Math.abs(a.y - b.y) < 3.5; };
@@ -392,20 +417,25 @@
     });
     // Uno justo delante de otro (misma franja de la cancha) y muy cerca: el de adelante sube hasta que su nombre
     // no tape la camiseta del de atrás. Se recorre de atrás hacia adelante; el arquero no se mueve.
+    // Dejar lugar para el dorsal y dos renglones de apellido en las canchas históricas.
+    var distancia = historica ? 16 : STACK_Y;
     spots.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (low) {
       spots.forEach(function (up) {
         var dy = low.y - up.y;
-        if (dy >= 3.5 && dy < STACK_Y && Math.abs(up.x - low.x) < STACK_X) up.y = Math.max(12, low.y - STACK_Y);
+        if (dy >= 3.5 && dy < distancia && Math.abs(up.x - low.x) < STACK_X) up.y = Math.max(12, low.y - distancia);
       });
     });
     // También cuenta el que está un poco más abajo y al costado (rombo: un interior y el cinco): el nombre,
     // que va debajo de la camiseta, se corta antes de llegar a la suya (media camiseta ≈ KIT_HALF % del ancho).
     spots.forEach(function (s) {
       s.room = spots.reduce(function (min, o) {
-        if (sameRow(o, s)) return Math.min(min, Math.abs(o.x - s.x));
+        if (sameRow(o, s) || (historica && o !== s && Math.abs(o.y - s.y) < 5.5)) return Math.min(min, Math.abs(o.x - s.x));
         var dy = o.y - s.y;
-        return dy >= 3.5 && dy < STACK_Y ? Math.min(min, 2 * (Math.abs(o.x - s.x) - KIT_HALF)) : min;
+        return dy >= 3.5 && dy < distancia ? Math.min(min, 2 * (Math.abs(o.x - s.x) - KIT_HALF)) : min;
       }, 100);
+      // Los nombres van centrados. Sobre las bandas también limita el borde de la cancha,
+      // aunque el volante central haya pasado a otra línea.
+      if (historica) s.room = Math.min(s.room, 2 * s.x, 2 * (100 - s.x));
     });
     return { mode: approx ? "approx" : detailed ? "detailed" : "lines", spots: spots.sort(function (a, b) { return a.index - b.index; }) };
   }

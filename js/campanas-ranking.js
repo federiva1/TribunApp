@@ -207,10 +207,7 @@ window.CampanasRanking = (() => {
     const m = r.match;
     let respuestas;
     if (r.mode === 'formation') {
-      respuestas = [...r.solved].filter(k => (r.hints[k] || 0) < 2).map(k => {
-        const [lado, i] = k.split('-');
-        return m[lado + 'XI'][i].playerId;
-      });
+      respuestas = window.CampanasHistoria.aciertos(r);
     } else if (r.mode === 'result') respuestas = r.skipped ? [] : r.prediction;
     else respuestas = r.selected.map(id => {
       // Los nombres cortos de los equipos varían entre el especial y el torneo.
