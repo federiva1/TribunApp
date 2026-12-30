@@ -1,15 +1,58 @@
 /* Flujo exclusivo de las campañas históricas */
 .hist-nav,.hist-opciones{display:flex;align-items:center;flex-wrap:wrap}
-.hist-nav{max-width:760px;gap:8px 20px;margin:8px auto 16px;font:600 16px/1.25 "Barlow Condensed",sans-serif}
-.hist-nav a,.hist-nav button{font:inherit;color:#a7dfff;text-decoration:none;min-height:36px;padding:8px 0}
-.hist-nav a:last-child{margin-left:auto;color:#ffd34d}
-.hist-nav :is(a,button):hover,.hist-opciones button:hover{text-decoration:underline}
+.hist-nav{max-width:760px;gap:12px;margin:0 auto 16px;scroll-margin-top:16px}
+.hist-nav :is(a,button){
+ display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;
+ border:1px solid #7bcfff45;border-radius:10px;background:#4fc3f711;
+ color:#a8e5ff;text-decoration:none;font:600 15px/1.2 "DM Sans",sans-serif
+}
+.hist-nav :is(a,button):hover{color:white;background:#4fc3f726;border-color:#7bcfff88}
+.hist-nav .back{margin-left:auto;border-color:var(--border);background:transparent;color:#d2d8e6}
+.hist-opciones button:hover{text-decoration:underline}
+
+/* En el especial y en cada club, la tabla acompaña al calendario. */
+#campanas .run{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+ margin:0 auto;align-items:start
+}
+.run .clubtop{margin:0}
+.run .hist-club{flex:1;min-width:0;overflow-wrap:anywhere}
+.run .hist-club h1{margin-top:6px}
+.run .hist-club p{margin:6px 0 0}
+@media(min-width:820px){
+ #campanas .run,.hist-nav:has(+ .run){max-width:1136px;width:100%}
+ #campanas .run{grid-template-columns:minmax(0,1fr) clamp(286px,30vw,352px);column-gap:clamp(16px,2vw,24px)}
+ .run #ranking{grid-column:2;grid-row:1/3}
+ .hist-listado{grid-column:1;grid-row:2}
+}
+@media(min-width:820px) and (min-height:700px){
+ .run #ranking{position:sticky;top:16px}
+ .run .ch-filas{max-height:min(430px,calc(100dvh - 360px))}
+}
 .run .hist-acciones{margin-left:auto;display:grid;grid-template-columns:1fr;gap:8px}
 .run .hist-acciones button{width:100%;padding:10px 16px;margin:0;min-height:44px;font-size:16px}
-.hist-reglas{margin:16px 0;color:#d2d8e6;font:400 15px/1.5 "DM Sans",sans-serif}
-.hist-reglas p{margin:6px 0}
-.hist-reglas strong{color:#fff}
-.hist-reglas summary{cursor:pointer;width:fit-content;color:#79d8ff;font-weight:700;font-size:14px}
+.hist-listado{min-width:0}
+.hist-listado h2{float:left;line-height:42px;margin:0}
+.hist-reglas{color:#d2d8e6;font:400 14px/1.45 "DM Sans",sans-serif}
+.hist-reglas summary{
+ display:flex;align-items:center;gap:5px;width:fit-content;min-height:42px;margin-left:auto;
+ cursor:pointer;color:#82dcff;font-weight:600;list-style:none
+}
+.hist-reglas summary::-webkit-details-marker{display:none}
+.hist-reglas summary:hover{color:white}
+.hist-reglas summary:focus-visible{outline:2px solid var(--celeste);outline-offset:2px}
+.hist-reglas[open] summary svg{transform:rotate(180deg)}
+.hist-puntajes{
+ clear:both;background:#171d30;border:1px solid var(--border);
+ border-radius:10px;padding:14px 16px;margin:8px 0 12px
+}
+.hist-puntajes dl{display:grid;grid-template-columns:116px 1fr;gap:12px 14px;margin:0 0 12px}
+.hist-puntajes dt{font-weight:700;color:white}
+.hist-puntajes dt span{display:block;color:#ffd34d;font-size:13px}
+.hist-puntajes dd{margin:0}
+.hist-puntajes p{margin:0;font-size:14px}
+.hist-puntajes p:last-child{border-top:1px solid var(--border);padding-top:10px;font-size:13px}
+.hist-listado .partidos{clear:both;margin-top:8px}
 .run .rowgame .hist-reto{color:#9cdffb;font-weight:600}
 .run .done .rowgame .hist-reto{color:#9aebbe}
 .hist-opciones{gap:6px 16px;padding:0 18px}
@@ -19,23 +62,31 @@
 .consigna small{display:block;margin:6px 0 3px;font-size:14px;color:#bfe9ff}
 .historica .fig-name.repite{color:white;background:#172536e8}
 #ranking{scroll-margin-top:85px}
-@media(max-width:720px){
- .hist-nav{gap:6px 14px;font-size:15px;margin:2px 0 6px}
- .run .hist-acciones{width:100%;gap:8px}
- .hist-reglas{font-size:14px}
+@media(max-width:720px),(min-width:820px) and (max-width:960px){
+ .hist-nav{gap:6px;margin-bottom:12px}
+ .hist-nav :is(a,button){font-size:14px;padding:8px 10px}
+ .run .hist-acciones{width:100%;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+ .run .hist-acciones button{padding:8px 4px;font-size:15px}
+ .hist-reglas summary{font-size:13px}
  .run .clubtop{padding:16px 12px;gap:12px}
  .run .clubtop h1{font-size:clamp(25px,7vw,36px)}
  .hist-opciones{padding:0 12px}
  .run .partidos .hist-opciones button.back{font-size:13px}
  .consigna{font-size:16px}
 }
-@media(max-width:370px){.hist-nav{font-size:13px;gap:6px}.run .rowgame b{font-size:13px}}
+@media(max-width:520px){
+ .hist-puntajes dl{grid-template-columns:1fr;gap:3px}
+ .hist-puntajes dt{display:flex;justify-content:space-between;align-items:center}
+ .hist-puntajes dd+dt{margin-top:8px}
+ .hist-listado h2{float:none;line-height:1.1}
+ .hist-reglas summary{margin-left:0;min-height:36px}
+ .hist-listado .partidos{margin-top:2px}
+}
+@media(max-width:370px){.run .rowgame b{font-size:13px}}
 .hist-acciones small{font-size:13px;display:block;opacity:.9}
 #campanas .run h1,#campanas .run h2,#campanas .cup h1,#campanas .cup h2,.run .rowgame strong{font-family:"Bebas Neue","Arial Narrow",sans-serif}
 .run .ribbon,.run .rowgame span,.run .rowgame b{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 @media(max-width:720px){
- .run .hist-acciones{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
- .run .hist-acciones button{padding:8px 4px;font-size:15px}
  .game-top .stage-trail li{padding:3px 1px;gap:3px;justify-content:center}
  .game-top .stage-trail .stage-number{display:none}
  .game-top .stage-trail small{font-size:10px}

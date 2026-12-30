@@ -261,7 +261,8 @@ window.CampanasRanking = (() => {
       if (pendientes.length) return 'Guardando en tu cuenta…';
       return 'Progreso sincronizado. En el ranking figuran tu apodo y tus puntos.';
     }
-    if (perfil?.modo === 'demo') return 'Cuenta de prueba';
+    if (perfil?.modo === 'demo') return contexto?.panel ? 'Ranking local de este navegador' : 'Cuenta de prueba';
+    if (contexto?.panel) return 'Invitado · Puntos locales, fuera del ranking.';
     return 'Invitado · Tus puntos quedan en este navegador, fuera del ranking.';
   }
   function identidad(dom) {
@@ -275,10 +276,15 @@ window.CampanasRanking = (() => {
       });
     }
   }
+  const pantallaChica = matchMedia('(max-width: 819px)');
+  pantallaChica.addEventListener('change', () => {
+    if (contexto?.panel && !contexto.expandido && contexto.dom.isConnected) pintar();
+  });
   function filasRanking(dom, filas) {
-    const {expandido} = contexto;
+    const {expandido, panel} = contexto;
+    const limite = panel && pantallaChica.matches ? 3 : 5;
     const lista = crear(dom, 'ol', 'ch-filas');
-    const visibles = filas.slice(0, expandido ? 100 : 5);
+    const visibles = filas.slice(0, expandido ? 100 : limite);
     const yo = filas.find(r => r.propio);
     if (yo && !visibles.includes(yo)) visibles.push(yo);
     for (const f of visibles) {
@@ -290,7 +296,7 @@ window.CampanasRanking = (() => {
       crear(fila, 'span', 'ch-fechas', f.partidos + (f.partidos === 1 ? ' partido' : ' partidos'));
       crear(fila, 'strong', '', f.puntos.toLocaleString('es-AR') + (f.puntos === 1 ? ' pt' : ' pts'));
     }
-    if (filas.length > 5) {
+    if (filas.length > limite) {
       const b = boton(dom, 'ch-link ch-mas', expandido ? 'Ver menos' : 'Ver más puestos', () => {
         contexto.expandido = !expandido;
         pintar('.ch-mas');
@@ -300,13 +306,18 @@ window.CampanasRanking = (() => {
   }
   async function pintar(foco) {
     const revision = ++turno;
-    const {dom, campana, general, entries} = contexto;
+    const {dom, campana, general, entries, panel} = contexto;
     dom.replaceChildren();
     dom.classList.add('ch-ranking');
     if (!dom.id) dom.id = 'ranking';
-    if (perfil || !campana) identidad(dom);
+    if (!panel && (perfil || !campana)) identidad(dom);
     const cabecera = crear(dom, 'div', 'ch-cabecera');
-    crear(cabecera, 'h2', '', preview ? 'Ranking de prueba' : 'Ranking').id = 'ch-tabla';
+    const titulo = crear(cabecera, 'h2', '', preview && !panel ? 'Ranking de prueba' : 'Ranking');
+    titulo.id = 'ch-tabla';
+    if (panel) {
+      titulo.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 1h8"/></svg>');
+      if (preview) crear(titulo, 'small', '', 'De prueba');
+    }
     if (campana) {
       const tabs = crear(cabecera, 'div', 'ch-tabs');
       for (const [valor, texto] of [[false,'Esta campaña'], [true,'General']]) {
@@ -318,11 +329,12 @@ window.CampanasRanking = (() => {
         b.setAttribute('aria-pressed', String(general === valor));
       }
     }
-    crear(dom, 'p', 'ch-texto', (preview ? 'Solo participan cuentas de prueba de este navegador. ' : '') +
+    if (!panel || general) crear(dom, 'p', 'ch-texto', (preview && !panel ? 'Solo participan cuentas de prueba de este navegador. ' : '') +
       (general ? 'Cada campaña aporta hasta 1.000 puntos según el porcentaje que logres.' : 'Cuenta tu mejor marca en cada desafío.'));
     const id = general ? null : campana;
     const cuerpo = crear(dom, 'div', 'ch-cuerpo');
     cuerpo.setAttribute('aria-live', 'polite');
+    if (panel) identidad(dom);
     if (!tabla[id]) {
       crear(cuerpo, 'p', 'ch-texto', 'Buscando posiciones…');
       try {
@@ -337,13 +349,14 @@ window.CampanasRanking = (() => {
       crear(cuerpo, 'p', 'ch-texto', 'No pudimos cargar las posiciones.');
       boton(cuerpo, 'ch-link', 'Reintentar', () => pintar());
     } else if (!tabla[id].length) {
-      crear(cuerpo, 'p', 'ch-texto', preview ? 'Para aparecer acá, elegí una cuenta de prueba y jugá tu primer partido.' : 'Todavía no hay participantes.');
+      const vacio = panel && perfil?.modo === 'demo' ? 'Jugá tu primer partido para entrar al ranking.' : 'Para aparecer acá, elegí una cuenta de prueba y jugá tu primer partido.';
+      crear(cuerpo, 'p', 'ch-texto', preview ? vacio : 'Todavía no hay participantes.');
     } else filasRanking(cuerpo, tabla[id]);
     if (!esCuenta() && !preview) accesoCuenta(dom);
     if (foco) dom.querySelector(foco)?.focus({preventScroll:true});
   }
   function render(dom, campana, entries) {
-    contexto = {dom, campana, entries, general:!campana, expandido:false};
+    contexto = {dom, campana, entries, general:!campana, expandido:false, panel:!!dom.closest('.run')};
     return pintar();
   }
   async function portada(onIdentity) {

@@ -1015,3 +1015,7 @@ Los invitados eligen un apodo local. Las cuentas de prueba permiten simular el r
 El hincha puede empezar en cualquier partido con los once nombres tapados. Desde ahí avanza en orden de juego, salta lo ya jugado y al final vuelve a la lista si quedaron fechas anteriores. «Seguir jugando» conserva la referencia del último once. Elegir otro partido para empezar reinicia esa ayuda y mantiene las marcas. La rápida incluye hasta tres fechas pendientes. El puntaje por partido se mantiene fijo para que elegir otro comienzo no dé ventaja. Cuando solo quedan titulares que repiten se puede tocar «Terminar».
 
 En las dos campañas destacadas y en los torneos completos el cinco o el doble cinco se dibujan en la mitad del círculo central que mira al arco propio. En Racing ante Central de 2001, Bastía queda detrás de Chatruc y Barros Schelotto aunque lleve la camiseta 7.
+
+### 30/12/2026 · Pantalla de cada campaña en pruebas
+
+El botón Campañas vuelve a la portada. En los torneos se conserva Cambiar equipo. El ranking de la campaña queda a la derecha de las fechas en escritorio y debajo de los botones de juego en celular. Se puede consultar la general, ver más puestos y cambiar el apodo desde ahí. «Cómo sumar puntos» resume las reglas por etapa y explica qué titulares cuentan al empezar desde otra fecha. Se quitó la introducción y se mantuvieron el puntaje y el progreso.

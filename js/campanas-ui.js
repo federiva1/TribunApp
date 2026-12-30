@@ -331,10 +331,11 @@
     const cruces = previaCruces(), clubes = previaClubes(), nombre = data.previa?.nombre || "Previa de las semis";
     const cuantos = previaMatches(clubes.length ? clubes[0].slug : undefined).length;
     if (clubes.length) {
-      const nav = esCampanas() ? `<nav class="hist-nav" aria-label="Campañas"><a href="campanas.html">← Campañas</a>
-        ${hincha ? `<button class="back" data-action="previa-inicio">Cambiar ${esPorClub() ? "equipo" : "campaña"}</button>` : ""}
-        <a href="#ranking">Ranking ↓</a></nav>` : "";
-      app.innerHTML = nav + portada() + localNote;
+      const nav = esCampanas() ? `<nav class="hist-nav" aria-label="Campañas">
+        <a href="campanas.html" aria-label="Volver a Campañas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Campañas</a>
+        ${hincha && esPorClub() ? '<button class="back" data-action="previa-inicio">Cambiar equipo</button>' : ""}</nav>` : "";
+      // La campaña abierta ya lleva la tabla junto al calendario.
+      app.innerHTML = nav + portada() + (esCampanas() && hincha ? "" : localNote);
       mostrarTabla();
       return;
     }
@@ -388,25 +389,39 @@
     const rapida = Math.min(st.remaining.length, 3);
     const corta = (m) => new Date(m.dateISO).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "short" });
     return `<section class="previa-campana run" id="previa-campana">
-      <div class="clubtop ${escape(hincha)}">${escudo(actual)}<div><div class="ribbon">${escape(actual.subtitulo || data.previa.nombre)}</div><h1>${escape(actual.nombre)}</h1><p>${st.done} de ${st.total} partidos · ${enPuntos(st.score)}</p></div>
+      <div class="clubtop ${escape(hincha)}">${escudo(actual)}<div class="hist-club"><div class="ribbon">${escape(actual.subtitulo || data.previa.nombre)}</div><h1>${escape(actual.nombre)}</h1><p>${st.done} de ${st.total} partidos · ${enPuntos(st.score)}</p></div>
       <div class="hist-acciones">
         ${st.complete ? '<button class="primary" data-action="previa-end">Ver mi campaña →</button>' : ""}
         ${proximo ? `<button class="primary" data-previa-todo="${escape(proximo.id)}"${seguir ? ' data-desde="' + escape(ultimo.id) + '"' : ""}>${retomar ? "Retomar" : seguir ? "Seguir jugando" : st.done ? "Jugar desde" : "Jugar la campaña"}${ultimo || st.done ? " · " + escape(proximo.previa.corta) : ""}</button>` : ""}
         ${rapida ? `<button class="secondary" data-action="rapida">Partida rápida <small>${rapida} ${rapida === 1 ? "partido" : "partidos"}</small></button>` : ""}
       </div></div>
-      <div class="hist-reglas"><p><strong>Arrancá donde quieras.</strong> Armá el once y seguí hacia adelante. Te mostramos quiénes repiten y salteamos los partidos que ya jugaste. Si elegís otro para empezar, volvés a armar el once. En el décimo partido y en el último también van los 11.</p>
-      <details><summary>Cómo sumar puntos</summary><p>En los partidos 1, 10 y 19 suman los 11 titulares. En los demás solo suman los que se incorporaron al once respecto del partido anterior del torneo. Así cada fecha vale lo mismo empieces donde empieces. Cuando solo faltan jugadores que repiten, podés tocar «Terminar».</p><p>Cada titular que suma vale un punto, incluso con una pista. Con dos pistas o si revelás al jugador, ya no suma. Acertar el resultado exacto vale 4 puntos y acertar solo el ganador o el empate vale 1. Cada gol vale 1 punto, hasta 4. Cada ayuda baja ese tope en 1.</p>
-      <p>Se conserva tu mejor puntaje por etapa. La partida rápida usa las mismas reglas. Con «Practicar el 11» podés adivinar el equipo entero sin cambiar tus puntos.</p></details></div>
-      <h2>Elegí un partido</h2>
-      <div class="partidos">${matches.map(m => {
-        const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
-        const played = C.resultRevealed(m, mine), finished = formed && !left, local = m.homeSlug === previaClub(m);
-        const n = m.historiaJuego.indices.length;
-        const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
-        const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
-        return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
-        ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
-      }).join("")}</div></section>`;
+      ${localNote}
+      <div class="hist-listado">
+        <h2>Elegí un partido</h2>
+        <details class="hist-reglas">
+          <summary>Cómo sumar puntos<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="hist-puntajes">
+            <dl>
+              <dt>Titulares <span>+1 por acierto</span></dt>
+              <dd>En los partidos 1, 10 y 19 suman los 11. En los demás solo suman los titulares nuevos respecto del partido anterior, aunque arranques ahí y armes el once entero. Con una pista sumás. Con dos o si revelás el nombre, ya no.</dd>
+              <dt>Resultado <span>Hasta +4</span></dt>
+              <dd>4 por el marcador exacto o 1 por acertar el ganador o el empate.</dd>
+              <dt>Goleadores <span>Hasta +4</span></dt>
+              <dd>1 por gol acertado. Cada ayuda baja el tope en 1.</dd>
+            </dl>
+            <p>Cuenta tu mejor marca por etapa, también en la rápida. La práctica no suma.</p>
+          </div>
+        </details>
+        <div class="partidos">${matches.map(m => {
+          const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
+          const played = C.resultRevealed(m, mine), finished = formed && !left, local = m.homeSlug === previaClub(m);
+          const n = m.historiaJuego.indices.length;
+          const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
+          const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
+          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+          ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
+        }).join("")}</div>
+      </div></section>`;
   }
   function portada(){
  if (esCampanas()) return portadaCampanas();

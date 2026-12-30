@@ -49,6 +49,31 @@ def revelar_once(p):
         p.click('[data-action=give-up]')
 
 
+def probar_panel(p, total):
+    p.wait_for_selector('#ranking .ch-propio')
+    assert not p.locator('.hist-nav [href="#ranking"], .hist-nav [data-action=previa-inicio]').count()
+    assert 'Arrancá donde quieras' not in p.locator('main').inner_text()
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    cabecera, tabla, partidos = [p.locator(sel).bounding_box() for sel in ('.clubtop', '#ranking', '.partidos')]
+    if p.viewport_size['width'] == 1366:
+        assert tabla['x'] >= cabecera['x'] + cabecera['width']
+        assert tabla['y'] < cabecera['y'] + cabecera['height']
+    else:
+        assert cabecera['y'] + cabecera['height'] <= tabla['y']
+        assert tabla['y'] + tabla['height'] <= partidos['y']
+    ayuda = p.locator('.hist-reglas summary')
+    assert 'cómo sumar puntos' in ayuda.inner_text().lower()
+    for abierta in (True, False):
+        ayuda.click()
+        assert ayuda.evaluate("e => e.closest('details').open") == abierta
+    for pestana, puntos in [('last', 1000), ('first', total)]:
+        p.click(f'#ranking .ch-tabs button:{pestana}-child')
+        assert str(puntos) in p.locator('#ranking .ch-propio').inner_text().replace('.', '')
+    p.click('.hist-nav a[href="campanas.html"]')
+    p.wait_for_url(base + 'campanas.html')
+    p.wait_for_selector('#mis-campanas a')
+
+
 def campana(p, nombre, club, equipo):
     p.goto(base + nombre + '.html?equipo=' + club)
     entrar(p, True)
@@ -103,6 +128,11 @@ def campana(p, nombre, club, equipo):
     p.click('[data-action=home]')
     assert '19 de 19' in p.locator('.clubtop').inner_text()
     assert str(total) in p.locator('.clubtop').inner_text()
+    if nombre == 'previa-racing':
+        probar_panel(p, total)
+    else:
+        p.click('[data-action=previa-inicio]')
+        assert p.locator('.equipos [data-previa-hincha]').count() == 20
     p.close()
 
 
