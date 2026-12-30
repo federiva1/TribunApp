@@ -274,13 +274,14 @@ window.CampanasRanking = (() => {
     filas.forEach((r,i) => { r.puesto = i && filas[i-1].puntos === r.puntos ? filas[i-1].puesto : i + 1; });
     return filas;
   }
-  function estado() {
+  function estado(filas) {
     if (temporal) return 'El navegador no permite guardar los cambios en este dispositivo.';
     if (esCuenta()) {
       if (!verificado()) return 'Revisá tu sesión para sincronizar tus puntos.';
       if (errorLectura || errorEnvio) return 'Guardado local. Recargá cuando tengas conexión para sincronizar.';
       if (pendientes.length) return 'Guardando en tu cuenta…';
-      return 'Progreso sincronizado. En el ranking figuran tu apodo y tus puntos.';
+      if (filas && !filas.some(f => f.propio)) return 'Cuando termines tu primer once, van a aparecer tu apodo y tus puntos.';
+      return 'Progreso sincronizado.';
     }
     if (perfil?.modo === 'demo') return contexto?.panel ? 'Ranking local de este navegador' : 'Cuenta de prueba';
     if (contexto?.panel) return 'Invitado · Puntos locales, fuera del ranking.';
@@ -290,12 +291,13 @@ window.CampanasRanking = (() => {
     const zona = crear(dom, 'div', 'ch-identidad');
     const texto = crear(zona, 'div');
     crear(texto, 'strong', '', perfil?.alias || 'Jugar Campañas');
-    crear(texto, 'p', 'ch-texto', perfil ? estado() : 'Elegí un apodo al empezar o usá tu cuenta.');
+    const aviso = crear(texto, 'p', 'ch-texto', perfil ? estado() : 'Elegí un apodo al empezar o usá tu cuenta.');
     if (!esCuenta()) {
       boton(zona, 'ch-link', perfil ? 'Cambiar jugador' : 'Elegir jugador', async () => {
         if (await elegir(false)) location.reload();
       });
     }
+    return aviso;
   }
   const pantallaChica = matchMedia('(max-width: 819px)');
   pantallaChica.addEventListener('change', () => {
@@ -331,7 +333,8 @@ window.CampanasRanking = (() => {
     dom.replaceChildren();
     dom.classList.add('ch-ranking');
     if (!dom.id) dom.id = 'ranking';
-    if (!panel && (perfil || !campana)) identidad(dom);
+    let aviso;
+    if (!panel && (perfil || !campana)) aviso = identidad(dom);
     const cabecera = crear(dom, 'div', 'ch-cabecera');
     const titulo = crear(cabecera, 'h2', '', preview && !panel ? 'Ranking de prueba' : 'Ranking');
     titulo.id = 'ch-tabla';
@@ -355,7 +358,7 @@ window.CampanasRanking = (() => {
     const id = general ? null : campana;
     const cuerpo = crear(dom, 'div', 'ch-cuerpo');
     cuerpo.setAttribute('aria-live', 'polite');
-    if (panel) identidad(dom);
+    if (panel) aviso = identidad(dom);
     if (!tabla[id]) {
       crear(cuerpo, 'p', 'ch-texto', 'Buscando posiciones…');
       try {
@@ -365,6 +368,7 @@ window.CampanasRanking = (() => {
       } catch { /* El ranking no bloquea el juego. */ }
     }
     if (revision !== turno || !dom.isConnected) return;
+    if (esCuenta() && aviso) aviso.textContent = estado(tabla[id]);
     cuerpo.replaceChildren();
     if (!tabla[id]) {
       crear(cuerpo, 'p', 'ch-texto', 'No pudimos cargar las posiciones.');

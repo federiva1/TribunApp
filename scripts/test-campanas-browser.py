@@ -163,8 +163,12 @@ def probar_sesion(p):
     consultas = []
 
     def rpc(r):
-        consultas.append(r.request.url.rsplit('/', 1)[-1])
-        r.fulfill(json=[])
+        nombre = r.request.url.rsplit('/', 1)[-1]
+        consultas.append(nombre)
+        if nombre == 'campanas_ranking' and r.request.post_data_json.get('campana') is None:
+            r.fulfill(json=[dict(alias='CuentaLenta', puntos=84, puesto=1, partidos=1, propio=True)])
+        else:
+            r.fulfill(json=[])
 
     caso = 'lenta'
     p.route(base + 'js/cuenta.js', lambda r: r.fulfill(
@@ -176,6 +180,15 @@ def probar_sesion(p):
     assert identidad.text_content() == 'CuentaLenta'
     assert not p.locator('#ch-acceso').count()
     assert 'campanas_mios' in consultas, consultas
+    # La cuenta tiene una marca en otro torneo, pero todavía no jugó esta campaña.
+    aviso = p.locator('#ranking .ch-identidad p')
+    expect(p.locator('#ranking .ch-cuerpo')).to_have_text('Todavía no hay participantes.')
+    expect(aviso).to_contain_text('Cuando termines tu primer once')
+    p.click('#ranking .ch-tabs button:last-child')
+    expect(p.locator('#ranking .ch-propio')).to_contain_text('84 pts')
+    expect(aviso).to_have_text('Progreso sincronizado.')
+    p.click('#ranking .ch-tabs button:first-child')
+    expect(aviso).to_contain_text('Cuando termines tu primer once')
 
     ruta += '&partido=2001-racingclub-3'
     for caso, texto in [('fallo', 'Ingresá con tu cuenta'), ('incompleto', 'Completá tu perfil')]:
