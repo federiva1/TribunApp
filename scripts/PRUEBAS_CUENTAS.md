@@ -80,6 +80,16 @@ En Chrome para Windows se probó el cliente independiente. Al salir en una pesta
 
 La copia inicial usaba reglas de baja distintas de las de producción. La base de prueba ahora parte de las referencias anteriores. El control en memoria reproduce la restricción que solo dejaba cambiar los «Me gusta». La 002 reemplaza esa regla. La baja administrativa debe conservar los votos sin cuenta, dispositivo ni equipo de pertenencia, incluso en los registros antiguos con dos identificadores. Una edición manual de la autoría debe fallar.
 
+## Campañas históricas · 30/12/2026
+
+1. En una copia aislada con 002, generar fuera del repo un archivo nuevo con `node scripts/campanas-ranking.cjs <ruta-nueva.sql>`. Revisarlo y aplicar ese archivo solo en la copia. Comprobar 760 fichas correspondientes a 40 campañas en `campanas_privado.fichas`. La plantilla vacía de 005 se rechaza. Para Campañas no hace falta activar la validación de calendario 003.
+2. Abrir [Racing 2001 en la copia local](http://127.0.0.1:3031/previa-racing.html?equipo=2001), ingresar con Google y completar el perfil si falta. Comprobar el regreso a la campaña. Repetir desde una fecha elegida y verificar el regreso a esa fecha. El preview de Vercel usa cuentas de prueba del navegador.
+3. En la primera fecha acertar a Pezzuti, terminar el once y acertar el resultado 2 a 1 y los goles de Arano, Insúa y De Muner sin pistas. Esperar a que termine de guardar. Comprobar 1 partido y 8 puntos en la campaña y su ranking. Cerrar sesión.
+4. En una ventana privada entrar con la misma cuenta por [Racing en el Apertura 2001](http://127.0.0.1:3031/apertura-2001.html?equipo=racingclub). Deben figurar el partido y los 8 puntos sin depender del almacenamiento del navegador anterior. Jugar una revancha peor y comprobar que se mantiene el total. Otra cuenta sin partidas debe ver el alias de la primera en la tabla y tener progreso propio en cero.
+5. Con otra cuenta de ensayo cortar la conexión después de abrir la fecha y completar las tres etapas. Al reconectar comprobar el reenvío y la recuperación desde un navegador limpio. Revisar los totales por etapa solo en la copia local, sin mostrar identificadores.
+
+En una segunda instancia local con dos cuentas ficticias y sesiones de Supabase se comprobó el recorrido de guardado y recuperación, también sin conexión durante la partida. La base registró 1, 4 y 3 puntos. En la instancia para Google se comprobó la redirección al proveedor con retorno local. El ingreso personal y la recuperación de puntos con Google en Campañas quedan pendientes. El ensayo de permisos de 003 usó un calendario ficticio porque el fixture actual carece de fechas confirmadas.
+
 ## Orden de la salida
 
 1. Confirmar la propiedad del dominio en Search Console desde una cuenta con acceso al proyecto de Google. Revisar el correo de asistencia visible para los usuarios.

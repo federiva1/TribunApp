@@ -38,9 +38,21 @@ window.CampanasRanking = (() => {
     b.onclick = accion;
     return b;
   }
+  function enlaceIngreso() {
+    const pagina = location.pathname.slice(1);
+    if (!/^(campanas|previa-racing|apertura-2001|transicion-2014)\.html$/.test(pagina)) return 'cuenta.html';
+    const params = new URLSearchParams(location.search), destino = new URLSearchParams();
+    for (const k of ['equipo','partido','practica']) if (params.has(k)) destino.set(k, params.get(k));
+    return 'cuenta.html?volver=' + encodeURIComponent(pagina + (destino.size ? '?' + destino : ''));
+  }
+  function actualizarIngreso() {
+    const enlace = document.querySelector('#site-header .cuenta-btn');
+    if (enlace && conectado && !cuenta.perfilCompleto()) enlace.href = enlaceIngreso();
+  }
+  if (conectado) cuenta.onCambio?.(actualizarIngreso);
   function accesoCuenta(contenedor) {
     const enlace = crear(contenedor, 'a', 'ch-link', cuenta?.user ? 'Completá tu perfil' : 'Ingresá con tu cuenta');
-    enlace.href = 'cuenta.html';
+    enlace.href = enlaceIngreso();
   }
   const aliasValido = s => typeof s === 'string' && /^[\p{L}\p{N}_. -]{2,20}$/u.test(s) && /[\p{L}\p{N}]/u.test(s);
   function elegir(obligatorio) {
@@ -88,7 +100,10 @@ window.CampanasRanking = (() => {
         }
       } else {
         tabs.remove();
-        if (conectado && !cuenta.estadoListo) crear(d, 'p', 'ch-texto', 'No pudimos verificar tu sesión. Podés jugar como invitado o recargar para reintentar.');
+        if (conectado && !cuenta.estadoListo) {
+          crear(d, 'p', 'ch-texto', 'No pudimos verificar tu sesión. Si jugás como invitado, los puntos quedan en este navegador.');
+          boton(d, 'ch-link', 'Volver a verificar mi sesión', () => location.reload());
+        }
         accesoCuenta(d);
       }
       modoDeJuego(modo);
@@ -177,13 +192,19 @@ window.CampanasRanking = (() => {
     storage = store;
     storageError = onError;
     if (conectado) {
-      await Promise.race([cuenta.listo, new Promise(ok => setTimeout(ok, 6000))]);
+      // El SDK puede tardar hasta 10 s y después se consulta el perfil.
+      let espera;
+      try { await Promise.race([cuenta.listo, new Promise(ok => { espera = setTimeout(ok, 15000); })]); }
+      finally { clearTimeout(espera); }
+      actualizarIngreso();
       if (cuenta.estadoListo && cuenta.perfilCompleto()) {
         perfil = {modo:'cuenta', id:cuenta.user.id, alias:cuenta.perfil.username};
       }
     }
     if (!perfil) {
-      const p = leer(perfilKey, null);
+      // Si no se pudo confirmar la sesión o falta completar el perfil, el hincha
+      // debe elegir expresamente si quiere jugar como invitado.
+      const p = (!conectado || (cuenta.estadoListo && !cuenta.user)) ? leer(perfilKey, null) : null;
       if (aliasValido(p?.alias) && (p.modo === 'invitado' || (preview && p.modo === 'demo'))) {
         perfil = {modo:p.modo, alias:p.alias};
       }
@@ -368,5 +389,5 @@ window.CampanasRanking = (() => {
     onIdentity?.(identity);
     return render(dom, null);
   }
-  return {init, save, render, portada};
+  return {init, save, render, portada, actualizarIngreso};
 })();

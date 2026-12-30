@@ -59,8 +59,9 @@ def probar_panel(p, total):
         assert tabla['x'] >= cabecera['x'] + cabecera['width']
         assert tabla['y'] < cabecera['y'] + cabecera['height']
     else:
-        assert cabecera['y'] + cabecera['height'] <= tabla['y']
-        assert tabla['y'] + tabla['height'] <= partidos['y']
+        assert cabecera['y'] + cabecera['height'] <= partidos['y']
+        assert partidos['y'] + partidos['height'] <= tabla['y']
+        assert p.locator('.partidos .rowgame').count() == 19
     ayuda = p.locator('.hist-reglas summary')
     assert 'cómo sumar puntos' in ayuda.inner_text().lower()
     for abierta in (True, False):
@@ -133,6 +134,60 @@ def campana(p, nombre, club, equipo):
     else:
         p.click('[data-action=previa-inicio]')
         assert p.locator('.equipos [data-previa-hincha]').count() == 20
+    p.close()
+
+
+def probar_sesion(p):
+    # El navegador ya tenía un invitado guardado antes de iniciar sesión.
+    p.add_init_script("""
+        localStorage.setItem('tribunapp.campanas.v1.perfil',
+            JSON.stringify({modo: 'invitado', alias: 'Previo'}));
+    """)
+    simulada = """
+        (() => {
+            const caso = 'CASO';
+            const c = window.TA_CUENTA = {
+                habilitado: true, url: location.origin, estadoListo: false,
+                user: null, perfil: null, perfilCompleto: () => !!c.perfil?.username,
+                firmaVoto: async () => ({headers: {}, extra: {user_id: c.user.id}}),
+                cabecerasPublicas: () => ({})
+            };
+            c.listo = new Promise(ok => setTimeout(() => {
+                c.estadoListo = caso !== 'fallo';
+                c.user = c.estadoListo ? {id: 'prueba-local'} : null;
+                c.perfil = caso === 'lenta' ? {username: 'CuentaLenta'} : null;
+                ok(c);
+            }, caso === 'lenta' ? 6800 : 0));
+        })();
+    """
+    consultas = []
+
+    def rpc(r):
+        consultas.append(r.request.url.rsplit('/', 1)[-1])
+        r.fulfill(json=[])
+
+    caso = 'lenta'
+    p.route(base + 'js/cuenta.js', lambda r: r.fulfill(
+        content_type='application/javascript', body=simulada.replace('CASO', caso)))
+    p.route(base + 'rest/v1/rpc/*', rpc)
+    ruta = 'previa-racing.html?equipo=2001'
+    p.goto(base + ruta)
+    identidad = p.wait_for_selector('#ranking .ch-identidad strong', timeout=13000)
+    assert identidad.text_content() == 'CuentaLenta'
+    assert not p.locator('#ch-acceso').count()
+    assert 'campanas_mios' in consultas, consultas
+
+    ruta += '&partido=2001-racingclub-3'
+    for caso, texto in [('fallo', 'Ingresá con tu cuenta'), ('incompleto', 'Completá tu perfil')]:
+        p.goto(base + ruta)
+        p.wait_for_selector('#ch-acceso[open]')
+        assert p.input_value('#ch-apodo') == ''
+        enlace = p.locator('#ch-acceso a.ch-link')
+        assert enlace.text_content() == texto
+        destino = urlsplit(enlace.get_attribute('href'))
+        assert destino.path == 'cuenta.html' and parse_qs(destino.query)['volver'] == [ruta], destino
+    assert not errores, errores
+    print('Cuenta lenta, sesión sin verificar, perfil incompleto y regreso al partido OK', flush=True)
     p.close()
 
 
@@ -288,6 +343,7 @@ if __name__ == '__main__':
         base = f'http://127.0.0.1:{server.server_port}/'
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
+            probar_sesion(pagina(browser, 375, base))
             probar_flujos(pagina(browser, 375, base))
             probar_recorrido(pagina(browser, 375, base))
             for pagina_id, club_id, width in [('previa-racing', '2001', 375), ('previa-racing', '2014', 1366),

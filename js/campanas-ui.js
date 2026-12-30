@@ -323,6 +323,7 @@
     else url.searchParams.delete("partido");
     url.hash = "";
     history.replaceState(null, "", url);
+    tabla.actualizarIngreso();
   }
   function showPrevia() {
     recorrido = null;
@@ -395,7 +396,6 @@
         ${proximo ? `<button class="primary" data-previa-todo="${escape(proximo.id)}"${seguir ? ' data-desde="' + escape(ultimo.id) + '"' : ""}>${retomar ? "Retomar" : seguir ? "Seguir jugando" : st.done ? "Jugar desde" : "Jugar la campaña"}${ultimo || st.done ? " · " + escape(proximo.previa.corta) : ""}</button>` : ""}
         ${rapida ? `<button class="secondary" data-action="rapida">Partida rápida <small>${rapida} ${rapida === 1 ? "partido" : "partidos"}</small></button>` : ""}
       </div></div>
-      ${localNote}
       <div class="hist-listado">
         <h2>Elegí un partido</h2>
         <details class="hist-reglas">
@@ -421,7 +421,9 @@
           return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
           ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
         }).join("")}</div>
-      </div></section>`;
+      </div>
+      ${localNote}
+    </section>`;
   }
   function portada(){
  if (esCampanas()) return portadaCampanas();

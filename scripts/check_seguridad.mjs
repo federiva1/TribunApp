@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import sports from '../api/apisports.js';
 import fotmob from '../api/fotmob.js';
 const read = file => readFileSync(file, 'utf8');
@@ -13,7 +14,10 @@ for (const name of readdirSync('.').filter(n => n.endsWith('.html'))) {
   assert.doesNotMatch(html, /select=[^&\s`'"]*device_id/);
 }
 for (const file of readdirSync('js').filter(n => n.endsWith('.js'))) {
-  new vm.Script(read('js/'+file), {filename:file});
+  const code = read('js/'+file);
+  // El mapa de pases se carga como módulo. Comprobar también su sintaxis sin ejecutarlo.
+  if (/^\s*(import|export)\s/m.test(code)) execFileSync(process.execPath, ['--input-type=module','--check'], { input: code });
+  else new vm.Script(code, {filename:file});
 }
 assert.ok(JSON.parse(read('vercel.json')).headers.length);
 assert.doesNotMatch(read('equipo.html'), /createClient|_authOpenModal/);
