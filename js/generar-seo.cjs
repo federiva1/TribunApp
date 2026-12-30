@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { seoClub, SLUG_ALIAS } = require('./clubes.js');
+const { fuentePublica } = require('./mercado.js');
 const equipos = require('../data/equipos.json');
 const tecnicos = require('../data/dt_actuales.json');
 const { rewrites } = require('../vercel.json');
@@ -32,7 +33,13 @@ for (const file of fs.readdirSync(root)) {
 
 // El respaldo editorial queda en el repositorio, fuera de la descarga pública.
 const mercadoPublico = JSON.parse(leer('data/mercado.json'));
-for (const m of mercadoPublico.movimientos) delete m.fuentes;
+for (const m of mercadoPublico.movimientos) {
+  const fuente = fuentePublica(m);
+  if (fuente) m.fuente = { medio: fuente.medio, url: fuente.url };
+  else delete m.fuente;
+  delete m.ocultarFuente;
+  delete m.fuentes;
+}
 escribir('data/mercado.json', JSON.stringify(mercadoPublico));
 
 function cambiar(html, patron, valor) {

@@ -1,6 +1,7 @@
 // HTML para el mercado y las noticias. Se reconstruye con cada despliegue.
 const assert = require('node:assert/strict');
 const { SLUG_ALIAS } = require('./clubes.js');
+const { fuentePublica, descripcionFuente } = require('./mercado.js');
 const { movimientos, personas, externos } = require('../data/mercado.json');
 
 module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc, cambiar }) {
@@ -74,12 +75,19 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
     escribir(path.slice(1) + '.html', head + html + pie +
       '<script src="/js/clubes.js"></script><script src="/js/club-colors.js"></script><script src="/js/kits.js"></script>' + scripts);
   }
+  function fuente(m) {
+    const f = fuentePublica(m);
+    if (!f) return '';
+    return '<div class="mk-fuente" data-tipo="' + f.tipo + '"><span>Fuente</span><a href="' + esc(f.url) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(descripcionFuente(f)) +
+      '">' + esc(f.medio) + '</a>' + (f.tipo === 'perfil' ? '<span>Perfil</span>' : '') + '</div>';
+  }
   function resumen(m, club) {
     const estado = club && m.origen === club && m.salidaConfirmada ? 'confirmado' : m.estado;
     const texto = esc(personas[m.persona].nombre);
     const titulo = rutas[m.id] ? `<a class="mk-link" href="${rutas[m.id]}">${texto} ↗</a>` : texto;
     return `<article class="mk-nota"><time datetime="${m.fecha}">${fecha(m)} · ${esc(m.descartado ? 'descartado' : estado)}</time>
-      <h3>${titulo}</h3><p class="mk-detalle">${esc(m.detalle)}</p></article>`;
+      <h3>${titulo}</h3><p class="mk-detalle">${esc(m.detalle)}</p>${fuente(m)}</article>`;
   }
   const enlaces = equipos.map(({slug:c, nombre}) =>
     `<a href="${ruta(c)}" title="${esc(nombre)}"><img src="/escudos/${c}.png" width="28" height="28" alt="${esc(nombre)}"></a>`).join('');
@@ -112,7 +120,7 @@ module.exports = function generarMercado({ inicio, equipos, urls, escribir, esc,
       <article class="mk-portada ok" data-equipo="${club}">
         <header><img src="/escudos/${club}.png" width="54" height="54" alt="${nombre}">
         <div><strong>${m.estado === 'confirmado' ? 'Confirmado · ' + esc(m.etiqueta) : 'Salida confirmada · Destino por definir'}</strong><time datetime="${m.fecha}">${fecha(m)}</time></div></header>
-        <h1>${esc(titulo)}</h1>${escena(m)}<p>${esc(m.detalle)}</p>
+        <h1>${esc(titulo)}</h1>${escena(m)}<p>${esc(m.detalle)}</p>${fuente(m)}
       </article>
       <nav class="mk-siguientes"><a href="${ruta(club)}">Ver mercado de ${nombre} →</a>${relacionados}</nav>
       ${otros.length ? `<h2>Más novedades de ${nombre}</h2><div class="mk-grilla">${otros.map(resumen).join('')}</div>` : ''}

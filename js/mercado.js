@@ -10,6 +10,32 @@
 (() => {
   'use strict';
 
+  // El generador recibe el historial editorial. En la web solo viaja la fuente elegida.
+  function fuentePublica(m) {
+    if (m.ocultarFuente) return null;
+    const f = m.fuente || m.fuentes?.find(item => item.principal) || m.fuentes?.at(-1);
+    if (!f?.medio) return null;
+    let url;
+    try { url = new URL(f.url); } catch { return null; }
+    if (url.protocol !== 'https:' || url.username || url.password || url.pathname === '/') return null;
+    if (/(^|\.)tribuna\.com\.?$/i.test(url.hostname) || /\btribuna\.com\b/i.test(f.medio)) return null;
+    if (url.hostname !== 'x.com') return { medio: f.medio, url: url.href, tipo: 'nota' };
+    const x = /^\/([a-zA-Z0-9_]{1,15})(\/status\/\d+)?\/?$/.exec(url.pathname);
+    if (!x) return null;
+    return { medio: '@' + x[1], url: url.href, tipo: x[2] ? 'post' : 'perfil' };
+  }
+
+  function descripcionFuente({ medio, tipo }) {
+    const accion = tipo === 'perfil' ? 'Ver perfil de ' + medio + ' en X'
+      : tipo === 'post' ? 'Ver publicación de ' + medio + ' en X' : 'Leer la nota de ' + medio;
+    return accion + ' (nueva pestaña)';
+  }
+
+  if (typeof document === 'undefined') {
+    module.exports = { fuentePublica, descripcionFuente };
+    return;
+  }
+
   const ESTADOS = {
     'confirmado':  { txt: 'Confirmado',     filtro: 'Confirmados',    cls: 'ok'  },
     'negociación': { txt: 'En negociación', filtro: 'Negociaciones',  cls: 'neg' },
@@ -182,6 +208,20 @@
     else h.textContent = nombre;
   }
 
+  function mostrarFuente(padre, m) {
+    const f = fuentePublica(m);
+    if (!f) return;
+    const pie = el(padre, 'div', 'mk-fuente');
+    pie.dataset.tipo = f.tipo;
+    el(pie, 'span', null, 'Fuente');
+    const link = el(pie, 'a', null, f.medio);
+    link.href = f.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', descripcionFuente(f));
+    if (f.tipo === 'perfil') el(pie, 'span', null, 'Perfil');
+  }
+
   function tarjeta(padre, m, opts = {}) {
     const p = persona(m);
     const a = el(padre, 'article', 'mk-nota ' + (ESTADOS[m.estado] || ESTADOS.seguimiento).cls);
@@ -192,6 +232,7 @@
     if (p.rol) el(cab, 'span', 'mk-rol', p.rol);
     recorrido(a, m, opts);
     if (m.detalle) el(a, 'p', 'mk-detalle', m.detalle);
+    mostrarFuente(a, m);
     return a;
   }
 
@@ -216,6 +257,7 @@
     tituloNota(txt, m, p.nombre);
     if (p.rol) el(txt, 'span', 'mk-rol', p.rol);
     if (m.detalle) el(txt, 'p', null, m.detalle);
+    mostrarFuente(txt, m);
     return a;
   }
 

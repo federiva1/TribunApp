@@ -114,6 +114,19 @@ const notas = page => page.locator('#ta-mercado .mk-nota, #ta-mercado .mk-dest')
       assert.equal(await notas(page), movs.length, 'Ver más: todas');
     }
 
+    const fuentes = await page.locator('#ta-mercado .mk-fuente a').evaluateAll(links =>
+      links.map(a => [a.closest('article').id, a.href, a.target, a.rel]));
+    const { fuentePublica } = require('../js/mercado.js');
+    const enlaces = new Map(movs.filter(fuentePublica).map(m => ['nota-' + m.id, fuentePublica(m).url]));
+    assert.equal(fuentes.length, enlaces.size);
+    for (const [id, url, target, rel] of fuentes) {
+      assert.equal(url, enlaces.get(id), id);
+      assert.equal(target, '_blank');
+      assert.ok(rel.includes('noopener'));
+      enlaces.delete(id);
+    }
+    assert.equal(enlaces.size, 0);
+
     for (const m of movs.filter(m => m.club || m.vinculado)) {
       const clubes = [m.club, m.origen, m.destino].filter(Boolean);
       assert.equal(clubes.length, 1, 'cada noticia sin pase o con un cambio de rol identifica a un club');
