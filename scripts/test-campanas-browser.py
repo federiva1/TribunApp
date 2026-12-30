@@ -6,7 +6,7 @@ from functools import partial
 from urllib.parse import parse_qs, urlsplit
 import json
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -191,6 +191,44 @@ def probar_sesion(p):
     p.close()
 
 
+def probar_marcador(p):
+    p.goto(base + 'previa-racing.html?equipo=2001')
+    entrar(p)
+    casos = [
+        (1, ['Racing', 'Argentinos'], ('2', '1'), '2 — 1', '¡Resultado exacto!', 'Sumaste 4 puntos'),
+        (2, ['Independiente', 'Racing'], ('0', '0'), '1 — 1', 'Acertaste el empate', 'Sumaste 1 punto'),
+        (3, ['Rosario Central', 'Racing'], ('0', '2'), '0 — 1', 'Acertaste el ganador', 'Sumaste 1 punto'),
+        (6, ['Racing', 'Belgrano'], ('2', '1'), '0 — 0', 'Esta vez no', 'No sumaste puntos'),
+        (7, ['Huracán', 'Racing'], None, '0 — 1', 'Así terminó', 'Los puntos del 11 quedan'),
+    ]
+    for fecha, equipos, pronostico, marcador, titulo, puntos in casos:
+        p.click(f'[data-previa-play="2001-racingclub-{fecha}"]')
+        revelar_once(p)
+        if pronostico:
+            p.click('[data-bonus=result]')
+            p.fill('[name=home]', pronostico[0])
+            p.fill('[name=away]', pronostico[1])
+            boton = p.locator('#result-form .primary')
+        else:
+            boton = p.locator('.completion [data-action=skip-result]')
+        assert p.locator('.score-value').inner_text() == '? — ?'
+        # Confirmar desde abajo, con el marcador fuera de la pantalla.
+        boton.evaluate("b => b.scrollIntoView({block:'start', behavior:'instant'})")
+        boton.click()
+
+        expect(p.locator('.completion')).to_be_focused()
+        expect(p.locator('.score-value')).to_have_text(marcador)
+        expect(p.locator('.score-team span')).to_have_text(equipos)
+        expect(p.locator('.completion h2')).to_have_text(titulo)
+        expect(p.locator('.previa-sumaste')).to_contain_text(puntos)
+        for selector in ['.scoreboard', '.completion h2', '.previa-sumaste']:
+            expect(p.locator(selector)).to_be_in_viewport(ratio=1)
+        assert p.locator('[data-bonus=scorers]').count() == (0 if marcador == '0 — 0' else 1)
+        p.click('[data-action=home]')
+    print('Marcador visible al acertar, empatar, errar y saltear', p.viewport_size['width'], flush=True)
+    p.close()
+
+
 def probar_flujos(p):
     p.goto(base + "previa-racing.html?equipo=2001")
     entrar(p)
@@ -344,6 +382,8 @@ if __name__ == '__main__':
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
             probar_sesion(pagina(browser, 375, base))
+            for ancho in [375, 1366]:
+                probar_marcador(pagina(browser, ancho, base))
             probar_flujos(pagina(browser, 375, base))
             probar_recorrido(pagina(browser, 375, base))
             for pagina_id, club_id, width in [('previa-racing', '2001', 375), ('previa-racing', '2014', 1366),

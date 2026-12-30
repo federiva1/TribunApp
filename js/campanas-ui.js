@@ -668,7 +668,8 @@
     const perfect = (!esCampanas() || round.formationTotal === 11) && round.details.formation && !/[🟨⬜]/u.test(round.details.formation) && round.scores.formation === round.formationTotal;
     const title = round.mode === "formation" ? (perfect ? "¡Once perfecto!" : `${round.scores.formation} de ${round.formationTotal}`) :
       round.skipped ? "Salteado" : round.mode === "scorers" ? `${round.scorerResult?.matched ?? 0} de ${round.match.scorers.length} goles` :
-      round.details.result === "exacto" ? "¡Resultado exacto!" : round.details.result === "ganador" ? "Acertaste el ganador" : "Esta vez no";
+      round.details.result === "exacto" ? "¡Resultado exacto!" : round.details.result === "ganador" ?
+        (round.match.homeGoals === round.match.awayGoals ? "Acertaste el empate" : "Acertaste el ganador") : "Esta vez no";
     if (PREVIA) return previaCompletion(status, title, perfect);
     const hasBonus = pending(round.match).length > 0;
     const chips = ["formation", "result", "scorers"].filter(mode => Object.hasOwn(round.scores, mode))
@@ -689,6 +690,7 @@
       : round.mode === "formation" && round.formationTotal === 0 ? "<h2>Se repitió el once</h2>"
       : round.mode === "formation"
       ? (perfect ? `<h2>¡Once perfecto!</h2><p class="previa-sumaste">Sumaste ${round.scores.formation} de ${round.formationTotal} puntos.</p>` : `<h2>Sumaste ${round.scores.formation} de ${round.formationTotal} puntos</h2>`)
+      : round.skipped && esCampanas() ? '<h2>Así terminó</h2><p class="previa-sumaste">Los puntos del 11 quedan.</p>'
       : round.skipped ? `<h2>Así terminó</h2><p class="previa-sumaste">${escape(match.home)} <b class="previa-score">${escape(match.score)}</b> ${escape(match.away)}. Los puntos del 11 quedan.</p>`
       : `<h2>${round.mode === "scorers" ? `Acertaste ${round.scorerResult?.matched ?? 0} de ${match.scorers.length} gol${match.scorers.length === 1 ? "" : "es"}` : title}</h2><p class="previa-sumaste">${plus(round.scores[round.mode] || 0)}</p>`;
     if (round.practica) return `<section class="completion previa-completion" tabindex="-1">${head}<button class="primary" data-action="home">Volver a la campaña →</button></section>`;
@@ -849,7 +851,10 @@
         ? `Tocá al autor de cada gol (una vez por gol). 1 punto por gol acertado, hasta ${C.scorerMax(match)}. Cada ayuda baja ese máximo en 1.`
         : `¿Cómo terminó? ${esCampanas() ? "" : "Con alargue, sin penales. "}Exacto: +4. Si solo acertás el ganador o el empate: +1.`;
     const status = routeStats();
-    const newlyCompleted = round.completed && !app.querySelector(".completion");
+    const mostrarMarcador = esCampanas() && round.mode === "result";
+    // «No me acuerdo» también puede pasar directamente del cierre del once al del resultado.
+    const newlyCompleted = round.completed && (!app.querySelector(".completion") ||
+      (mostrarMarcador && app.querySelector('.completion [data-bonus="result"]')));
     const phase = C.phaseName(match.zone);
     const counter = round.mode === "formation" ? `${foundCount()} / ${round.formationTotal} · ${round.points} pts` : round.mode === "scorers" ? `${round.selected.length} / ${match.scorers.length} goles` : "";
     const statusBlock = `<div class="round-status"><p class="notice ${tone}" id="game-message" role="status" aria-live="polite">${escape(message || (round.mode === "formation" ? (round.completed ? "El 11 está completo." : round.selectedKey ? "Escribí su apellido en la caja." : "Tocá un jugador y escribí su apellido.") : round.mode === "scorers" ? "Elegí un jugador por cada gol." : "Tu 11 ya cuenta. Este bonus es opcional."))}</p>${counter ? `<span class="counter">${counter}</span>` : ""}</div>`;
@@ -888,7 +893,16 @@
       const target = [...app.querySelectorAll("button")].find(button => button.dataset[key] === value && !button.disabled);
       (target || (key === "select" ? input : null) || app.querySelector(".completion button") || app).focus({ preventScroll: true });
     }
-    if (newlyCompleted) { const panel = app.querySelector(".completion"); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: "start" }); }
+    if (newlyCompleted) {
+      const panel = app.querySelector(".completion");
+      const inicio = mostrarMarcador ? app.querySelector(".match-board") : panel;
+      if (mostrarMarcador) {
+        inicio.querySelector(".scoreboard").id = "marcador";
+        panel.setAttribute("aria-describedby", "marcador");
+      }
+      panel.focus({ preventScroll: true });
+      inicio.scrollIntoView({ block: "start" });
+    }
     syncTyping();
   }
   // En el 11, la cancha entra entera en la pantalla sin scrollear: su ancho sale del alto que queda
