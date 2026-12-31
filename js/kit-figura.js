@@ -82,6 +82,7 @@
   var uid = 0;
   var W = 64, TOP = 5, HEM = 49, TX1 = 14, TX2 = 50;
   var SHIRT = 'M25,5 L12.5,8 L1.5,18.5 L8,25.5 L14,20.5 L14,48 Q32,50.5 50,48 L50,20.5 L56,25.5 L62.5,18.5 L51.5,8 L39,5 Q32,11.5 25,5 Z';
+  var SHORT = 'M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z';
   // El mismo contorno sin el escote, para el cuello `prolijo` (que lleva su propio borde): arranca donde termina la banda.
   function sinEscote(cu) {
     var x = cu.tipo === 'solapa' || cu.tipo === 'polo' ? 22.6 : 25.75 - (cu.ancho || 1.9) * 0.95, y = 5 + (25 - x) * 0.24;
@@ -396,7 +397,7 @@
   // Palabras ya pasadas a contorno (js/kit-letras-racing.js: 500 unidades de ancho, centradas): salen iguales en todos
   // los teléfonos. Si la página no carga ese archivo, la palabra se escribe con <text>.
   function letraDibujada(clave) {
-    var lista = window.KIT_LETRAS;
+    var lista = root && root.KIT_LETRAS;
     return clave && lista && Object.prototype.hasOwnProperty.call(lista, clave) ? lista[clave] : '';
   }
 
@@ -520,21 +521,24 @@
     }).join('');
   }
 
-  // Devuelve el <svg> de la figura. opts: { ancho, titulo, grupo (id de dibujo), referencia (id a reutilizar) }
-  function kitFiguraSVG(kit, opts) {
-    kit = kit || {};
-    opts = opts || {};
-    var ancho = opts.ancho || 44;
-    // Un dibujo por uniforme en cada cancha. El resto comparte el grupo, incluidos los escudos y degradados.
-    var svg = '<svg class="kit-figura" viewBox="0 0 64 84" width="' + ancho + '" height="' + Math.round(ancho * 84 / 64) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + '>';
-    var grupo = opts.grupo ? esc(opts.grupo) : '';
-    if (opts.referencia) return svg + '<use href="#' + esc(opts.referencia) + '"/></svg>';
-    var id = 'kf' + (++uid);
-    var base = color(kit.camiseta, '#8a93a6');
-    var m = color(kit.mangas, base);
+  // Pliegues y pespuntes para las camisetas ampliadas de la colección.
+  function relieveCamiseta(id) {
+    // El paño del hombro queda liso. Los pliegues nacen en la axila y el ruedo.
+    var lado = '<path fill="#101729" opacity=".10" d="M14,19 Q18,22 16.2,29 C15.6,34 15,44 20,49 H12 L14,21 L6,26 L0,18 L8,23 Q11,21 14,19Z"/>' +
+      '<path fill="#fff" opacity=".075" d="M14,21 Q20,27 18.6,43 Q18.5,31 14,26Z M16,43 Q22,45 25,46 Q19,45.6 16,43Z"/>' +
+      '<path fill="#101729" opacity=".09" d="M14,20 Q18,21 20,23 Q16,21.7 14,22Z M14,38 Q17,42 24,43 Q17,42 14,40Z M14,45 Q17,44 22,46 Q16,45 14,46Z"/>' +
+      '<path fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".19" d="M2.6,17.4 L9.1,24.5 M14.5,47 Q24,48.1 32,48.1"/>' +
+      '<path fill="none" stroke="#111827" stroke-opacity=".19" stroke-width=".21" d="M2.9,17.1 L9.4,24.2 M14,46.7 Q24,47.8 32,47.8"/>';
+    return '<defs><linearGradient id="' + id + 't" x2="0" y2="1">' +
+      '<stop stop-color="#fff" stop-opacity=".14"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/>' +
+      '<stop offset=".66" stop-color="#0b1429" stop-opacity="0"/><stop offset="1" stop-color="#0b1429" stop-opacity=".10"/></linearGradient></defs>' +
+      '<rect width="64" height="50" fill="url(#' + id + 't)"/>' +
+      '<g id="' + id + 'lado">' + lado + '</g><use href="#' + id + 'lado" transform="translate(64 0) scale(-1 1)"/>';
+  }
+
+  function pantalonYMedias(kit, id, borde) {
     var shortC = color(kit.short, '#20242e');
     var medias = color(kit.medias, shortC);
-    var borde = 'rgba(0,0,0,.6)';
     var socks = '';
     [[17.5, 62], [36.5, 62]].forEach(function (s) {
       socks += '<path d="M' + s[0] + ',' + s[1] + ' h10 v16 q0,2.4 -2.4,2.4 h-5.2 q-2.4,0 -2.4,-2.4 Z" fill="' + medias + '" stroke="' + borde + '" stroke-width="0.9"/>';
@@ -548,7 +552,6 @@
       if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + (mf.paso || 0.95))).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.colores ? mf.colores[i % mf.colores.length] : mf.color, medias) + '"/>';
       if (kit.mediasPanel) socks += '<path d="M' + (s[0] + 2.1) + ',' + (s[1] + 2.6) + ' h5.8 q-0.2,6 -1.6,9.6 h-2.6 q-1.4,-3.6 -1.6,-9.6 Z" fill="' + color(kit.mediasPanel, medias) + '"/>';
     });
-    var SHORT = 'M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z';
     var rib = color(kit.shortRibete, shortC), shorts;
     if (kit.shortTiras > 1 || kit.shortRuedo) {
       // Tiras finas al costado y/o borde de abajo, recortados con el pantalón y debajo del contorno.
@@ -564,6 +567,25 @@
       shorts = '<path d="' + SHORT + '" fill="' + shortC + '" stroke="' + borde + '" stroke-width="0.9" stroke-linejoin="round"/>' +
         (kit.shortRibete ? '<path d="M14.6,48.6 L12.6,59.9 L14.3,60.2 L16.1,48.9 Z M49.4,48.6 L51.4,59.9 L49.7,60.2 L47.9,48.9 Z" fill="' + rib + '"/>' : '');
     }
+    return socks + shorts;
+  }
+
+  // opts: { ancho, titulo, grupo (id de dibujo), referencia (id a reutilizar),
+  //   solo (sin pantalón ni medias), bloqueada (silueta de la colección) }
+  function kitFiguraSVG(kit, opts) {
+    kit = kit || {};
+    opts = opts || {};
+    var ancho = Number(opts.ancho) || 44, solo = opts.solo || opts.bloqueada, alto = solo ? 52 : 84;
+    var svg = '<svg class="kit-figura" viewBox="0 0 64 ' + alto + '" width="' + ancho + '" height="' + Math.round(ancho * alto / W) + '" role="img" aria-hidden="' + (opts.titulo ? 'false' : 'true') + '"' + (opts.titulo ? ' aria-label="' + esc(opts.titulo) + '"' : '') + (solo && !opts.bloqueada ? ' text-rendering="geometricPrecision"' : '') + '>';
+    // La silueta no necesita leer el modelo ni descargar el escudo de la camiseta pendiente.
+    if (opts.bloqueada) return svg + '<path d="' + SHIRT + '" fill="currentColor" stroke="#fff" stroke-opacity=".25" stroke-linejoin="round" stroke-width=".85"/></svg>';
+    // Un dibujo por uniforme en cada cancha. El resto comparte el grupo, incluidos los escudos y degradados.
+    var grupo = opts.grupo ? esc(opts.grupo) : '';
+    if (opts.referencia) return svg + '<use href="#' + esc(opts.referencia) + '"/></svg>';
+    var id = 'kf' + (++uid);
+    var base = color(kit.camiseta, '#8a93a6');
+    var m = color(kit.mangas, base);
+    var borde = 'rgba(0,0,0,.6)';
     var shirt = '<g clip-path="url(#' + id + ')"><rect x="0" y="0" width="' + W + '" height="56" fill="' + base + '"/>' +
       (kit.laterales ? '<rect x="' + TX1 + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/><rect x="' + (TX2 - 3.8) + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/>' : '') +
       dibujo(kit.dibujo, base, kit, id) +
@@ -580,13 +602,16 @@
       (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
+      (solo ? relieveCamiseta(id) : '') +
       '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
-      '<path d="' + (kit.cuello && kit.cuello.prolijo ? sinEscote(kit.cuello) : SHIRT) + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="' + (kit.cuello && kit.cuello.prolijo ? sinEscote(kit.cuello) : SHIRT) + '" fill="none" stroke="' + borde + '" stroke-width="' + (solo ? '.68' : '1') + '" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
+    var figura = solo ? shirt : pantalonYMedias(kit, id, borde) + shirt;
     return svg +
-      '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath><clipPath id="' + id + 's"><path d="' + SHORT + '"/></clipPath>' +
+      '<defs><clipPath id="' + id + '"><path d="' + SHIRT + '"/></clipPath>' +
+      (solo ? '' : '<clipPath id="' + id + 's"><path d="' + SHORT + '"/></clipPath>') +
       '<linearGradient id="' + id + 'v" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".17"/><stop offset=".3" stop-color="#000" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".17"/></linearGradient></defs>' +
-      (grupo ? '<g id="' + grupo + '">' + socks + shorts + shirt + '</g>' : socks + shorts + shirt) + '</svg>';
+      (grupo ? '<g id="' + grupo + '">' + figura + '</g>' : figura) + '</svg>';
   }
 
   var api = { kitFiguraSVG: kitFiguraSVG };

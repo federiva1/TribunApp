@@ -1047,3 +1047,11 @@ El ranking de cada campaña y el general combinan cuentas e invitados con una et
 Los apodos de invitados pueden repetirse. Los identifica el navegador donde jugaron. La partida en curso se conserva localmente y no se transfiere a Google. En una vista previa todos los puntajes son de prueba y se ven solo en el mismo navegador.
 
 Fede autorizó la 006 y su publicación en master. Se aplicó en producción el 31/12/2026. Se comprobaron las 760 fichas, las dos tablas con acceso restringido, la lectura pública de las tres tablas de posiciones y cero marcas al habilitar el cambio. No se cargaron partidas ficticias en la web.
+
+## Mi colección · Apertura 2001 y Transición 2014
+
+El álbum está en `campanas.html#coleccion` y en el calendario de cada campaña. Reúne 90 camisetas de campo, 39 del Apertura 2001 y 51 de la Transición 2014. Incluye a todos los rivales de esas ediciones. Las camisetas especiales tienen borde dorado. Se puede filtrar por club, torneo y estado, ver el avance y tocar una camiseta para ir al partido que permite ganarla.
+
+Se consigue la camiseta del rival al sumar al menos el 70 % de los puntos posibles de la fecha. Vale la mejor marca guardada por etapa, también en la revancha y la rápida. La práctica no suma. Titular y suplente se ganan por separado. Los cambios de pantalón o medias conservan la misma ficha. Al completar los 19 onces con cualquier equipo se agrega la camiseta del campeón de esa edición con un sello dorado. Si ya se había ganado, se agrega el sello.
+
+El álbum recupera las marcas anteriores de cada jugador, sin cambiar el ranking ni la participación de invitados. Por ejemplo, 13 puntos de 18 en Racing contra Argentinos de 2001 dan la titular roja de Argentinos. Para ganar la blanca se puede jugar con Colón en la fecha 15.

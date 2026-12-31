@@ -6,7 +6,7 @@
   // biblioteca ni las medallas. Cada partido se juega con el once de `match.previa.club`. Con `previa.clubes`
   // (la final) el hincha elige la campaña de un club y juega sus partidos con el 11 de ese club (`hincha`).
   const Historia = window.CampanasHistoria, tabla = window.CampanasRanking;
-  let recorrido = null;
+  let recorrido = null, album = null;
   const PREVIA = window.FUTBOLERO_PREVIA || null;
   // Eventos de Google Analytics, solo en la previa (el tag gtag de la página; si no cargó, no pasa nada).
   // En GA: Informes → Interacción → Eventos (o Tiempo real). Nombres y parámetros en CLAUDE.md.
@@ -332,6 +332,7 @@
     else url.searchParams.delete("practica");
     if (id) url.searchParams.set("partido", id);
     else url.searchParams.delete("partido");
+    url.searchParams.delete("desafio");
     url.hash = "";
     history.replaceState(null, "", url);
     tabla.actualizarIngreso();
@@ -345,6 +346,7 @@
     if (clubes.length) {
       const nav = esCampanas() ? `<nav class="hist-nav" aria-label="Campañas">
         <a href="campanas.html" aria-label="Volver a Campañas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Campañas</a>
+        ${album ? CampanasAlbum.enlace : ""}
         ${hincha && esPorClub() ? '<button class="back" data-action="previa-inicio">Cambiar equipo</button>' : ""}</nav>` : "";
       // La campaña abierta ya lleva la tabla junto al calendario.
       app.innerHTML = nav + portada() + (esCampanas() && hincha ? "" : localNote);
@@ -364,7 +366,7 @@
   const enPuntos = n => `${n} pt${n === 1 ? "" : "s"}`;
   // La camiseta con la que se jugó la campaña (`kit` en la ficha), sin el pantalón ni las medias.
   const prenda = c => c?.kit && kits.kits?.[c.kit] && window.kitFiguraSVG
-    ? `<span class="prenda" aria-hidden="true">${kitFiguraSVG(kits.kits[c.kit]).replace('viewBox="0 0 64 84"', 'viewBox="0 0 64 52"')}</span>` : "";
+    ? `<span class="prenda" aria-hidden="true">${kitFiguraSVG(kits.kits[c.kit], { solo: true })}</span>` : "";
   // Portada de las campañas de un club: primero se elige la campaña y después, partido por partido.
   function portadaCampanas(){
     const campanas = previaClubes(), textos = data.previa.portada || {};
@@ -421,6 +423,7 @@
               <dd>1 por gol acertado. Cada ayuda baja el tope en 1.</dd>
             </dl>
             <p>Cuenta tu mejor marca por etapa, también en la rápida. La práctica no suma.</p>
+            ${album ? '<p>Con el 70 % de los puntos del partido ganás la camiseta del rival. Completá la campaña para ganar la del campeón y su sello dorado.</p>' : ""}
           </div>
         </details>
         <div class="partidos">${matches.map(m => {
@@ -429,7 +432,7 @@
           const n = m.historiaJuego.indices.length;
           const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
           const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
-          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small>${album ? '<small class="alb-meta">' + escape(album.objetivo(m.id)) + '</small>' : ""}</span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
           ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
         }).join("")}</div>
       </div>
@@ -485,7 +488,7 @@
     const actual = previaClubes().find(c => c.slug === hincha), maximo = previaMatches().reduce((n, m) => n + (m.historiaJuego?.maximo ?? C.matchMax(m, ["home"])), 0);
     const volver = hincha ? `<button class="${esPorClub() ? "primary" : "secondary"}" data-action="previa-inicio">← Cambiar ${esCampanas() && !esPorClub() ? "campaña" : "equipo"}</button>` : '<button class="secondary" data-action="home">Ver los partidos</button>';
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← ${esCampanas() ? "La campaña" : "La previa"}</button></div>
-      <section class="completion success previa-end" tabindex="-1">${prenda(actual)}<span class="eyebrow">${hincha ? `${esCampanas() && !esPorClub() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}${esCampanas() ? ` <small>de ${maximo} posibles</small>` : ""}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(actual?.cierre || "") : "Ahora, a la cancha de verdad."}</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${esCampanas() ? "↺ Volver a jugar sin perder puntos" : previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
+      <section class="completion success previa-end" tabindex="-1">${prenda(actual)}<span class="eyebrow">${hincha ? `${esCampanas() && !esPorClub() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}${esCampanas() ? ` <small>de ${maximo} posibles</small>` : ""}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(actual?.cierre || "") : "Ahora, a la cancha de verdad."}</p>${album ? album.resumen(previaMatches()[0].historiaJuego.campana) : ""}<p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${esCampanas() ? "↺ Volver a jugar sin perder puntos" : previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     mostrarTabla();
     if (!message) focusMain();
@@ -724,6 +727,7 @@
       + `${round.mode === "scorers" || (esCampanas() && round.mode === "formation" && round.scores.scorers !== undefined) ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
       + `${esCampanas() && !next && match.previa?.historia ? `<p class="previa-historia">${escape(match.previa.historia)}</p>` : ""}`
       + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la ${esCampanas() ? "campaña" : "previa"}.</p>` : ""}`
+      + (album ? album.cierre(match.id, round.premios) : "")
       + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div></section>`;
   }
 
@@ -989,6 +993,7 @@
       }
       round.saved = progress.guardar(round, skipped);
       if (round.practica) return;
+      if (album) round.premios = album.actualizar(progress.list());
       tabla.save(round);
     } else round.saved = progress.save(data.id, round.match.id, round.mode, round.points, data.version, scope, formationClub, { skipped, detail: round.details[round.mode] });
     if (ranking) ranking.save(round);
@@ -1360,6 +1365,8 @@
   }));
   if (PREVIA) {
     try {
+      // Pedir el índice en paralelo al torneo y los uniformes.
+      const indiceAlbum = Historia && window.CampanasAlbum ? Historia.indice().catch(() => null) : null;
       const [response, kitsFile] = await Promise.all([fetch(PREVIA.file),
         fetch("data/campanas/kits.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
       if (!response.ok) throw new Error("No se pudo cargar la previa");
@@ -1367,7 +1374,9 @@
       if (esCampanas()) {
         data = Historia.preparar(data);
         const identidad = await tabla.init({ storage, storageError });
+        const indice = await indiceAlbum;
         progress = Historia.abrir(storage, identidad, storageError);
+        album = window.CampanasAlbum?.iniciar(indice, kits.kits, progress.list());
       }
       if (ranking) progress = await ranking.init(storage, data, storageError);
       if (!data.matches?.length || !data.previa) throw new Error("Previa sin partidos");
@@ -1385,8 +1394,14 @@
       if (equipo) elegirHincha(equipo, "link");
       const pedido = requested && data.matches.find(m => m.id === requested || m.historiaJuego?.oldId === requested);
       if (pedido && previaClubes().length) elegirHincha(previaGrupo(pedido), hincha === previaGrupo(pedido) ? "" : "link");
-      if (pedido) playPrevia(pedido.id, esCampanas() && params.get("practica") === "1" ? "practica" : "");
-      else showPrevia();
+      if (pedido) {
+        let opcion = esCampanas() && params.get("practica") === "1" ? "practica" : "";
+        if (esCampanas() && params.get("desafio") === "1" && !opcion) {
+          const marcas = previaEntries().filter(e => e.matchId === pedido.id);
+          if (!C.pendingModes(pedido, marcas, marcas).length) opcion = "revancha";
+        }
+        playPrevia(pedido.id, opcion);
+      } else showPrevia();
     } catch (error) {
       app.innerHTML = '<div class="empty-state"><h1>No pudimos abrir la página</h1><p class="muted">Revisá tu conexión e intentá de nuevo.</p><button class="primary" id="retry-load">Volver a intentar</button></div>';
       document.getElementById("retry-load").addEventListener("click", () => location.reload());

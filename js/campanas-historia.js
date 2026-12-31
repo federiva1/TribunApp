@@ -52,6 +52,18 @@
     }).map(i => r.match[h.side + "XI"][i].playerId);
   }
 
+  // El índice del álbum evita descargar los dos torneos para mostrar sus premios.
+  let catalogo;
+  function indice() {
+    if (!catalogo) catalogo = fetch("data/campanas/indice-historicas.json", {
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+    }).then(res => {
+      if (!res.ok) throw Error("No se pudo cargar el índice de campañas");
+      return res.json();
+    }).catch(e => { catalogo = null; throw e; });
+    return catalogo;
+  }
+
   let totales;
   function maximos() {
     if (!totales) totales = Promise.all(["apertura-2001", "transicion-2014"].map(async name => {
@@ -206,7 +218,7 @@
       r.points = 0;
     }
   }
-  const api = { preparar, ocultos, siguiente, aciertos, maximos, abrir, leer, borradores, restaurar };
+  const api = { preparar, ocultos, siguiente, aciertos, indice, maximos, abrir, leer, borradores, restaurar };
   if (typeof module === "object") module.exports = api;
   if (root) root.CampanasHistoria = api;
 })(typeof window === "undefined" ? null : window);

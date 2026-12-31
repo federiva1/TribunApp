@@ -9,11 +9,11 @@
     for (const figura of document.querySelectorAll('[data-camiseta]')) {
       const kit = datos.kits[figura.dataset.camiseta];
       if (!kit) continue;
-      figura.innerHTML = kitFiguraSVG(kit);
-      figura.querySelector('svg').setAttribute('viewBox', '0 0 64 52');
+      figura.innerHTML = kitFiguraSVG(kit, { solo: true });
     }
   });
 
+  const catalogo = window.CampanasHistoria.indice().catch(() => null);
   const seccion = document.getElementById('mis-campanas');
   const lista = seccion.querySelector('.hist-lista');
   const boton = seccion.querySelector('button');
@@ -31,15 +31,23 @@
   boton.onclick = () => expandir(boton.getAttribute('aria-expanded') !== 'true');
 
   async function misCampanas(identidad) {
-    if (!identidad.key) return;
     const datos = await prendas;
     if (!datos) return;
     const historia = window.CampanasHistoria;
     let storage;
     try { storage = window.localStorage; } catch { /* La cuenta puede tener marcas remotas. */ }
-    const marcas = identidad.entries.length
+    const marcas = !identidad.key ? [] : identidad.entries.length
       ? historia.abrir(storage, identidad, () => {}).list()
       : historia.leer(storage, identidad.key);
+    catalogo.then(indice => {
+      const album = window.CampanasAlbum?.iniciar(indice, datos.kits, marcas);
+      if (!album) return;
+      const entrada = document.querySelector('.alb-entrada');
+      entrada.innerHTML = CampanasAlbum.camiseta + 'Mi colección <span>' + album.total() + '</span> →';
+      entrada.hidden = false;
+      if (location.hash === '#coleccion') album.abrir();
+    });
+    if (!identidad.key) return;
     const borradores = historia.borradores(storage, identidad.key);
     const grupos = new Map();
     for (const fila of [...marcas, ...borradores]) {

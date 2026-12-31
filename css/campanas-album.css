@@ -1,0 +1,141 @@
+/* Mi colección. El álbum y las fichas se abren sobre el recorrido sin perder el lugar. */
+.alb-enlace,.alb-objetivo button,.alb-entrada{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;
+  background:transparent;color:#8edfff;font:600 15px/1.2 "DM Sans",sans-serif
+}
+:is(.alb-enlace,.alb-objetivo button,.alb-entrada)>svg{width:21px;height:21px;flex-shrink:0}
+.alb-entrada{border:1px solid #82d7fc55;background:#08162bcc;padding:10px 18px;border-radius:30px;margin:17px auto 0;box-shadow:0 4px 12px #08132140}
+.alb-entrada span{border-left:1px solid #add7f550;margin-left:5px;padding-left:12px;font-size:13px;color:white}
+.alb-entrada:hover,.alb-enlace:hover,.alb-objetivo button:hover{color:white;background:#1d3855}
+#campanas .rowgame .alb-meta{font-weight:500;color:#8fdafb;font-size:12px;line-height:1.35;white-space:normal}
+.alb-objetivo button{font-size:14px;padding:5px 10px;border-radius:9px}
+.alb-objetivo{margin:8px 0}
+@media(max-width:500px){
+  #campanas .hist-nav{gap:5px}
+  #campanas .hist-nav :is(button,a){font-size:13px;padding:7px;gap:4px}
+  .hist-nav .alb-enlace>svg{display:none}
+  .hist-nav .back{flex:auto}
+}
+body:has(.alb-dialog[open]){overflow:hidden}
+.alb-dialog{
+  --tinta:#91deff;--oro:#ffda80;--fondo:#0f1425;
+  --borde:rgba(167,202,244,.19);
+  font:400 14px/1.4 "DM Sans",sans-serif;color:#f6faff;
+  border:1px solid #5c759a85;background:var(--fondo);margin:auto;
+  max-width:none;max-height:none;padding:0;border-radius:22px;overflow:hidden;
+  box-shadow:0 30px 100px #0008;overscroll-behavior:contain
+}
+.alb-dialog::backdrop{background:#050815d9}
+.alb-dialog button{font:inherit;color:inherit}
+.alb-dialog h2,.alb-dialog h3{margin:0}
+.alb-dialog .alb-x{
+  position:absolute;right:17px;top:14px;display:grid;place-items:center;
+  width:40px;height:40px;border-radius:50%;border:1px solid #afdbff50;
+  color:#fff;background:#09132385;font:28px/1 Arial,sans-serif;z-index:2
+}
+.alb-x:hover{background:#315580}
+.alb-panel{width:min(1080px,96vw);height:min(930px,94vh);height:min(930px,94dvh)}
+.alb-panel[open]{display:flex;flex-direction:column}
+.alb-cabeza{
+  position:relative;padding:20px 78px 18px 24px;
+  background:linear-gradient(110deg,#1d3e65,#0c1d38b8),url(../img/portada-estadio.jpg) center 60% / cover
+}
+.alb-cabeza>div,.alb-club h3,.alb-elegir,.alb-filtros,.alb-reto{
+  display:flex;align-items:center;gap:10px
+}
+.alb-cabeza>div{justify-content:space-between}
+.alb-cabeza h2{font:400 42px/1 "Bebas Neue",sans-serif;letter-spacing:1.4px}
+.alb-cabeza span{font-size:16px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.alb-cabeza progress{width:100%;height:7px;display:block;margin:10px 0 0;background:#080e22;border:0;border-radius:8px;overflow:hidden;accent-color:#55d9ee}
+.alb-cabeza progress::-webkit-progress-bar{background:#080e22}
+.alb-cabeza progress::-webkit-progress-value{background:linear-gradient(90deg,#4fc3f7,#8beddc);border-radius:8px}
+.alb-controles{padding:15px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--borde)}
+.alb-elegir{flex:1;min-width:min(100%,450px)}
+.alb-controles select{
+  flex:1;min-width:0;width:50%;height:41px;border:1px solid #435572;border-radius:10px;
+  background:#1b243a;padding:0 8px;color:#fff;font-size:14px;text-overflow:ellipsis
+}
+.alb-filtros{gap:4px}
+.alb-filtros button{padding:10px 9px;color:#c0cfe4;font-weight:600;background:transparent;border-radius:9px;font-size:13px}
+.alb-filtros span{font-weight:400;font-size:12px;color:#94c9eb}
+.alb-filtros button[aria-pressed=true]{background:#95e2ff;color:#091628}
+.alb-filtros button[aria-pressed=true] span{color:#0e425e}
+.alb-filtros button[aria-pressed=false]:hover{background:#23344e}
+.alb-grupos{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-color:#415573 transparent;padding:0 24px 22px;outline-offset:-3px;scrollbar-gutter:stable}
+.alb-club{content-visibility:auto;contain-intrinsic-size:auto 290px}
+.alb-club h3{padding:21px 0 12px;font:600 24px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.1px}
+.alb-club h3:after{content:"";height:1px;flex:1;background:var(--borde)}
+.alb-club img{height:28px;width:28px;object-fit:contain;filter:drop-shadow(0 1px 3px #0006)}
+.alb-club small{font:500 13px/1.15 "DM Sans",sans-serif;color:#add4ed;white-space:nowrap}
+.alb-filas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.alb-filas .alb-ficha,.alb-reparto button{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  position:relative;isolation:isolate;gap:3px;min-width:0;border:1px solid #35425c;
+  color:#e2eafb;text-align:center;border-radius:14px;padding:12px 7px 11px;
+  background:linear-gradient(155deg,#202c45,#151c30 75%);transition:transform .16s,border-color .16s
+}
+.alb-ficha.obtenida,.alb-reparto button{background:radial-gradient(ellipse at 50% 15%,#365975,#13253d 83%);border-color:#5891b1}
+.alb-ficha.dorada,.alb-reparto .dorada,.alb-frente.dorada{background:radial-gradient(ellipse at 50% 20%,#53432a,#251f20 85%);border-color:#b69249}
+.alb-ficha:hover,.alb-reparto button:hover{transform:translateY(-2px);border-color:#9ddfff}
+.alb-temporada{font:600 15px/1.15 "Barlow Condensed",sans-serif;color:#b9d9f1;letter-spacing:.4px}
+.alb-prenda{display:grid;align-items:center;justify-items:center;position:relative;width:100%;max-width:146px;aspect-ratio:64/52;margin:auto}
+.alb-prenda .kit-figura,.alb-reparto .kit-figura{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #03061659);color:#0d1527}
+.alb-candado{position:absolute;width:25%;display:grid;place-items:center;color:#879ab7}
+.alb-candado svg{width:85%}
+.dorada .alb-candado{color:#d2b068}
+.alb-ficha strong{font-size:14px;line-height:1.15;margin:3px 0;text-wrap:balance}
+.alb-ficha small{font-size:12px;color:#adc1dd}
+.alb-ficha.obtenida small{color:#85edc0}
+.alb-ficha.dorada small,.dorada .alb-temporada,.alb-reparto .dorada small{color:#ffda80}
+.alb-ayuda{color:#b2c2db;background:#121d33;border-top:1px solid var(--borde);padding:12px 24px;font-size:13px;text-align:center}
+.alb-avance{font-weight:600;padding:8px 14px;text-align:center;color:var(--tinta);background:#1a2942}
+.alb-vacio{text-align:center;margin:50px auto}
+.alb-vacio button{display:block;margin:12px auto;color:var(--tinta);background:transparent;text-decoration:underline}
+.alb-detalle{width:min(540px,95vw);max-height:93vh;max-height:93dvh;overflow:auto}
+.alb-frente{text-align:center;background:radial-gradient(ellipse at center,#284667,#15233b);padding:19px 14px}
+.alb-frente h2{font:400 clamp(28px,6vw,38px)/1.08 "Bebas Neue",sans-serif;margin:5px 30px}
+.alb-frente .alb-prenda{max-width:min(80%,36vh,330px);margin:9px auto}
+.alb-frente>strong{font:600 23px/1.2 "Barlow Condensed",sans-serif}
+.alb-frente p{margin:3px auto 0;color:#cee8fa}
+.alb-frente.dorada p{color:var(--oro)}
+.alb-retos{padding:2px 20px 20px}
+.alb-retos h3{font:600 22px/1.2 "Barlow Condensed",sans-serif;letter-spacing:0;margin:15px 0 6px}
+.alb-retos p{font-size:13px;margin:4px 0 12px;color:#b7cbe4}
+.alb-reto{justify-content:space-between;text-decoration:none;border-top:1px solid var(--borde);padding:12px 0}
+.alb-reto:hover{background:#193252}
+.alb-reto small,.alb-reparto small{display:block;color:#adc4e3;font-size:13px;margin-top:4px}
+.alb-reto strong{color:var(--tinta);font-size:14px;flex-shrink:0}
+#campanas .alb-premio{margin:12px auto 16px;padding:12px;border:1px solid #ffdb796b;border-radius:14px;background:linear-gradient(115deg,#141b2b,#22263a);text-align:center}
+.alb-premio>strong{font:600 23px/1.1 "Barlow Condensed",sans-serif;color:#ffda80}
+.alb-reparto{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alb-reparto button{flex:1 1 118px;max-width:165px;font:600 14px/1.2 "DM Sans",sans-serif}
+.alb-reparto .kit-figura{max-width:119px}
+.alb-reparto small{font-weight:400;margin-top:2px}
+.alb-premio .alb-enlace{margin:5px auto -4px}
+@media(prefers-reduced-motion:no-preference){
+  .alb-nueva .alb-reparto button{animation:alb-descubrir .64s cubic-bezier(.18,.78,.23,1.15) both;overflow:hidden}
+  .alb-nueva .alb-reparto button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,#ffffff54 50%,transparent 70%);animation:alb-brillo .8s .18s both}
+  @keyframes alb-descubrir{from{opacity:0;transform:perspective(450px) rotateY(85deg) translateY(16px) scale(.84)}to{opacity:1;transform:none}}
+  @keyframes alb-brillo{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+}
+@media(max-width:720px){
+  .alb-panel{height:100vh;height:100dvh;width:100vw;border-radius:0;border:0}
+  .alb-cabeza{padding:17px 60px 14px 15px}
+  .alb-cabeza h2{font-size:30px}
+  .alb-cabeza span{font-size:13px}
+  .alb-dialog .alb-x{top:10px;right:10px}
+  .alb-controles{gap:8px;padding:12px 10px 8px}
+  .alb-elegir{gap:7px}
+  .alb-controles select{font-size:13px;padding:0 4px}
+  .alb-filtros{width:100%;justify-content:space-between;gap:2px}
+  .alb-filtros button{flex:auto;font-size:12px;padding:5px 2px;min-height:44px}
+  .alb-filtros span{display:block;font-size:11px}
+  .alb-grupos{padding:0 12px 16px;scrollbar-gutter:auto}
+  .alb-filas{grid-template-columns:repeat(auto-fill,minmax(137px,1fr));gap:9px}
+  .alb-club h3{font-size:21px;padding:16px 0 10px;gap:8px}
+  .alb-club small{font-size:12px}
+  .alb-ayuda{padding:10px 14px max(10px,env(safe-area-inset-bottom));font-size:12px}
+  .alb-retos{padding:2px 14px 15px}
+}
+@media(max-width:365px){.alb-cabeza h2{font-size:25px}.alb-cabeza span{font-size:12px}.alb-filtros button{font-size:11px}}
+@media(max-height:520px){.alb-panel{overflow:auto}.alb-grupos{flex:none;overflow:visible}.alb-frente .alb-prenda{max-width:145px}}

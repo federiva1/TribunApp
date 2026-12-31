@@ -137,6 +137,67 @@ def campana(p, nombre, club, equipo):
     p.close()
 
 
+def probar_coleccion(p):
+    # Salir del álbum al partido y volver por el especial o el torneo comparte las mismas marcas.
+    p.goto(base + 'campanas.html#coleccion')
+    p.wait_for_selector('.alb-panel[open]')
+    assert p.locator('.alb-ficha').count() == 90
+    p.select_option('.alb-elegir [name=club]', 'argentinosjuniors')
+    assert p.locator('.alb-ficha').count() == 2
+    roja = '.alb-ficha[data-ficha="argentinosjuniors-2001"]'
+    blanca = '.alb-ficha[data-ficha="argentinosjuniors-2001-blanca"]'
+    p.click(roja)
+    p.click('.alb-reto[href$="2001-racingclub-1"]')
+    entrar(p)
+    p.wait_for_selector('.bar-search-btn')
+    partido = json.loads((ROOT / 'data/campanas/apertura-2001.json').read_text(encoding='utf8'))['matches'][0]
+    p.evaluate("""xs => {
+      document.querySelector('.bar-search-btn').click()
+      for (const x of xs) {
+        document.querySelector('#guess-input').value = x.name
+        document.querySelector('#guess-form').requestSubmit()
+      }
+      document.querySelector('[data-bonus=result]').click()
+      document.querySelector('#result-form [name=home]').value = 2
+      document.querySelector('#result-form [name=away]').value = 1
+      document.querySelector('#result-form').requestSubmit()
+    }""", partido['homeXI'])
+    p.wait_for_selector('.alb-nueva [data-ficha="argentinosjuniors-2001"]')
+    p.click('.alb-premio [data-album]')
+    expect(p.locator('.alb-cabeza')).to_contain_text('1 de 90')
+    assert p.locator('.alb-ficha.obtenida').count() == 1
+    p.wait_for_selector(roja + ' .kit-figura')
+    assert p.locator(blanca + ' .alb-candado').count() == 1
+    p.keyboard.press('Escape')
+    p.goto(base + 'apertura-2001.html?equipo=racingclub')
+    p.click('.hist-nav [data-album]')
+    p.click('[data-filtro=ganadas]')
+    assert p.locator('.alb-ficha').count() == 1
+    p.click(roja)
+    expect(p.locator('.alb-detalle')).to_contain_text('Tu marca 15')
+    p.keyboard.press('Escape')
+    p.click('[data-filtro=pendientes]')
+    p.click(blanca)
+    p.click('.alb-reto[href$="2001-colon-15"]')
+    p.wait_for_selector('.bar-search-btn')
+    assert '2001-colon-15' in p.url
+    p.click('[data-action=home]')
+    p.click('.hist-nav [data-album]')
+
+    selector = '.alb-elegir [name=torneo]'
+    assert p.locator(selector + ' option').evaluate_all('(opts) => opts.map(o => o.value)') == [
+        '', 'apertura-2001', 'transicion-2014']
+    for torneo, total in [('apertura-2001', 39), ('transicion-2014', 51)]:
+        p.select_option(selector, torneo)
+        assert p.locator('.alb-ficha').count() == total
+    p.click('[data-filtro=especiales]')
+    p.click('.alb-ficha[data-ficha="racing-2014-suplente-1967"]')
+    assert p.locator('.alb-detalle .alb-reto[href*="partido=2014-"]').count() == 1
+    assert p.locator('.alb-detalle').evaluate("el => el.scrollWidth <= el.clientWidth")
+    p.close()
+    print('Álbum de dos torneos, titular, suplente y camiseta especial OK', flush=True)
+
+
 def probar_sesion(p):
     # El navegador ya tenía un invitado guardado antes de iniciar sesión.
     p.add_init_script("""
@@ -505,10 +566,13 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         base = f'http://127.0.0.1:{server.server_port}/'
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel='chrome', headless=True)
+            browser = pw.chromium.launch(channel='chrome', headless=True, args=[
+                '--disable-gpu', '--disable-features=CalculateNativeWinOcclusion',
+                '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
             probar_invitados(pagina(browser, 375, base))
             probar_invitado_preview(pagina(browser, 375, base))
             probar_cancha_movil(pagina(browser, 390, base))
+            probar_coleccion(pagina(browser, 375, base))
             probar_sesion(pagina(browser, 375, base))
             for ancho in [375, 1366]:
                 probar_marcador(pagina(browser, ancho, base))
