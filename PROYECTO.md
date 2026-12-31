@@ -1029,3 +1029,9 @@ El ingreso conserva el partido elegido y una sesión lenta ya no activa por su c
 Al confirmar el resultado o elegir «No me acuerdo», la pantalla muestra la fecha, los escudos y el marcador real junto con los puntos obtenidos. Si acertás el empate sin dar con la cantidad de goles, el juego indica «Acertaste el empate». Se mantienen los puntajes de las tres etapas.
 
 Al cerrar el ensayo se retiraron las tres marcas de prueba de la copia local y se comprobó en Chrome que los dos rankings quedaran vacíos y la cuenta siguiera abierta. El aviso de la cuenta explica cuándo se ven el apodo y los puntos si todavía no hay una fila propia en la tabla elegida. El borrador sigue pendiente de autorización para habilitar el guardado en producción y publicar.
+
+## 30/12/2026 · Lanzamiento de Campañas (#456)
+
+Desde el inicio y el menú se puede jugar al Apertura 2001 y al Torneo de Transición 2014, con los dos títulos de Racing destacados. Los invitados guardan sus puntos en el navegador. Quienes juegan con su cuenta participan en el ranking de cada campaña y en el general.
+
+Fede autorizó la publicación y la actualización 005 de Supabase. Antes de aplicarla se verificó que el esquema y las tres funciones de Campañas no existían. Tras la carga se comprobaron 40 campañas, 760 fichas y cero marcas. No se enviaron partidas de prueba a producción.
