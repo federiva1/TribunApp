@@ -7,6 +7,7 @@ const { actualScorers } = require('../js/campanas-core.js');
 
 const torneos = ['apertura-2001', 'transicion-2014', 'clausura-2007', 'libertadores-2014'];
 const indice = {}, nuevas = [];
+const kits = require('../data/campanas/kits.json').campanas;
 for (const torneo of torneos) {
   const data = require('../data/campanas/' + torneo + '.json');
   for (const m of preparar(data).matches) {
@@ -18,6 +19,16 @@ for (const torneo of torneos) {
     assert.equal(fila.ruta, ruta);
     fila.total++;
     fila.maximo += maximo;
+    // Una ficha por perspectiva jugable, sin nombres de jugadores ni respuestas.
+    const ropa = kits[torneo].partidos[m.previa.partido];
+    const rival = m[side === 'home' ? 'awaySlug' : 'homeSlug'];
+    const fecha = { numero: m.fecha, once: indices.length, maximo, rival: ropa[rival].kit };
+    if (ropa[rival].estado === 'probable') fecha.probable = true;
+    if (torneo === 'libertadores-2014') {
+      fecha.propia = ropa[club].kit;
+      fecha.etapa = m.previa.etapa;
+    }
+    (fila.fechas ||= []).push(fecha);
     if (!['clausura-2007', 'libertadores-2014'].includes(torneo)) continue;
     nuevas.push({
       partido: m.id, campana, titulares: indices.map(i => String(m[side + 'XI'][i].playerId)),
@@ -41,7 +52,8 @@ module.exports = { nuevas, indice, ampliacion };
 if (require.main === module) {
   assert.equal(process.argv.length, 3, 'Usá --indice o indicá un archivo SQL nuevo fuera de la web.');
   if (process.argv[2] === '--indice') {
-    fs.writeFileSync(path.join(__dirname, '../data/campanas/indice-historicas.json'), JSON.stringify(indice, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../data/campanas/indice-historicas.json'), JSON.stringify(indice, null, 2).replace(/\{\n +"numero":[^{}]+?\}/g,
+      ficha => JSON.stringify(JSON.parse(ficha))) + '\n');
   } else {
     fs.writeFileSync(process.argv[2], ampliacion(), { flag: 'wx' });
     console.log('430 fichas para revisar. No se ejecutó SQL.');
