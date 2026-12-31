@@ -57,7 +57,7 @@ def estrellas(x, y, n, color=ORO, r=1, paso=2.4):
 
 
 def marca(nombre, color, x=22, y=17, **extra):
-    if nombre in ("adidas", "nike", "puma", "lotto-etiqueta", "kappa", "topper", "kdy"):
+    if nombre in ("adidas", "nike", "puma", "lotto", "lotto-etiqueta", "kappa", "topper", "kdy"):
         return dict(tipo=nombre, color=color, x=x, y=y, **extra)
     return dict(tipo="texto", texto=nombre, d=nombre, color=color, x=x, y=y, **extra)
 

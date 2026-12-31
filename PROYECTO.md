@@ -1050,6 +1050,8 @@ En Campañas se puede entrar directo a los dos títulos del Ciclón. Cada partid
 
 Se cotejaron los 33 onces de San Lorenzo con Estadísticas CASLA. La ropa de campo se elige para los dos equipos de cada partido. Se prepararon 48 variantes para los 20 clubes del Clausura y 63 para los 24 participantes de los cruces de Copa, incluidos los rivales extranjeros. Hay titular y suplente de cada club, aunque no todas se hayan usado. En las dos finales del Ciclón cambian la inscripción, el orden de los escudos y el pantalón.
 
+En la segunda revisión de los 111 modelos se ajustaron escudos de época, franjas, puños y publicidades. Se distinguen el monograma de la blanca de San Lorenzo de 2007, el escudo redondo de la azul de Independiente y las mangas celestes del Arsenal de la Copa. Al ampliar se ven costuras y, en algunos pantalones, el escudo y la marca.
+
 Se pudo identificar la camiseta en 252 de las 380 apariciones del Clausura y en las 100 de la Copa, con fotos, fichas y cuadros públicos de YouTube. Quedan como probables 128 elecciones de camiseta en 89 partidos de 2007. Las 33 de San Lorenzo tienen referencia de partido. Los dibujos a escala simplifican escudos, publicidad y parches. Falta comprobar detalles y combinaciones con pantalón y medias, y revisar los buzos de arquero.
 
 En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.

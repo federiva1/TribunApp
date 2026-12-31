@@ -56,6 +56,9 @@
 //             `d` = clave de la palabra en contornos (window.KIT_LETRAS, js/kit-letras-racing.js): se dibuja como trazo y no
 //             depende de la tipografía del teléfono. Sin ese archivo o sin la clave, sale como texto. `huecos: true` = dibujo
 //             calcado de una foto, con agujeros (la estampa de Belgrano 2001).
+//   confeccion: true añade costuras, dobleces y sombra suave en tela, pantalón y medias.
+//   shortEscudo: [x,y,ancho] repite el escudo de la camiseta en la pierna indicada.
+//   shortMarca: como marca, sin mangas. shortPiezas y shortTextos: igual que piezas y textos, dentro del pantalón.
 //   short:    "#hex",  shortRibete: "#hex"  (franja al costado),  shortTiras: n  (n tiras finas en vez de
 //            la franja),  shortRuedo: "#hex"  (borde de abajo)
 //   medias:   "#hex",  mediasDetalle: "#hex" (banda arriba)  o  mediasFranjas: { color | colores, n?, desde?, alto?, paso? },
@@ -396,7 +399,7 @@
   // Palabras ya pasadas a contorno (js/kit-letras-racing.js: 500 unidades de ancho, centradas): salen iguales en todos
   // los teléfonos. Si la página no carga ese archivo, la palabra se escribe con <text>.
   function letraDibujada(clave) {
-    var lista = window.KIT_LETRAS;
+    var lista = root && root.KIT_LETRAS;
     return clave && lista && Object.prototype.hasOwnProperty.call(lista, clave) ? lista[clave] : '';
   }
 
@@ -495,7 +498,7 @@
       (p.lados === 'ambas' ? '<g transform="translate(8.8,18.8) rotate(-42)">' + parche + '</g>' : '');
   }
 
-  function textos(lista) {
+  function textos(lista, confeccion) {
     return (lista || []).map(function (t) {
       var x = t.x != null ? t.x : 32, y = t.y || 24, tam = t.tam || 5.4, c = color(t.color, '#ffffff'), ancho = t.ancho || 0, out = '';
       if (t.fondo) {
@@ -513,11 +516,38 @@
         out += '<path transform="translate(' + x + ',' + yT + ') scale(' + k + ')" d="' + esc(trazoT) + '" fill="' + c + '"' + (t.huecos ? ' fill-rule="evenodd"' : '') +
           (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="' + ((t.contornoAncho || 0.9) / k).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke"' : '') + '/>';
       } else out += '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="' + (t.letra === 'serif' ? 'Rockwell, Georgia, Times New Roman, serif" font-weight="900"' : t.gordo ? 'Arial Black, Arial, sans-serif" font-weight="900"' : 'Arial Narrow, Arial, sans-serif" font-weight="700"') + (t.estilo === 'italic' ? ' font-style="italic"' : '') + ' font-size="' + tam + '" fill="' + c + '"' +
-        (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="0.9" stroke-linejoin="round" paint-order="stroke"' : '') +
+        (t.contorno ? ' stroke="' + color(t.contorno, c) + '" stroke-width="' + ((confeccion && Number(t.contornoAncho)) || 0.9) + '" stroke-linejoin="round" paint-order="stroke"' : '') +
         (ancho ? ' textLength="' + ancho + '" lengthAdjust="' + (t.espaciado ? 'spacing' : 'spacingAndGlyphs') + '"' : '') + '>' + esc(t.t) + '</text>';
       var giro = Number(t.giro) || 0;
       return giro ? '<g transform="rotate(' + giro + ' ' + x + ' ' + (y - tam * 0.36).toFixed(2) + ')">' + out + '</g>' : out;
     }).join('');
+  }
+
+  // A la escala de la cancha se leen los paños de color. Los pespuntes y pliegues se
+  // distinguen al ampliar. Un único dibujo sirve para todos los jugadores del equipo.
+  function relieveCamiseta(id) {
+    var lado = '<path fill="#101729" opacity=".14" d="M12.2,7.5 Q13,15 17.3,23 L15.7,36 Q16,44 20.8,49 H12 L14,21 L6,26 L0,18 L8,23 Q11,21 13,19 Q11.6,14 12.2,7.5Z"/>' +
+      '<path fill="#fff" opacity=".10" d="M14,8.3 Q20,14 17.3,22 L15.2,14Z M16.5,25 Q21,32 18.5,44 L16.7,37Z M4.2,16.5 L10.8,10 L11.3,12Z"/>' +
+      '<path fill="#101729" opacity=".12" d="M14.5,21 Q18,21 21,23 L15.5,22.3Z M14,37 Q17,42 24,43 L14,41 Z M14,45 Q17,44 22,46 L14,46Z"/>' +
+      '<path fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".19" d="M2.6,17.4 L9.1,24.5 M14.5,47 Q24,48.1 32,48.1"/>' +
+      '<path fill="none" stroke="#111827" stroke-opacity=".19" stroke-width=".21" d="M2.9,17.1 L9.4,24.2 M14,46.7 Q24,47.8 32,47.8"/>';
+    return '<defs><linearGradient id="' + id + 't" x2="0" y2="1">' +
+      '<stop stop-color="#fff" stop-opacity=".14"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/>' +
+      '<stop offset=".66" stop-color="#0b1429" stop-opacity="0"/><stop offset="1" stop-color="#0b1429" stop-opacity=".10"/></linearGradient></defs>' +
+      '<rect width="64" height="50" fill="url(#' + id + 't)"/>' + lado + '<g transform="translate(64 0) scale(-1 1)">' + lado + '</g>';
+  }
+
+  function detalleShort(kit, id, colorShort) {
+    var tela = kit.confeccion ?
+      '<path fill="#0c1524" opacity=".16" d="M12,47 H52 V50 Q37,53 12,50Z M32,51 L38,61 H26Z M16,50 L17,62 H11Z M48,50 L47,62 H53Z"/>' +
+      '<path fill="#fff" opacity=".09" d="M17,60 L20,50 L23,61Z M47,60 L44,50 L41,61Z"/>' +
+      '<path stroke="#12192b" stroke-opacity=".24" fill="none" stroke-width=".25" d="M12,59.5 Q22,61 30,59.5 M34,59.5 Q42,61 52,59.5"/>' : '';
+    var e = kit.shortEscudo, logo = '';
+    if (e && kit.escudo && kit.escudo.img) {
+      logo = escudo({img: kit.escudo.img, x: e[0], y: e[1], ancho: e[2]}, colorShort);
+    }
+    if (!tela && !logo && !kit.shortMarca && !kit.shortPiezas && !kit.shortTextos) return '';
+    return '<g clip-path="url(#' + id + 's)">' + tela + piezas(kit.shortPiezas, colorShort, id + 's') + logo + marca(kit.shortMarca) + textos(kit.shortTextos, kit.confeccion) + '</g>';
   }
 
   // Devuelve el <svg> de la figura. opts: { ancho, titulo, grupo (id de dibujo), referencia (id a reutilizar) }
@@ -535,7 +565,9 @@
     var shortC = color(kit.short, '#20242e');
     var medias = color(kit.medias, shortC);
     var borde = 'rgba(0,0,0,.6)';
-    var socks = '';
+    var socks = kit.confeccion ? '<defs><linearGradient id="' + id + 'medias">' +
+      '<stop stop-color="#0e182c" stop-opacity=".20"/><stop offset=".42" stop-color="#fff" stop-opacity=".11"/>' +
+      '<stop offset="1" stop-color="#0e182c" stop-opacity=".17"/></linearGradient></defs>' : '';
     [[17.5, 62], [36.5, 62]].forEach(function (s) {
       socks += '<path d="M' + s[0] + ',' + s[1] + ' h10 v16 q0,2.4 -2.4,2.4 h-5.2 q-2.4,0 -2.4,-2.4 Z" fill="' + medias + '" stroke="' + borde + '" stroke-width="0.9"/>';
       var ma = kit.mediasAbajo;
@@ -547,6 +579,8 @@
       var mf = kit.mediasFranjas, alto = mf && mf.alto || 1.15;
       if (mf) for (var i = 0; i < (mf.n || 2); i++) socks += '<rect x="' + (s[0] + 0.45) + '" y="' + (s[1] + (mf.desde != null ? mf.desde : 1) + i * (alto + (mf.paso || 0.95))).toFixed(2) + '" width="9.1" height="' + alto + '" fill="' + color(mf.colores ? mf.colores[i % mf.colores.length] : mf.color, medias) + '"/>';
       if (kit.mediasPanel) socks += '<path d="M' + (s[0] + 2.1) + ',' + (s[1] + 2.6) + ' h5.8 q-0.2,6 -1.6,9.6 h-2.6 q-1.4,-3.6 -1.6,-9.6 Z" fill="' + color(kit.mediasPanel, medias) + '"/>';
+      if (kit.confeccion) socks += '<rect x="' + (s[0] + 0.42) + '" y="62.4" rx="1" width="9.16" height="17.6" fill="url(#' + id + 'medias)"/>' +
+        '<path d="M' + (s[0] + 0.4) + ',63.4 h9.2" stroke="#101828" stroke-opacity=".17" stroke-width=".32"/>';
     });
     var SHORT = 'M14.5,47.5 Q32,50 49.5,47.5 L52,60.5 Q42,62 33.6,60.5 L32,55 L30.4,60.5 Q22,62 12,60.5 Z';
     var rib = color(kit.shortRibete, shortC), shorts;
@@ -564,6 +598,7 @@
       shorts = '<path d="' + SHORT + '" fill="' + shortC + '" stroke="' + borde + '" stroke-width="0.9" stroke-linejoin="round"/>' +
         (kit.shortRibete ? '<path d="M14.6,48.6 L12.6,59.9 L14.3,60.2 L16.1,48.9 Z M49.4,48.6 L51.4,59.9 L49.7,60.2 L47.9,48.9 Z" fill="' + rib + '"/>' : '');
     }
+    shorts += detalleShort(kit, id, shortC);
     var shirt = '<g clip-path="url(#' + id + ')"><rect x="0" y="0" width="' + W + '" height="56" fill="' + base + '"/>' +
       (kit.laterales ? '<rect x="' + TX1 + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/><rect x="' + (TX2 - 3.8) + '" y="20" width="3.8" height="36" fill="' + color(kit.laterales, base) + '"/>' : '') +
       dibujo(kit.dibujo, base, kit, id) +
@@ -580,7 +615,8 @@
       (kit.ruedo ? '<path d="M13,47.7 Q32,50.2 51,47.7" fill="none" stroke="' + color(kit.ruedo, base) + '" stroke-width="2"/>' : '') +
       // Volumen: costados y mangas algo más oscuros, centro del pecho más claro.
       '<rect x="0" y="0" width="' + W + '" height="56" fill="url(#' + id + 'v)"/>' +
-      '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos) +
+      (kit.confeccion ? relieveCamiseta(id) : '') +
+      '</g>' + cuello(kit, base, m) + marca(kit.marca) + insignia(kit.insignia) + escudo(kit.escudo, base) + flecha(kit.flecha) + textos(kit.textos, kit.confeccion) +
       '<path d="' + (kit.cuello && kit.cuello.prolijo ? sinEscote(kit.cuello) : SHIRT) + '" fill="none" stroke="' + borde + '" stroke-width="1" stroke-linejoin="round"/>' +
       '<path d="M14,20.5 L14,29 M50,20.5 L50,29" stroke="rgba(0,0,0,.25)" stroke-width="0.6"/>';
     return svg +

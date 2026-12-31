@@ -80,6 +80,7 @@ def aplicar(kits, datos, fuentes):
             cid = clave(torneo, equipo, tipo)
             prendas[cid] = {
                 **k,
+                "confeccion": True,
                 "equipo": nombres[equipo],
                 "temporada": str(datos["year"]),
                 "nombre": ETIQUETAS[tipo],

@@ -191,13 +191,6 @@ test('Hay titular y suplente de cada club, incluidos los rivales de Copa', () =>
       assert.equal(kits.kits[suplente].equipo, kits.kits[titular].equipo, slug);
       assert.notDeepEqual(kits.kits[suplente], kits.kits[titular]);
     }
-    for (const [id, modelo] of Object.entries(kits.kits)) {
-      if (!/^(cl07-|lib14-|casla-lotto-)/.test(id)) continue;
-      // El dibujante descarta en silencio las piezas con comandos SVG desconocidos.
-      for (const pieza of modelo.piezas || []) {
-        if (pieza.d) assert.match(pieza.d, /^[MLHVCSQAZmlhvcsqaz0-9 ,.\-]+$/, id);
-      }
-    }
   }
 });
 
@@ -207,7 +200,8 @@ test('La ropa se asigna por encuentro y conserva las inscripciones de cada final
     return kits.kits[kits.campanas[torneo.id].partidos[m.id][club].kit];
   }
   const leyendas = k => k.textos.map(t => t.t);
-  assert.ok(!leyendas(modelo(clausura, 1)).includes('WAL★MART'));
+  assert.ok(!leyendas(modelo(clausura, 1)).includes('WAL'));
+  assert.ok(leyendas(modelo(clausura, 3)).includes('WAL'));
   assert.equal(modelo(clausura, 2).nombre, 'Lotto en Santa Fe');
   assert.equal(modelo(clausura, 3).nombre, 'Wal-Mart sobre fondo blanco');
   assert.equal(modelo(clausura, 7).nombre, 'Suplente');
@@ -222,4 +216,47 @@ test('La ropa se asigna por encuentro y conserva las inscripciones de cada final
   assert.equal(modelo(libertadores, 8).nombre, 'Con medias azules en Porto Alegre');
   assert.ok(!leyendas(kits.kits['sanlorenzo-2014']).includes('LIBERTADORES'));
   assert.ok(!kits.kits['lib14-arsenal-titular'].textos.some(t => t.d === 'jhg-2014'));
+});
+
+test('Las 111 variantes se dibujan sin piezas perdidas ni referencias SVG cruzadas', () => {
+  const {kitFiguraSVG} = require('../js/kit-figura.js');
+  const cantidades = {'2007': 0, '2014': 0};
+  const ids = new Set();
+  for (const [id, k] of Object.entries(kits.kits)) {
+    const nuevo = /^(cl07-|lib14-|casla-lotto-)/.test(id);
+    assert.equal(!!k.confeccion, nuevo, id);
+    if (!nuevo) continue;
+    cantidades[k.temporada]++;
+    for (const pieza of [...k.piezas, ...(k.shortPiezas || [])]) {
+      if (pieza.d) assert.match(pieza.d, /^[MLHVCSQAZmlhvcsqaz0-9 ,.\-]+$/, id);
+    }
+    if (k.shortEscudo) assert.ok(k.escudo?.img, id);
+    const svg = kitFiguraSVG(k);
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity/, id);
+    const propios = new Set();
+    for (const [, clave] of svg.matchAll(/\bid="([^"]+)"/g)) {
+      assert.ok(!ids.has(clave), id + ' repite ' + clave);
+      ids.add(clave);
+      propios.add(clave);
+    }
+    for (const [, enlace] of svg.matchAll(/url\(#([^)]+)\)/g)) {
+      assert.ok(propios.has(enlace), id + ' referencia ' + enlace);
+    }
+    if (k.shortEscudo) assert.equal((svg.match(/<image /g) || []).length, 2, id);
+  }
+  assert.deepEqual(cantidades, {'2007': 48, '2014': 63});
+});
+
+test('El dibujo de la Copa conserva los distintivos de cada camiseta y separa la Transición', () => {
+  const k = kits.kits;
+  const arsenal = k['lib14-arsenal-titular'];
+  assert.equal(arsenal.mangas, arsenal.camiseta);
+  assert.notEqual(k['arsenal-2014-titular'].mangas, arsenal.mangas);
+  assert.ok(arsenal.textos.some(t => t.t === 'LIBERTADORES'));
+  assert.equal(k['casla-lotto-suplente-2007'].escudo, undefined);
+  assert.equal(k['cl07-independiente-suplente'].escudo, undefined);
+  for (const [final, cantidad] of [['ida', 1], ['vuelta', 2]]) {
+    const uniforme = k['casla-lotto-final-' + final + '-2014'];
+    assert.equal(uniforme.textos.filter(t => t.t === 'despegar').length, cantidad);
+  }
 });

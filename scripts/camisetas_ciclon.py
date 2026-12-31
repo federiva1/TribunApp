@@ -2,9 +2,35 @@
 
 from copy import deepcopy
 
-from indumentaria import BLANCO as B, cuello, emblema_copa, letras, listas, marca, modelo, pano, vivo
+from indumentaria import BLANCO as B, cuello, emblema_copa, estrellas, letras, listas, marca, modelo, pano, vivo
 
 AZUL, ROJO = "#15244b", "#ca1930"
+
+
+def monograma(x, y, invertido=False):
+    # Las letras siguen la curva del aro, igual en la blanca de 2007 y la Lotto de Copa.
+    fondo, tinta = (B, AZUL) if invertido else (AZUL, B)
+    return [
+        pano(f"M{x - 3.9},{y} a3.9,3.9 0 1,0 7.8,0 a3.9,3.9 0 1,0 -7.8,0Z", fondo, borde=tinta, grosor=0.37),
+        vivo(f"M{x - 3.48},{y} a3.48,3.48 0 1,0 6.96,0 a3.48,3.48 0 1,0 -6.96,0Z", tinta, 0.16),
+        vivo(
+            f"M{x},{y} m-2.13,-2.06 c-1.42,.8 -1.42,3.32 0,4.12 m.28,-.15 v-3.65 q0,-.94 .43,-.94 q.44,0 .44,.94 v4.49 m-.83,-2.91 h.83 "
+            f"M{x},{y} m.39,-1.71 v-.78 q0,-.49 -.46,-.49 q-.47,0 -.47,.49 v1.82 q0,.45 .47,.57 q.46,.11 .46,.57 v2.02 q0,.49 -.46,.49 q-.47,0 -.47,-.49 v-.94 "
+            f"M{x},{y} m.9,-2.65 v5.25 l.84,-.35 m.06,-.47 v-4.07 q1.43,.75 1.01,3.41 m-1.01,-1.16 h1.12",
+            tinta,
+            0.33,
+        ),
+    ]
+
+
+def walmart(k, color, y, borde=None):
+    # La estrella entre las palabras es más chica que una mayúscula.
+    filete = dict(contorno=borde, contornoAncho=0.48) if borde else {}
+    k["textos"] += [
+        letras("WAL", color, y, 10.7, 5.1, 23.85, **filete),
+        letras("MART", color, y, 13.7, 5.1, 38.95, **filete),
+    ]
+    k["piezas"].append(estrellas(30.7, y - 1.75, 1, color, r=1.42))
 
 
 def clausura(tipo):
@@ -35,14 +61,16 @@ def clausura(tipo):
         ),
     )
     if anterior:
-        k["dibujo"] = listas((ROJO, 3.8), (azul, 9.3), (ROJO, 8), (azul, 9.3))
+        k["dibujo"] = listas((azul, 1), (ROJO, 0.52))
         k["piezas"] += [
-            pano("M11,6 L25,4 26,7 14,10 22,42 27,50 H12Z", azul, True),
-            vivo("M26,6 L14,9 Q19,40 27,50 M14,9 L4,22", B, 0.4, True),
+            pano("M13.5,9 L21.2,7 21.2,38 13.5,17Z", ROJO, True),
+            pano("M11,6 L25,4 26,7 13.8,10 Q19,40 27,50 H12Z", azul, True),
+            vivo("M26,6.8 L13.8,10 Q19,40 27,50 M13.8,10 L4,22", B, 0.4, True),
         ]
-        k["puños"] = {"color": B, "grosor": 0.055}
+        k["piezas"].append(pano("M15.2,8.15 l.64,-.64 .68,.42 -.65,.72Z", B, True))
         k["textos"] += [
-            letras("lotto", B, 8.3, 6.2, 1.8, x, giro=a, estilo="italic") for x, a in [(18.9, -14), (45.1, 14)]
+            letras("lotto", B, 8.02, 4.88, 1.8, x, giro=a, estilo="italic")
+            for x, a in [(19.14, -14), (44.86, 14)]
         ]
         if tipo == "santafe":
             k["piezas"].append(pano("M19,24 H45 V30 H19Z", "#121928"))
@@ -51,14 +79,16 @@ def clausura(tipo):
             k["textos"].append(letras("lotto", B, 28.5, 14, 4, x=34.5, estilo="italic"))
         if tipo == "recuadro":
             k["piezas"].append(pano("M16.9,23.6 H47.1 V30 H16.9Z", B))
-            k["textos"].append(letras("WAL★MART", azul, 28.6, 27, 4.8))
+            walmart(k, azul, 28.65)
     elif blanca:
         k["piezas"] += [
             pano("M19,5 H22.6 V52 H19Z", ROJO),
             pano("M22.6,5 H26 V52 H22.6Z", AZUL),
             vivo("M25,5 Q15,13 16,29 L16,50 M13,7 Q13,12 10,18", AZUL, 0.35, True),
         ]
-        k["textos"].append(letras("WAL★MART", AZUL, 30.8, 26.8, 5.2, contorno=B, contornoAncho=0.4))
+        k.pop("escudo")
+        k["piezas"] += monograma(32, 20, True)
+        walmart(k, AZUL, 30.6, B)
     else:
         k["dibujo"] = listas(
             (ROJO, 3.5), (AZUL, 4.8), (ROJO, 4.7), (AZUL, 4.5), (ROJO, 4.8), (AZUL, 4.5), (ROJO, 4.7), (AZUL, 4.8)
@@ -66,10 +96,12 @@ def clausura(tipo):
         k["piezas"] += [
             pano("M12,7 L25,4 26,14 21,18 14,10Z", ROJO, True),
             pano("M13,9 L22,15 V22 L14,26Z", AZUL, True),
-            vivo("M14,8 L22,15 M14,26 L22,22 M19,50 L22,36 23,50", B, 0.45, True),
+            pano("M17.8,50 Q20,46 21.6,35 L23.2,50Z", ROJO, True),
+            vivo("M14,7.2 L22,14.8 M14,26 L22,22 M17.8,50 Q20,46 21.6,35 L23.2,50", B, 0.46, True),
             pano("M29.5,9 H34.5 L32,12.7Z", B),
         ]
-        k["textos"].append(letras("WAL★MART", B, 30.2, 28, 5.4))
+        walmart(k, B, 30.5)
+    k["shortMarca"] = marca("lotto", B, 43, 56.8, fondo=ROJO, tam=0.63)
     if not blanca:
         k["mediasFranjas"] = dict(colores=[ROJO, AZUL], n=8, desde=1, alto=1.95, paso=0.12)
     else:
@@ -128,23 +160,34 @@ def copa(prendas, tipo):
     # La placa va arriba del rombo, en el brazo derecho del jugador.
     # En la Copa se usó el monograma circular blanco sin el escudo a bastones.
     k.pop("escudo", None)
-    k["piezas"] += [
-        pano("M37.65,17.8 a3.85,3.85 0 1,0 7.7,0 a3.85,3.85 0 1,0 -7.7,0Z", AZUL, borde=B, grosor=0.42),
-        vivo(
-            "M39.55,15.4 C37.9,16.1 37.9,19.55 39.55,20.2 M39.5,19.65 V16 Q39.5,15 40,15 Q40.5,15 40.5,16 V20.65 M39.6,17.55 H40.5 M41.95,16 V15.25 Q41.95,14.7 41.4,14.7 Q40.9,14.7 40.9,15.4 V17.05 Q40.9,17.45 41.4,17.6 Q41.9,17.75 41.9,18.2 V20.3 Q41.9,20.85 41.4,20.85 Q40.9,20.85 40.9,20.3 V19.3 M42.45,15 V20.5 L43.3,20.3 M43.35,19.5 V15.45 Q44.7,16.15 44.45,18.7 M43.4,17.7 H44.4",
-            B,
-            0.34,
-        ),
-    ]
+    k["piezas"] += monograma(41.5, 17.8)
+    if not blanca:
+        k["piezas"].insert(0, pano("M13,6 L26,3 32,8 V9 Q19,8 14,17Z", k["camiseta"], True))
+    k["piezas"].append(estrellas(22.4, 19.55, 1, "#e4ad39", r=0.37))
     if tipo == "suplente":
         k.update(short=AZUL, medias=AZUL)
         k.pop("mediasFranjas", None)
-    if tipo in ("titular13", "blanca13", "azul13"):
-        k["piezas"] = [p for p in k["piezas"] if not p["d"].startswith(("M17.01,", "M45.62,"))]
+    k["piezas"] = [p for p in k["piezas"] if not p["d"].startswith(("M17.01,", "M45.62,"))]
+    k["shortMarca"] = marca("lotto", B, 43.6, 56.6, fondo=ROJO, tam=0.62)
+    k["shortPiezas"] = [
+        pano("M18.1,56.6 a2.15,2.15 0 1,0 4.3,0 a2.15,2.15 0 1,0 -4.3,0Z", AZUL, borde=B, grosor=0.23)
+    ]
+    k["shortTextos"] = [letras("CASLA", B, 57.42, 3.45, 2.3, 20.25)]
+    if tipo == "ida":
+        k["textos"] = [t for t in k["textos"] if t["t"] != "despegar" or t["x"] > 32]
     k["marca"]["mangasEn"] = [7.3, 18.9, 0.65]
     for t in k["textos"]:
-        if t["t"] == "despegar" and t["x"] < 32:
-            t.update(x=16.8, y=10.4, ancho=6.5, giro=-21)
+        if t["t"] == "despegar":
+            izquierda = t["x"] < 32
+            t.update(x=17.7 if izquierda else 46.3, y=10.1, ancho=7.8, giro=-21 if izquierda else 21)
+            k["piezas"].append(
+                pano(
+                    "M21.6,7.6 l.5,-.84 .18,.69 .99,.1 -.83,.31 -.04,.71 -.43,-.5 -.52,.16Z"
+                    if izquierda
+                    else "M50.1,10.2 l1,-.33 -.32,.64 .64,.67 -.79,-.31 -.5,.52 .04,-.72 -.5,-.24Z",
+                    B,
+                )
+            )
     emblema_copa(k, 11.3, 14.1, 0.94)
     if tipo == "portoalegre":
         k["medias"] = AZUL
@@ -168,12 +211,15 @@ def copa(prendas, tipo):
             pano(f"M{nac - 1},16.8 h1.9 l-1.7,1.1Z", ROJO),
             pano(f"M{nac + 1},17.05 l-1.7,1.45 .7,.62 .82,-.95Z", "#284ea7"),
             vivo(f"M{ciclon - 0.64},16.9 v1.4 M{ciclon},16.9 v2 M{ciclon + 0.64},16.9 v1.4", AZUL, 0.32),
-            pano(f"M{ciclon - 0.45},17.7 a.45,.45 0 1,0 .9,0 a.45,.45 0 1,0 -.9,0Z", tinta),
+            pano(
+                f"M{ciclon - 0.45},17.7 a.45,.45 0 1,0 .9,0 a.45,.45 0 1,0 -.9,0Z", AZUL, borde=tinta, grosor=0.13
+            ),
             pano("M46.1,39 h1.4 v1.4 h-1.4Z", tinta),
             pano("M46.35,39.7 l.45,-.37 .45,.37 -.45,.37Z", ROJO),
         ]
         k["textos"] += [
             letras("COPA BRIDGESTONE LIBERTADORES", tinta, 16.15, 10.6, 0.81, letra="serif"),
+            letras("CAN", AZUL, 17.93, 1.69, 0.51, nac, giro=-31),
             letras("VS", tinta, 18.15, 0.92, 0.57),
             letras("FINAL IDA" if ida else "FINAL VUELTA", tinta, 20.2, 5.15, 0.81, letra="serif"),
             letras(("06" if ida else "13") + " DE AGOSTO DE 2014", tinta, 21.2, 8.45, 0.85, letra="serif"),
