@@ -129,6 +129,54 @@ async function run() {
   await db.exec(`reset role; delete from auth.users where id='${users[0]}'`);
   assert.equal((await rows('select * from campanas_privado.marcas where usuario=$1', [users[0]])).length, 0);
   console.log('OK · Top 100, fila propia fuera de la tabla y baja de cuenta');
+
+  const invitados = read('db/006_campanas_invitados.sql');
+  await db.exec(invitados);
+  await db.exec(invitados);
+  const publicar = async (clave, alias, partidos) => rows(
+    'select public.campanas_invitado($1,$2,$3)', [clave,alias,JSON.stringify(partidos)]);
+  const posiciones = (campana,clave=null) => rows(
+    'select * from public.campanas_posiciones($1,$2)', [campana,clave]);
+  const marca = {partido:id, titulares:[first.titulares[0]], resultado:'exacto', goleadores:'3/3', ayudas:0};
+  await role(null);
+  await denied(rows('select * from campanas_privado.invitados'));
+  await denied(rows('select * from campanas_privado.partidos_invitado'));
+  assert.deepEqual((await posiciones(first.campana)).map(({invitado,...r})=>r), await ranking(first.campana));
+  await assert.rejects(publicar(null,'Alguien',[marca]));
+  await assert.rejects(publicar(users[0],'<script>',[marca]));
+  for (const error of [{partido:'xyz'},{titulares:['abc']},{goleadores:'4/3'},{ayudas:-1},{resultado:'999'}])
+    await assert.rejects(publicar(users[0],'Ángel',[{...marca,...error}]));
+  await publicar(users[0],'Ángel',[marca]);
+  await publicar(users[0],'Ángel',[{...marca, titulares:[], ayudas:3}]);
+  await assert.rejects(publicar(users[0],'Otro',[marca]));
+  await publicar(users[1],'Ángel',[{...marca,ayudas:1}]);
+  const lista=await posiciones(first.campana,users[0]);
+  assert.deepEqual(lista.slice(0,2),[8,7].map((puntos,i)=>({
+    puesto:i+1,alias:'Ángel',puntos,propio:!i,partidos:1,invitado:true
+  })));
+  assert.equal((await posiciones(null))[0].puntos,45);
+  assert.ok(!(await posiciones(null)).some(r=>r.propio));
+  await role(1);
+  await denied(publicar(users[0],'Ángel',[marca]));
+  assert.equal((await posiciones(first.campana)).at(-1).propio,true);
+  assert.equal((await mios()).length,1);
+  await role(null);
+  const partidos = all.filter(m=>m.campana===first.campana).map(m=>({
+    partido:m.partido, titulares:m.titulares, resultado:'exacto', ayudas:0,
+    goleadores:m.goles.length ? m.goles.length+'/'+m.goles.length : null
+  }));
+  // Un invitado que vuelve al mismo navegador puede compartir 138 de 179 sin repetir las fechas.
+  const historial = partidos.map((p,i)=>({...p,resultado:i<10?'no':i===10?'ganador':'exacto'}));
+  historial[0].resultado='ganador';
+  historial[1].resultado='ganador';
+  await publicar('33333333-3333-4333-8333-333333333333','Prueba local',historial);
+  assert.equal((await posiciones(first.campana))[0].puntos,138);
+  assert.equal((await posiciones(null))[0].puntos,771);
+  await publicar(users[0],'Ángel',partidos);
+  const [completa] = await posiciones(first.campana);
+  assert.deepEqual([completa.partidos,completa.puntos],[19,179]);
+  assert.equal((await posiciones(null))[0].puntos,1000);
+  console.log('OK · invitados, permisos, apodos repetidos, reintentos, 19 fechas, general y cuentas');
 }
 
 run().catch(error => {

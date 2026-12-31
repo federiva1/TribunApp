@@ -87,6 +87,7 @@
 .ch-jugar:hover { filter: brightness(1.09); }
 .ch-dialog :is(.ch-volver,.ch-link) { width: 100%; font-size: 14px; }
 .ch-dialog .ch-volver { display: flex; color: #c2cad6; background: transparent; border: 0; }
+.ch-dialog .ch-volver[hidden] { display: none; }
 .ch-ranking {
   max-width: 800px;
   margin: 22px auto;
@@ -114,6 +115,19 @@
 }
 .ch-filas .ch-puesto { font: 700 19px/1 "Barlow Condensed",sans-serif; }
 .ch-alias { overflow-wrap: anywhere; }
+.ch-alias .ch-invitado {
+  display: inline-block;
+  padding: 2px 6px;
+  margin-left: 6px;
+  border: 1px solid #99bedb55;
+  border-radius: 5px;
+  color: #c5ddf1;
+  background: #182639;
+  font: 600 11px/1.2 "DM Sans",sans-serif;
+  vertical-align: middle;
+}
+.ch-alta { margin: 10px 0; padding: 10px 12px; background: #182639; border-radius: 9px; }
+.ch-ranking .ch-alta p { margin: 0; }
 .ch-filas strong { min-width: 74px; text-align: right; color: var(--ch-oro); }
 .ch-fechas { font-size: 13px; color: #c2ccde; }
 .ch-propio { background: #183347; box-shadow: inset 3px 0 var(--ch-azul); }

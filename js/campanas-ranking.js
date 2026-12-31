@@ -13,6 +13,20 @@ window.CampanasRanking = (() => {
   const verificado = () => conectado && esCuenta() && cuenta.estadoListo &&
     cuenta.user?.id === perfil.id && cuenta.perfilCompleto();
   const clave = p => p.modo + '.' + (p.id || p.alias.toLocaleLowerCase('es-AR'));
+  const registroKey = p => prefijo + 'publico.' + clave(p);
+  const puedePublicar = () => (conectado || preview) && !temporal && !!window.crypto?.randomUUID;
+  const apodoPublico = alias => /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ_. -]{2,20}$/.test(alias) && aliasValido(alias);
+  let invitado;
+  function activar(p) {
+    const k = registroKey(p);
+    const alta = leer(k, null) || {alias:p.alias, clave:window.crypto.randomUUID()};
+    guardar(k, alta);
+    if (preview) {
+      guardar(demoKey,[...demos().filter(d => clave(d) !== clave(p)),{modo:'invitado',alias:alta.alias}]);
+      tabla = {};
+    }
+    return temporal ? null : alta;
+  }
   function sinAlmacenamiento() {
     temporal = true;
     storageError?.();
@@ -73,7 +87,7 @@ window.CampanasRanking = (() => {
       const input = crear(form, 'input');
       const sugerencias = crear(form, 'datalist');
       sugerencias.id = 'ch-jugadores';
-      for (const p of demos()) crear(sugerencias, 'option').value = p.alias;
+      for (const p of demos().filter(p => p.modo === 'demo')) crear(sugerencias, 'option').value = p.alias;
       label.htmlFor = input.id = 'ch-apodo';
       input.autocomplete = 'off';
       input.maxLength = 20;
@@ -83,9 +97,13 @@ window.CampanasRanking = (() => {
       input.oninput = () => input.setCustomValidity('');
       const jugar = crear(form, 'button', 'ch-jugar');
       jugar.type = 'submit';
+      const privado = crear(form, 'button', 'ch-volver', 'Jugar solo en este navegador');
+      privado.type = 'submit';
+      privado.hidden = true;
       function modoDeJuego(valor) {
         modo = valor;
         const demo = modo === 'demo';
+        privado.hidden = true;
         if (demo) input.setAttribute('list', sugerencias.id);
         else input.removeAttribute('list');
         for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.modo === modo));
@@ -93,7 +111,18 @@ window.CampanasRanking = (() => {
           ? 'Competí con otros apodos en este navegador. Es una prueba y no se crea una cuenta real.'
           : 'Tus puntos quedan en este navegador, separados de tu cuenta. Podés consultar el ranking.';
         jugar.textContent = demo ? 'Jugar con cuenta de prueba →' : 'Jugar como invitado →';
+        if (!demo && puedePublicar()) {
+          const alias = input.value.normalize('NFC').trim().replace(/\s+/g, ' ');
+          const anterior = leer(registroKey({modo,alias}), null);
+          privado.hidden = !!anterior;
+          explicacion.textContent = anterior
+            ? 'Ya participás como ' + anterior.alias + ' · Invitado. Tu progreso queda en este navegador.'
+            : 'Tu apodo, puntos y partidos se verán en el ranking como Invitado. Se incluyen las campañas anteriores de este apodo en este navegador.';
+          jugar.textContent = anterior ? 'Seguir jugando →' : 'Jugar y entrar al ranking →';
+          if (preview) explicacion.textContent = 'Ranking de prueba. Tu apodo y tus puntos se ven solo en este navegador.';
+        }
       }
+      input.addEventListener('input', () => modoDeJuego(modo));
       if (preview) {
         for (const [id, nombre] of [['invitado', 'Invitado'], ['demo', 'Cuenta de prueba']]) {
           boton(tabs, '', nombre, () => modoDeJuego(id)).dataset.modo = id;
@@ -116,6 +145,16 @@ window.CampanasRanking = (() => {
           return input.reportValidity();
         }
         seleccionado = {modo, alias};
+        if (modo === 'invitado' && puedePublicar() && e.submitter !== privado) {
+          if (!apodoPublico(alias)) {
+            input.setCustomValidity('Para el ranking usá letras del español, números, espacios, puntos o guiones.');
+            input.reportValidity();
+            input.setCustomValidity('');
+            return;
+          }
+          const alta = activar(seleccionado);
+          if (alta) seleccionado.alias = alta.alias;
+        }
         guardar(perfilKey, seleccionado);
         if (modo === 'demo') {
           const previas = demos().filter(p => clave(p) !== clave(seleccionado));
@@ -141,7 +180,7 @@ window.CampanasRanking = (() => {
       const firma = await cuenta.firmaVoto();
       if (!verificado() || firma.extra.user_id !== perfil.id) throw Error('Cambio de sesión');
       headers = firma.headers;
-    } else if (nombre === 'campanas_ranking') headers = cuenta.cabecerasPublicas();
+    } else if (nombre === 'campanas_posiciones' || (invitado && nombre === 'campanas_invitado')) headers = cuenta.cabecerasPublicas();
     else throw Error('Sin cuenta');
     const res = await fetch(cuenta.url + '/rest/v1/rpc/' + nombre, {
       method: 'POST', headers: {...headers, 'Content-Type':'application/json'},
@@ -149,6 +188,47 @@ window.CampanasRanking = (() => {
     });
     if (!res.ok || (esCuenta() && !verificado())) throw Error('No se pudo sincronizar');
     return res.json();
+  }
+  // Reutilizar las mejores marcas locales como cola. Si se cierra la pestaña antes
+  // de la confirmación, en la próxima visita sólo se reenvían las diferencias.
+  function partidasLocales() {
+    const partidas = new Map();
+    for (const marca of window.CampanasHistoria.leer(storage, clave(perfil), sinAlmacenamiento)) {
+      const id = marca.matchId;
+      if (!partidas.has(id)) partidas.set(id, {partido:id});
+      const p = partidas.get(id);
+      if (marca.mode === 'formation') p.titulares = marca.solved;
+      if (marca.mode === 'result') p.resultado = marca.detail;
+      if (marca.mode === 'scorers') {
+        p.goleadores = marca.detail;
+        // Antes del ranking se guardaban el detalle y el puntaje, no la cantidad de ayudas.
+        const [aciertos, total] = (marca.detail || '').split('/').map(Number);
+        p.ayudas = aciertos > marca.bestScore ? Math.min(4, total) - marca.bestScore : 0;
+      }
+    }
+    return [...partidas.values()].filter(p => Array.isArray(p.titulares));
+  }
+  async function sincronizarInvitado() {
+    if (!conectado || !invitado || enviando || temporal) return;
+    const k = registroKey(perfil) + '.confirmados';
+    const confirmados = leer(k, {});
+    enviando = true;
+    try {
+      while (!temporal) {
+        const lote = partidasLocales().filter(p => confirmados[p.partido] !== JSON.stringify(p)).slice(0,19);
+        if (!lote.length || temporal) break;
+        const n = await rpc('campanas_invitado', {clave:invitado.clave, apodo:invitado.alias, partidos:lote});
+        if (n !== lote.length) throw Error('Sin confirmación');
+        for (const p of lote) confirmados[p.partido] = JSON.stringify(p);
+        guardar(k, confirmados);
+        tabla = {};
+      }
+      errorEnvio = false;
+    } catch { errorEnvio = true; }
+    finally {
+      enviando = false;
+      if (contexto?.dom.isConnected) pintar();
+    }
   }
   function entrada({partido, etapa, puntos, respuestas, detalle, actualizado}) {
     const club = partido.split('-')[1];
@@ -218,12 +298,17 @@ window.CampanasRanking = (() => {
       catch { errorLectura = true; }
       window.addEventListener('online', sincronizar);
       void sincronizar();
+    } else if (perfil?.modo === 'invitado' && puedePublicar()) {
+      invitado = leer(registroKey(perfil), null);
+      window.addEventListener('online', sincronizarInvitado);
+      void sincronizarInvitado();
     }
     return resultado;
   }
 
   function save(r) {
     tabla = {};
+    if (invitado && !r.practica) return void sincronizarInvitado();
     if (!esCuenta() || r.practica) return;
     const m = r.match;
     let respuestas;
@@ -243,7 +328,7 @@ window.CampanasRanking = (() => {
   // Las pruebas de Vercel solo clasifican los perfiles creados en este navegador.
   function demos() {
     const lista = leer(demoKey, []);
-    return Array.isArray(lista) ? lista.filter(p => p?.modo === 'demo' && aliasValido(p.alias) && !p.id) : [];
+    return Array.isArray(lista) ? lista.filter(p => ['demo','invitado'].includes(p?.modo) && aliasValido(p.alias) && !p.id) : [];
   }
   async function tablaPrueba(campana, locales) {
     const perfiles = demos();
@@ -252,7 +337,7 @@ window.CampanasRanking = (() => {
     if (!campana) maximos ||= await window.CampanasHistoria.maximos();
     const filas = [];
     for (const p of perfiles) {
-      const propio = perfil?.modo === 'demo' && clave(perfil) === clave(p);
+      const propio = !!perfil && clave(perfil) === clave(p);
       const marcas = propio && locales ? locales : window.CampanasHistoria.leer(storage, clave(p));
       const totales = new Map();
       let partidos = 0;
@@ -268,7 +353,7 @@ window.CampanasRanking = (() => {
         if (campana) puntos += valor;
         else if (maximos[id]) puntos += Math.round(1000 * valor / maximos[id]);
       }
-      filas.push({alias:p.alias, puntos, partidos, propio});
+      filas.push({alias:p.alias, puntos, partidos, propio, invitado:p.modo === 'invitado'});
     }
     filas.sort((a,b) => b.puntos - a.puntos || a.alias.localeCompare(b.alias));
     filas.forEach((r,i) => { r.puesto = i && filas[i-1].puntos === r.puntos ? filas[i-1].puesto : i + 1; });
@@ -284,6 +369,12 @@ window.CampanasRanking = (() => {
       return 'Progreso sincronizado.';
     }
     if (perfil?.modo === 'demo') return contexto?.panel ? 'Ranking local de este navegador' : 'Cuenta de prueba';
+    if (invitado) {
+      if (preview) return 'Invitado · Ranking de prueba de este navegador.';
+      if (errorEnvio) return 'Invitado · Tus puntos están en este navegador. Falta actualizar el ranking.';
+      if (enviando) return 'Invitado · Actualizando el ranking…';
+      return 'Invitado · Participás en el ranking. Tu progreso queda en este navegador.';
+    }
     if (contexto?.panel) return 'Invitado · Puntos locales, fuera del ranking.';
     return 'Invitado · Tus puntos quedan en este navegador, fuera del ranking.';
   }
@@ -315,6 +406,7 @@ window.CampanasRanking = (() => {
       if (f.propio) fila.setAttribute('aria-current', 'true');
       crear(fila, 'span', 'ch-puesto', f.puesto + '°');
       const nombre = crear(fila, 'span', 'ch-alias', f.alias);
+      if (f.invitado) crear(nombre, 'small', 'ch-invitado', 'Invitado');
       if (f.propio) crear(nombre, 'small', '', 'Vos');
       crear(fila, 'span', 'ch-fechas', f.partidos + (f.partidos === 1 ? ' partido' : ' partidos'));
       crear(fila, 'strong', '', f.puntos.toLocaleString('es-AR') + (f.puntos === 1 ? ' pt' : ' pts'));
@@ -353,16 +445,27 @@ window.CampanasRanking = (() => {
         b.setAttribute('aria-pressed', String(general === valor));
       }
     }
-    if (!panel || general) crear(dom, 'p', 'ch-texto', (preview && !panel ? 'Solo participan cuentas de prueba de este navegador. ' : '') +
+    if (!panel || general) crear(dom, 'p', 'ch-texto', (preview && !panel ? 'Solo participan jugadores de este navegador. ' : '') +
       (general ? 'Cada campaña aporta hasta 1.000 puntos según el porcentaje que logres.' : 'Cuenta tu mejor marca en cada desafío.'));
     const id = general ? null : campana;
     const cuerpo = crear(dom, 'div', 'ch-cuerpo');
     cuerpo.setAttribute('aria-live', 'polite');
     if (panel) aviso = identidad(dom);
+    if (perfil?.modo === 'invitado' && puedePublicar()) {
+      if (!invitado && apodoPublico(perfil.alias)) {
+        const alta = crear(dom,'div','ch-alta');
+        crear(alta,'p','ch-texto','Tu apodo, puntos y partidos de todas tus campañas se verán como Invitado.');
+        boton(alta,'ch-link','Sumar mis puntos al ranking', () => {
+          invitado = activar(perfil);
+          if (invitado) void sincronizarInvitado();
+          pintar();
+        });
+      } else if (errorEnvio) boton(dom,'ch-link','Reintentar envío', sincronizarInvitado);
+    }
     if (!tabla[id]) {
       crear(cuerpo, 'p', 'ch-texto', 'Buscando posiciones…');
       try {
-        const filas = preview ? await tablaPrueba(id, entries) : await rpc('campanas_ranking', {campana:id});
+        const filas = preview ? await tablaPrueba(id, entries) : await rpc('campanas_posiciones', {campana:id, clave:invitado?.clave || null});
         if (revision !== turno || !dom.isConnected) return;
         if (Array.isArray(filas)) tabla[id] = filas;
       } catch { /* El ranking no bloquea el juego. */ }
@@ -374,7 +477,7 @@ window.CampanasRanking = (() => {
       crear(cuerpo, 'p', 'ch-texto', 'No pudimos cargar las posiciones.');
       boton(cuerpo, 'ch-link', 'Reintentar', () => pintar());
     } else if (!tabla[id].length) {
-      const vacio = panel && perfil?.modo === 'demo' ? 'Jugá tu primer partido para entrar al ranking.' : 'Para aparecer acá, elegí una cuenta de prueba y jugá tu primer partido.';
+      const vacio = 'Jugá tu primer partido para entrar al ranking de prueba.';
       crear(cuerpo, 'p', 'ch-texto', preview ? vacio : 'Todavía no hay participantes.');
     } else filasRanking(cuerpo, tabla[id]);
     if (!esCuenta() && !preview) accesoCuenta(dom);

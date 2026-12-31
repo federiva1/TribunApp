@@ -82,6 +82,8 @@ La copia inicial usaba reglas de baja distintas de las de producción. La base d
 
 ## Campañas históricas · 30/12/2026
 
+Para probar invitados, después de cargar 005 en la copia aislada aplicar `db/006_campanas_invitados.sql`. Ejecutar `node scripts/test-campanas-ranking.cjs` con PGlite y `python scripts/test-campanas-browser.py` para comprobar los dos recorridos. Abrir dos navegadores con el mismo apodo y verificar filas separadas con la etiqueta Invitado. Al jugar en privado comprobar que no se envían partidas. En ese mismo navegador, elegir «Sumar mis puntos al ranking», cortar la conexión y recargar al recuperarla. Comprobar que aparece una única marca por partido. Nunca cargar partidas de prueba en producción.
+
 1. En una copia aislada con 002, generar fuera del repo un archivo nuevo con `node scripts/campanas-ranking.cjs <ruta-nueva.sql>`. Revisarlo y aplicar ese archivo solo en la copia. Comprobar 760 fichas correspondientes a 40 campañas en `campanas_privado.fichas`. La plantilla vacía de 005 se rechaza. Para Campañas no hace falta activar la validación de calendario 003.
 2. Abrir [Racing 2001 en la copia local](http://127.0.0.1:3031/previa-racing.html?equipo=2001), ingresar con Google y completar el perfil si falta. Comprobar el regreso a la campaña. Repetir desde una fecha elegida y verificar el regreso a esa fecha. El preview de Vercel usa cuentas de prueba del navegador.
 3. En la primera fecha acertar a Pezzuti, terminar el once y acertar el resultado 2 a 1 y los goles de Arano, Insúa y De Muner sin pistas. Esperar a que termine de guardar. Comprobar 1 partido y 8 puntos en la campaña y su ranking. Cerrar sesión.

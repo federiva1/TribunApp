@@ -1039,3 +1039,9 @@ Fede autorizó la publicación y la actualización 005 de Supabase. Antes de apl
 ## 31/12/2026 · Prueba de la cancha de Campañas en celulares
 
 Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. El nombre del club comparte fila con la pregunta. La cancha se ensancha según el espacio disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho en la primera versión y a 333 px en la segunda. En pantallas muy bajas se prioriza que la barra no tape al arquero.
+
+## 31/12/2026 · Invitados en Campañas
+
+El ranking de cada campaña y el general combinan cuentas e invitados con una etiqueta al lado del apodo. Al empezar se puede entrar al ranking o jugar solo en el navegador. Quien ya venía jugando como invitado puede elegir «Sumar mis puntos al ranking» desde el mismo navegador. El botón incluye todas las campañas de ese apodo. Sin esa elección, los puntos anteriores siguen en el dispositivo. No se puede identificar al jugador ni reconstruir el historial a partir de una captura.
+
+Los apodos de invitados pueden repetirse. Los identifica el navegador donde jugaron. La partida en curso se conserva localmente y no se transfiere a Google. En una vista previa todos los puntajes son de prueba y se ven solo en el mismo navegador. El cambio de producción requiere la 006 antes de publicar la web.

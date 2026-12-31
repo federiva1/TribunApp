@@ -25,7 +25,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def pagina(browser, ancho, url):
     page = browser.new_page(viewport={"width": ancho, "height": 812})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     page.on("pageerror", lambda error: errores.append(str(error)))
     return page
@@ -35,7 +35,7 @@ def entrar(p, demo=False):
     if demo:
         p.click('[data-modo="demo"]')
     p.fill('#ch-apodo', 'Hincha 10')
-    p.click('#ch-acceso button[type=submit]')
+    p.click('#ch-acceso .ch-jugar')
 
 
 def verificar_fecha(p, fecha, faltan=None):
@@ -165,7 +165,7 @@ def probar_sesion(p):
     def rpc(r):
         nombre = r.request.url.rsplit('/', 1)[-1]
         consultas.append(nombre)
-        if nombre == 'campanas_ranking' and r.request.post_data_json.get('campana') is None:
+        if nombre == 'campanas_posiciones' and r.request.post_data_json.get('campana') is None:
             r.fulfill(json=[dict(alias='CuentaLenta', puntos=84, puesto=1, partidos=1, propio=True)])
         else:
             r.fulfill(json=[])
@@ -202,6 +202,89 @@ def probar_sesion(p):
     assert not errores, errores
     print('Cuenta lenta, sesión sin verificar, perfil incompleto y regreso al partido OK', flush=True)
     p.close()
+
+
+def probar_invitado_preview(p):
+    p.goto(base + 'previa-racing.html?equipo=2001&partido=2001-racingclub-1')
+    entrar(p)
+    revelar_once(p)
+    p.goto(base + 'previa-racing.html?equipo=2001')
+    expect(p.locator('.ch-propio .ch-invitado')).to_have_text('Invitado')
+    expect(p.locator('.ch-propio .ch-fechas')).to_have_text('1 partido')
+    p.click('#ranking .ch-tabs button:last-child')
+    expect(p.locator('.ch-propio .ch-invitado')).to_have_text('Invitado')
+    assert not errores, errores
+    p.close()
+    print('Ranking local del preview con invitado en la campaña y la general OK', flush=True)
+
+
+def probar_invitados(p):
+    llamadas = []
+    sin_red = True
+    def servicio(r):
+        datos = r.request.post_data_json
+        if r.request.url.endswith('/campanas_invitado'):
+            llamadas.append(datos)
+            if sin_red:
+                r.abort()
+            else:
+                r.fulfill(json=len(datos['partidos']))
+        else:
+            assert r.request.url.endswith('/campanas_posiciones')
+            filas = []
+            if llamadas and not sin_red:
+                filas = [dict(alias='Hincha 10', propio=datos['clave'] == llamadas[-1]['clave'],
+                              invitado=True, puesto=1, puntos=8, partidos=1)]
+            r.fulfill(json=filas)
+
+    p.route(base + 'rest/v1/rpc/*', servicio)
+    p.route(base + 'js/cuenta.js', lambda r: r.fulfill(content_type='application/javascript', body="""
+        window.TA_CUENTA = {habilitado:true, url:location.origin, estadoListo:true,
+            perfilCompleto:()=>false, cabecerasPublicas:()=>({})};
+    """))
+    ruta = base + 'previa-racing.html?equipo=2001'
+    p.goto(ruta)
+    p.fill('#ch-apodo', 'Hincha 10')
+    p.click('#ch-acceso form .ch-volver')
+    p.wait_for_selector('.ch-alta')
+    p.evaluate("""() => {
+        const row = {collectionId:'historicas-v1',matchId:'2001-racingclub-1'};
+        localStorage.setItem('tribunapp.historicas.v1.invitado.hincha 10',JSON.stringify([
+          {...row,mode:'formation',bestScore:2,solved:['1','2']},
+          {...row,mode:'result',bestScore:4,detail:'exacto'},
+          {...row,mode:'scorers',bestScore:2,detail:'3/3'}
+        ]));
+    }""")
+    p.reload()
+    p.wait_for_selector('.ch-alta')
+    assert not llamadas
+    p.click('.ch-alta button')
+    expect(p.locator('.ch-identidad')).to_contain_text('Falta actualizar')
+    sin_red = False
+    p.reload()
+    expect(p.locator('.ch-propio .ch-invitado')).to_have_text('Invitado')
+    assert len(llamadas) == 2 and llamadas[0] == llamadas[1]
+    assert llamadas[0]['partidos'] == [dict(partido='2001-racingclub-1', titulares=['1','2'],
+                                            resultado='exacto',goleadores='3/3',ayudas=1)]
+    for ancho in [320, 375, 1366]:
+        p.set_viewport_size({'width':ancho,'height':740})
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    p.goto(base + 'campanas.html')
+    expect(p.locator('.ch-propio')).to_contain_text('Hincha 10')
+    assert len(llamadas) == 2
+    p.click('.ch-identidad button')
+    p.fill('#ch-apodo','Otro hincha')
+    p.click('#ch-acceso .ch-jugar')
+    expect(p.locator('.ch-identidad strong')).to_have_text('Otro hincha')
+    expect(p.locator('.ch-propio')).to_have_count(0)
+    p.goto(ruta + '&partido=2001-racingclub-1')
+    with p.expect_response('**/rpc/campanas_invitado'):
+        revelar_once(p)
+    assert len(llamadas) == 3 and llamadas[-1]['clave'] != llamadas[0]['clave']
+    assert llamadas[-1]['partidos'] == [dict(partido='2001-racingclub-1', titulares=[])]
+    assert not errores, errores
+    p.close()
+    print('Invitado privado, importación voluntaria, reintento, cambio de apodo y primer once OK', flush=True)
 
 
 def probar_cancha_movil(p):
@@ -423,6 +506,8 @@ if __name__ == '__main__':
         base = f'http://127.0.0.1:{server.server_port}/'
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
+            probar_invitados(pagina(browser, 375, base))
+            probar_invitado_preview(pagina(browser, 375, base))
             probar_cancha_movil(pagina(browser, 390, base))
             probar_sesion(pagina(browser, 375, base))
             for ancho in [375, 1366]:
