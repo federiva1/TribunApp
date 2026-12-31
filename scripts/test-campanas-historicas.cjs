@@ -218,7 +218,7 @@ test('La ropa se asigna por encuentro y conserva las inscripciones de cada final
   assert.ok(!kits.kits['lib14-arsenal-titular'].textos.some(t => t.d === 'jhg-2014'));
 });
 
-test('Las 111 variantes se dibujan sin piezas perdidas ni referencias SVG cruzadas', () => {
+test('Las 112 variantes se dibujan sin piezas perdidas ni referencias SVG cruzadas', () => {
   const {kitFiguraSVG} = require('../js/kit-figura.js');
   const cantidades = {'2007': 0, '2014': 0};
   const ids = new Set();
@@ -244,7 +244,29 @@ test('Las 111 variantes se dibujan sin piezas perdidas ni referencias SVG cruzad
     }
     if (k.shortEscudo) assert.equal((svg.match(/<image /g) || []).length, 2, id);
   }
-  assert.deepEqual(cantidades, {'2007': 48, '2014': 63});
+  assert.deepEqual(cantidades, {'2007': 49, '2014': 63});
+});
+
+test('Argentinos 2007 lleva hombros lisos y cambia de pantalón con la blanca', () => {
+  const slug = 'argentinosjuniors';
+  const modelos = kits.kits;
+  const roja = modelos['cl07-argentinosjuniors-titular'];
+  const blanca = modelos['cl07-argentinosjuniors-suplente'];
+  const variante = modelos['cl07-argentinosjuniors-shortrojo'];
+  for (const k of [roja, blanca, variante]) {
+    assert.ok(!k.tiras && !k.costura && !k.tirantes);
+    assert.ok(k.piezas.every(p => !p.borde), 'Sin vivos diagonales en los hombros');
+    assert.equal(k.textos.filter(t => t.t === 'Inquinat').length, 2);
+    assert.ok(k.textos.some(t => t.t === 'LIDERAR'));
+  }
+  assert.deepEqual(variante.piezas, blanca.piezas);
+  assert.equal(variante.short, roja.camiseta);
+  assert.equal(blanca.short, '#ffffff');
+  const usos = kits.campanas[clausura.id].partidos;
+  for (const fecha of [8, 12, 13, 14, 15]) {
+    const m = clausura.matches.find(p => p.fecha === fecha && [p.homeSlug, p.awaySlug].includes(slug));
+    assert.equal(modelos[usos[m.id][slug].kit], fecha === 15 ? blanca : variante);
+  }
 });
 
 test('El dibujo de la Copa conserva los distintivos de cada camiseta y separa la Transición', () => {
@@ -254,6 +276,7 @@ test('El dibujo de la Copa conserva los distintivos de cada camiseta y separa la
   assert.notEqual(k['arsenal-2014-titular'].mangas, arsenal.mangas);
   assert.ok(arsenal.textos.some(t => t.t === 'LIBERTADORES'));
   assert.equal(k['casla-lotto-suplente-2007'].escudo, undefined);
+  assert.ok(k['cl07-independiente-titular'].escudo.x > 32);
   assert.equal(k['cl07-independiente-suplente'].escudo, undefined);
   for (const [final, cantidad] of [['ida', 1], ['vuelta', 2]]) {
     const uniforme = k['casla-lotto-final-' + final + '-2014'];

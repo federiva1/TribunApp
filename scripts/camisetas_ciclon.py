@@ -133,7 +133,10 @@ def copa(prendas, tipo):
         for old in ("laterales", "ruedo", "dibujo", "mediasFranjas"):
             k.pop(old, None)
         if blanca:
-            k["piezas"][:0] = [pano("M14,13 H50 V17 H14Z", ROJO, trama=True), pano("M14,17 H50 V20.8 H14Z", AZUL)]
+            k["piezas"][:0] = [
+                pano("M14,13 H50 V17 H14Z", ROJO, trama="#eaa2ae"),
+                pano("M14,17 H50 V20.8 H14Z", AZUL),
+            ]
         elif tipo == "azul13":
             k["piezas"].insert(0, pano("M18,5 h1.5 V52 H18Z M20.6,5 h1.3 V52 h-1.3Z", ROJO))
         else:
@@ -162,9 +165,11 @@ def copa(prendas, tipo):
     k.pop("escudo", None)
     k["piezas"] += monograma(41.5, 17.8)
     if not blanca:
-        k["piezas"].insert(0, pano("M13,6 L26,3 32,8 V9 Q19,8 14,17Z", k["camiseta"], True))
+        k["piezas"].insert(0, pano("M13,6 L26,3 32,8 V9 Q19,8 14,16.3Z", k["camiseta"], True))
     k["piezas"].append(estrellas(22.4, 19.55, 1, "#e4ad39", r=0.37))
     if tipo == "suplente":
+        # El paño del hombro termina sobre las cinco líneas del frente.
+        k["piezas"].append(pano("M37,9 Q45,11 50,20.5 V8 L39,5Z", k["mangas"]))
         k.update(short=AZUL, medias=AZUL)
         k.pop("mediasFranjas", None)
     k["piezas"] = [p for p in k["piezas"] if not p["d"].startswith(("M17.01,", "M45.62,"))]
@@ -179,12 +184,18 @@ def copa(prendas, tipo):
     for t in k["textos"]:
         if t["t"] == "despegar":
             izquierda = t["x"] < 32
-            t.update(x=17.7 if izquierda else 46.3, y=10.1, ancho=7.8, giro=-21 if izquierda else 21)
+            # Dejar el texto paralelo al parche sin tocarlo. Del otro lado baja hasta el rombo.
+            t.update(
+                x=17.7 if izquierda else 50.5,
+                y=10.35 if izquierda else 12.2,
+                ancho=7.8 if izquierda else 9.45,
+                giro=-25 if izquierda else 39,
+            )
             k["piezas"].append(
                 pano(
-                    "M21.6,7.6 l.5,-.84 .18,.69 .99,.1 -.83,.31 -.04,.71 -.43,-.5 -.52,.16Z"
+                    "M21.1,7.7 l.37,-.96 .27,-.12 .01,.8 .8,-.25 q.37,.09 .12,.33 l-.78,.4 .52,.62 -.32,.08 -.82,-.44 -.61,.22Z"
                     if izquierda
-                    else "M50.1,10.2 l1,-.33 -.32,.64 .64,.67 -.79,-.31 -.5,.52 .04,-.72 -.5,-.24Z",
+                    else "M54.2,14.22 l1.32,-.16 .25,.19 -.87,.39 .64,.73 q.03,.3 -.31,.24 l-.77,-.55 -.33,.94 -.24,-.16 .04,-1.38 -.35,-.51Z",
                     B,
                 )
             )

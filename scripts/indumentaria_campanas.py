@@ -36,6 +36,7 @@ ETIQUETAS = {
     "caracas": "Blanca con medias blancas en Caracas",
     "portoalegre": "Con medias azules en Porto Alegre",
     "torreonceleste": "Mangas celestes en Torreón",
+    "shortrojo": "Suplente con pantalón rojo",
     "montevideo": "Short y medias blancos",
     "rosario": "Con pantalón blanco",
     "plata": "Gris plata",

@@ -69,8 +69,11 @@ def modelos(prendas):
         arse = local("arsenal-2014" if suplente else "arsenal-2014-titular")
         # En octavos contra Unión Española se ven los costados y los puños rojos.
         arse["textos"] = [t for t in arse["textos"] if t["d"].startswith("nueva-")]
-        arse["textos"] += mangas("CBSé", R, 6.1, 2.2, x=7.5, y=18.6, d="CBSé")
-        arse["marca"].update(x=22.8, y=20.5, tam=0.65, mangasEn=[11.4, 13.5, 0.61])
+        arse["textos"] += mangas("CBSé", R, 5.04, 1.96, x=9.08, y=16.9, d="CBSé")
+        arse["textos"] += [
+            letras("EL SURCO", N, 20.8, 5.9, 1.6, x, giro=g, d="EL SURCO") for x, g in ((6.48, 46), (57.52, -46))
+        ]
+        arse["marca"].update(x=22.8, y=20.5, tam=0.65, mangasEn=[12.45, 12.6, 0.56])
         arse.update(
             mangas=arse["camiseta"],
             puños=dict(color=CELESTE if suplente else R, grosor=0.15),
@@ -99,7 +102,8 @@ def modelos(prendas):
         nob.update(short=B if suplente else N, medias=N)
         if suplente:
             nob["piezas"][0]["d"] = "M12.5,8 L25,4 31,9 Q23,17 14,30 V20.5Z"
-            nob["piezas"][1]["d"] = "M50,24 V50 H27 Q29,44 39,36 Q48,28 50,24Z"
+            nob["piezas"][1]["d"] = "M50,21 V50 H28 Q30,43 40,35 Q48,28 50,21Z"
+            nob["mediasFranjas"] = dict(color=R, n=1, desde=9.5, alto=1.4)
         else:
             nob["piezas"].append(vivo("M25,5 Q16,10 14,21 M14,45 Q18,46 21,46", "#7f1a27", 0.35, True))
         nob["shortEscudo"] = [42.3, 56.4, 4.7]
@@ -116,11 +120,10 @@ def modelos(prendas):
             mediasFranjas=dict(color=tinta, n=3, desde=1, alto=0.61, paso=0.6),
             cuello=cuello(color, "redondo"),
             escudo=(41, 17, 6),
-            marca=marca("topper", color, 22, 15.3, tam=0.84),
+            marca=marca("topper", color, 21.5, 15.4, tam=0.86, d="topper-2014"),
             piezas=[
                 pano("M12,12 L17.5,6.2 32,16.2 46.5,6.2 52,12 32,26.8Z", tinta),
                 estrellas(41, 12.9, 1),
-                vivo("M14,20 Q15,32 21,38 L22,48", tinta, 0.33, True),
                 *[vivo(f"M14,{22 + i * 2} l6,3", tinta, 0.26, True) for i in range(8)],
             ],
             textos=[
@@ -131,7 +134,7 @@ def modelos(prendas):
             ],
         )
         # Se ve UM en ambas mangas ante Paranaense.
-        velez.update(shortEscudo=[43, 56, 4.8])
+        velez.update(shortEscudo=[43, 56, 4.8], shortRuedo=tinta if suplente else B)
         velez["textos"].append(letras("UM", tinta, 19.3, 6.2, 3.4, 8.7, giro=-43, d="UM"))
         emblema_copa(velez, 12.3, 13.4, 0.82)
 
@@ -143,17 +146,17 @@ def modelos(prendas):
             color,
             granate,
             granate,
-            escudo=(32, 18.6, 8.7),
+            escudo=(32, 17.75, 7.8),
             cuello=cuello(tinta, ancho=1.3, hondo=9.8, suave=True),
             marca=marca("kdy", tinta, 21.1, 13, tam=0.8),
             corte="raglan",
             costura=tinta,
-            costuraAncho=0.44,
+            costuraAncho=0.29,
             puños=dict(color=tinta, grosor=0.08),
             piezas=[
-                estrellas(41.5, 11.4, 1, B if not suplente else granate, r=0.81),
-                estrellas(38.9, 12.1, 1, B if not suplente else granate, r=0.72),
-                estrellas(44.1, 12.1, 1, B if not suplente else granate, r=0.72),
+                estrellas(39.65, 10.95, 1, tinta, r=0.78),
+                estrellas(37.8, 11.81, 1, tinta, r=0.69),
+                estrellas(41.5, 10.27, 1, tinta, r=0.69),
                 pano(
                     "M19,27 Q21,24 23.2,26 L28.9,24.7 Q28.2,27.8 23.1,28.4 L20.4,30.4 21.5,27.3Z M19.6,31.6 L27.7,27.7 Q26.2,30.4 23.2,30.8 L20.4,34Z M23,34.5 Q23,31.5 27.5,30.3 L26.1,33.5Z"
                     if not suplente
@@ -166,17 +169,22 @@ def modelos(prendas):
                 letras("Fundación", tinta, 28, 14, 3.3, 35.4),
                 letras("Club Atlético", tinta, 31, 15, 3, 36.5),
                 letras("LANÚS", tinta, 34.6, 12, 3.8, 36, d="LANÚS"),
-                *mangas("Sinteplast", tinta, 7.5, 2.12, x=8.27, y=19.8, d="Sinteplast"),
+                *[
+                    letras("Sinteplast", tinta, 18.05, 7.45, 2.32, x, giro=giro, d="Sinteplast")
+                    for x, giro in ((8.95, 46), (55.05, -46))
+                ],
             ],
             mediasFranjas={"color": B, "n": 7, "desde": 1, "alto": 0.56, "paso": 2.3},
         )
         if suplente:
             lanus["piezas"].insert(0, pano("M14,19.2 H50 V30.55 H14Z", granate))
             lanus["escudo"]["y"] = 15.25
-            lanus["escudo"]["gris"] = 0.82
+            lanus["escudo"]["gris"] = 0.97
             lanus["escudo"]["ancho"] = 7.1
             for t in lanus["textos"][:3]:
                 t.update(color=B, y=round(t["y"] - 5.35, 2), tam=round(t["tam"] * 0.89, 2))
+        else:
+            lanus["escudo"]["gris"] = 1.47
         lanus["shortEscudo"] = [20.5, 56, 4.7]
         emblema_copa(lanus, 11.6, 13.2, 0.87)
         color, tinta = (B, R) if suplente else ("#ab1b27", B)
@@ -236,14 +244,13 @@ def modelos(prendas):
             puños=dict(color=N, ribetes=[dorado], grosor=0.09),
             shortEscudo=[42.2, 56.5, 4.7],
             marca=marca("puma", N if suplente else dorado, mangas=bool(suplente)),
-            textos=[
-                letras("GUARAVITON", N, 28.4, 27.8, 5.9, fondo=dorado if suplente else AMARILLO, forma="rect")
-            ]
+            textos=[letras("GUARAVITON", N, 28, 27.4, 4.45, fondo=dorado if suplente else AMARILLO, forma="rect")]
             + (
                 []
                 if suplente
                 else [
-                    letras("TelexFREE", N, 42, 22, 4.7, fondo=B, forma="rect"),
+                    *mangas("GUARAVITON", N, 8.3, 1.8, x=9.35, y=16.45, fondo="#eab548", forma="rect"),
+                    letras("TelexFREE", N, 43.7, 20.4, 3.9, fondo=B, forma="rect"),
                 ]
             ),
         )
@@ -344,7 +351,7 @@ def modelos(prendas):
             ],
         )
         color, tinta = (B, "#1262ac") if suplente else ("#c3132d", B)
-        sumar(
+        paranaense = sumar(
             "atleticoparanaense",
             color,
             B if suplente else N,
@@ -380,6 +387,8 @@ def modelos(prendas):
                 letras("umbro", N if suplente else B, 20.8, 7, 2, 22),
             ],
         )
+        if not suplente:
+            emblema_copa(paranaense)
         color, tinta = (B, R) if suplente else (R, AMARILLO)
         sumar(
             "anzoategui",
@@ -430,6 +439,10 @@ def modelos(prendas):
         cerro["piezas"] += tigo(tinta, 33.3)
         if suplente:
             emblema_copa(cerro, 22, 14.8, 1.08, 0)
+        else:
+            # En la ida contra Lanús la placa aparece en la manga, debajo de Tramontina.
+            emblema_copa(cerro, 10.7, 17.75, 0.79)
+        cerro["textos"] += mangas("TRAMONTINA", tinta, 8.2, 1.64, x=11.92, y=12.08)
         color, tinta = ("#ec3687", N) if suplente else ("#102341", "#f4da14")
         sumar(
             "independientedelvalle",
@@ -459,7 +472,7 @@ def modelos(prendas):
             azul,
             B,
             cuello=cuello(azul if suplente else B, "solapa", ribetes=[R, azul]),
-            puños=dict(color=azul, ribetes=[R, B]),
+            puños=azul if suplente else dict(color=azul, ribetes=[B, R], paso=0.06, grosor=0.055),
             piezas=umbro(tinta if suplente else R)
             + antel(tinta)
             + [
@@ -467,7 +480,15 @@ def modelos(prendas):
                 pano("M28,8 H36 L32,14Z", azul if suplente else B),
                 vivo("M29,9 L34,11 M35,9 L30,11 M30,11 L33,12.4 M34,11 L31,12.4", B if suplente else R, 0.45),
             ],
-            textos=[letras("antel", tinta, 31, 21, 7.55)],
+            textos=[letras("antel", tinta, 31, 21, 7.55)]
+            + (
+                []
+                if suplente
+                else [
+                    *mangas("TRAMONTINA", R, 8.6, 1.77, x=11.6, y=12.32),
+                    *mangas("turil", azul, 6.5, 2.62, x=10.7, y=18.3, estilo="italic"),
+                ]
+            ),
             shortEscudo=[42.4, 56.3, 4.62],
         )
         color, tinta = (B, AZ) if suplente else (AMARILLO, B)
@@ -500,7 +521,7 @@ def modelos(prendas):
             ],
         )
         color, tinta = (B, R) if suplente else (R, AMARILLO)
-        sumar(
+        union = sumar(
             "unionespanola",
             color,
             AZ,
@@ -518,11 +539,20 @@ def modelos(prendas):
                 letras("UNIVERSIDAD", tinta, 25, 21, 2.7),
                 letras("SEK", tinta, 33, 25, 9),
                 *([letras("Bruno Fritsch", N, 38, 17, 2.6)] if suplente else []),
-                *mangas("vtr", R if suplente else B, 5, 2.7, x=17, y=11.5),
-                letras("♥", R if suplente else B, 13.9, 2.75, 2.66, 14, giro=-30),
-                letras("♥", R if suplente else B, 10.2, 2.75, 2.66, 44, giro=30),
+                *[
+                    letras("vtr", R if suplente else B, y, 5.8, 2.82, x, giro=g)
+                    for x, y, g in ((19.75, 13.11, -16), (49, 13.91, 16))
+                ],
             ],
         )
+        # Símbolo de VTR en los dos hombros, independiente de las fuentes del dispositivo.
+        union["piezas"] += [
+            pano(
+                f"M{x},{y} c-1.1,-1.9 1,-2 1.1,-.89 c.67,-1.85 2.5,-.9 1.55,.5 l-1,1.27 q-.6,.66 -1.08,0Z",
+                R if suplente else B,
+            )
+            for x, y in ((13.6, 13.68), (42.65, 11.72))
+        ]
         sumar(
             "penarol",
             AMARILLO,
@@ -619,7 +649,7 @@ def modelos(prendas):
         )
         azul = "#193f94"
         color, tinta = (B, azul) if suplente else (azul, B)
-        sumar(
+        cruzeiro = sumar(
             "cruzeiro",
             color,
             azul if suplente else B,
@@ -645,13 +675,18 @@ def modelos(prendas):
                 vivo("M22.7,24.2 Q32,23 41.3,24.2", "#ecede8" if suplente else "#3257a8", 0.54),
             ],
             textos=[
-                *mangas("GUARÁ", tinta, 8, 2.6, x=15.5, y=10.9),
-                *mangas("MIX", tinta, 5, 2.4, x=15.6, y=13.3),
+                *[
+                    letras(t, tinta, y, ancho, 2.58, xx, giro=g, estilo="italic")
+                    for t, x, y, ancho in (("GUARÁ", 14.7, 11.6, 7.5), ("MIX", 15.7, 13.65, 5.0))
+                    for xx, g in ((x, -24), (64 - x, 24))
+                ],
                 letras("BANCO", "#ff7821", 26.8, 11, 3.4, 25.1),
                 letras("BMG", "#ff7821", 35.4, 24, 9.5, contorno=tinta, contornoAncho=1.53),
                 letras("BMG", "#ff7821", 35.4, 24, 9.5, contorno=color, contornoAncho=0.53),
             ],
         )
+        if not suplente:
+            emblema_copa(cruzeiro, 9.3, 16.6, 0.93)
         color, tinta = (N, CELESTE) if suplente else ("#84c7ef", AZ)
         sumar(
             "bolivar",
@@ -686,7 +721,7 @@ def modelos(prendas):
     # En la visita a Santos Laguna la manga de Arsenal es celeste.
     arse = deepcopy(d["arsenal"]["titular"])
     arse["puños"] = dict(color=arse["camiseta"], grosor=0.09)
-    arse["textos"] = [t for t in arse["textos"] if t["t"] != "CBSé"]
+    arse["textos"] = [t for t in arse["textos"] if t["t"] not in ("CBSé", "EL SURCO")]
     d["arsenal"]["torreonceleste"] = arse
     # La blanca de Lanús se vio con pantalón blanco en Torreón y granate en Asunción.
     d["lanus"]["torreon"] = deepcopy(d["lanus"]["suplente"])

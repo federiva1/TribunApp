@@ -526,9 +526,10 @@
   // A la escala de la cancha se leen los paños de color. Los pespuntes y pliegues se
   // distinguen al ampliar. Un único dibujo sirve para todos los jugadores del equipo.
   function relieveCamiseta(id) {
-    var lado = '<path fill="#101729" opacity=".14" d="M12.2,7.5 Q13,15 17.3,23 L15.7,36 Q16,44 20.8,49 H12 L14,21 L6,26 L0,18 L8,23 Q11,21 13,19 Q11.6,14 12.2,7.5Z"/>' +
-      '<path fill="#fff" opacity=".10" d="M14,8.3 Q20,14 17.3,22 L15.2,14Z M16.5,25 Q21,32 18.5,44 L16.7,37Z M4.2,16.5 L10.8,10 L11.3,12Z"/>' +
-      '<path fill="#101729" opacity=".12" d="M14.5,21 Q18,21 21,23 L15.5,22.3Z M14,37 Q17,42 24,43 L14,41 Z M14,45 Q17,44 22,46 L14,46Z"/>' +
+    // El paño del hombro queda liso. Los pliegues nacen en la axila y el ruedo.
+    var lado = '<path fill="#101729" opacity=".10" d="M14,19 Q18,22 16.2,29 C15.6,34 15,44 20,49 H12 L14,21 L6,26 L0,18 L8,23 Q11,21 14,19Z"/>' +
+      '<path fill="#fff" opacity=".075" d="M14,21 Q20,27 18.6,43 Q18.5,31 14,26Z M16,43 Q22,45 25,46 Q19,45.6 16,43Z"/>' +
+      '<path fill="#101729" opacity=".09" d="M14,20 Q18,21 20,23 Q16,21.7 14,22Z M14,38 Q17,42 24,43 Q17,42 14,40Z M14,45 Q17,44 22,46 Q16,45 14,46Z"/>' +
       '<path fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".19" d="M2.6,17.4 L9.1,24.5 M14.5,47 Q24,48.1 32,48.1"/>' +
       '<path fill="none" stroke="#111827" stroke-opacity=".19" stroke-width=".21" d="M2.9,17.1 L9.4,24.2 M14,46.7 Q24,47.8 32,47.8"/>';
     return '<defs><linearGradient id="' + id + 't" x2="0" y2="1">' +

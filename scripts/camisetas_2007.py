@@ -141,11 +141,10 @@ def modelos():
             color,
             color,
             B if suplente else color,
-            escudo=None if suplente else (32, 19, 7),
-            cuello=cuello(color, "redondo", ribetes=[acento]),
-            puños=acento,
+            escudo=None if suplente else (41.55, 17.12, 7.65),
+            cuello=cuello(color, "redondo", ancho=1.13, ribetes=[acento] if suplente else []),
             piezas=[
-                *umbro(B, 32 if suplente else 41, 12.55),
+                *umbro(B, 32 if suplente else 22, 12.55 if suplente else 17),
                 *(
                     [
                         pano("M25,6.3 Q15,9 9,11 Q14,11 15,24 Q16,30 16,39 Q20,18 16,10Z", acento, True),
@@ -158,13 +157,17 @@ def modelos():
                         vivo("M28.9,18.9 a3.1,3.1 0 1,0 6.2,0 a3.1,3.1 0 1,0 -6.2,0Z", acento, 0.2),
                     ]
                     if suplente
-                    else [vivo("M4,19 L12,9 L25,6 M10,9 L16,12", acento, 0.65, True)]
+                    else [
+                        # En las fechas 5 y 13 se ve el frente sin el filete de la azul.
+                        pano("M15,8.6 L24.7,5 26.1,7.9 25.1,9 22,7.7Z M20.5,8.1 L25,10.3 21.7,9.68Z", B, True),
+                        pano("M15.6,14 Q15,21 13.8,22 V41 Q14.3,30 15.7,25 L16.2,22.2Z", B, True),
+                    ]
                 ),
-                pano("M13,22 Q16,38 24,49 L21,49 Q16,44 13,35Z", acento, True),
+                *([pano("M13,22 Q16,38 24,49 L21,49 Q16,44 13,35Z", acento, True)] if suplente else []),
             ],
             textos=[
-                letras("Marquez", B, 30.7, 25, 6.1, estilo="italic"),
-                *mangas("Marquez", B, 10, 2.6),
+                letras("Marquez", B, 29.25, 24, 6.2, estilo="italic" if suplente else "normal"),
+                *mangas("Marquez", B, 8.35, 2.34, x=9.3, y=16.1),
                 *([letras("CAI", acento, 20.3, 5, 4.1, letra="serif")] if suplente else []),
             ],
         )
@@ -304,7 +307,6 @@ def modelos():
             dibujo=dict(tipo="bastones", franjas=[(B, 1.4), (azul, 0.42)], repetir=23) if suplente else None,
             cuello=cuello(azul, "redondo", ribetes=[] if suplente else [oro, oro]),
             marca=marca("nike", tinta, 22, 14.5),
-            puños=dict(color=tinta, grosor=0.1),
             piezas=[
                 pano("M13.8,21.45 H50.2 V33 H13.8Z", B if suplente else oro),
                 *(
@@ -313,11 +315,16 @@ def modelos():
                     else [pano("M.5,18 L5,14 7.4,16.5 3,21Z", oro, True)]
                 ),
                 pano("M25,4 L12,7 0,18 3,21 14,11 26,7Z", color, True),
+                pano("M1,18.6 L8.1,26 9.2,24.3 2.6,17.2Z", azul, True),
+                *([] if suplente else [vivo("M2.5,17.9 L8.5,24.7 M3.1,17.28 L9.15,24.2", oro, 0.33, True)]),
                 estrellas(32, 12, 1, r=0.68),
                 estrellas(29.9, 12.48, 1, r=0.68),
                 estrellas(34.1, 12.48, 1, r=0.68),
             ],
-            textos=[letras("MEGATONE", azul, 29.4, 24, 5.3), *mangas("GOODYEAR", tinta, 9, 2.2, x=13, y=11.6)],
+            textos=[
+                letras("MEGATONE", azul, 29.4, 24, 5.3),
+                *mangas("GOODYEAR", tinta, 8.3, 1.95, x=12.8, y=11.52, estilo="italic"),
+            ],
             mediasFranjas={"color": tinta, "n": 2, "desde": 2.1, "alto": 0.7, "paso": 1.3},
         )
 
@@ -334,7 +341,7 @@ def modelos():
             ]
             if suplente
             else [
-                vivo("M12,19 Q18,14 26,10 M14,23 Q17,26 15,36", "#d8dce1", 0.43, True),
+                vivo("M12,19 Q18,14 26,10 M14,23 Q17,26 15,36", "#e2e4e6", 0.23, True),
                 pano("M30.2,10 H33.8 L32,11.8Z", N),
             ]
         )
@@ -343,10 +350,10 @@ def modelos():
             color,
             N,
             B,
-            escudo=(42.4, 16.2, 8.2),
+            escudo=(42.4, 16.9, 7.65),
             corte="raglan",
             dibujo=None if suplente else dict(tipo="bandaR", color="#d61026", ancho=8.4),
-            cuello=cuello(color, "redondo", ribetes=[tinta]),
+            cuello=cuello(color, "redondo", ribetes=[R if suplente else tinta], ancho=1.35),
             tiras=dict(color=tinta, hasta="hombro", grosor=0.72),
             marca=marca("adidas", tinta, 32, 15.7),
             piezas=panel,
@@ -385,6 +392,7 @@ def modelos():
                 )
             ],
             textos=[letras("Quilmes", tinta, 30.4, 21.2, 5.6, d="quilmes-2014", huecos=True, giro=-13)],
+            mediasFranjas=None if suplente else dict(color=AZ, n=1, alto=2.55, desde=1.15),
         )
 
         # El Arse también jugó de bordó con mangas celestes.
@@ -400,10 +408,10 @@ def modelos():
             cuello=cuello(cielo if suplente else R, suave=True, ancho=1.3),
             dibujo=None if suplente else dict(tipo="bandaR", color=R, ancho=7.8),
             piezas=[
-                pano("M30.8,11 H33.2 V15 H30.8Z", B),
+                pano("M30.8,11 H33.2 V15 H30.8Z", B if suplente else cielo),
                 vivo("M14,46.4 Q32,48 50,46.4", cielo if suplente else R, 0.55),
             ]
-            + ([] if suplente else [pano("M3,15 Q32,4 61,15 L63,19 Q32,8 1,19Z", B)]),
+            + ([] if suplente else [pano("M3,16 Q32,3 61,16 L61,19 Q32,8.4 3,19Z", B)]),
             puños=vino if suplente else R,
             marca=marca("Mitre", tinta, 21, 14, tam=0.93),
             textos=[
@@ -417,7 +425,7 @@ def modelos():
         color, tinta = (negro, B) if suplente else (B, negro)
         cuadros = [
             pano(f"M{39 + i * 2.1},{y + j * 2.1}h2.1v2.1h-2.1Z", B if (i + j) % 2 else cielo)
-            for y, alto in [(5, 4), (37, 6)]
+            for y, alto in [(4, 4), (36, 7)]
             for j in range(alto)
             for i in range(3)
         ]
@@ -427,8 +435,8 @@ def modelos():
             negro,
             negro if suplente else B,
             cuello=cuello(negro, "redondo") if suplente else cuello(B, "polo", tapeta=B),
-            puños=dict(color=cielo if suplente else B, grosor=0.09),
-            escudo=(42, 17, 7.3),
+            puños=cielo if suplente else B,
+            escudo=(42, 17.25, 7.3),
             marca=marca("nike", ORO if suplente else negro, 22, 17, tam=0.84),
             shortEscudo=[42, 56, 4.75],
             dibujo=None if suplente else bastones(cielo, B, 7),
@@ -439,42 +447,55 @@ def modelos():
                 else [
                     vivo("M25,5 L22.3,11.4 29,10", "#c1c8d0", 0.33, True),
                     pano("M13,7 L1,18 8,25 14,20Z", B, True),
-                    vivo("M3,17 L13,8 M7,21 L14,15", cielo, 1.95, True),
+                    vivo("M3.5,17.3 L13.15,8.6 M7.35,21 L13.8,15.2", cielo, 2.4, True),
                 ]
             )
             + [
-                estrellas(42, 12.3, 1),
+                estrellas(42, 12.5, 1, r=0.86),
                 pano("M25.3,27.8 A6.7,6.7 0 0 1 38.7,27.8 h-2 a4.7,4.7 0 0 0 -9.4,0Z", tinta),
                 pano("M27.72,27.8 A4.28,4.28 0 0 1 36.28,27.8 h-1.95 a2.33,2.33 0 0 0 -4.66,0Z", tinta),
                 pano("M30.1,27.8 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0Z", tinta),
             ],
             textos=[letras("Macro", tinta, 34.25, 21.6, 6.1, d="Macro")],
         )
-        color, tinta = (B, R) if suplente else ("#cf1020", B)
+        # Signia 2006/07. El símbolo está en el hombro derecho del jugador.
+        # Los recortes de la blanca nacen debajo de la manga (F8 y F13).
+        rojo, azul = "#c31425", "#17377d"
+        color, tinta = (B, rojo) if suplente else (rojo, B)
         sumar(
             "argentinosjuniors",
             color,
             B,
-            B if suplente else R,
-            cuello=cuello(tinta, ancho=1.7, suave=True),
-            puños=dict(color=tinta, grosor=0.12),
-            marca=marca("signia", tinta, 21.2, 16.5),
+            B if suplente else rojo,
+            escudo=(41.3, 17.4, 8.2),
+            cuello=cuello(
+                tinta,
+                ancho=1.72,
+                suave=True,
+                hondo=10.65,
+                interior="#f5f3ee" if suplente else "#8a0a18",
+                triangulo="#d7d4ce" if suplente else "#f1e7d9",
+            ),
             piezas=[
                 *signia(tinta),
-                estrellas(41, 11.8, 4, r=0.72),
-                vivo("M25,6 Q17,12 14,20 M12,8 L14,20", tinta, 0.4, True),
-                pano("M29.8,9.5 H34.2 L32,12Z", color),
+                estrellas(41.3, 11.35, 2, azul, r=0.78, paso=2.35),
+                estrellas(41.3, 12.22, 2, azul, r=0.78, paso=6.8),
+                pano("M1.8,17.9 L8.45,25.05 10.05,23.8 3.3,16.6Z", tinta, True),
             ]
-            + (
-                [
-                    pano("M13.7,23 Q18,27 18,49 H13Z", R, True),
-                    vivo("M17,8 L24,7 28,12 M14,17 Q23,27 16,42", R, 0.55, True),
-                ]
-                if suplente
-                else []
-            ),
-            textos=[letras("LIDERAR", tinta, 29, 20.6, 4.3, d="LIDERAR")],
+            + ([pano("M10.1,23.7 L14,18.8 V20.6Z M14,24 Q18.6,35 18,49 H14Z", rojo, True)] if suplente else []),
+            textos=[
+                letras("signia", tinta, 17.5, 7.5, 2.95, 21.5, d="signia"),
+                letras("LIDERAR", tinta, 28.1, 20.4, 4.65, d="LIDERAR"),
+                *mangas("Inquinat", tinta, 8.2, 2.0, x=8.55, y=15.6, letra="serif"),
+            ],
+            mediasDetalle=rojo if suplente else B,
         )
+        if suplente:
+            # Se ve el short rojo en Sarandí y ante Belgrano, Boca y Banfield.
+            # Ante Central (F15) usaron la misma camiseta con short blanco.
+            equipos = d["argentinosjuniors"]
+            equipos["shortrojo"] = deepcopy(equipos["suplente"])
+            equipos["shortrojo"].update(short=rojo, shortRibete=B)
         color, tinta = (B, N) if suplente else ("#078548", B)
         sumar(
             "nuevachicago",
@@ -519,7 +540,6 @@ def modelos():
             celeste if suplente else N,
             cuello=cuello(N, ancho=1.8, suave=True),
             corte="raglan",
-            costura=tinta,
             puños=N,
             marca=marca("signia", tinta, 44, 10),
             laterales=N if not suplente else celeste,
@@ -575,9 +595,7 @@ def modelos():
             marca=marca("nanque", N, 32, 14.6),
             mangas=verde if suplente else B,
             corte="raglan",
-            costura=B if suplente else verde,
-            costuraAncho=0.55,
-            piezas=bingo(21, N) + [vivo("M14,20 Q18,21 19,24", verde, 0.32, True)],
+            piezas=bingo(21, N),
             textos=[
                 letras("BINGO", N, 30, 12, 3.5, 33, contorno=B, contornoAncho=0.34),
                 letras("LOMAS", N, 34, 16, 4.3, 35, contorno=B, contornoAncho=0.34),
