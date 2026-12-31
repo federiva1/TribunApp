@@ -141,9 +141,19 @@
       (match) => scope === "all" || match.homeSlug === scope || match.awaySlug === scope,
     );
   const scopeName = () => teams.find((team) => team.slug === scope)?.name || "Todos los equipos";
+  function inicioOnceMovil() {
+    return innerWidth <= 600 && esCampanas() && round?.mode === "formation" && !round.completed
+      ? app.querySelector(".game-top") : null;
+  }
   function focusMain() {
     app.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    const etapas = inicioOnceMovil();
+    if (!etapas) return window.scrollTo({ top: 0, behavior: "instant" });
+    // Si el mínimo táctil no entra, subir un poco más para despejar al arquero.
+    const fin = app.querySelector(".play-main .pitch").getBoundingClientRect().bottom;
+    const limite = innerHeight - app.querySelector(".play-bar").offsetHeight - 16;
+    const top = scrollY + Math.max(etapas.getBoundingClientRect().top, fin - limite);
+    window.scrollTo({ top, behavior: "instant" });
   }
   function updateUrl() {
     const url = new URL(location.href);
@@ -912,9 +922,11 @@
     if (!pitch) return app.style.removeProperty("--pitch-w");
     const css = getComputedStyle(pitch), marginX = parseFloat(css.marginLeft) + parseFloat(css.marginRight);
     const bar = innerWidth < 1000 ? app.querySelector(".play-bar") : null;
-    const fieldH = innerHeight - (pitch.getBoundingClientRect().top + scrollY) - parseFloat(css.marginBottom) - (bar ? bar.offsetHeight + 14 : 0) - 10;
-    const movil = esCampanas() && innerWidth < 600;
-    const floor = Math.min(pitch.closest(".pitches").clientWidth, movil ? 270 : innerWidth < 600 ? innerWidth * .84 : 300);
+    // En el celu la vista comienza en las etapas, independientemente del scroll actual.
+    const etapas = inicioOnceMovil();
+    const inicio = etapas ? etapas.getBoundingClientRect().top : -scrollY;
+    const fieldH = innerHeight - (pitch.getBoundingClientRect().top - inicio) - parseFloat(css.marginBottom) - (bar ? bar.offsetHeight + 14 : 0) - 10;
+    const floor = Math.min(pitch.closest(".pitches").clientWidth, etapas ? 270 : innerWidth < 600 ? innerWidth * .84 : 300);
     app.style.setProperty("--pitch-w", Math.round(Math.max(floor, fieldH * 68 / 92 + marginX)) + "px");
   }
   let fitTimer = 0;

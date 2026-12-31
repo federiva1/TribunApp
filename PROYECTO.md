@@ -1035,3 +1035,7 @@ Al cerrar el ensayo se retiraron las tres marcas de prueba de la copia local y s
 Desde el inicio y el menú se puede jugar al Apertura 2001 y al Torneo de Transición 2014, con los dos títulos de Racing destacados. Los invitados guardan sus puntos en el navegador. Quienes juegan con su cuenta participan en el ranking de cada campaña y en el general.
 
 Fede autorizó la publicación y la actualización 005 de Supabase. Antes de aplicarla se verificó que el esquema y las tres funciones de Campañas no existían. Tras la carga se comprobaron 40 campañas, 760 fichas y cero marcas. No se enviaron partidas de prueba a producción.
+
+## 31/12/2026 · Prueba de la cancha de Campañas en celulares
+
+Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. La cancha mantiene sus proporciones y aprovecha el alto disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho. En pantallas muy bajas se prioriza que la barra no tape al arquero.

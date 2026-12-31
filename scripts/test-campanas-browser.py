@@ -204,6 +204,30 @@ def probar_sesion(p):
     p.close()
 
 
+def probar_cancha_movil(p):
+    for ancho, alto in [(390, 676), (320, 568), (393, 812)]:
+        p.set_viewport_size({"width": ancho, "height": alto})
+        p.goto(base + 'previa-racing.html?equipo=2001&partido=2001-racingclub-1')
+        if ancho == 390:
+            entrar(p)
+        p.wait_for_selector('[data-select]')
+        p.evaluate("document.fonts.ready")
+        cancha = p.locator('.pitch').bounding_box()
+        barra = p.locator('.play-bar').bounding_box()
+        assert cancha['y'] >= 0 and cancha['y'] + cancha['height'] <= barra['y'], (ancho, cancha, barra)
+        assert barra['y'] + barra['height'] <= alto
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if ancho == 393:
+            assert cancha['width'] >= 330, cancha
+        p.click('[data-action=toggle-rival]')
+        expect(p.locator('.pitch')).to_have_count(2)
+        p.click('[data-action=toggle-rival]')
+        p.click('[data-select="home-0"]')
+        expect(p.locator('.fig-pop #guess-input')).to_be_visible()
+    print('Cancha completa en celular, rival y selección del arquero OK', flush=True)
+    p.close()
+
+
 def probar_marcador(p):
     p.goto(base + 'previa-racing.html?equipo=2001')
     entrar(p)
@@ -394,6 +418,7 @@ if __name__ == '__main__':
         base = f'http://127.0.0.1:{server.server_port}/'
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel='chrome', headless=True)
+            probar_cancha_movil(pagina(browser, 390, base))
             probar_sesion(pagina(browser, 375, base))
             for ancho in [375, 1366]:
                 probar_marcador(pagina(browser, ancho, base))

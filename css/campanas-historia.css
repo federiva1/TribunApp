@@ -99,6 +99,14 @@
  #campanas .play-info .match-board .scoreboard{--crest:27px;--score:22px}
  .play-area.with-bar .consigna{margin:5px 0}
 }
+/* En el once del celular, la fecha y los equipos ocupan menos alto sin achicar la letra. */
+@media(max-width:600px){
+ #campanas .play-info .match-board>.fecha-partido{flex-flow:row wrap;justify-content:center;column-gap:8px}
+ .play-info .fecha-partido-torneo{flex-basis:100%}
+ #campanas .play-info .match-board .scoreboard{align-items:center}
+ #campanas .play-info .score-team{flex-direction:row;gap:6px;overflow-wrap:anywhere}
+ #campanas .play-info .score-team.away{flex-direction:row-reverse}
+}
 @media(max-width:360px){
  .game-top .stage-trail li{font-size:11px}
  .bar-lbl{font-size:10px;letter-spacing:0}
