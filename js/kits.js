@@ -13,6 +13,9 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  cerroporteno:             { type: 'stripesV', colors: ['#112f75','#d71920'], div: 6 },
+  deportivoarmenio:         { type: 'solid', colors: ['#b4142d','#172d62'] },
+  houstondynamo:            { type: 'solid', colors: ['#ff6b00','#101820'] },
   alqadsiah:                { type: 'solid', colors: ['#c60000','#ffd700'] },
   botafogo:                 { type: 'stripesV', colors: ['#111','#fff'], div: 7 },
   atlanta:                  { type: 'stripesV', colors: ['#073b8f','#ffce00'], div: 7 },
