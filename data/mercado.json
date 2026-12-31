@@ -1262,6 +1262,54 @@
     "mateo-retegui": {
       "nombre": "Mateo Retegui",
       "rol": "Delantero"
+    },
+    "ignacio-rodriguez": {
+      "nombre": "Ignacio Rodríguez",
+      "rol": "Lateral"
+    },
+    "fabricio-bustos": {
+      "nombre": "Fabricio Bustos",
+      "rol": "Lateral"
+    },
+    "richard-sanchez": {
+      "nombre": "Richard Sánchez",
+      "rol": "Volante"
+    },
+    "alexis-castro": {
+      "nombre": "Alexis Castro",
+      "rol": "Volante"
+    },
+    "federico-alvarez": {
+      "nombre": "Federico Álvarez",
+      "rol": "Lateral"
+    },
+    "david-martinez": {
+      "nombre": "David Martínez",
+      "rol": "Defensor"
+    },
+    "rodrigo-echeverria": {
+      "nombre": "Rodrigo Echeverría",
+      "rol": "Volante"
+    },
+    "braian-aguirre": {
+      "nombre": "Braian Aguirre",
+      "rol": "Lateral"
+    },
+    "luciano-cabral": {
+      "nombre": "Luciano Cabral",
+      "rol": "Volante"
+    },
+    "gaston-gil-romero": {
+      "nombre": "Gastón Gil Romero",
+      "rol": "Volante"
+    },
+    "facundo-altamira": {
+      "nombre": "Facundo Altamira",
+      "rol": "Delantero"
+    },
+    "alejandro-maciel": {
+      "nombre": "Alejandro Maciel",
+      "rol": "Defensor"
     }
   },
   "movimientos": [
@@ -2744,23 +2792,32 @@
     {
       "id": "N-20261222-26",
       "persona": "TA-J-000175",
-      "origen": "barracascentral",
-      "destino": "sanlorenzo",
-      "fecha": "2026-12-18",
-      "estado": "seguimiento",
-      "etiqueta": "Posible regreso",
-      "detalle": "San Lorenzo quiere interrumpir el préstamo de Bruera en Barracas Central para que vuelva antes de tiempo.",
+      "origen": "sanlorenzo",
+      "destino": "guarani",
+      "fecha": "2026-12-30",
+      "estado": "negociación",
+      "etiqueta": "Primeros contactos",
+      "detalle": "Guaraní de Paraguay inició conversaciones para sumar a Facundo Bruera. El delantero juega a préstamo en Barracas Central y su pase pertenece a San Lorenzo.",
       "fuentes": [
         {
           "medio": "@MundoAzulgrana",
-          "url": "https://x.com/MundoAzulgrana/status/2134038758085341193",
-          "principal": true
+          "url": "https://x.com/MundoAzulgrana/status/2134038758085341193"
         },
         {
           "medio": "San Lorenzo Primero",
           "url": "https://sanlorenzoprimero.com.ar/noticias/san-lorenzo-buscaria-interrumpir-el-prestamo-de-bruera-en-barracas/"
+        },
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
         }
-      ]
+      ],
+      "propietario": "sanlorenzo",
+      "clubDeportivo": "barracascentral",
+      "relacionados": [
+        "barracascentral"
+      ],
+      "horaRevision": "21:37"
     },
     {
       "id": "N-20261222-27",
@@ -3946,24 +4003,31 @@
     {
       "id": "N-20261224-16",
       "persona": "bruno-barticciotto",
-      "etiqueta": "Oferta rechazada",
+      "etiqueta": "Préstamo",
       "origen": "talleres",
       "destino": "colocolo",
-      "fecha": "2026-12-24",
-      "horaRevision": "16:33",
-      "estado": "seguimiento",
-      "detalle": "Talleres rechazó la primera oferta de Colo Colo por el delantero. No hay un traspaso cerrado.",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "confirmado",
+      "detalle": "Talleres cedió a Bruno Barticciotto a Colo-Colo por un año, con una opción de compra de un millón de dólares. El delantero ya está en Chile y espera su presentación.",
       "fuentes": [
         {
           "medio": "@Alanponceeee",
-          "url": "https://x.com/Alanponceeee/status/2136179228987044316",
-          "principal": true
+          "url": "https://x.com/Alanponceeee/status/2136179228987044316"
         },
         {
           "medio": "cooperativa.cl",
           "url": "https://cooperativa.cl/noticias/deportes/futbol/colo-colo/talleres-rechazo-la-primera-oferta-de-colo-colo-por-barticciotto/2026-12-24/134453.html"
+        },
+        {
+          "medio": "@claudiocanriocc · captura",
+          "url": "https://x.com/claudiocanriocc"
         }
-      ]
+      ],
+      "propietario": "talleres",
+      "clubDeportivo": "huracan",
+      "duracionMeses": 12,
+      "tituloSEO": "Talleres cede a Bruno Barticciotto a Colo-Colo"
     },
     {
       "id": "N-20261224-17",
@@ -7139,15 +7203,19 @@
         {
           "medio": "@FutbolFichajes",
           "url": "https://x.com/FutbolFichajes/status/2138075880542949534"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ],
-      "origen": "internacional",
-      "destino": "deportivomadryn",
       "fecha": "2026-12-30",
-      "horaRevision": "11:38",
-      "estado": "negociación",
-      "etiqueta": "Negociación avanzada",
-      "detalle": "Deportivo Madryn está cerca de sumar a Gabriel Mercado. El defensor podría volver a su ciudad natal con el pase en su poder tras su etapa en Internacional de Porto Alegre."
+      "horaRevision": "21:37",
+      "estado": "seguimiento",
+      "etiqueta": "Desmentida",
+      "detalle": "Gabriel Mercado desmintió tener un acuerdo para sumarse a Deportivo Madryn en junio de 2027.",
+      "descartado": true,
+      "club": "deportivomadryn"
     },
     {
       "id": "mercado-2027-martin-campos",
@@ -7564,6 +7632,225 @@
       "etiqueta": "Posible préstamo",
       "detalle": "River habría presentado una oferta por Mateo Retegui. El delantero quiere volver a la Argentina por motivos familiares y buscaría que Al Qadsiah lo ceda al Millonario por un año.",
       "duracionMeses": 12
+    },
+    {
+      "id": "mercado-2027-ignacio-rodriguez",
+      "persona": "ignacio-rodriguez",
+      "fuentes": [
+        {
+          "medio": "@racingdealma · captura",
+          "url": "https://x.com/racingdealma"
+        }
+      ],
+      "origen": "racingclub",
+      "destino": "fortaleza",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Posible préstamo",
+      "detalle": "Fortaleza le ofreció a Racing un préstamo con cargo por Ignacio Rodríguez, con una opción de compra cercana a 1,5 millones de dólares por el 100% del pase. Falta el visto bueno de Guillermo Barros Schelotto."
+    },
+    {
+      "id": "mercado-2027-fabricio-bustos",
+      "persona": "fabricio-bustos",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ],
+      "origen": null,
+      "destino": "independiente",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Primeros contactos",
+      "detalle": "Independiente abrió conversaciones con Fabricio Bustos para que vuelva al Rojo. El lateral tiene el pase en su poder, aunque su regreso se perfila complicado."
+    },
+    {
+      "id": "mercado-2027-richard-sanchez",
+      "persona": "richard-sanchez",
+      "fuentes": [
+        {
+          "medio": "@urieliugt · captura",
+          "url": "https://x.com/urieliugt"
+        }
+      ],
+      "origen": "racingclub",
+      "destino": "olimpia",
+      "propietario": "racingclub",
+      "clubDeportivo": "olimpia",
+      "duracionMeses": 12,
+      "tituloSEO": "Racing extendió el préstamo de Richard Sánchez en Olimpia",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "confirmado",
+      "etiqueta": "Extensión de préstamo",
+      "detalle": "Racing y Olimpia acordaron extender por un año el préstamo de Richard Sánchez, con opción de compra. El volante hizo un esfuerzo económico para seguir en Paraguay."
+    },
+    {
+      "id": "mercado-2027-alexis-castro",
+      "persona": "alexis-castro",
+      "fuentes": [
+        {
+          "medio": "@MDePasesArg · captura",
+          "url": "https://x.com/MDePasesArg"
+        }
+      ],
+      "club": "estudiantes",
+      "vencimiento": "2028-12",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "confirmado",
+      "etiqueta": "Renovación",
+      "detalle": "Alexis Castro renovó su contrato con Estudiantes hasta diciembre de 2028."
+    },
+    {
+      "id": "mercado-2027-federico-alvarez",
+      "persona": "federico-alvarez",
+      "fuentes": [
+        {
+          "medio": "@urieliugt · captura",
+          "url": "https://x.com/urieliugt"
+        }
+      ],
+      "origen": "tigre",
+      "destino": "union",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Negociación avanzada",
+      "detalle": "Unión está cerca de sumar a Federico Álvarez, pedido por Diego Dabove. Quedan detalles para acordar su salida de Tigre, donde tiene contrato hasta diciembre de 2027."
+    },
+    {
+      "id": "mercado-2027-david-martinez",
+      "persona": "david-martinez",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ],
+      "origen": "riverplate",
+      "destino": "defensayjusticia",
+      "propietario": "riverplate",
+      "clubDeportivo": "defensayjusticia",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Venta en negociación",
+      "detalle": "River y Defensa y Justicia avanzan para que el Halcón compre el pase de Héctor David Martínez. Los dos clubes son optimistas, aunque todavía falta cerrar la venta."
+    },
+    {
+      "id": "mercado-2027-rodrigo-echeverria",
+      "persona": "rodrigo-echeverria",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "leon",
+      "destino": "talleres",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Talleres tiene en carpeta a Rodrigo Echeverría. El volante chileno quedó fuera de los planes de León para 2027 y Frank Kudelka ya lo dirigió en Huracán."
+    },
+    {
+      "id": "mercado-2027-braian-aguirre",
+      "persona": "braian-aguirre",
+      "fuentes": [
+        {
+          "medio": "@elprimer_grande · captura",
+          "url": "https://x.com/elprimer_grande"
+        }
+      ],
+      "origen": "internacional",
+      "destino": "racingclub",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Posible préstamo",
+      "detalle": "Racing negocia con Internacional por Braian Aguirre. La Academia busca un préstamo con cargo y opción de compra y evalúa usar parte de los 4 millones de dólares que el club brasileño le debe por Johan Carbonero."
+    },
+    {
+      "id": "mercado-2027-luciano-cabral",
+      "persona": "luciano-cabral",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
+        }
+      ],
+      "origen": "independiente",
+      "destino": "ucatolicachile",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Universidad Católica de Chile sigue a Luciano Cabral, con contrato en Independiente hasta diciembre de 2027. Por ahora no hubo una oferta formal ni conversaciones con el Rojo."
+    },
+    {
+      "id": "mercado-2027-gaston-gil-romero",
+      "persona": "gaston-gil-romero",
+      "fuentes": [
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
+        }
+      ],
+      "club": "godoycruz",
+      "vencimiento": "2027-12",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "confirmado",
+      "etiqueta": "Renovación",
+      "detalle": "Godoy Cruz se aseguró la continuidad de Gastón Gil Romero. El volante renovó hasta diciembre de 2027."
+    },
+    {
+      "id": "mercado-2027-facundo-altamira",
+      "persona": "facundo-altamira",
+      "fuentes": [
+        {
+          "medio": "@MDePasesArg · captura",
+          "url": "https://x.com/MDePasesArg"
+        }
+      ],
+      "origen": "godoycruz",
+      "destino": "centralcordobadesantiago",
+      "propietario": "godoycruz",
+      "clubDeportivo": "defensayjusticia",
+      "duracionMeses": 12,
+      "tituloSEO": "Godoy Cruz cede a Facundo Altamira a Central Córdoba",
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "confirmado",
+      "etiqueta": "Préstamo",
+      "detalle": "Facundo Altamira terminó su préstamo en Defensa y Justicia y se suma a Central Córdoba. Godoy Cruz lo cedió por 12 meses sin opción de compra."
+    },
+    {
+      "id": "mercado-2027-alejandro-maciel",
+      "persona": "alejandro-maciel",
+      "fuentes": [
+        {
+          "medio": "El Liberal",
+          "url": "https://www.elliberal.com.ar/nota/100778/2026/12/alejandro-maciel-se-despidio-de-central-cordoba-con-un-mensaje-en-redes"
+        },
+        {
+          "medio": "@Info__Tatengue · captura",
+          "url": "https://x.com/Info__Tatengue"
+        }
+      ],
+      "origen": "centralcordobadesantiago",
+      "destino": "union",
+      "salidaConfirmada": true,
+      "fecha": "2026-12-30",
+      "horaRevision": "21:37",
+      "estado": "negociación",
+      "etiqueta": "Negociación avanzada",
+      "detalle": "Alejandro Maciel se despidió de Central Córdoba y está cerca de sumarse a Unión. El defensor podría cerrar su llegada en las próximas horas."
     }
   ]
 }
