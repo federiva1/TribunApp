@@ -1,5 +1,5 @@
 {
-  "corte": "2026-12-30",
+  "corte": "2026-12-31",
   "externos": {
     "sanmartindesanjuan": [
       "San Martín de San Juan",
@@ -320,6 +320,18 @@
     "alqadsiah": [
       "Al Qadsiah",
       "QAD"
+    ],
+    "cerroporteno": [
+      "Cerro Porteño",
+      "CCP"
+    ],
+    "deportivoarmenio": [
+      "Deportivo Armenio",
+      "ARM"
+    ],
+    "houstondynamo": [
+      "Houston Dynamo",
+      "HOU"
     ]
   },
   "personas": {
@@ -1310,6 +1322,54 @@
     "alejandro-maciel": {
       "nombre": "Alejandro Maciel",
       "rol": "Defensor"
+    },
+    "emiliano-amor": {
+      "nombre": "Emiliano Amor",
+      "rol": "Defensor"
+    },
+    "mauro-mendez": {
+      "nombre": "Mauro Méndez",
+      "rol": "Delantero"
+    },
+    "juan-diaz": {
+      "nombre": "Juan Díaz",
+      "rol": "Defensor"
+    },
+    "santiago-salle": {
+      "nombre": "Santiago Salle",
+      "rol": "Volante"
+    },
+    "marcelo-saracchi": {
+      "nombre": "Marcelo Saracchi",
+      "rol": "Lateral"
+    },
+    "milton-gimenez": {
+      "nombre": "Milton Giménez",
+      "rol": "Delantero"
+    },
+    "marlos-moreno": {
+      "nombre": "Marlos Moreno",
+      "rol": "Delantero"
+    },
+    "manuel-roffo": {
+      "nombre": "Manuel Roffo",
+      "rol": "Arquero"
+    },
+    "ezequiel-centurion": {
+      "nombre": "Ezequiel Centurión",
+      "rol": "Arquero"
+    },
+    "lautaro-duarte": {
+      "nombre": "Lautaro Duarte",
+      "rol": "Volante"
+    },
+    "andres-vombergar": {
+      "nombre": "Andrés Vombergar",
+      "rol": "Delantero"
+    },
+    "matias-tagliamonte": {
+      "nombre": "Matías Tagliamonte",
+      "rol": "Arquero"
     }
   },
   "movimientos": [
@@ -1614,10 +1674,10 @@
       "persona": "TA-J-000526",
       "origen": "godoycruz",
       "destino": "gimnasialp",
-      "fecha": "2026-12-16",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo reportado",
-      "detalle": "Gimnasia acordó la compra del delantero con Godoy Cruz. Una vez formalizada, el vínculo con el Lobo se extendería hasta diciembre de 2029.",
+      "fecha": "2026-12-31",
+      "estado": "confirmado",
+      "etiqueta": "Compra",
+      "detalle": "Gimnasia compró el 80% del pase de Agustín Auzmendi a Godoy Cruz. El delantero firmó su nuevo contrato con el Lobo hasta diciembre de 2029.",
       "fuentes": [
         {
           "medio": "El Día",
@@ -1626,9 +1686,17 @@
         {
           "medio": "0221",
           "url": "https://www.0221.com.ar/gimnasia/gimnasia-acordo-godoy-cruz-la-compra-agustin-auzmendi-n139005"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ],
-      "ocultarFuente": true
+      "compraTrasPrestamo": true,
+      "propietario": "gimnasialp",
+      "vencimiento": "2029-12",
+      "tituloSEO": "Gimnasia compró el 80% del pase de Agustín Auzmendi",
+      "horaRevision": "14:48"
     },
     {
       "id": "mercado-2027-dt-kudelka",
@@ -2189,21 +2257,31 @@
       "persona": "TA-J-000592",
       "origen": "independiente",
       "destino": null,
-      "fecha": "2026-12-22",
-      "estado": "confirmado",
-      "etiqueta": "Fin de contrato",
-      "detalle": "Independiente anunció que no le renovará el contrato a Rey. El arquero se despide después de cuatro años en el club.",
+      "fecha": "2026-12-31",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Independiente confirmó que no le renovará el contrato a Rodrigo Rey. Belgrano lo tiene en carpeta por si Thiago Cardozo no sigue en Córdoba.",
       "fuentes": [
         {
           "medio": "@Independiente",
-          "url": "https://x.com/Independiente/status/2135458195003109761",
-          "principal": true
+          "url": "https://x.com/Independiente/status/2135458195003109761"
         },
         {
           "medio": "Olé",
           "url": "https://buscador.ole.com.ar/independiente/rodrigorey-independiente-gustavoalvarez_0_4CDtWGPU2X.html"
+        },
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
         }
-      ]
+      ],
+      "salidaConfirmada": true,
+      "relacionados": [
+        "belgrano"
+      ],
+      "rutaSEO": "rodrigo-rey-deja-independiente-2027",
+      "tituloSEO": "Rodrigo Rey deja Independiente y está en carpeta en Belgrano",
+      "horaRevision": "14:48"
     },
     {
       "id": "N-20261222-11",
@@ -3662,22 +3740,26 @@
       "id": "N-20261223-42",
       "persona": "ivan-marcone",
       "club": "independiente",
-      "fecha": "2026-12-23",
-      "horaRevision": "20:05",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "negociación",
       "etiqueta": "Renovación",
-      "detalle": "Independiente avanza para renovar el contrato de Iván Marcone hasta diciembre de 2027. Todavía falta la firma.",
+      "detalle": "Iván Marcone tiene prevista la firma de su renovación con Independiente para el 31 de diciembre. El nuevo vínculo sería por un año.",
       "fuentes": [
         {
           "medio": "@_LaVozDelRojo_",
-          "url": "https://x.com/_LaVozDelRojo_/status/2135873284109476170",
-          "principal": true
+          "url": "https://x.com/_LaVozDelRojo_/status/2135873284109476170"
         },
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/independiente/ivan-marcone-cerca-de-renovar-en-independiente-id775471.html"
+        },
+        {
+          "medio": "@MuyCAI · captura",
+          "url": "https://x.com/MuyCAI"
         }
-      ]
+      ],
+      "duracionMeses": 12
     },
     {
       "id": "N-20261223-43",
@@ -4465,16 +4547,15 @@
       "id": "N-20261225-04",
       "persona": "dt-zielinski",
       "club": "belgrano",
-      "fecha": "2026-12-25",
-      "horaRevision": "10:49",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "negociación",
       "etiqueta": "Renovación",
-      "detalle": "Belgrano está cerca de renovar el contrato de Ricardo Zielinski para 2027. Todavía falta la firma.",
+      "detalle": "Belgrano prevé oficializar la renovación de Ricardo Zielinski cuando el plantel vuelva a los entrenamientos. El técnico firmaría por un año más para dirigir al Pirata en la Libertadores.",
       "fuentes": [
         {
           "medio": "@JogoBonito925",
-          "url": "https://x.com/JogoBonito925/status/2136250656793018735",
-          "principal": true
+          "url": "https://x.com/JogoBonito925/status/2136250656793018735"
         },
         {
           "medio": "cadena3.com",
@@ -4483,8 +4564,13 @@
         {
           "medio": "canalshowsport.com.ar",
           "url": "https://canalshowsport.com.ar/encaminada-artime-hablo-que-la-renovacion-del-ruso-zielinski/"
+        },
+        {
+          "medio": "@MatiCalandri_ · captura",
+          "url": "https://x.com/MatiCalandri_"
         }
-      ]
+      ],
+      "duracionMeses": 12
     },
     {
       "id": "N-20261225-05",
@@ -4538,11 +4624,11 @@
       "persona": "gonzalo-rios",
       "origen": "independienterivadavia",
       "destino": "newellsoldboys",
-      "fecha": "2026-12-27",
-      "horaRevision": "11:05",
-      "estado": "negociación",
-      "etiqueta": "Acuerdo verbal",
-      "detalle": "Gonzalo Ríos tendría un acuerdo de palabra con Newell’s. En la negociación con Independiente Rivadavia también se discuten el pase de Luciano Herrera y el 30 % de los derechos económicos de Sartori que conserva Newell’s.",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Compra",
+      "detalle": "Newell’s presentó a Gonzalo Ríos. La Lepra le compró el pase a Independiente Rivadavia y el volante firmó por tres años.",
       "fuentes": [
         {
           "medio": "@CLMerlo",
@@ -4575,8 +4661,14 @@
         {
           "medio": "@Refuerzosarg",
           "url": "https://x.com/Refuerzosarg/status/2136860416214991261"
+        },
+        {
+          "medio": "@MDePasesArg · captura",
+          "url": "https://x.com/MDePasesArg"
         }
-      ]
+      ],
+      "duracionMeses": 36,
+      "tituloSEO": "Newell’s compró el pase de Gonzalo Ríos a Independiente Rivadavia"
     },
     {
       "id": "N-20261225-07",
@@ -5241,20 +5333,19 @@
     {
       "id": "N-20261226-19",
       "persona": "walter-mazzantti",
-      "origen": "newellsoldboys",
-      "destino": "independiente",
-      "fecha": "2026-12-26",
-      "horaRevision": "17:23",
+      "origen": "independiente",
+      "destino": null,
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "seguimiento",
-      "etiqueta": "Fin de préstamo",
-      "detalle": "Walter Mazzantti debe volver a Independiente tras su préstamo en Newell’s. Gustavo Álvarez quiere evaluarlo antes de definir su futuro.",
+      "etiqueta": "Interés",
+      "detalle": "Universidad Católica de Chile se sumó al interés de Newell’s por Walter Mazzantti. El delantero debe volver a Independiente tras su préstamo en Rosario.",
       "propietario": "independiente",
       "clubDeportivo": "newellsoldboys",
       "fuentes": [
         {
           "medio": "@manpere7",
-          "url": "https://x.com/manpere7/status/2136907817126862898",
-          "principal": true
+          "url": "https://x.com/manpere7/status/2136907817126862898"
         },
         {
           "medio": "lacapital.com.ar",
@@ -5263,7 +5354,15 @@
         {
           "medio": "elintransigente.com",
           "url": "https://elintransigente.com/2026/12/22/independiente-recupera-walter-mazzantti-sera-evaluado-gustavo-alvarez/"
+        },
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
         }
+      ],
+      "relacionados": [
+        "newellsoldboys",
+        "ucatolicachile"
       ]
     },
     {
@@ -5351,11 +5450,11 @@
       "persona": "miguel-barbieri",
       "origen": "udeconcepcion",
       "destino": "sarmiento",
-      "fecha": "2026-12-27",
-      "horaRevision": "16:09",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "confirmado",
       "etiqueta": "Pase libre",
-      "detalle": "Miguel Barbieri es nuevo refuerzo de Sarmiento de Junín. El defensor llega libre de Universidad de Concepción de Chile y firmará por un año.",
+      "detalle": "Sarmiento presentó a Miguel Barbieri. El central llegó libre de Universidad de Concepción de Chile y firmó por un año.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
@@ -5363,12 +5462,15 @@
         },
         {
           "medio": "@CLMerlo",
-          "url": "https://x.com/CLMerlo/status/2136911560539074929",
-          "principal": true
+          "url": "https://x.com/CLMerlo/status/2136911560539074929"
         },
         {
           "medio": "tribuna.com",
           "url": "https://tribuna.com/es/news/2026-12-26-miguel-barbieri-es-nuevo-refuerzo-de-sarmiento-de-junin/"
+        },
+        {
+          "medio": "@CASarmientoOf · captura",
+          "url": "https://x.com/CASarmientoOf"
         }
       ],
       "duracionMeses": 12,
@@ -6658,17 +6760,22 @@
       "club": "estudiantes",
       "relacionados": [
         "deportivoriestra",
-        "deportivomadryn"
+        "deportivomadryn",
+        "belgrano"
       ],
-      "fecha": "2026-12-27",
-      "horaRevision": "18:41",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "seguimiento",
       "etiqueta": "Interés",
-      "detalle": "Deportivo Riestra y Deportivo Madryn se interesaron en Matías Mansilla. Tras su préstamo en Unión, el arquero debe volver a Estudiantes, donde tiene contrato hasta diciembre de 2027.",
+      "detalle": "Belgrano evalúa a Matías Mansilla si no sigue Thiago Cardozo. Riestra y Deportivo Madryn también se interesaron por el arquero de Estudiantes, que viene de jugar a préstamo en Unión.",
       "fuentes": [
         {
           "medio": "@MateoGonzalez_8 · captura",
           "url": "https://x.com/MateoGonzalez_8"
+        },
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
         }
       ]
     },
@@ -6880,20 +6987,20 @@
         {
           "medio": "@GerGarciaGrova · captura",
           "url": "https://x.com/GerGarciaGrova"
+        },
+        {
+          "medio": "@Refuerzosarg · captura",
+          "url": "https://x.com/Refuerzosarg"
         }
       ],
       "origen": "talleres",
-      "destino": null,
-      "fecha": "2026-12-29",
-      "horaRevision": "14:53",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Franco Cristaldo no seguirá en Talleres. Matías Biscay y Nicolás Diez lo contactaron para transmitirle el interés de Huracán y Argentinos Juniors, respectivamente.",
-      "salidaConfirmada": true,
-      "relacionados": [
-        "huracan",
-        "argentinosjuniors"
-      ]
+      "destino": "huracan",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "negociación",
+      "etiqueta": "Negociación avanzada",
+      "detalle": "Franco Cristaldo no seguirá en Talleres y está a un paso de volver a Huracán. Quedan detalles para cerrar el regreso del volante, que ya jugó en el Globo entre 2020 y 2022.",
+      "salidaConfirmada": true
     },
     {
       "id": "mercado-2027-jabes-saralegui-union",
@@ -7050,15 +7157,19 @@
         {
           "medio": "@Iren_Taboada · captura",
           "url": "https://x.com/Iren_Taboada"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
       ],
       "origen": "estudiantes",
       "destino": "independiente",
-      "fecha": "2026-12-29",
-      "horaRevision": "14:53",
-      "estado": "seguimiento",
-      "etiqueta": "Interés",
-      "detalle": "Independiente tiene en carpeta a Jalil Elías para reforzar el mediocampo."
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "negociación",
+      "etiqueta": "Negociación",
+      "detalle": "Independiente retomó las conversaciones por Jalil Elías para reforzar el mediocampo. El volante tiene contrato con Estudiantes hasta diciembre de 2027."
     },
     {
       "id": "mercado-2027-franco-torres",
@@ -7841,16 +7952,238 @@
         {
           "medio": "@Info__Tatengue · captura",
           "url": "https://x.com/Info__Tatengue"
+        },
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
         }
       ],
       "origen": "centralcordobadesantiago",
       "destino": "union",
-      "salidaConfirmada": true,
-      "fecha": "2026-12-30",
-      "horaRevision": "21:37",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Alejandro Maciel acordó su llegada a Unión por una temporada tras desvincularse de Central Córdoba. El central volverá a trabajar con Diego Dabove, que ya lo dirigió en Banfield.",
+      "duracionMeses": 12
+    },
+    {
+      "id": "mercado-2027-emiliano-amor",
+      "persona": "emiliano-amor",
+      "fuentes": [
+        {
+          "medio": "@LVDC1908 · captura",
+          "url": "https://x.com/LVDC1908"
+        }
+      ],
+      "origen": "sanlorenzo",
+      "destino": null,
+      "tituloSEO": "Emiliano Amor queda fuera de la pretemporada de San Lorenzo",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Fuera del plantel",
+      "detalle": "San Lorenzo no tendrá en cuenta a Emiliano Amor para 2027. El defensor no viajará a la pretemporada y todavía no tiene destino definido."
+    },
+    {
+      "id": "mercado-2027-mauro-mendez",
+      "persona": "mauro-mendez",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "tigre",
+      "destino": "godoycruz",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
       "estado": "negociación",
-      "etiqueta": "Negociación avanzada",
-      "detalle": "Alejandro Maciel se despidió de Central Córdoba y está cerca de sumarse a Unión. El defensor podría cerrar su llegada en las próximas horas."
+      "etiqueta": "Primeros contactos",
+      "detalle": "Godoy Cruz inició conversaciones con Tigre para sumar al delantero Mauro Méndez."
+    },
+    {
+      "id": "mercado-2027-juan-diaz",
+      "persona": "juan-diaz",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ],
+      "origen": "ucatolicachile",
+      "destino": "clubatleticoplatense",
+      "duracionMeses": 12,
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Platense sumó a Juan Díaz como segundo refuerzo. El central llega libre de Universidad Católica de Chile por un año, con opción a extender el contrato por otro más."
+    },
+    {
+      "id": "mercado-2027-santiago-salle",
+      "persona": "santiago-salle",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "independiente",
+      "destino": "sarmiento",
+      "propietario": "independiente",
+      "clubDeportivo": "sarmiento",
+      "duracionMeses": 12,
+      "tituloSEO": "Sarmiento extendió el préstamo de Santiago Salle por un año",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Extensión de préstamo",
+      "detalle": "Santiago Salle seguirá en Junín. Sarmiento e Independiente acordaron extender el préstamo por un año más."
+    },
+    {
+      "id": "mercado-2027-marcelo-saracchi",
+      "persona": "marcelo-saracchi",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
+        }
+      ],
+      "origen": "houstondynamo",
+      "destino": "estudiantes",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Estudiantes tiene en carpeta a Marcelo Saracchi para el lateral izquierdo. El uruguayo tiene contrato con Houston Dynamo hasta 2029 y por ahora no hay negociaciones confirmadas."
+    },
+    {
+      "id": "mercado-2027-milton-gimenez",
+      "persona": "milton-gimenez",
+      "fuentes": [
+        {
+          "medio": "@Mati_Martinez · captura",
+          "url": "https://x.com/Mati_Martinez"
+        }
+      ],
+      "origen": "bocajuniors",
+      "destino": "independiente",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Independiente tiene en la mira a Milton Giménez. Es uno de los delanteros que pidió Gustavo Álvarez y la posibilidad de un préstamo depende de la postura de Boca."
+    },
+    {
+      "id": "mercado-2027-marlos-moreno",
+      "persona": "marlos-moreno",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ],
+      "origen": "atleticonacional",
+      "destino": "velezsarsfield",
+      "duracionMeses": 24,
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "negociación",
+      "etiqueta": "Oferta",
+      "detalle": "Vélez negocia con Marlos Moreno. El extremo quedó libre de Atlético Nacional y el Fortín le ofreció dos años de contrato."
+    },
+    {
+      "id": "mercado-2027-manuel-roffo",
+      "persona": "manuel-roffo",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "cerroporteno",
+      "destino": "belgrano",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Manuel Roffo figura entre las alternativas de Belgrano para el arco si Thiago Cardozo no continúa en el club."
+    },
+    {
+      "id": "mercado-2027-ezequiel-centurion",
+      "persona": "ezequiel-centurion",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "riverplate",
+      "destino": "belgrano",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Belgrano tiene en carpeta a Ezequiel Centurión, arquero de River, ante la posible salida de Thiago Cardozo."
+    },
+    {
+      "id": "mercado-2027-lautaro-duarte",
+      "persona": "lautaro-duarte",
+      "fuentes": [
+        {
+          "medio": "@Alanponceeee · captura",
+          "url": "https://x.com/Alanponceeee"
+        }
+      ],
+      "origen": "deportivoriestra",
+      "destino": "deportivoarmenio",
+      "tituloSEO": "Lautaro Duarte deja Riestra y se suma a Deportivo Armenio",
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Lautaro Duarte terminó su contrato con Deportivo Riestra y acordó su llegada a Deportivo Armenio para disputar la Primera B en 2027."
+    },
+    {
+      "id": "mercado-2027-andres-vombergar",
+      "persona": "andres-vombergar",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "aldosivi",
+      "destino": "union",
+      "salidaConfirmada": true,
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Interés",
+      "detalle": "Unión sigue a Andrés Vombergar para reforzar el ataque. El delantero quedó libre de Aldosivi."
+    },
+    {
+      "id": "mercado-2027-matias-tagliamonte",
+      "persona": "matias-tagliamonte",
+      "fuentes": [
+        {
+          "medio": "@Iren_Taboada · captura",
+          "url": "https://x.com/Iren_Taboada"
+        }
+      ],
+      "origen": "racingclub",
+      "destino": null,
+      "relacionados": [
+        "union",
+        "godoycruz",
+        "argentinosjuniors"
+      ],
+      "fecha": "2026-12-31",
+      "horaRevision": "14:48",
+      "estado": "seguimiento",
+      "etiqueta": "Sondeos",
+      "detalle": "Racing solo evalúa una venta de Matías Tagliamonte y descartó el préstamo que buscaba Unión. Godoy Cruz y Argentinos Juniors también sondearon al arquero."
     }
   ]
 }
