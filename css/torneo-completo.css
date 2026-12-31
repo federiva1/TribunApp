@@ -1,4 +1,4 @@
-/* Torneos completos (apertura-2001.html y transicion-2014.html): se apoya en css/previa-trofeo.css. */
+/* Torneos completos: se apoya en css/previa-trofeo.css. */
 #campanas .cup .equipos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px auto 0}
 .equipo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 11px;color:#fff;background:#171b2b;border:1px solid #ffffff20;border-radius:12px;cursor:pointer}
 .equipo:is(:hover,:focus-visible){border-color:var(--gold);background:#1e2438}
@@ -12,3 +12,18 @@
 @media(max-width:350px){#campanas .cup .equipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #campanas .cup + .local-note{justify-content:center;text-align:center}
 @media(max-width:580px){.run .rowgame small{font-size:15px}}
+
+.run .rowgame .hist-etapa{color:#ffd877;font-weight:600}
+@media(max-width:580px){
+  #campanas .cup .equipos:has(> :nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .equipos:has(> :nth-child(5):last-child) .equipo{grid-column:span 2}
+  .equipos:has(> :nth-child(5):last-child) .equipo:nth-child(4){grid-column:2/span 2}
+}
+/* La camiseta de cada campaña, en la portada, la cabecera y el cierre. */
+.prenda{display:block;width:150px;line-height:0;filter:drop-shadow(0 6px 10px #0007)}
+.prenda svg{display:block;width:100%;height:auto;aspect-ratio:64/52;overflow:hidden}
+.clubtop .prenda{width:92px;flex:none}
+.previa-end{max-width:640px;margin-inline:auto;text-align:center}
+.previa-end .prenda{width:170px;margin:0 auto 12px}
+.previa-end .completion-actions{justify-content:center}
+@media(max-width:580px){.clubtop .prenda{width:72px}}

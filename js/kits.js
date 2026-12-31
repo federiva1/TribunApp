@@ -12,6 +12,18 @@
 var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
+  // Colores de referencia para Campañas cuando todavía no hay camiseta histórica.
+  nuevachicago:              { type: 'stripesV', colors: ['#108049','#111111'], div: 7 },
+  quilmes:                   { type: 'solid', colors: ['#ffffff'] },
+  caracas:                   { type: 'solid', colors: ['#c91a25'] },
+  santoslaguna:              { type: 'stripesH', colors: ['#ffffff','#008251'], div: 7 },
+  atleticoparanaense:        { type: 'stripesV', colors: ['#c72033','#121212'], div: 7 },
+  anzoategui:                { type: 'solid', colors: ['#f7c729'] },
+  thestrongest:              { type: 'stripesV', colors: ['#f7c22b','#151515'], div: 7 },
+  unionespanola:             { type: 'solid', colors: ['#ce182a'] },
+  nacionalpy:                { type: 'solid', colors: ['#ffffff'] },
+  cruzeiro:                  { type: 'solid', colors: ['#1347ac'] },
+  bolivar:                   { type: 'solid', colors: ['#87cff2'] },
   // Clubes externos del mercado de pases
   cerroporteno:             { type: 'stripesV', colors: ['#112f75','#d71920'], div: 6 },
   deportivoarmenio:         { type: 'solid', colors: ['#b4142d','#172d62'] },

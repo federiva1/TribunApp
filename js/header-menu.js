@@ -15,7 +15,7 @@
   campanas.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
     + '<path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 1h8"/></svg>'
     + '<span class="header-pill-label">Campañas</span>';
-  if (/^\/(campanas|previa-racing|apertura-2001|transicion-2014)\.html$/.test(location.pathname)) {
+  if (/^\/(campanas|previa-racing|apertura-2001|transicion-2014|clausura-2007|libertadores-2014)\.html$/.test(location.pathname)) {
     campanas.classList.add('active');
     campanas.setAttribute('aria-current', location.pathname === '/campanas.html' ? 'page' : 'location');
   }

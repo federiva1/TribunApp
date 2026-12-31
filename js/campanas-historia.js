@@ -5,16 +5,19 @@
   function preparar(data) {
     const grupos = new Map();
     const matches = [];
+    const torneo = data.previa.porClub;
+    const jugables = torneo && new Set(data.previa.clubes.map(c => c.slug));
     for (const original of data.matches) {
-      const torneo = data.previa.porClub;
-      const year = torneo ? data.year : original.previa.grupo;
+      const clave = torneo ? data.previa.clave || data.year : original.previa.grupo;
       for (const club of torneo ? [original.homeSlug, original.awaySlug] : [original.previa.club]) {
-        const campana = year + "-" + club;
-        const grupo = torneo ? club : String(year);
+        // Los visitantes de otros países integran la ficha y el desafío de goles.
+        if (torneo && !jugables.has(club)) continue;
+        const campana = clave + "-" + club;
+        const grupo = torneo ? club : String(clave);
         const previa = { ...original.previa, grupo, club, partido: original.id,
           historia: torneo ? original.previa.historias?.[club] || "" : original.previa.historia };
         const oldId = torneo ? original.id + "-" + club : original.id;
-        const id = campana + "-" + Number(previa.corta.slice(1));
+        const id = campana + "-" + (original.fecha ?? Number(previa.corta.slice(1)));
         const side = original.homeSlug === club ? "home" : "away";
         const xi = original[side + "XI"];
         const anterior = grupos.get(campana);
@@ -52,18 +55,19 @@
     }).map(i => r.match[h.side + "XI"][i].playerId);
   }
 
-  let totales;
-  function maximos() {
-    if (!totales) totales = Promise.all(["apertura-2001", "transicion-2014"].map(async name => {
-      const res = await fetch("data/campanas/" + name + ".json");
-      if (!res.ok) throw Error("No se pudo cargar el torneo");
-      return preparar(await res.json()).matches;
-    })).then(listas => {
-      const suma = {};
-      for (const { historiaJuego: h } of listas.flat()) suma[h.campana] = (suma[h.campana] || 0) + h.maximo;
-      return suma;
-    }).catch(e => { totales = null; throw e; });
-    return totales;
+  // El índice generado evita descargar cuatro torneos para mostrar el historial y el ranking.
+  let catalogo;
+  function indice() {
+    if (!catalogo) catalogo = fetch("data/campanas/indice-historicas.json", {
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+    }).then(res => {
+      if (!res.ok) throw Error("No se pudo cargar el índice de campañas");
+      return res.json();
+    }).catch(e => { catalogo = null; throw e; });
+    return catalogo;
+  }
+  async function maximos() {
+    return Object.fromEntries(Object.entries(await indice()).map(([id, c]) => [id, c.maximo]));
   }
 
   // Cada identidad tiene sus marcas y borradores. Nunca se importa una partida del invitado al perfil.
@@ -206,7 +210,7 @@
       r.points = 0;
     }
   }
-  const api = { preparar, ocultos, siguiente, aciertos, maximos, abrir, leer, borradores, restaurar };
+  const api = { preparar, ocultos, siguiente, aciertos, indice, maximos, abrir, leer, borradores, restaurar };
   if (typeof module === "object") module.exports = api;
   if (root) root.CampanasHistoria = api;
 })(typeof window === "undefined" ? null : window);

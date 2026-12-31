@@ -6,7 +6,7 @@
   // biblioteca ni las medallas. Cada partido se juega con el once de `match.previa.club`. Con `previa.clubes`
   // (la final) el hincha elige la campaña de un club y juega sus partidos con el 11 de ese club (`hincha`).
   const Historia = window.CampanasHistoria, tabla = window.CampanasRanking;
-  let recorrido = null;
+  let recorrido = null, album = null;
   const PREVIA = window.FUTBOLERO_PREVIA || null;
   // Eventos de Google Analytics, solo en la previa (el tag gtag de la página; si no cargó, no pasa nada).
   // En GA: Informes → Interacción → Eventos (o Tiempo real). Nombres y parámetros en CLAUDE.md.
@@ -332,6 +332,7 @@
     else url.searchParams.delete("practica");
     if (id) url.searchParams.set("partido", id);
     else url.searchParams.delete("partido");
+    url.searchParams.delete("desafio");
     url.hash = "";
     history.replaceState(null, "", url);
     tabla.actualizarIngreso();
@@ -345,6 +346,7 @@
     if (clubes.length) {
       const nav = esCampanas() ? `<nav class="hist-nav" aria-label="Campañas">
         <a href="campanas.html" aria-label="Volver a Campañas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Campañas</a>
+        ${album ? CampanasAlbum.enlace : ""}
         ${hincha && esPorClub() ? '<button class="back" data-action="previa-inicio">Cambiar equipo</button>' : ""}</nav>` : "";
       // La campaña abierta ya lleva la tabla junto al calendario.
       app.innerHTML = nav + portada() + (esCampanas() && hincha ? "" : localNote);
@@ -364,7 +366,7 @@
   const enPuntos = n => `${n} pt${n === 1 ? "" : "s"}`;
   // La camiseta con la que se jugó la campaña (`kit` en la ficha), sin el pantalón ni las medias.
   const prenda = c => c?.kit && kits.kits?.[c.kit] && window.kitFiguraSVG
-    ? `<span class="prenda" aria-hidden="true">${kitFiguraSVG(kits.kits[c.kit]).replace('viewBox="0 0 64 84"', 'viewBox="0 0 64 52"')}</span>` : "";
+    ? `<span class="prenda" aria-hidden="true">${kitFiguraSVG(kits.kits[c.kit], { solo: true })}</span>` : "";
   // Portada de las campañas de un club: primero se elige la campaña y después, partido por partido.
   function portadaCampanas(){
     const campanas = previaClubes(), textos = data.previa.portada || {};
@@ -377,7 +379,7 @@
       <p>${escape(data.description)}</p>
       <div class="equipos">${campanas.map(c => {
         const s = previaStatus(c.slug);
-        return `<button class="equipo" data-previa-hincha="${escape(c.slug)}">${escudo(c)}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${enPuntos(s.score)}` : `${s.total} partidos`}</span></button>`;
+        return `<button class="equipo" data-previa-hincha="${escape(c.slug)}">${crest(c.club, "")}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${enPuntos(s.score)}` : `${s.total} partidos`}</span></button>`;
       }).join("")}</div>
     </section>`;
     if (!hincha) return `<section class="previa-hero previa-pick cup">
@@ -414,22 +416,24 @@
           <div class="hist-puntajes">
             <dl>
               <dt>Titulares <span>+1 por acierto</span></dt>
-              <dd>En los partidos 1, 10 y 19 suman los 11. En los demás solo suman los titulares nuevos respecto del partido anterior, aunque arranques ahí y armes el once entero. Con una pista sumás. Con dos o si revelás el nombre, ya no.</dd>
+              <dd>${st.total >= 19 ? "En los partidos 1, 10 y 19 suman los 11." : st.total >= 10 ? "En los partidos 1 y 10 suman los 11." : "En el primer partido suman los 11."} En los demás solo suman los titulares nuevos respecto del partido anterior, aunque arranques ahí y armes el once entero. Con una pista sumás. Con dos o si revelás el nombre, ya no.</dd>
               <dt>Resultado <span>Hasta +4</span></dt>
-              <dd>4 por el marcador exacto o 1 por acertar el ganador o el empate.</dd>
+              <dd>4 por el marcador exacto o 1 por acertar el ganador o el empate.${matches[0].previa.etapa ? " No cuentes la tanda de penales." : ""}</dd>
               <dt>Goleadores <span>Hasta +4</span></dt>
               <dd>1 por gol acertado. Cada ayuda baja el tope en 1.</dd>
             </dl>
             <p>Cuenta tu mejor marca por etapa, también en la rápida. La práctica no suma.</p>
+            ${album ? '<p>Con el 70 % de los puntos del partido ganás ' + (matches[0].previa.etapa ? 'las dos camisetas' : 'la camiseta del rival') + '. Completá la campaña para ganar la del campeón y su sello dorado.</p>' : ""}
           </div>
         </details>
         <div class="partidos">${matches.map(m => {
           const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
           const played = C.resultRevealed(m, mine), finished = formed && !left, local = m.homeSlug === previaClub(m);
           const n = m.historiaJuego.indices.length;
+          const etapa = m.previa.etapa || (m.previa.reanudacion ? "Reanudación" : "");
           const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
           const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
-          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}${etapa ? `<small class="hist-etapa">${escape(etapa)}</small>` : ""}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small>${album ? '<small class="alb-meta">' + escape(album.objetivo(m.id)) + '</small>' : ""}</span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
           ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
         }).join("")}</div>
       </div>
@@ -485,7 +489,7 @@
     const actual = previaClubes().find(c => c.slug === hincha), maximo = previaMatches().reduce((n, m) => n + (m.historiaJuego?.maximo ?? C.matchMax(m, ["home"])), 0);
     const volver = hincha ? `<button class="${esPorClub() ? "primary" : "secondary"}" data-action="previa-inicio">← Cambiar ${esCampanas() && !esPorClub() ? "campaña" : "equipo"}</button>` : '<button class="secondary" data-action="home">Ver los partidos</button>';
     app.innerHTML = `<div class="section-bar"><button class="back" data-action="home">← ${esCampanas() ? "La campaña" : "La previa"}</button></div>
-      <section class="completion success previa-end" tabindex="-1">${prenda(actual)}<span class="eyebrow">${hincha ? `${esCampanas() && !esPorClub() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}${esCampanas() ? ` <small>de ${maximo} posibles</small>` : ""}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(actual?.cierre || "") : "Ahora, a la cancha de verdad."}</p><p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${esCampanas() ? "↺ Volver a jugar sin perder puntos" : previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
+      <section class="completion success previa-end" tabindex="-1">${prenda(actual)}<span class="eyebrow">${hincha ? `${esCampanas() && !esPorClub() ? "" : "CAMPAÑA DE "}${escape(nombreClub(hincha).toUpperCase())} COMPLETA` : "PREVIA COMPLETA"}</span><h2>${stats.score} punto${stats.score === 1 ? "" : "s"}${esCampanas() ? ` <small>de ${maximo} posibles</small>` : ""}</h2><p>Jugaste los ${stats.total} partidos${con}. ${esCampanas() ? escape(actual?.cierre || "") : "Ahora, a la cancha de verdad."}</p>${album ? album.resumen(previaMatches()[0].historiaJuego.campana) : ""}<p class="notice" id="previa-msg" role="status" aria-live="polite">${escape(message)}</p><div class="completion-actions">${probar}${volver}<button class="back" data-action="previa-reset" aria-live="polite">${esCampanas() ? "↺ Volver a jugar sin perder puntos" : previaResetArmed ? "¿Seguro? Reiniciás los puntos locales" : "↺ Jugar todo de nuevo"}</button></div></section>
       ${localNote}`;
     mostrarTabla();
     if (!message) focusMain();
@@ -529,6 +533,8 @@
     const k = window.KITS?.[slug];
     if (!k) return { camiseta: "#8a93a6", short: "#2a2f3c", medias: "#8a93a6" };
     const tipo = KIT_TYPES[k.type];
+    if (slug === "gremio" && esCampanas()) return { camiseta: "#209bc8", dibujo: { tipo: "bastones",
+      franjas: [["#209bc8", 3], ["#fff", 1], ["#151515", 3], ["#fff", 1]] }, short: "#151515", medias: "#fff" };
     return { camiseta: k.colors[0], dibujo: tipo ? { tipo, color: k.colors[1] || k.colors[0], colores: k.colors, n: 7 } : null,
       short: "#20242e", medias: k.colors[0] };
   }
@@ -539,7 +545,9 @@
     const id = over?.kit || camp.porDefecto?.[slug], base = id && kits.kits?.[id];
     if (base) return { kit: base, gk: over?.arquero || base.arquero || GK_DEFAULT, nombre: base.nombre,
       estado: over?.estado === "confirmado" ? "confirmado" : "aproximado", fuente: over?.fuente || base.fuente };
-    return { kit: genericKit(slug), gk: GK_DEFAULT, estado: "generico" };
+    const kit = genericKit(slug === "arsenal" ? "arsenalsarandi" : slug);
+    if (esCampanas()) kit.escudo = { img: localCrest(slug), lugar: "izquierda", ancho: 8 };
+    return { kit, gk: GK_DEFAULT, estado: "generico" };
   }
   const isKeeper = (player) => C.positionRank(player.pos) === 0;
 
@@ -722,8 +730,10 @@
     const onward = next ? `<button class="secondary previa-onward" data-action="skip-bonuses">${go} →</button>` : `<button class="primary previa-onward" data-action="next">${go} →</button>`;
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
       + `${round.mode === "scorers" || (esCampanas() && round.mode === "formation" && round.scores.scorers !== undefined) ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
+      + `${esCampanas() && round.resultRevealed && match.previa.aclaracion ? `<p class="previa-historia">${escape(match.previa.aclaracion)}</p>` : ""}`
       + `${esCampanas() && !next && match.previa?.historia ? `<p class="previa-historia">${escape(match.previa.historia)}</p>` : ""}`
       + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la ${esCampanas() ? "campaña" : "previa"}.</p>` : ""}`
+      + (album ? album.cierre(match.id, round.premios) : "")
       + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div></section>`;
   }
 
@@ -733,13 +743,33 @@
   // Caja para escribir pegada al jugador elegido: abajo de la figura, o arriba si está cerca del arco propio.
   // La pista se ve en la misma caja donde se escribe (las letras y si todavía suma), no en un aviso aparte.
   function guessPop(spot, key) {
-    const place = spot ? `${spot.y > 64 ? " up" : ""}${spot.x < 26 ? " al-left" : spot.x > 74 ? " al-right" : ""}` : "";
+    // En la cancha compacta solo queda espacio debajo de los delanteros para
+    // un apellido compuesto, la pista y el mensaje de error antes de la barra.
+    const arriba = spot && spot.y > (esCampanas() ? 35 : 64);
+    const place = spot ? `${arriba ? " up" : ""}${spot.x < 26 ? " al-left" : spot.x > 74 ? " al-right" : ""}` : "";
+    const pos = spot && esCampanas() ? ` style="--jugador-x:${spot.x.toFixed(1)}cqw"` : "";
     const level = (key && round.hints[key]) || 0;
     // Cada palabra del apellido entera en un renglón (los compuestos pasan al de abajo, no se cortan).
-    const mask = level ? C.hintMask(playerName(getPlayer(key)), level).split("   ").map(word => `<span>${escape(word)}</span>`).join(" ") : "";
-    const clue = level ? `<p class="pop-hint"><b>${mask}</b><small>${level === 1 ? "Todavía suma 1 punto" : "Ya no suma"}</small></p>` : "";
+    const letras = level ? C.hintMask(playerName(getPlayer(key)), level) : "";
+    const mask = letras.split("   ").map(word => `<span>${escape(word)}</span>`).join(" ");
+    const valor = !sumaTitular(key) ? "Repitió de la fecha anterior. No suma." : level === 1 ? "Todavía suma 1 punto" : "Ya no suma";
+    const clue = level ? `<p class="pop-hint"><b>${mask}</b><small>${valor}</small></p>` : "";
     const num = key && getPlayer(key)?.n;
-    return `<div class="fig-pop${place}">${clue}${guessFormHTML("¿Quién es?", "", "", num != null ? `Apellido del #${num}` : "Apellido del jugador elegido")}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
+    const label = (num != null ? `Apellido del #${num}` : "Apellido del jugador elegido") +
+      (level ? `. La pista es ${letras.replace(/_/g, "guion")}. ${valor}` : "");
+    return `<div class="fig-pop${place}"${pos}>${clue}${guessFormHTML("¿Quién es?", "", "", label)}<p class="pop-msg"></p><div class="pop-tools"><button type="button" class="secondary" data-action="hint">💡 ${level === 0 ? "Pista" : level === 1 ? "Otra pista" : "Mostrar"}</button><button type="button" class="back" data-action="deselect">Cerrar</button></div></div>`;
+  }
+  function enfocarJugador() {
+    document.getElementById("guess-input")?.focus({ preventScroll: true });
+    // La caja crece al pedir una pista. Evitar que el teclado o la barra tapen los controles.
+    if (document.body.classList.contains("typing-pop")) revealPop();
+    else app.querySelector(".fig-pop")?.scrollIntoView({ block: "nearest" });
+  }
+  function cerrarJugador() {
+    const key = round.selectedKey;
+    round.selectedKey = null;
+    renderRound();
+    app.querySelector(`[data-select="${key}"]`)?.focus({ preventScroll: true });
   }
   // El nombre en la cancha nunca se corta (pedido de Fede, 8/12: "Kily González", "Buonanotte"): si no entra, un
   // nombre compuesto pasa una palabra al renglón de abajo y uno largo ensancha su caja (ver .fig-name en el CSS).
@@ -747,6 +777,7 @@
   const PARTICULA = /^(de|del|la|las|los|da|das|do|dos|di|van|von|y|e)$/i;
   const figWords = (words) => words.map((word, i) => `<span class="fw">${escape(word)}</span>${i === words.length - 1 ? "" : PARTICULA.test(word.replace(/ /g, "")) ? "&nbsp;" : " "}`).join("");
   const figName = (name) => figWords(String(name || "").trim().split(/\s+/));
+  const nombreEnCancha = key => round.solved.has(key) || round.revealed.has(key) || (round.ocultos && !round.ocultos.includes(key));
   function figureLabel(player, key, view) {
     const name = playerName(player);
     if (view !== "play") return `<span class="fig-name">${figName(player.name)}</span>`;
@@ -761,7 +792,7 @@
     const key = playerKey(side, index), svg = uniforme(player);
     const style = spot ? ` style="left:${spot.x.toFixed(1)}%;top:${spot.y.toFixed(1)}%${spot.room < 30 ? `;--room:${spot.room.toFixed(1)}` : ""}"` : "";
     if (view === "scorers") return scorerFigure({ ...player, id: round.match[side] + "|" + player.name, team: round.match[side] }, svg, style);
-    const solved = round.solved.has(key) || round.revealed.has(key) || (round.ocultos && !round.ocultos.includes(key));
+    const solved = nombreEnCancha(key);
     const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
     const open = view === "play" && round.selectedKey === key && !solved && !round.completed;
     return `<div class="fig ${isKeeper(player) ? "keeper" : ""} ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
@@ -989,6 +1020,7 @@
       }
       round.saved = progress.guardar(round, skipped);
       if (round.practica) return;
+      if (album) round.premios = album.actualizar(progress.list());
       tabla.save(round);
     } else round.saved = progress.save(data.id, round.match.id, round.mode, round.points, data.version, scope, formationClub, { skipped, detail: round.details[round.mode] });
     if (ranking) ranking.save(round);
@@ -1014,7 +1046,8 @@
     let text = "No está en este once. Probá con otro.";
     if (found.status === "ambiguous") text = "Hay más de uno con ese apellido: escribí también el nombre.";
     else {
-      const done = activeKeys().filter(key => round.solved.has(key) || round.revealed.has(key)).map(key => ({ key, player: getPlayer(key) }));
+      // Los que repiten y ya aparecen con su apellido también están en la cancha.
+      const done = activeKeys().filter(nombreEnCancha).map(key => ({ key, player: getPlayer(key) }));
       if (C.matchGuess(answer, done).status === "ok") text = "Ese ya está en la cancha.";
       else if (round.formationSides.length === 1) {
         const rival = otherSide(round.formationSides[0]);
@@ -1026,7 +1059,10 @@
     }
     const popMsg = app.querySelector(".fig-pop .pop-msg");
     flash(text, popMsg ? "bad quiet" : "bad");
-    if (popMsg) popMsg.textContent = text;
+    if (popMsg) {
+      popMsg.textContent = text;
+      if (document.body.classList.contains("typing-pop")) revealPop();
+    }
     input?.setAttribute("aria-invalid", "true"); input?.select();
   }
   // Mensaje pasajero en la barra (vuelve a arrancar la animación aunque el texto se repita).
@@ -1043,7 +1079,7 @@
     if (round.completed || round.mode !== "formation") return;
     const open = openKeys();
     if (!open.length) return;
-    const key = open.includes(round.selectedKey) ? round.selectedKey : open[0];
+    const key = open.includes(round.selectedKey) ? round.selectedKey : open.find(sumaTitular) || open[0];
     round.selectedKey = key;
     const player = getPlayer(key), level = (round.hints[key] || 0) + 1;
     round.hints[key] = level;
@@ -1055,7 +1091,7 @@
     // El aviso queda para el lector de pantalla: la pista se ve en la caja del jugador.
     // (En la compu el aviso se ve en el panel del costado, que no tapa nada; las letras van en el nombre accesible del jugador.)
     renderRound(level === 1 ? `Pista para el ${player.n != null ? "#" + player.n : "jugador elegido"}: inicial y largo.${sumaTitular(key) ? " Si lo sacás, todavía vale 1 punto." : ""}` : "Segunda pista: la mitad de las letras. Ya no suma.", "quiet");
-    document.getElementById("guess-input")?.focus({ preventScroll: true });
+    enfocarJugador();
   }
   function giveUp() {
     if (round.completed || round.mode !== "formation") return;
@@ -1244,7 +1280,7 @@
       showNumbers = button.dataset.numbers === "on"; profile.save({ numeros: showNumbers });
       return renderRound();
     }
-    if (action === "deselect") { round.selectedKey = null; renderRound(); return document.getElementById("guess-input")?.focus({ preventScroll: true }); }
+    if (action === "deselect") return cerrarJugador();
     if (action === "search" && round.mode === "formation" && !round.completed) {
       const opening = !round.searchOpen || !!round.selectedKey;
       round.searchOpen = opening; round.selectedKey = null;
@@ -1256,15 +1292,8 @@
     if (button.dataset.select && round.mode === "formation" && !round.completed) {
       const key = button.dataset.select;
       round.selectedKey = round.selectedKey === key ? null : key;
-      // Sin aviso en el panel (pedido de Fede, 8/12: era redundante con la caja junto al jugador); el número va en la
-      // etiqueta de esa caja para el lector de pantalla.
       renderRound("", "quiet");
-      if (round.selectedKey) {
-        document.getElementById("guess-input")?.focus({ preventScroll: true });
-        // Que la caja quede a la vista: arriba del teclado si ya está abierto; si no, sin que la tape la barra de abajo.
-        if (document.body.classList.contains("typing-pop")) revealPop();
-        else app.querySelector(".fig-pop")?.scrollIntoView({ block: "nearest" });
-      }
+      if (round.selectedKey) enfocarJugador();
       return;
     }
     if (action === "rules" && round.mode === "formation") {
@@ -1319,7 +1348,7 @@
   });
   app.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || round?.mode !== "formation") return;
-    if (round.selectedKey) { round.selectedKey = null; renderRound(); }
+    if (round.selectedKey) cerrarJugador();
     else if (round.searchOpen) { round.searchOpen = false; renderRound(); app.querySelector(".bar-search-btn")?.focus({ preventScroll: true }); }
   });
   app.addEventListener("input", (event) => {
@@ -1360,6 +1389,8 @@
   }));
   if (PREVIA) {
     try {
+      // El índice del álbum viaja junto con las fichas y se comparte con el ranking.
+      const indiceAlbum = Historia && window.CampanasAlbum ? Historia.indice().catch(() => null) : null;
       const [response, kitsFile] = await Promise.all([fetch(PREVIA.file),
         fetch("data/campanas/kits.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
       if (!response.ok) throw new Error("No se pudo cargar la previa");
@@ -1367,7 +1398,9 @@
       if (esCampanas()) {
         data = Historia.preparar(data);
         const identidad = await tabla.init({ storage, storageError });
+        const indice = await indiceAlbum;
         progress = Historia.abrir(storage, identidad, storageError);
+        album = window.CampanasAlbum?.iniciar(indice, kits.kits, progress.list());
       }
       if (ranking) progress = await ranking.init(storage, data, storageError);
       if (!data.matches?.length || !data.previa) throw new Error("Previa sin partidos");
@@ -1385,8 +1418,14 @@
       if (equipo) elegirHincha(equipo, "link");
       const pedido = requested && data.matches.find(m => m.id === requested || m.historiaJuego?.oldId === requested);
       if (pedido && previaClubes().length) elegirHincha(previaGrupo(pedido), hincha === previaGrupo(pedido) ? "" : "link");
-      if (pedido) playPrevia(pedido.id, esCampanas() && params.get("practica") === "1" ? "practica" : "");
-      else showPrevia();
+      if (pedido) {
+        let opcion = esCampanas() && params.get("practica") === "1" ? "practica" : "";
+        if (esCampanas() && params.get("desafio") === "1" && !opcion) {
+          const marcas = previaEntries().filter(e => e.matchId === pedido.id);
+          if (!C.pendingModes(pedido, marcas, marcas).length) opcion = "revancha";
+        }
+        playPrevia(pedido.id, opcion);
+      } else showPrevia();
     } catch (error) {
       app.innerHTML = '<div class="empty-state"><h1>No pudimos abrir la página</h1><p class="muted">Revisá tu conexión e intentá de nuevo.</p><button class="primary" id="retry-load">Volver a intentar</button></div>';
       document.getElementById("retry-load").addEventListener("click", () => location.reload());

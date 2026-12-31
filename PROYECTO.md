@@ -1039,3 +1039,33 @@ Fede autorizó la publicación y la actualización 005 de Supabase. Antes de apl
 ## 31/12/2026 · Prueba de la cancha de Campañas en celulares
 
 Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. El nombre del club comparte fila con la pregunta. La cancha se ensancha según el espacio disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho en la primera versión y a 333 px en la segunda. En pantallas muy bajas se prioriza que la barra no tape al arquero.
+
+## 31/12/2026 · San Lorenzo campeón en 2007 y 2014, en prueba
+
+En Campañas se puede entrar directo a los dos títulos del Ciclón. Cada partido tiene un recuerdo que aparece al terminar. También se puede entrar por torneo y elegir un club. Ambos caminos llevan a la misma partida.
+
+- En el Clausura 2007 están los 20 clubes y los 190 partidos. Cada hincha juega las 19 fechas de su equipo.
+- En la Libertadores 2014 están los 50 partidos con participación argentina. Se puede jugar con San Lorenzo (14), Lanús (12, incluida la primera fase), Arsenal (10), Vélez (8) y Newell’s (6). Los rivales extranjeros aparecen con sus titulares y goleadores. El calendario distingue los grupos y las llaves de ida y vuelta. La definición por penales contra Grêmio se explica al revelar el resultado.
+- «Mis campañas» muestra la cantidad de partidos de cada recorrido. La Copa y el torneo local de 2014 guardan avances separados. Siguen disponibles las dos campañas de Racing y los dos torneos anteriores.
+
+Se cotejaron los 33 onces de San Lorenzo con Estadísticas CASLA. La ropa de campo se elige para los dos equipos de cada partido. Se prepararon 49 variantes para los 20 clubes del Clausura y 63 para los 24 participantes de los cruces de Copa, incluidos los rivales extranjeros. Hay titular y suplente de cada club, aunque no todas se hayan usado. En las dos finales del Ciclón cambian la inscripción, el orden de los escudos y el pantalón.
+
+En la revisión de los uniformes se ajustaron escudos de época, franjas, puños y publicidades. Se distinguen el monograma de la blanca de San Lorenzo de 2007, el escudo redondo de la azul de Independiente y las mangas celestes del Arsenal de la Copa. Al ampliar se ven costuras y, en algunos pantalones, el escudo y la marca.
+
+En la última revisión se corrigieron los hombros de las dos camisetas de Argentinos y se distinguió la blanca con pantalón rojo (fechas 8, 12, 13 y 14) de la que se ve con pantalón blanco ante Central (fecha 15). Se ajustaron la ubicación del escudo de Independiente en la roja y las publicidades de las mangas de la Copa.
+
+Se pudo identificar la camiseta en 252 de las 380 apariciones del Clausura y en las 100 de la Copa, con fotos, fichas y cuadros públicos de YouTube. Quedan como probables 128 elecciones de camiseta en 89 partidos de 2007. Las 33 de San Lorenzo tienen referencia de partido. Los dibujos a escala simplifican escudos, publicidad y parches. Falta comprobar detalles y combinaciones con pantalón y medias, y revisar los buzos de arquero.
+
+En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
+
+La prueba queda en la rama `codex/san-lorenzo-2007-2014`. Se ensayaron en el navegador los dos títulos y las cinco campañas de Copa. El ranking se probó en una base local. Antes de publicar hay que revisar la vista previa con Fede y autorizar la carga de las 430 fichas nuevas con la 006. La 005 ya está aplicada.
+
+## Mi colección en Campañas · prueba del 31/12/2026
+
+Desde Campañas o desde el calendario, cada hincha puede abrir su álbum. Las 194 camisetas de campo de los cuatro torneos tienen una ficha con los partidos que permiten conseguirlas. La titular y la suplente se ganan por separado. Cambiar solo de pantalón o medias conserva la misma ficha. Los modelos de finales, aniversarios y otras fechas especiales tienen borde dorado. Las fichas de partidos cuyo uniforme no se pudo verificar llevan el aviso «Uso probable».
+
+Al llegar al 70 % de los puntos posibles del partido se gana la del rival. Vale la mejor marca guardada de cada etapa, incluidas las revanchas y la rápida. La práctica queda fuera. En la Libertadores, como los clubes extranjeros se juegan solo como rivales, se ganan ambas camisetas. Al completar los onces de una campaña sale la camiseta de la consagración del campeón de ese torneo con su sello. Si ya la tenía, suma el sello. Las 19 camisetas de temporada sin partido asignado se consiguen al completar la campaña del club o, en el caso de los extranjeros, la de cualquiera de sus rivales argentinos. Así se pueden completar las 194 sin adjudicarles partidos sin evidencia.
+
+El álbum recupera lo jugado con el mismo apodo en ese navegador o con la misma cuenta cuando hay marcas sincronizadas. El enlace directo es `campanas.html#coleccion`. En el ejemplo de Racing frente a Argentinos del Apertura 2001, 13 puntos de 18 alcanzan para ganar la roja. La blanca se puede ganar con Colón en la fecha 15. En el celular se corrigieron la posición de la caja de respuesta, las pistas de quienes repiten y el regreso del foco al jugador. Se afinó el dibujo de las camisetas de 2001 y 2014.
+
+Sigue en revisión en el PR #457. La ampliación 006 del ranking requiere aprobación aparte para guardar en la cuenta los dos torneos nuevos. La colección no requiere cambios en la base de datos.

@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  // El mismo archivo trae las camisetas y los nombres de los 20 clubes de cada torneo.
   // Si falla la descarga, las tarjetas siguen mostrando los escudos y se puede entrar igual.
   const prendas = fetch('data/campanas/kits.json').then(r => r.ok ? r.json() : null).catch(() => null);
   prendas.then(datos => {
@@ -9,19 +8,13 @@
     for (const figura of document.querySelectorAll('[data-camiseta]')) {
       const kit = datos.kits[figura.dataset.camiseta];
       if (!kit) continue;
-      figura.innerHTML = kitFiguraSVG(kit);
-      figura.querySelector('svg').setAttribute('viewBox', '0 0 64 52');
+      figura.innerHTML = kitFiguraSVG(kit, { solo:true });
     }
   });
 
   const seccion = document.getElementById('mis-campanas');
   const lista = seccion.querySelector('.hist-lista');
   const boton = seccion.querySelector('button');
-  const torneos = {
-    '2001': { titulo: 'Apertura 2001', ruta: 'apertura-2001' },
-    '2014': { titulo: 'Transición 2014', ruta: 'transicion-2014' }
-  };
-
   function expandir(todas) {
     [...lista.children].forEach((a, i) => { a.hidden = !todas && i >= 4; });
     boton.textContent = todas ? 'Ver menos' : 'Ver todas (' + lista.childElementCount + ')';
@@ -31,26 +24,30 @@
   boton.onclick = () => expandir(boton.getAttribute('aria-expanded') !== 'true');
 
   async function misCampanas(identidad) {
-    if (!identidad.key) return;
-    const datos = await prendas;
-    if (!datos) return;
     const historia = window.CampanasHistoria;
     let storage;
     try { storage = window.localStorage; } catch { /* La cuenta puede tener marcas remotas. */ }
-    const marcas = identidad.entries.length
+    const marcas = !identidad.key ? [] : identidad.entries.length
       ? historia.abrir(storage, identidad, () => {}).list()
       : historia.leer(storage, identidad.key);
+    const indice = await historia.indice().catch(() => null);
+    if (!indice) return;
+    prendas.then(datos => {
+      const album = window.CampanasAlbum?.iniciar(indice, datos?.kits, marcas);
+      if (!album) return;
+      const entrada = document.querySelector('.alb-entrada');
+      entrada.innerHTML = CampanasAlbum.camiseta + 'Mi colección <span>' + album.total() + '</span> →';
+      entrada.hidden = false;
+      if (location.hash === '#coleccion') album.abrir();
+    });
+    if (!identidad.key) return;
     const borradores = historia.borradores(storage, identidad.key);
+    if (!marcas.length && !borradores.length) return;
     const grupos = new Map();
     for (const fila of [...marcas, ...borradores]) {
-      const partes = /^(2001|2014)-([a-z0-9]+)-(?:[1-9]|1[0-9])$/.exec(fila.matchId);
-      if (!partes) continue;
-      const [, anio, club] = partes, torneo = torneos[anio];
-      const uniforme = datos.campanas[torneo.ruta].porDefecto[club];
-      const nombre = datos.kits[uniforme]?.equipo;
-      if (!nombre) continue;
-      const id = anio + '-' + club;
-      const g = grupos.get(id) || { anio, club, torneo, nombre, hechos: 0, puntos: 0, fecha: 0 };
+      const id = fila.matchId.slice(0, fila.matchId.lastIndexOf('-'));
+      if (!Object.hasOwn(indice, id)) continue;
+      const g = grupos.get(id) || { ...indice[id], hechos: 0, puntos: 0, fecha: 0 };
       if (fila.mode === 'formation') g.hechos++;
       if (fila.mode) g.puntos += fila.bestScore;
       else g.pendiente = true;
@@ -61,15 +58,15 @@
     lista.replaceChildren();
     for (const g of [...grupos.values()].sort((a, b) => b.fecha - a.fecha)) {
       const a = document.createElement('a');
-      a.href = g.club === 'racingclub' ? 'previa-racing.html?equipo=' + g.anio : g.torneo.ruta + '.html?equipo=' + g.club;
+      a.href = g.ruta;
       const escudo = document.createElement('img');
       escudo.alt = '';
       escudo.src = 'escudos/' + g.club + '.png';
       const texto = document.createElement('span');
       const titulo = document.createElement('strong');
-      titulo.textContent = g.nombre + ' · ' + g.torneo.titulo;
+      titulo.textContent = g.nombre + ' · ' + g.torneo;
       const detalle = document.createElement('small');
-      detalle.textContent = g.hechos + ' de 19 partidos · ' + g.puntos + (g.puntos === 1 ? ' punto' : ' puntos') +
+      detalle.textContent = g.hechos + ' de ' + g.total + ' partidos · ' + g.puntos + (g.puntos === 1 ? ' punto' : ' puntos') +
         (g.pendiente ? ' · En juego' : '');
       texto.append(titulo, detalle);
       a.append(escudo, texto);
