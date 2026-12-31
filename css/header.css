@@ -1,4 +1,4 @@
-/* Header del sitio: botones de arriba (Fixture, Tablas, Estadísticas, TribunApp), el de la
+/* Header del sitio: botones de arriba (Fixture, Tablas, Estadísticas, TribunApp, Campañas), el de la
    cuenta (js/cuenta.js) y el ☰ de las pantallas angostas (js/header-menu.js).
    Lo cargan todas las páginas con #site-header, después de su <style>, así que manda sobre
    el CSS repetido de cada una. Los selectores van con #site-header para ganarle también a
@@ -65,14 +65,20 @@
 #site-header .header-menu-btn { width: 36px; height: 36px; background: transparent; border-color: transparent; }
 #site-header .header-menu-btn[aria-expanded="true"] { background: rgba(79, 195, 247, .16); border-color: transparent; }
 
-/* celular: solo los íconos */
-@media (max-width: 560px) {
+/* Con cinco accesos, dejar sitio al logo y al alias aun si no cargaron las fuentes. */
+@media (min-width: 840px) and (max-width: 1023px) {
+  #site-header .header-pill { padding-inline: 8px; gap: 5px; font-size: 14px; }
+}
+@media (max-width: 839px) {
+  #site-header .header-pill-label, #site-header .cuenta-btn .cb-txt { display: none; }
   #site-header .header-actions:has(> .header-pill) { padding: 3px; border-radius: 13px; }
   #site-header .header-pill { width: 36px; padding: 0; gap: 0; justify-content: center; }
   #site-header .header-pill svg { width: 17px; height: 17px; }
   #site-header .cuenta-btn { width: 36px; padding: 0; margin-left: 3px; justify-content: center; }
 }
-@media (max-width: 359px) {
+@media (max-width: 399px) {
+  #site-header { padding-inline: 12px; gap: 6px; flex-wrap: nowrap; }
+  #site-header .header-pill { width: 32px; }
   #site-header .cuenta-btn { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

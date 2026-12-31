@@ -126,3 +126,29 @@ body {
   .equipo-card:hover, .copa-card:hover { transform: none; }
   .equipo-card:hover .escudo-img, .copa-card:hover .escudo-img { transform: none; }
 }
+
+/* Acceso al juego histórico, después de los partidos en vivo. */
+.inicio-campanas {
+  display: flex; align-items: center; gap: 16px; margin: 0 0 22px; padding: 12px 20px;
+  border: 1px solid #365479; border-radius: 15px;
+  background: linear-gradient(100deg,#17385b 0%,#132641ee 42%,#10234159 77%),
+              url(/img/portada-estadio.jpg) center 27% / cover #142a48;
+  font: 600 23px/1.1 'Barlow Condensed',sans-serif; color: white; text-decoration: none;
+}
+.inicio-campanas:hover { border-color: var(--celeste); }
+.inicio-campanas:focus-visible { outline: 2px solid var(--celeste); outline-offset: 3px; }
+.inicio-campanas img { object-fit: contain; }
+.inicio-campanas small {
+  display: block; margin-bottom: 3px; text-transform: uppercase;
+  font-size: 13px; letter-spacing: 1.6px; color: #ffda72;
+}
+.inicio-campanas strong {
+  margin-left: auto; padding: 9px 16px; border-radius: 10px; white-space: nowrap;
+  font-size: 17px; color: #08111f; background: #78d4ff;
+}
+@media (max-width: 560px) {
+  .inicio-campanas { padding: 11px; gap: 10px; font-size: 18px; margin-bottom: 18px; }
+  .inicio-campanas img { width: 30px; height: 36px; }
+  .inicio-campanas small { font-size: 11px; letter-spacing: .6px; }
+  .inicio-campanas strong { padding: 9px 10px; font-size: 15px; }
+}

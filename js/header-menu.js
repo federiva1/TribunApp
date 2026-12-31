@@ -1,18 +1,31 @@
-/* Menú del header para pantallas angostas (lo cargan todas las páginas con #site-header).
-
-   El header repite a mano el logo + 3 o 4 botones (.header-pill) en cada página. Debajo de
-   ~360 px no entran: el header ensanchaba la página entera y todo lo demás (la grilla de
-   equipos del index, por ejemplo) quedaba cortado en vez de reacomodarse. Acá, en esas
-   pantallas, los botones se agrupan en uno solo (☰) que despliega la lista con sus nombres,
-   y el logo se achica si hace falta. Arriba de 360 px no cambia nada.
-
-   Los estilos van inyectados desde acá para no tocar el CSS repetido de cada página. */
+/* Navegación compartida. Con poco ancho, los accesos de la barra pasan al menú ☰.
+   Los estilos del menú van acá para no tocar el CSS repetido de cada página. */
 (function () {
   const header = document.getElementById('site-header');
   const acts = header && header.querySelector('.header-actions');
   if (!acts) return;
   const pills = [...acts.querySelectorAll('a.header-pill')];
   if (!pills.length) return;
+
+  // La portada, las páginas de clubes y las de noticias comparten esta barra.
+  // URL absoluta para los enlaces desde /noticias/…, /mercado-de-pases/… y /2026/.
+  const campanas = document.createElement('a');
+  campanas.href = '/campanas.html';
+  campanas.className = 'header-pill';
+  campanas.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 1h8"/></svg>'
+    + '<span class="header-pill-label">Campañas</span>';
+  if (/^\/(campanas|previa-racing|apertura-2001|transicion-2014)\.html$/.test(location.pathname)) {
+    campanas.classList.add('active');
+    campanas.setAttribute('aria-current', location.pathname === '/campanas.html' ? 'page' : 'location');
+  }
+  pills.at(-1).after(campanas);
+  pills.push(campanas);
+  // El nombre sigue disponible cuando el CSS esconde los textos.
+  for (const pill of pills) {
+    const label = pill.querySelector('.header-pill-label')?.textContent.trim();
+    if (label && !pill.hasAttribute('aria-label')) pill.setAttribute('aria-label', label);
+  }
 
   const css = document.createElement('style');
   css.textContent = `
@@ -50,9 +63,11 @@
 
   const panel = document.createElement('nav');
   panel.className = 'header-menu-panel';
+  panel.setAttribute('aria-label', 'Secciones');
   pills.forEach(p => {
     const a = document.createElement('a');
     a.href = p.getAttribute('href');
+    if (p.hasAttribute('aria-current')) a.setAttribute('aria-current', p.getAttribute('aria-current'));
     const ico = p.querySelector('svg');
     if (ico) a.appendChild(ico.cloneNode(true));
     const lbl = p.querySelector('.header-pill-label');

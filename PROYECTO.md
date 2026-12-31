@@ -999,3 +999,39 @@ El 26/12 a las 22:31 se agregaron 13 fichas y se actualizaron seis. Argentinos p
 El 27/12 a las 11:05 se agregaron 27 fichas y se actualizaron las de Gonzalo Ríos y Luciano Herrera. La compra de Juan Strumia figura como N-20261227-03 porque el antecedente N-20261222-39 no estaba publicado. Las compras de Strumia, Esteban Fernández, Luciano Paredes y Santiago Roggero muestran el cambio de camiseta. Los diez regresos previstos por fin de préstamo siguen en seguimiento. El mercado reúne 184 fichas y el mapa muestra 61 noticias en 63 líneas.
 
 El 27/12 a las 13:03 se actualizaron Giampaoli y Mansilla y se agregó la salida de Sforza. Cuando el dueño del pase cede a un jugador que estaba en otro club, el plantel público también refleja la salida del último equipo. Giampaoli queda en Platense y conserva su identidad de Gimnasia de La Plata. Los planteles guardados se mantienen.
+
+## 29/12/2026 · Campañas históricas en pruebas
+
+Las formaciones de Boca y Tigre ante Racing en 2014 muestran los extremos más abiertos. En pantallas chicas se ajustaron los nombres compuestos y los dorsales para dejar lugar entre vecinos. La cancha reutiliza la camiseta entre compañeros para reducir el trabajo del navegador. El progreso sigue guardado en el dispositivo. Sin cambios en la portada ni publicación en master.
+
+En la rama de torneos se completaron los minutos de los 528 goles del Apertura 2001. Se identificó a Eduardo Escobar y se aceptan las variantes Leandro y Leonardo Di Paolo de las fichas de Chacarita. Las 23 camisetas sin imagen concluyente siguen como probables. La prueba de los 380 partidos compara posiciones, titulares y goles con las campañas de Racing.
+
+## 29/12/2026 · Prueba de Campañas en codex/campanas-historicas
+
+El inicio y el menú llevan a Campañas. La portada destaca los títulos de Racing de 2001 y 2014 y ofrece los dos torneos enteros. Mis campañas permite volver a jugar con el mismo apodo. El progreso de Racing se comparte entre el especial y el torneo.
+
+El juego conserva el desafío de adivinar nombres. Se pide el once completo en el debut, a mitad de campaña y en el cierre. En el resto aparecen los que repiten de la fecha anterior en orden de juego. Si repiten todos se pregunta directamente el resultado. Al jugar de corrido desde el debut de Racing hay 59 y 65 titulares por descubrir en lugar de 209 en cada torneo. También se puede jugar una tanda de tres, elegir un partido o practicar el once sin afectar el ranking. Repetir permite mejorar y nunca resta puntos.
+
+Los invitados eligen un apodo local. Las cuentas de prueba permiten simular el ranking en el mismo navegador. Con cuenta real, al habilitar la base, se guardará cada etapa terminada. El ranking de cada campaña usa puntos directos y el general permite hasta 1.000 por campaña. Los borradores quedan en el dispositivo. La prueba se revisa antes de integrar, con la base real y master sin cambios.
+
+### Inicio libre y posición del cinco
+
+El hincha puede empezar en cualquier partido con los once nombres tapados. Desde ahí avanza en orden de juego, salta lo ya jugado y al final vuelve a la lista si quedaron fechas anteriores. «Seguir jugando» conserva la referencia del último once. Elegir otro partido para empezar reinicia esa ayuda y mantiene las marcas. La rápida incluye hasta tres fechas pendientes. El puntaje por partido se mantiene fijo para que elegir otro comienzo no dé ventaja. Cuando solo quedan titulares que repiten se puede tocar «Terminar».
+
+En las dos campañas destacadas y en los torneos completos el cinco o el doble cinco se dibujan en la mitad del círculo central que mira al arco propio. En Racing ante Central de 2001, Bastía queda detrás de Chatruc y Barros Schelotto aunque lleve la camiseta 7.
+
+### 30/12/2026 · Pantalla de cada campaña en pruebas
+
+El botón Campañas vuelve a la portada. En los torneos se conserva Cambiar equipo. El ranking de la campaña queda a la derecha de las fechas en escritorio y al final de la lista de partidos en celular. Se puede consultar la general, ver más puestos y cambiar el apodo desde ahí. «Cómo sumar puntos» resume las reglas por etapa y explica qué titulares cuentan al empezar desde otra fecha. Se quitó la introducción y se mantuvieron el puntaje y el progreso.
+
+El ingreso conserva el partido elegido y una sesión lenta ya no activa por su cuenta el último apodo de invitado. En una copia local de Supabase con las 40 campañas, una cuenta ficticia sumó 8 puntos en Racing 2001 y los recuperó desde otro navegador en el torneo completo. Otra cuenta vio ese alias en la tabla y empezó de cero. También se comprobó el reenvío de las tres etapas al volver la conexión y que una revancha peor conserva la mejor marca. En el ensayo con Google se guardaron las tres etapas del debut de Racing ante Argentinos. Desde otra sesión se confirmó el mismo puntaje en el especial y en el torneo, además de su conversión en la tabla general. Habilitar el guardado en la base de producción y publicar requieren el visto bueno de Fede.
+
+Al confirmar el resultado o elegir «No me acuerdo», la pantalla muestra la fecha, los escudos y el marcador real junto con los puntos obtenidos. Si acertás el empate sin dar con la cantidad de goles, el juego indica «Acertaste el empate». Se mantienen los puntajes de las tres etapas.
+
+Al cerrar el ensayo se retiraron las tres marcas de prueba de la copia local y se comprobó en Chrome que los dos rankings quedaran vacíos y la cuenta siguiera abierta. El aviso de la cuenta explica cuándo se ven el apodo y los puntos si todavía no hay una fila propia en la tabla elegida. El borrador sigue pendiente de autorización para habilitar el guardado en producción y publicar.
+
+## 30/12/2026 · Lanzamiento de Campañas (#456)
+
+Desde el inicio y el menú se puede jugar al Apertura 2001 y al Torneo de Transición 2014, con los dos títulos de Racing destacados. Los invitados guardan sus puntos en el navegador. Quienes juegan con su cuenta participan en el ranking de cada campaña y en el general.
+
+Fede autorizó la publicación y la actualización 005 de Supabase. Antes de aplicarla se verificó que el esquema y las tres funciones de Campañas no existían. Tras la carga se comprobaron 40 campañas, 760 fichas y cero marcas. No se enviaron partidas de prueba a producción.

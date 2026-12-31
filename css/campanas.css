@@ -1767,3 +1767,16 @@ body:has(.game-bar) .logo-wrap img { height:46px; }
   .fecha-partido-torneo { font-size:12px; }
   .previa-semi-when { font-size:17px; }
 }
+
+/* Campañas históricas. En el celular, dejar aire entre apellidos compuestos y dorsales vecinos. */
+.pitch.historica .fig-name:has(.fw + .fw){width:min-content}
+@media(max-width:600px){
+ .pitch.historica .fig[style*="--room"] .fig-name{padding:1px 3px;font-size:min(11px,2.95cqw)}
+ .pitch.historica .fig[style*="--room"] .fig-num{font-size:min(11px,2.95cqw)}
+ .pitch.historica .fig-label:has(.fw + .fw),
+ .pitch.historica .fig[style*="--room"] .fig-label:has(.fig-num):has(.fw){transform:scaleX(.82)}
+ .pitch.historica .fig .fig-label:has(.fw) .fig-num{padding-inline:1px;min-width:0}
+ .pitch.historica .fig .fig-label:has(.fw) .fig-name{padding-inline:2px}
+ .pitch.historica .fig-label:has(.fw + .fw) .fig-name{font-size:min(11px,3.1cqw)}
+ .pitch.historica .fig .fig-label:has(.fig-num):has(.fw + .fw + .fw){gap:1px;transform:scaleX(.73)}
+}
