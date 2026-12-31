@@ -59,6 +59,7 @@
 .hist-opciones:empty{display:none}
 .run .partidos .hist-opciones button.back{font:600 14px/1.25 "DM Sans",sans-serif;color:#bbc4d8;padding:6px 0 12px;min-height:36px}
 .consigna{font:600 18px/1.2 "Barlow Condensed",sans-serif;text-align:center;margin:5px auto 10px;color:#ffdb79}
+.consigna-equipo{display:none}
 .consigna small{display:block;margin:6px 0 3px;font-size:14px;color:#bfe9ff}
 .historica .fig-name.repite{color:white;background:#172536e8}
 #ranking{scroll-margin-top:85px}
@@ -106,6 +107,16 @@
  #campanas .play-info .match-board .scoreboard{align-items:center}
  #campanas .play-info .score-team{flex-direction:row;gap:6px;overflow-wrap:anywhere}
  #campanas .play-info .score-team.away{flex-direction:row-reverse}
+ /* Una sola cabecera para el club y la pregunta. El rival conserva la suya. */
+ .play-area.with-bar .consigna{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:right}
+ .consigna-equipo{display:flex;align-items:center;gap:6px;color:white;text-align:left;font:17px/1 "Bebas Neue",sans-serif}
+ .consigna-equipo img{width:19px;height:22px;object-fit:contain}
+ .play-area.with-bar .play-main{margin-inline:-4px}
+ .play-area.with-bar .team-pitch.play .pitch-head{display:none}
+ .play-area.with-bar .pitch.historica:not(.unknown){aspect-ratio:68 / var(--largo-cancha,92);margin:4px}
+ /* Centrar las figuras con apellido compuesto para dejar sitio a la fila de abajo. */
+ .play-area.with-bar .pitch.historica:not(.unknown) .fig:not(.keeper):has(.fw + .fw){transform:translate(-50%,-50%)}
+ .play-area.with-bar .pitch.historica .keeper .fig-name{width:max-content;white-space:nowrap}
 }
 @media(max-width:360px){
  .game-top .stage-trail li{font-size:11px}

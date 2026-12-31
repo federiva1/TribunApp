@@ -152,7 +152,8 @@
     // Si el mínimo táctil no entra, subir un poco más para despejar al arquero.
     const fin = app.querySelector(".play-main .pitch").getBoundingClientRect().bottom;
     const limite = innerHeight - app.querySelector(".play-bar").offsetHeight - 16;
-    const top = scrollY + Math.max(etapas.getBoundingClientRect().top, fin - limite);
+    const inicio = fin - limite > etapas.getBoundingClientRect().top ? app.querySelector(".match-board") : etapas;
+    const top = scrollY + Math.max(inicio.getBoundingClientRect().top, fin - limite);
     window.scrollTo({ top, behavior: "instant" });
   }
   function updateUrl() {
@@ -763,7 +764,7 @@
     const solved = round.solved.has(key) || round.revealed.has(key) || (round.ocultos && !round.ocultos.includes(key));
     const label = view === "play" ? `Jugador ${player.n ?? ""} de ${round.match[side]}${solved ? `: ${player.name}` : round.hints[key] ? `, pista ${C.hintMask(playerName(player), round.hints[key]).replace(/_/g, "guion")}` : ", sin adivinar"}` : `${player.n ?? ""} ${player.name}`;
     const open = view === "play" && round.selectedKey === key && !solved && !round.completed;
-    return `<div class="fig ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
+    return `<div class="fig ${isKeeper(player) ? "keeper" : ""} ${open ? "selected" : ""} ${solved ? "done" : ""} ${round.justSolved === key ? "just" : ""}"${style}>${view === "play" && !solved && !round.completed
       ? `<button type="button" class="fig-main" data-select="${key}" aria-label="${escape(label)}" aria-pressed="${round.selectedKey === key}">${svg}</button>`
       : `<span class="fig-main" role="img" aria-label="${escape(label)}">${svg}</span>`}${labelRow(player, figureLabel(player, key, view))}${open ? guessPop(spot, key) : ""}</div>`;
   }
@@ -844,7 +845,10 @@
       : n === 11 ? "¿Te acordás de los 11 titulares?"
       : n === 1 ? "Repiten 10 titulares. ¿Quién falta?"
       : `Completá los ${n} nombres que faltan. Los demás repiten.`;
-    return paso || texto ? `<div class="consigna">${paso ? `<small>${paso}</small>` : ""}${texto}</div>` : "";
+    if (!paso && !texto) return "";
+    const lado = round.formationSides[0];
+    const equipo = round.mode === "formation" ? `<span class="consigna-equipo">${crest(round.match[lado + "Slug"], "")}${escape(round.match[lado])}</span>` : "";
+    return `<div class="consigna">${equipo}<span>${paso ? `<small>${paso}</small>` : ""}${texto}</span></div>`;
   }
   function renderRound(message = "", tone = "") {
     const match = round.match, info = modes[round.mode];
@@ -926,8 +930,13 @@
     const etapas = inicioOnceMovil();
     const inicio = etapas ? etapas.getBoundingClientRect().top : -scrollY;
     const fieldH = innerHeight - (pitch.getBoundingClientRect().top - inicio) - parseFloat(css.marginBottom) - (bar ? bar.offsetHeight + 14 : 0) - 10;
-    const floor = Math.min(pitch.closest(".pitches").clientWidth, etapas ? 270 : innerWidth < 600 ? innerWidth * .84 : 300);
-    app.style.setProperty("--pitch-w", Math.round(Math.max(floor, fieldH * 68 / 92 + marginX)) + "px");
+    // Ensanchar sin deformar las camisetas. Si sobra alto se mantiene el 68 × 92.
+    const ancho = pitch.closest(".pitches").clientWidth;
+    const floor = Math.min(ancho, etapas ? 270 : innerWidth < 600 ? innerWidth * .84 : 300);
+    const anchoCampo = Math.min(ancho, 520) - marginX - 2; // descontar el borde de la tarjeta
+    const largo = etapas ? Math.max(85, Math.min(92, fieldH * 68 / anchoCampo)) : 92;
+    if (etapas) app.style.setProperty("--largo-cancha", largo);
+    app.style.setProperty("--pitch-w", Math.round(Math.max(floor, fieldH * 68 / largo + marginX)) + "px");
   }
   let fitTimer = 0;
   addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitPitch(); if (PREVIA) fitPreviaTitle(); }, 120); });

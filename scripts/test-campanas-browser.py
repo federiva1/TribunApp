@@ -217,10 +217,15 @@ def probar_cancha_movil(p):
         assert cancha['y'] >= 0 and cancha['y'] + cancha['height'] <= barra['y'], (ancho, cancha, barra)
         assert barra['y'] + barra['height'] <= alto
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if ancho == 390:
+            assert cancha['width'] >= 315, cancha
         if ancho == 393:
-            assert cancha['width'] >= 330, cancha
+            assert cancha['width'] >= 350, cancha
+        expect(p.locator('.consigna-equipo')).to_have_text('Racing')
+        expect(p.locator('.team-pitch.play .pitch-head')).to_be_hidden()
         p.click('[data-action=toggle-rival]')
         expect(p.locator('.pitch')).to_have_count(2)
+        expect(p.locator('.team-pitch.reference .pitch-head')).to_be_visible()
         p.click('[data-action=toggle-rival]')
         p.click('[data-select="home-0"]')
         expect(p.locator('.fig-pop #guess-input')).to_be_visible()

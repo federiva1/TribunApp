@@ -1038,4 +1038,4 @@ Fede autorizó la publicación y la actualización 005 de Supabase. Antes de apl
 
 ## 31/12/2026 · Prueba de la cancha de Campañas en celulares
 
-Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. La cancha mantiene sus proporciones y aprovecha el alto disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho. En pantallas muy bajas se prioriza que la barra no tape al arquero.
+Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. El nombre del club comparte fila con la pregunta. La cancha se ensancha según el espacio disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho en la primera versión y a 333 px en la segunda. En pantallas muy bajas se prioriza que la barra no tape al arquero.
