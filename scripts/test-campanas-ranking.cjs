@@ -6,6 +6,7 @@ const { fichas, generar } = require('./campanas-ranking.cjs');
 const C = require('../js/campanas-core.js');
 const { preparar } = require('../js/campanas-historia.js');
 
+const { nuevas, indice: catalogo, ampliacion } = require('./campanas-ampliacion.cjs');
 const db = new PGlite();
 const read = file => readFileSync(file, 'utf8');
 const rows = async (sql, args = []) => (await db.query(sql, args)).rows;
@@ -29,10 +30,10 @@ async function run() {
   for (const file of ['scripts/base_pruebas.sql', 'db/001_votos.sql', 'db/002_cuentas.sql', 'db/004_previa_trofeo.sql'])
     await db.exec(read(file));
   await db.exec(`insert into perfiles(id,username,equipo_hincha) values ('${users[0]}','Uno','riverplate')`);
-  const sql = generar(), all = fichas();
+  const sql = generar(), all = [...fichas(), ...nuevas];
   // Comparar la referencia independiente del servidor con el recorrido real de cada página.
   const indice = new Map(all.map(f => [f.partido, f]));
-  for (const page of ['apertura-2001', 'transicion-2014', 'previa-racing']) {
+  for (const page of ['apertura-2001', 'transicion-2014', 'previa-racing', 'clausura-2007', 'libertadores-2014']) {
     const { matches } = preparar(require('../data/campanas/' + page + '.json'));
     for (const m of matches) {
       const { side, indices, maximo } = m.historiaJuego;
@@ -45,6 +46,9 @@ async function run() {
   await db.exec('rollback');
   await db.exec(sql);
   await db.exec(sql);
+  await assert.rejects(db.exec(read('db/006_campanas_san_lorenzo.sql')), /Generar las 430/);
+  await db.exec('rollback');
+  await db.exec(ampliacion());
 
   const [first, second] = all.filter(x => x.campana === '2001-racingclub');
   const id = first.partido;
@@ -104,16 +108,17 @@ async function run() {
   }
   for (const [campana,max] of topes) {
     const [yo] = await ranking(campana);
-    assert.deepEqual([yo.alias, yo.puntos, yo.partidos, yo.propio], ['Uno',max,19,true]);
+    assert.deepEqual([yo.alias, yo.puntos, yo.partidos, yo.propio], ['Uno',max,catalogo[campana].total,true]);
   }
   assert.equal((await mios()).length, all.length * 3 - all.filter(f => !f.goles.length).length);
   const [yo] = await ranking();
-  assert.equal(yo.puntos, 40000);
-  assert.equal(yo.partidos, 760);
-  console.log('OK · 760 partidos, 40 campañas al máximo y progreso de más de 1.000 etapas');
+  assert.equal(yo.puntos, 65000);
+  assert.equal(yo.partidos, 1190);
+  console.log('OK · 1190 partidos, 65 campañas al máximo y progreso de más de 1.000 etapas');
 
   await db.exec('reset role');
-  await db.exec(sql);
+  await db.exec(ampliacion());
+  assert.equal((await rows('select count(*)::int n from campanas_privado.fichas'))[0].n, 1190);
   await db.exec(`
     with otros as (insert into auth.users select gen_random_uuid() from generate_series(1,100) returning id)
     insert into perfiles(id,username,equipo_hincha) select id,'Hincha'||row_number() over(),'tigre' from otros;

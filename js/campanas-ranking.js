@@ -40,7 +40,7 @@ window.CampanasRanking = (() => {
   }
   function enlaceIngreso() {
     const pagina = location.pathname.slice(1);
-    if (!/^(campanas|previa-racing|apertura-2001|transicion-2014)\.html$/.test(pagina)) return 'cuenta.html';
+    if (!/^(campanas|previa-racing|apertura-2001|transicion-2014|clausura-2007|libertadores-2014)\.html$/.test(pagina)) return 'cuenta.html';
     const params = new URLSearchParams(location.search), destino = new URLSearchParams();
     for (const k of ['equipo','partido','practica']) if (params.has(k)) destino.set(k, params.get(k));
     return 'cuenta.html?volver=' + encodeURIComponent(pagina + (destino.size ? '?' + destino : ''));

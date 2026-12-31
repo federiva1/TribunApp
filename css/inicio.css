@@ -137,6 +137,9 @@ body {
 }
 .inicio-campanas:hover { border-color: var(--celeste); }
 .inicio-campanas:focus-visible { outline: 2px solid var(--celeste); outline-offset: 3px; }
+@media (max-width: 680px) { .inicio-campanas .inicio-pregunta { display: none; } }
+.inicio-campeones { display: flex; align-items: center; }
+.inicio-campeones img + img { margin-left: -6px; }
 .inicio-campanas img { object-fit: contain; }
 .inicio-campanas small {
   display: block; margin-bottom: 3px; text-transform: uppercase;
@@ -151,4 +154,8 @@ body {
   .inicio-campanas img { width: 30px; height: 36px; }
   .inicio-campanas small { font-size: 11px; letter-spacing: .6px; }
   .inicio-campanas strong { padding: 9px 10px; font-size: 15px; }
+}
+@media (max-width: 359px) {
+  .inicio-campanas { font-size: 16px; gap: 8px; }
+  .inicio-campanas strong span { display: none; }
 }

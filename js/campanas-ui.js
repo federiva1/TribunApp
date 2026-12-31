@@ -377,7 +377,7 @@
       <p>${escape(data.description)}</p>
       <div class="equipos">${campanas.map(c => {
         const s = previaStatus(c.slug);
-        return `<button class="equipo" data-previa-hincha="${escape(c.slug)}">${escudo(c)}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${enPuntos(s.score)}` : `${s.total} partidos`}</span></button>`;
+        return `<button class="equipo" data-previa-hincha="${escape(c.slug)}">${crest(c.club, "")}<strong>${escape(c.nombre)}</strong><span>${s.done ? (s.complete ? "Completa" : `${s.done} de ${s.total}`) + ` · ${enPuntos(s.score)}` : `${s.total} partidos`}</span></button>`;
       }).join("")}</div>
     </section>`;
     if (!hincha) return `<section class="previa-hero previa-pick cup">
@@ -414,9 +414,9 @@
           <div class="hist-puntajes">
             <dl>
               <dt>Titulares <span>+1 por acierto</span></dt>
-              <dd>En los partidos 1, 10 y 19 suman los 11. En los demás solo suman los titulares nuevos respecto del partido anterior, aunque arranques ahí y armes el once entero. Con una pista sumás. Con dos o si revelás el nombre, ya no.</dd>
+              <dd>${st.total >= 19 ? "En los partidos 1, 10 y 19 suman los 11." : st.total >= 10 ? "En los partidos 1 y 10 suman los 11." : "En el primer partido suman los 11."} En los demás solo suman los titulares nuevos respecto del partido anterior, aunque arranques ahí y armes el once entero. Con una pista sumás. Con dos o si revelás el nombre, ya no.</dd>
               <dt>Resultado <span>Hasta +4</span></dt>
-              <dd>4 por el marcador exacto o 1 por acertar el ganador o el empate.</dd>
+              <dd>4 por el marcador exacto o 1 por acertar el ganador o el empate.${matches[0].previa.etapa ? " No cuentes la tanda de penales." : ""}</dd>
               <dt>Goleadores <span>Hasta +4</span></dt>
               <dd>1 por gol acertado. Cada ayuda baja el tope en 1.</dd>
             </dl>
@@ -427,9 +427,10 @@
           const mine = entries.filter(e => e.matchId === m.id), formed = mine.some(e => e.mode === "formation"), left = C.pendingModes(m, mine, mine)[0];
           const played = C.resultRevealed(m, mine), finished = formed && !left, local = m.homeSlug === previaClub(m);
           const n = m.historiaJuego.indices.length;
+          const etapa = m.previa.etapa || (m.previa.reanudacion ? "Reanudación" : "");
           const reto = pendientes.includes(m) || (retomar && ultimo === m) ? "En juego" : "Arrancá con los 11";
           const detalle = played ? `${m.home} ${m.score} ${m.away}` : local ? "de local" : "de visitante";
-          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
+          return `<article class="${formed ? "done" : ""}"><button class="rowgame" data-previa-play="${escape(m.id)}"><strong>${escape(m.previa.corta)}</strong>${crest(local ? m.awaySlug : m.homeSlug, "")}<span>${escape(local ? m.away : m.home)}${etapa ? `<small class="hist-etapa">${escape(etapa)}</small>` : ""}<small>${escape(corta(m))} · ${escape(detalle)}</small><small class="hist-reto">${formed ? enPuntos(mine.reduce((n,e) => n + e.bestScore, 0)) : reto}</small></span><b>${pendientes.includes(m) || (retomar && ultimo === m) ? "Retomar →" : finished ? "Ver ✓" : formed ? "Bonus →" : "Jugar →"}</b></button>
           ${finished && m.previa.historia ? `<p class="previa-historia">${escape(m.previa.historia)}</p>` : ""}<div class="hist-opciones">${formed ? `<button class="back" data-previa-replay="${escape(m.id)}">↺ Mejorar marca</button>` : ""}${n < 11 ? `<button class="back" data-practica="${escape(m.id)}">Practicar el 11</button>` : ""}</div></article>`;
         }).join("")}</div>
       </div>
@@ -529,6 +530,8 @@
     const k = window.KITS?.[slug];
     if (!k) return { camiseta: "#8a93a6", short: "#2a2f3c", medias: "#8a93a6" };
     const tipo = KIT_TYPES[k.type];
+    if (slug === "gremio" && esCampanas()) return { camiseta: "#209bc8", dibujo: { tipo: "bastones",
+      franjas: [["#209bc8", 3], ["#fff", 1], ["#151515", 3], ["#fff", 1]] }, short: "#151515", medias: "#fff" };
     return { camiseta: k.colors[0], dibujo: tipo ? { tipo, color: k.colors[1] || k.colors[0], colores: k.colors, n: 7 } : null,
       short: "#20242e", medias: k.colors[0] };
   }
@@ -539,7 +542,9 @@
     const id = over?.kit || camp.porDefecto?.[slug], base = id && kits.kits?.[id];
     if (base) return { kit: base, gk: over?.arquero || base.arquero || GK_DEFAULT, nombre: base.nombre,
       estado: over?.estado === "confirmado" ? "confirmado" : "aproximado", fuente: over?.fuente || base.fuente };
-    return { kit: genericKit(slug), gk: GK_DEFAULT, estado: "generico" };
+    const kit = genericKit(slug === "arsenal" ? "arsenalsarandi" : slug);
+    if (esCampanas()) kit.escudo = { img: localCrest(slug), lugar: "izquierda", ancho: 8 };
+    return { kit, gk: GK_DEFAULT, estado: "generico" };
   }
   const isKeeper = (player) => C.positionRank(player.pos) === 0;
 
@@ -722,6 +727,7 @@
     const onward = next ? `<button class="secondary previa-onward" data-action="skip-bonuses">${go} →</button>` : `<button class="primary previa-onward" data-action="next">${go} →</button>`;
     return `<section tabindex="-1" class="completion previa-completion ${round.correct ? "success" : "neutral"}">${head}`
       + `${round.mode === "scorers" || (esCampanas() && round.mode === "formation" && round.scores.scorers !== undefined) ? `<p class="goal-summary">Goles: ${escape(goalNames(match))}.</p>` : ""}`
+      + `${esCampanas() && round.resultRevealed && match.previa.aclaracion ? `<p class="previa-historia">${escape(match.previa.aclaracion)}</p>` : ""}`
       + `${esCampanas() && !next && match.previa?.historia ? `<p class="previa-historia">${escape(match.previa.historia)}</p>` : ""}`
       + `${last && !next ? `<p class="medal-earned">✓ Jugaste los ${status.total} partidos de la ${esCampanas() ? "campaña" : "previa"}.</p>` : ""}`
       + `${reto}${sinGoles}<div class="previa-onward-row">${onward}</div></section>`;

@@ -19,8 +19,11 @@ function revisar(coleccion, cantidad) {
         const nombres = [player.name, ...(player.accepted_answers || [])];
         assert.ok(nombres.some(n => core.matchGuess(n, candidatos).key === key), m.id + ' ' + player.name);
       }
-      const prenda = kits.campanas[coleccion.id].partidos[m.id][m[lado + 'Slug']];
-      assert.ok(kits.kits[prenda.kit], m.id);
+      const slug = m[lado + 'Slug'];
+      const prenda = kits.campanas[coleccion.id].partidos[m.id]?.[slug];
+      if (slug === 'sanlorenzo' || !coleccion.previa.clave) assert.ok(kits.kits[prenda.kit], m.id);
+      assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '../escudos', slug + '.png')), slug);
+      assert.equal(core.pitchLayout(once, true).spots.length, 11, m.id);
       const goles = m.goalEvents.filter(g => (g.team === m[lado]) !== !!g.ownGoal);
       assert.equal(goles.length, m[lado + 'Goals'], m.id);
     }
@@ -127,4 +130,41 @@ test('Al retomar la misma fecha se recuperan también los nombres sin puntaje y 
   assert.equal(abrir('invitado.uno').posicion(h.campana).id, m.id);
   assert.equal(abrir('demo.uno').posicion(h.campana), null);
   assert.equal(abrir('invitado.uno').posicion('2014-racingclub'), null);
+});
+
+const clausura = require('../data/campanas/clausura-2007.json');
+const libertadores = require('../data/campanas/libertadores-2014.json');
+
+test('Clausura 2007 completo y las cinco campañas argentinas de la Copa', () => {
+  revisar(clausura, 190);
+  revisar(libertadores, 50);
+  const anteriores = historia.preparar(require('../data/campanas/transicion-2014.json')).matches;
+  const locales = historia.preparar(clausura).matches;
+  const copa = historia.preparar(libertadores).matches;
+  assert.equal(locales.length, 380);
+  assert.equal(copa.length, 50);
+  assert.equal(new Set([...anteriores, ...locales, ...copa].map(m => m.id)).size, 810);
+  assert.equal(new Set(clausura.matches.map(m => [m.homeSlug, m.awaySlug].sort().join('/'))).size, 190);
+  for (const {slug} of clausura.previa.clubes) assert.equal(locales.filter(m => m.previa.club === slug).length, 19);
+  const cantidades = {arsenal: 10, lanus: 12, newellsoldboys: 6, sanlorenzo: 14, velezsarsfield: 8};
+  assert.deepEqual(libertadores.previa.clubes.map(c => c.slug).sort(), Object.keys(cantidades));
+  for (const [slug, total] of Object.entries(cantidades)) {
+    const lista = copa.filter(m => m.previa.club === slug);
+    assert.equal(lista.length, total);
+    lista.forEach((m, i) => assert.equal(m.id, 'lib2014-' + slug + '-' + (i + 1)));
+  }
+  assert.equal(copa[0].homeSlug, 'caracas');
+  assert.equal(copa[0].previa.etapa, 'Primera fase · Ida');
+  const octavos = copa.find(m => m.id === 'lib2014-sanlorenzo-8');
+  assert.deepEqual(octavos.penales, [2, 4]);
+  assert.deepEqual(octavos.scorers, ['Dudu']);
+  const final = copa.at(-1);
+  assert.equal(final.previa.etapa, 'Final · Vuelta');
+  assert.deepEqual(final.scorers, ['Ortigoza']);
+  assert.ok(final.goalEvents[0].penalty);
+  const titulo = locales.find(m => m.id === '2007-sanlorenzo-18');
+  assert.deepEqual([titulo.awaySlug, titulo.homeGoals, titulo.awayGoals], ['arsenal', 4, 2]);
+  assert.equal(locales.concat(copa).filter(m => m.previa.club === 'sanlorenzo' && m.previa.historia).length, 33);
+  assert.deepEqual(locales.find(m => m.id === '2007-riverplate-2').scorers, ['Farías', 'Farías']);
+  assert.deepEqual(require('../data/campanas/indice-historicas.json'), require('./campanas-ampliacion.cjs').indice);
 });

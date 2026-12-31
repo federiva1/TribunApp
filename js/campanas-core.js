@@ -384,7 +384,7 @@
       spots = [];
       rows.forEach(function (row, r) {
         row.forEach(function (index, k) {
-          var span = Math.min(74, (row.length - 1) * 26), x = row.length === 1 ? 50 : 50 - span / 2 + k * span / (row.length - 1);
+          var span = Math.min(historica && row.length >= 6 ? 82 : 74, (row.length - 1) * 26), x = row.length === 1 ? 50 : 50 - span / 2 + k * span / (row.length - 1);
           spots.push({ index: index, x: x, y: ys[r] });
         });
       });

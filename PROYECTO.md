@@ -1039,3 +1039,15 @@ Fede autorizó la publicación y la actualización 005 de Supabase. Antes de apl
 ## 31/12/2026 · Prueba de la cancha de Campañas en celulares
 
 Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equipo. La vista arranca en las etapas y se puede subir para volver a la campaña. El nombre del club comparte fila con la pregunta. La cancha se ensancha según el espacio disponible hasta la barra de herramientas. En la prueba de Racing contra Argentinos a 390 × 676 pasó de 256 a 286 px de ancho en la primera versión y a 333 px en la segunda. En pantallas muy bajas se prioriza que la barra no tape al arquero.
+
+## 31/12/2026 · San Lorenzo campeón en 2007 y 2014, en prueba
+
+En Campañas se puede entrar directo a los dos títulos del Ciclón. Cada partido tiene un recuerdo que aparece al terminar. También se puede entrar por torneo y elegir un club. Ambos caminos llevan a la misma partida.
+
+- En el Clausura 2007 están los 20 clubes y los 190 partidos. Cada hincha juega las 19 fechas de su equipo.
+- En la Libertadores 2014 están los 50 partidos con participación argentina. Se puede jugar con San Lorenzo (14), Lanús (12, incluida la primera fase), Arsenal (10), Vélez (8) y Newell’s (6). Los rivales extranjeros aparecen con sus titulares y goleadores. El calendario distingue los grupos y las llaves de ida y vuelta. La definición por penales contra Grêmio se explica al revelar el resultado.
+- «Mis campañas» muestra la cantidad de partidos de cada recorrido. La Copa y el torneo local de 2014 guardan avances separados. Siguen disponibles las dos campañas de Racing y los dos torneos anteriores.
+
+Se cotejaron los 33 onces de San Lorenzo con Estadísticas CASLA. Sus camisetas son aproximaciones según las fichas de cada partido. Falta revisar los detalles de la indumentaria, los buzos de arquero y las camisetas de los demás clubes, que por ahora usan sus colores y escudos. En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
+
+La prueba queda en la rama `codex/san-lorenzo-2007-2014`. Se ensayaron en el navegador los dos títulos y las cinco campañas de Copa. El ranking se probó en una base local. Antes de publicar hay que revisar la vista previa con Fede y autorizar la carga de las 430 fichas nuevas con la 006. La 005 ya está aplicada.

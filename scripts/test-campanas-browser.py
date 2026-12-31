@@ -25,7 +25,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def pagina(browser, ancho, url):
     page = browser.new_page(viewport={"width": ancho, "height": 812})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     page.on("pageerror", lambda error: errores.append(str(error)))
     return page
@@ -82,7 +82,9 @@ def campana(p, nombre, club, equipo):
     d = json.loads((ROOT / 'data/campanas' / (nombre + '.json')).read_text(encoding='utf8'))
     partidos = [m for m in d['matches'] if (m['previa'].get('grupo') == club if nombre == 'previa-racing'
                  else equipo in (m['awaySlug'], m['homeSlug']))]
-    assert len(partidos) == 19
+    cantidad = ({'sanlorenzo': 14, 'arsenal': 10, 'lanus': 12, 'newellsoldboys': 6, 'velezsarsfield': 8}[club]
+                if nombre == 'libertadores-2014' else 19)
+    assert len(partidos) == cantidad
     total, prev = 0, set()
     for i, m in enumerate(partidos, 1):
         side = 'home' if m['homeSlug'] == equipo else 'away'
@@ -127,13 +129,18 @@ def campana(p, nombre, club, equipo):
     p.click('[data-action=previa-reset]')
     assert p.locator('[data-select]').count() == 11
     p.click('[data-action=home]')
-    assert '19 de 19' in p.locator('.clubtop').inner_text()
+    assert f'{cantidad} de {cantidad}' in p.locator('.clubtop').inner_text()
     assert str(total) in p.locator('.clubtop').inner_text()
     if nombre == 'previa-racing':
         probar_panel(p, total)
     else:
         p.click('[data-action=previa-inicio]')
-        assert p.locator('.equipos [data-previa-hincha]').count() == 20
+        assert p.locator('.equipos [data-previa-hincha]').count() == (5 if nombre == 'libertadores-2014' else 20)
+        p.goto(base + 'campanas.html')
+        ruta = (f'previa-racing.html?equipo={nombre[-4:]}' if equipo == 'racingclub' and nombre != 'clausura-2007'
+                else f'{nombre}.html?equipo={equipo}')
+        item = p.locator(f'#mis-campanas a[href="{ruta}"]')
+        expect(item).to_contain_text(f'{cantidad} de {cantidad} partidos')
     p.close()
 
 
@@ -422,7 +429,9 @@ if __name__ == '__main__':
         Thread(target=server.serve_forever, daemon=True).start()
         base = f'http://127.0.0.1:{server.server_port}/'
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel='chrome', headless=True)
+            browser = pw.chromium.launch(channel='chrome', headless=True, args=['--disable-gpu',
+                '--disable-features=CalculateNativeWinOcclusion', '--disable-background-timer-throttling',
+                '--disable-renderer-backgrounding'])
             probar_cancha_movil(pagina(browser, 390, base))
             probar_sesion(pagina(browser, 375, base))
             for ancho in [375, 1366]:
@@ -431,7 +440,11 @@ if __name__ == '__main__':
             probar_recorrido(pagina(browser, 375, base))
             for pagina_id, club_id, width in [('previa-racing', '2001', 375), ('previa-racing', '2014', 1366),
                                               ('apertura-2001', 'racingclub', 1366), ('transicion-2014', 'racingclub', 375),
-                                              ('transicion-2014', 'estudiantes', 375)]:
+                                              ('transicion-2014', 'estudiantes', 375),
+                                              ('clausura-2007', 'sanlorenzo', 375), ('clausura-2007', 'racingclub', 375),
+                                              ('libertadores-2014', 'sanlorenzo', 375), ('libertadores-2014', 'lanus', 1366),
+                                              ('libertadores-2014', 'newellsoldboys', 375),
+                                              ('libertadores-2014', 'arsenal', 375), ('libertadores-2014', 'velezsarsfield', 375)]:
                 campana(pagina(browser, width, base), pagina_id, club_id, 'racingclub' if club_id.isdigit() else club_id)
             browser.close()
             assert not errores, errores
