@@ -58,7 +58,9 @@
   // El índice generado evita descargar cuatro torneos para mostrar el historial y el ranking.
   let catalogo;
   function indice() {
-    if (!catalogo) catalogo = fetch("data/campanas/indice-historicas.json").then(res => {
+    if (!catalogo) catalogo = fetch("data/campanas/indice-historicas.json", {
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+    }).then(res => {
       if (!res.ok) throw Error("No se pudo cargar el índice de campañas");
       return res.json();
     }).catch(e => { catalogo = null; throw e; });

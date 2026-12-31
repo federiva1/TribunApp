@@ -62,6 +62,15 @@
 .consigna-equipo{display:none}
 .consigna small{display:block;margin:6px 0 3px;font-size:14px;color:#bfe9ff}
 .historica .fig-name.repite{color:white;background:#172536e8}
+/* Centrar la caja en el jugador hasta tocar una banda. El ancho disponible
+   lo da la cancha, también cuando se achica para dejar sitio a las etapas. */
+.pitch.historica:not(.unknown) .fig-pop{
+ --ancho-caja:min(240px,78vw,100cqw);
+ --desplazamiento:clamp(0px,var(--jugador-x) - var(--ancho-caja)/2,100cqw - var(--ancho-caja));
+ width:var(--ancho-caja);right:auto;transform:none;
+ left:calc(50% - var(--jugador-x) + var(--desplazamiento))
+}
+.pitch.historica .pop-hint b{font-size:17px;letter-spacing:0}
 #ranking{scroll-margin-top:85px}
 .match-board{scroll-margin-top:6px}
 @media(max-width:720px),(min-width:820px) and (max-width:960px){

@@ -1059,3 +1059,13 @@ Se pudo identificar la camiseta en 252 de las 380 apariciones del Clausura y en 
 En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
 
 La prueba queda en la rama `codex/san-lorenzo-2007-2014`. Se ensayaron en el navegador los dos títulos y las cinco campañas de Copa. El ranking se probó en una base local. Antes de publicar hay que revisar la vista previa con Fede y autorizar la carga de las 430 fichas nuevas con la 006. La 005 ya está aplicada.
+
+## Mi colección en Campañas · prueba del 31/12/2026
+
+Desde Campañas o desde el calendario, cada hincha puede abrir su álbum. Las 194 camisetas de campo de los cuatro torneos tienen una ficha con los partidos que permiten conseguirlas. La titular y la suplente se ganan por separado. Cambiar solo de pantalón o medias conserva la misma ficha. Los modelos de finales, aniversarios y otras fechas especiales tienen borde dorado. Las fichas de partidos cuyo uniforme no se pudo verificar llevan el aviso «Uso probable».
+
+Al llegar al 70 % de los puntos posibles del partido se gana la del rival. Vale la mejor marca guardada de cada etapa, incluidas las revanchas y la rápida. La práctica queda fuera. En la Libertadores, como los clubes extranjeros se juegan solo como rivales, se ganan ambas camisetas. Al completar los onces de una campaña sale la camiseta de la consagración del campeón de ese torneo con su sello. Si ya la tenía, suma el sello. Las 19 camisetas de temporada sin partido asignado se consiguen al completar la campaña del club o, en el caso de los extranjeros, la de cualquiera de sus rivales argentinos. Así se pueden completar las 194 sin adjudicarles partidos sin evidencia.
+
+El álbum recupera lo jugado con el mismo apodo en ese navegador o con la misma cuenta cuando hay marcas sincronizadas. El enlace directo es `campanas.html#coleccion`. En el ejemplo de Racing frente a Argentinos del Apertura 2001, 13 puntos de 18 alcanzan para ganar la roja. La blanca se puede ganar con Colón en la fecha 15. En el celular se corrigieron la posición de la caja de respuesta, las pistas de quienes repiten y el regreso del foco al jugador. Se afinó el dibujo de las camisetas de 2001 y 2014.
+
+Sigue en revisión en el PR #457. La ampliación 006 del ranking requiere aprobación aparte para guardar en la cuenta los dos torneos nuevos. La colección no requiere cambios en la base de datos.
