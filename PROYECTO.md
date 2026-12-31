@@ -1044,4 +1044,6 @@ Al jugar el once, el día aparece junto a la fecha y cada escudo al lado del equ
 
 El ranking de cada campaña y el general combinan cuentas e invitados con una etiqueta al lado del apodo. Al empezar se puede entrar al ranking o jugar solo en el navegador. Quien ya venía jugando como invitado puede elegir «Sumar mis puntos al ranking» desde el mismo navegador. El botón incluye todas las campañas de ese apodo. Sin esa elección, los puntos anteriores siguen en el dispositivo. No se puede identificar al jugador ni reconstruir el historial a partir de una captura.
 
-Los apodos de invitados pueden repetirse. Los identifica el navegador donde jugaron. La partida en curso se conserva localmente y no se transfiere a Google. En una vista previa todos los puntajes son de prueba y se ven solo en el mismo navegador. El cambio de producción requiere la 006 antes de publicar la web.
+Los apodos de invitados pueden repetirse. Los identifica el navegador donde jugaron. La partida en curso se conserva localmente y no se transfiere a Google. En una vista previa todos los puntajes son de prueba y se ven solo en el mismo navegador.
+
+Fede autorizó la 006 y su publicación en master. Se aplicó en producción el 31/12/2026. Se comprobaron las 760 fichas, las dos tablas con acceso restringido, la lectura pública de las tres tablas de posiciones y cero marcas al habilitar el cambio. No se cargaron partidas ficticias en la web.
