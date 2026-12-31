@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from camisetas_ciclon import aplicar
+from indumentaria_campanas import aplicar
 from torneo_espn import ficha
 
 RAIZ = Path(__file__).resolve().parent.parent

@@ -21,7 +21,15 @@ function revisar(coleccion, cantidad) {
       }
       const slug = m[lado + 'Slug'];
       const prenda = kits.campanas[coleccion.id].partidos[m.id]?.[slug];
-      if (slug === 'sanlorenzo' || !coleccion.previa.clave) assert.ok(kits.kits[prenda.kit], m.id);
+      assert.ok(kits.kits[prenda?.kit], m.id + ' ' + slug);
+      if (coleccion.previa.clave) {
+        const modelo = kits.kits[prenda.kit];
+        assert.equal(modelo.equipo, m[lado], m.id);
+        assert.equal(modelo.temporada, String(coleccion.year));
+        assert.ok(['confirmado', 'probable'].includes(prenda.estado));
+        if (prenda.estado === 'confirmado') assert.ok(prenda.fuente?.startsWith('https://'), m.id);
+        if (slug === 'sanlorenzo') assert.equal(prenda.estado, 'confirmado');
+      }
       assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '../escudos', slug + '.png')), slug);
       assert.equal(core.pitchLayout(once, true).spots.length, 11, m.id);
       const goles = m.goalEvents.filter(g => (g.team === m[lado]) !== !!g.ownGoal);
@@ -167,4 +175,51 @@ test('Clausura 2007 completo y las cinco campañas argentinas de la Copa', () =>
   assert.equal(locales.concat(copa).filter(m => m.previa.club === 'sanlorenzo' && m.previa.historia).length, 33);
   assert.deepEqual(locales.find(m => m.id === '2007-riverplate-2').scorers, ['Farías', 'Farías']);
   assert.deepEqual(require('../data/campanas/indice-historicas.json'), require('./campanas-ampliacion.cjs').indice);
+});
+
+test('Hay titular y suplente de cada club, incluidos los rivales de Copa', () => {
+  const referencias = require('./datos/fuentes-camisetas.json');
+  for (const [torneo, total] of [[clausura, 20], [libertadores, 24]]) {
+    const {porDefecto, partidos} = kits.campanas[torneo.id];
+    assert.equal(Object.keys(porDefecto).length, total);
+    assert.deepEqual(Object.keys(referencias[torneo.id]).sort(), Object.keys(porDefecto).sort());
+    assert.equal(Object.keys(partidos).length, torneo.matches.length);
+    for (const club of torneo.previa.clubes) assert.equal(club.kit, porDefecto[club.slug]);
+    for (const [slug, titular] of Object.entries(porDefecto)) {
+      const suplente = titular.replace('titular', 'suplente');
+      assert.notEqual(titular, suplente);
+      assert.equal(kits.kits[suplente].equipo, kits.kits[titular].equipo, slug);
+      assert.notDeepEqual(kits.kits[suplente], kits.kits[titular]);
+    }
+    for (const [id, modelo] of Object.entries(kits.kits)) {
+      if (!/^(cl07-|lib14-|casla-lotto-)/.test(id)) continue;
+      // El dibujante descarta en silencio las piezas con comandos SVG desconocidos.
+      for (const pieza of modelo.piezas || []) {
+        if (pieza.d) assert.match(pieza.d, /^[MLHVCSQAZmlhvcsqaz0-9 ,.\-]+$/, id);
+      }
+    }
+  }
+});
+
+test('La ropa se asigna por encuentro y conserva las inscripciones de cada final', () => {
+  function modelo(torneo, fecha, club = 'sanlorenzo') {
+    const m = torneo.matches.find(m => m.fecha === fecha && [m.homeSlug, m.awaySlug].includes(club));
+    return kits.kits[kits.campanas[torneo.id].partidos[m.id][club].kit];
+  }
+  const leyendas = k => k.textos.map(t => t.t);
+  assert.ok(!leyendas(modelo(clausura, 1)).includes('WAL★MART'));
+  assert.equal(modelo(clausura, 2).nombre, 'Lotto en Santa Fe');
+  assert.equal(modelo(clausura, 3).nombre, 'Wal-Mart sobre fondo blanco');
+  assert.equal(modelo(clausura, 7).nombre, 'Suplente');
+  assert.equal(modelo(clausura, 9, 'racingclub').nombre, 'Suplente');
+  assert.equal(modelo(clausura, 12).nombre, 'Titular');
+  for (const [n, dia, texto] of [[13, '06', 'FINAL IDA'], [14, '13', 'FINAL VUELTA']]) {
+    const final = leyendas(modelo(libertadores, n));
+    for (const t of [texto, dia + ' DE AGOSTO DE 2014', 'Banco Ciudad', 'LIBERTADORES']) assert.ok(final.includes(t));
+  }
+  assert.equal(modelo(libertadores, 1, 'lanus').short, '#ffffff');
+  assert.equal(modelo(libertadores, 2, 'lanus').nombre, 'Titular');
+  assert.equal(modelo(libertadores, 8).nombre, 'Con medias azules en Porto Alegre');
+  assert.ok(!leyendas(kits.kits['sanlorenzo-2014']).includes('LIBERTADORES'));
+  assert.ok(!kits.kits['lib14-arsenal-titular'].textos.some(t => t.d === 'jhg-2014'));
 });

@@ -1048,6 +1048,10 @@ En Campañas se puede entrar directo a los dos títulos del Ciclón. Cada partid
 - En la Libertadores 2014 están los 50 partidos con participación argentina. Se puede jugar con San Lorenzo (14), Lanús (12, incluida la primera fase), Arsenal (10), Vélez (8) y Newell’s (6). Los rivales extranjeros aparecen con sus titulares y goleadores. El calendario distingue los grupos y las llaves de ida y vuelta. La definición por penales contra Grêmio se explica al revelar el resultado.
 - «Mis campañas» muestra la cantidad de partidos de cada recorrido. La Copa y el torneo local de 2014 guardan avances separados. Siguen disponibles las dos campañas de Racing y los dos torneos anteriores.
 
-Se cotejaron los 33 onces de San Lorenzo con Estadísticas CASLA. Sus camisetas son aproximaciones según las fichas de cada partido. Falta revisar los detalles de la indumentaria, los buzos de arquero y las camisetas de los demás clubes, que por ahora usan sus colores y escudos. En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
+Se cotejaron los 33 onces de San Lorenzo con Estadísticas CASLA. La ropa de campo se elige para los dos equipos de cada partido. Se prepararon 48 variantes para los 20 clubes del Clausura y 63 para los 24 participantes de los cruces de Copa, incluidos los rivales extranjeros. Hay titular y suplente de cada club, aunque no todas se hayan usado. En las dos finales del Ciclón cambian la inscripción, el orden de los escudos y el pantalón.
+
+Se pudo identificar la camiseta en 252 de las 380 apariciones del Clausura y en las 100 de la Copa, con fotos, fichas y cuadros públicos de YouTube. Quedan como probables 128 elecciones de camiseta en 89 partidos de 2007. Las 33 de San Lorenzo tienen referencia de partido. Los dibujos a escala simplifican escudos, publicidad y parches. Falta comprobar detalles y combinaciones con pantalón y medias, y revisar los buzos de arquero.
+
+En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
 
 La prueba queda en la rama `codex/san-lorenzo-2007-2014`. Se ensayaron en el navegador los dos títulos y las cinco campañas de Copa. El ranking se probó en una base local. Antes de publicar hay que revisar la vista previa con Fede y autorizar la carga de las 430 fichas nuevas con la 006. La 005 ya está aplicada.
