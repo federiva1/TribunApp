@@ -13,6 +13,7 @@ var KITS = {
   godoycruz:                { type: 'stripesV', colors: ['#154ba6','#fff'], div: 7 },
   deportivomadryn:          { type: 'stripesV', colors: ['#171717','#f4bf23'] },
   // Clubes externos del mercado de pases
+  nottinghamforest:         { type: 'solid', colors: ['#e00020','#fff'] },
   athleticoparanaense:      { type: 'sashR', colors: ['#111','#e30613'] },
   cerrolargo:               { type: 'stripesV', colors: ['#173c8c','#fff'], div: 7 },
   cerroporteno:             { type: 'stripesV', colors: ['#112f75','#d71920'], div: 6 },
