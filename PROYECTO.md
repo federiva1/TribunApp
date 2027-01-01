@@ -1061,3 +1061,5 @@ El álbum recupera las marcas anteriores de cada jugador, sin cambiar el ranking
 Los 190 partidos muestran los números de los once titulares de cada equipo, también cuando se juega desde la campaña de Racing. Se usaron planillas de partidos, archivos de clubes y listados del plantel de la temporada. Se registraron los cambios de número por fecha, incluidos los de partidos postergados a febrero de 2002.
 
 Solo se completaron números faltantes. Se conservan los jugadores que el juego acepta, los puntos por fecha, las marcas guardadas, las camisetas ganadas y los rankings. Las diferencias detectadas en algunas formaciones históricas quedaron anotadas en `scripts/datos/dorsales-apertura-2001.json` para revisarlas por separado.
+
+En el repaso se corrigió el dorsal de Campagnuolo en las 18 fechas que jugó, tanto en el torneo como en el especial de Racing. Los buzos del Museo Racing Club confirman el 25. El 1 corresponde a Pezzuti en la primera fecha. La camiseta que usó Chatruc contra Lanús confirma el 19.

@@ -43,6 +43,16 @@ test('Racing tiene las dos campañas completas', () => {
   }
 });
 
+test('Racing 2001 conserva el 1 de Pezzuti, el 25 de Campagnuolo y el 19 de Chatruc', () => {
+  for (const m of racing.matches.filter(m => m.previa.grupo === '2001')) {
+    const once = m.homeSlug === 'racingclub' ? m.homeXI : m.awayXI;
+    const arquero = once[0];
+    assert.deepEqual([arquero.playerId, arquero.n], m.fecha === 1 ? ['rc01-pez', 1] : ['rc01-cam', 25], m.id);
+    const chatruc = once.find(j => j.playerId === 'rc01-cha');
+    if (chatruc) assert.equal(chatruc.n, 19, m.id);
+  }
+});
+
 for (const torneo of [require('../data/campanas/apertura-2001.json'), require('../data/campanas/transicion-2014.json')]) {
   test(torneo.id + ' tiene 190 cruces y coincide con la campaña de Racing', () => {
     revisar(torneo, 190);
