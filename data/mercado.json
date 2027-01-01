@@ -1414,6 +1414,10 @@
     "alejo-rivas": {
       "nombre": "Alejo Rivas",
       "rol": "Volante"
+    },
+    "cristian-zabala": {
+      "nombre": "Cristian Zabala",
+      "rol": "Volante"
     }
   },
   "movimientos": [
@@ -4803,16 +4807,15 @@
       "persona": "mauro-arambarri",
       "origen": "riverplate",
       "destino": "osasuna",
-      "fecha": "2026-12-25",
-      "horaRevision": "22:44",
-      "estado": "negociación",
+      "fecha": "2027-01-01",
+      "horaRevision": "19:50",
+      "estado": "confirmado",
       "etiqueta": "Préstamo",
-      "detalle": "River y Osasuna alcanzaron un principio de acuerdo por Mauro Arambarri. El préstamo sería por seis meses, con obligación de compra si se cumplen ciertos objetivos.",
+      "detalle": "River acordó ceder a Mauro Arambarri a Osasuna por seis meses. Si el equipo español termina entre los 12 primeros de La Liga, deberá pagar 2,5 millones de euros por el 50% del pase. El volante viajará a España para la revisión médica y la firma.",
       "fuentes": [
         {
           "medio": "@GerGarciaGrova",
-          "url": "https://x.com/GerGarciaGrova/status/2136555629758279684",
-          "principal": true
+          "url": "https://x.com/GerGarciaGrova/status/2136555629758279684"
         },
         {
           "medio": "lapaginamillonaria.com",
@@ -4821,8 +4824,15 @@
         {
           "medio": "tycsports.com",
           "url": "https://www.tycsports.com/river-plate/osasuna-pretende-mauro-arambarri-river-dispuesto-dejarlo-ir-id776043.html"
+        },
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
         }
-      ]
+      ],
+      "duracionMeses": 6,
+      "propietario": "riverplate",
+      "tituloSEO": "River cede a Mauro Arambarri a Osasuna por seis meses"
     },
     {
       "id": "N-20261225-10",
@@ -5492,24 +5502,26 @@
       "persona": "ramiro-funes-mori",
       "origen": "estudiantes",
       "destino": null,
-      "fecha": "2026-12-26",
-      "horaRevision": "17:23",
+      "fecha": "2027-01-01",
+      "horaRevision": "19:50",
       "estado": "confirmado",
       "etiqueta": "Fin de contrato",
-      "detalle": "Estudiantes le comunicó a Ramiro Funes Mori que no renovará su contrato. El defensor quedará libre a fin de año.",
+      "detalle": "Ramiro Funes Mori dejó Estudiantes de La Plata. El defensor central quedó libre al finalizar su contrato.",
       "tituloSEO": "Ramiro Funes Mori no seguirá en Estudiantes",
       "fuentes": [
         {
           "medio": "El Día",
-          "url": "https://www.eldia.com/deportes/estudiantes-tiene-asegurada-la-continuidad-de-medina-y-negocia-la-renovacion-de-dos-jugadores-claves-deportes_1797800087",
-          "principal": true
+          "url": "https://www.eldia.com/deportes/estudiantes-tiene-asegurada-la-continuidad-de-medina-y-negocia-la-renovacion-de-dos-jugadores-claves-deportes_1797800087"
         },
         {
           "medio": "La Movida Platense",
           "url": "https://lamovidaplatense.com.ar/deportes/estudiantes-definio-las-primeras-dos-salidas-del-plantel-antes-de-que-termine-el-ano_a6b1aba3ce87555fbe9b7ec33"
+        },
+        {
+          "medio": "@infoleontm · captura",
+          "url": "https://x.com/infoleontm"
         }
-      ],
-      "ocultarFuente": true
+      ]
     },
     {
       "id": "N-20261226-25",
@@ -8406,6 +8418,24 @@
       "estado": "confirmado",
       "etiqueta": "Préstamo",
       "detalle": "San Lorenzo cede a Alejo Rivas a Deportivo Morón por un año. El volante, capitán de la Reserva del Ciclón, jugará la temporada 2027 en la Primera Nacional."
+    },
+    {
+      "id": "mercado-2027-cristian-zabala",
+      "persona": "cristian-zabala",
+      "origen": "sarmiento",
+      "destino": "gimnasiamendoza",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ],
+      "fecha": "2027-01-01",
+      "horaRevision": "19:50",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Cristian Zabala llega libre de Sarmiento a Gimnasia de Mendoza. El volante jugará en el Lobo hasta diciembre de 2027.",
+      "vencimiento": "2027-12"
     }
   ]
 }
