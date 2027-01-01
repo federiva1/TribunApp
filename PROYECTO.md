@@ -1055,3 +1055,9 @@ El álbum está en `campanas.html#coleccion` y en el calendario de cada campaña
 Se consigue la camiseta del rival al sumar al menos el 70 % de los puntos posibles de la fecha. Vale la mejor marca guardada por etapa, también en la revancha y la rápida. La práctica no suma. Titular y suplente se ganan por separado. Los cambios de pantalón o medias conservan la misma ficha. Al completar los 19 onces con cualquier equipo se agrega la camiseta del campeón de esa edición con un sello dorado. Si ya se había ganado, se agrega el sello.
 
 El álbum recupera las marcas anteriores de cada jugador, sin cambiar el ranking ni la participación de invitados. Por ejemplo, 13 puntos de 18 en Racing contra Argentinos de 2001 dan la titular roja de Argentinos. Para ganar la blanca se puede jugar con Colón en la fecha 15.
+
+### 01/01/2027 · Dorsales para los 20 equipos del Apertura 2001
+
+Los 190 partidos muestran los números de los once titulares de cada equipo, también cuando se juega desde la campaña de Racing. Se usaron planillas de partidos, archivos de clubes y listados del plantel de la temporada. Se registraron los cambios de número por fecha, incluidos los de partidos postergados a febrero de 2002.
+
+Solo se completaron números faltantes. Se conservan los jugadores que el juego acepta, los puntos por fecha, las marcas guardadas, las camisetas ganadas y los rankings. Las diferencias detectadas en algunas formaciones históricas quedaron anotadas en `scripts/datos/dorsales-apertura-2001.json` para revisarlas por separado.

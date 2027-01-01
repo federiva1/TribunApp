@@ -366,14 +366,19 @@ def probar_cancha_movil(p):
         if ancho == 393:
             assert cancha['width'] >= 350, cancha
         expect(p.locator('.consigna-equipo')).to_have_text('Racing')
+        expect(p.locator('.team-pitch.play .fig-num:visible')).to_have_count(11)
         expect(p.locator('.team-pitch.play .pitch-head')).to_be_hidden()
         p.click('[data-action=toggle-rival]')
         expect(p.locator('.pitch')).to_have_count(2)
         expect(p.locator('.team-pitch.reference .pitch-head')).to_be_visible()
+        expect(p.locator('.team-pitch.reference .fig-num:visible')).to_have_count(11)
         p.click('[data-action=toggle-rival]')
         p.click('[data-select="home-0"]')
         expect(p.locator('.fig-pop #guess-input')).to_be_visible()
-    print('Cancha completa en celular, rival y selección del arquero OK', flush=True)
+    p.goto(base + 'apertura-2001.html?equipo=argentinosjuniors&partido=2001-argentinosjuniors-1')
+    p.wait_for_selector('[data-select]')
+    expect(p.locator('.team-pitch.play .fig-num:visible')).to_have_count(11)
+    print('Cancha en celular, dorsales con Racing y Argentinos, rival y selección del arquero OK', flush=True)
     p.close()
 
 

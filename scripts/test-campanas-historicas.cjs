@@ -14,6 +14,9 @@ function revisar(coleccion, cantidad) {
       const once = m[lado + 'XI'];
       assert.equal(once.length, 11, m.id);
       assert.equal(new Set(once.map(j => j.playerId)).size, 11, m.id);
+      const dorsales = once.map(j => j.n);
+      assert.ok(dorsales.every(n => Number.isInteger(n) && n > 0 && n < 100), m.id + ' ' + lado);
+      assert.equal(new Set(dorsales).size, 11, m.id + ' ' + lado);
       const candidatos = once.map((player, i) => ({ player, key: lado + '-' + i }));
       for (const { player, key } of candidatos) {
         const nombres = [player.name, ...(player.accepted_answers || [])];
@@ -57,7 +60,7 @@ for (const torneo of [require('../data/campanas/apertura-2001.json'), require('.
       assert.equal(m.score, r.score);
       assert.deepEqual(m.scorers, r.scorers);
       for (const lado of ['homeXI', 'awayXI']) {
-        const puestos = xi => xi.map(j => [j.playerId, j.pos]);
+        const puestos = xi => xi.map(j => [j.playerId, j.pos, j.n]);
         assert.deepEqual(puestos(m[lado]), puestos(r[lado]), m.id);
       }
     }

@@ -5,7 +5,8 @@ data/campanas/kits.json -> campanas["previa-racing"].
     colección `racing-primera-2014` de la rama login). Acá se corrigen nombres, escudos, equipos, estadios, los goles
     duplicados de Racing 0-2 Rafaela y el número de fecha (es.wikipedia: Boca fue la 7ª, jugada después de Newell's).
   - Apertura 2001 (19 partidos): scripts/datos/racing-2001-base.json, los dos onces según la nota de La Nación de cada
-    fecha (la 19 con el palmarés de racingclub.com.ar; ver el campo `fuentes` del archivo). Rivales sin dorsal.
+    fecha (la 19 con el palmarés de racingclub.com.ar; ver el campo `fuentes` del archivo).
+    Los números faltantes salen de scripts/datos/dorsales-apertura-2001.json.
 
 Las camisetas salen de cuadros de videos en YouTube, del partido o de otro del mismo torneo; `probable` = armada con
 menos imagen.
@@ -18,6 +19,8 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from dorsales_2001 import completar_dorsales
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "scripts" / "datos"
@@ -184,6 +187,7 @@ def campana_2001():
     out = []
     for m in base["matches"]:
         out.append(preparar(m, f"F{m['fecha']}", f"Apertura 2001 · Fecha {m['fecha']}", "2001", m["historia"]))
+    completar_dorsales(out)
     return out
 
 

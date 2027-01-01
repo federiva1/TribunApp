@@ -5,6 +5,7 @@ y le asigna las camisetas en data/campanas/kits.json -> campanas["apertura-2001"
     síntesis de El Litoral (`fuente`); el fixture, los días y las canchas, de es.wikipedia (Anexo: Torneo Apertura 2001).
     Ver el campo `fuentes`.
   - Los 19 de Racing salen de scripts/datos/racing-2001-base.json, la misma fuente que previa-racing.
+  - Dorsales y excepciones por fecha: scripts/datos/dorsales-apertura-2001.json.
   - Camisetas: qué usó cada equipo en cada fecha está en scripts/torneos-kits.py (USOS_2001). Las de los partidos de
     Racing son las de previa-racing.
 
@@ -21,6 +22,8 @@ import unicodedata
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from dorsales_2001 import completar_dorsales
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "scripts" / "datos"
@@ -161,7 +164,9 @@ def main():
     sys.path.insert(0, str(RAIZ / "scripts"))
     base = json.loads((DATOS / "apertura-2001-base.json").read_text(encoding="utf-8"))
     equipos = base["equipos"]
-    matches = [cerrar(*partido(p, equipos), None) for p in base["partidos"]] + de_racing(modulo("previa_racing", "previa-racing.py"), equipos)
+    matches = [cerrar(*partido(p, equipos), None) for p in base["partidos"]]
+    completar_dorsales(matches)
+    matches += de_racing(modulo("previa_racing", "previa-racing.py"), equipos)
     matches.sort(key=lambda m: (m["dateISO"], m["fecha"], m["id"]))
     assert len({m["id"] for m in matches}) == len(matches)
     clubes = []
