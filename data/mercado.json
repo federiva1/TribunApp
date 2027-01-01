@@ -332,6 +332,14 @@
     "houstondynamo": [
       "Houston Dynamo",
       "HOU"
+    ],
+    "athleticoparanaense": [
+      "Athletico Paranaense",
+      "CAP"
+    ],
+    "cerrolargo": [
+      "Cerro Largo",
+      "CL"
     ]
   },
   "personas": {
@@ -1370,6 +1378,18 @@
     "matias-tagliamonte": {
       "nombre": "Matías Tagliamonte",
       "rol": "Arquero"
+    },
+    "nahuel-losada": {
+      "nombre": "Nahuel Losada",
+      "rol": "Arquero"
+    },
+    "agustin-bouzat": {
+      "nombre": "Agustín Bouzat",
+      "rol": "Volante"
+    },
+    "santiago-marcel": {
+      "nombre": "Santiago Marcel",
+      "rol": "Volante"
     }
   },
   "movimientos": [
@@ -8188,6 +8208,58 @@
       "estado": "seguimiento",
       "etiqueta": "Sondeos",
       "detalle": "Racing solo evalúa una venta de Matías Tagliamonte y descartó el préstamo que buscaba Unión. Godoy Cruz y Argentinos Juniors también sondearon al arquero."
+    },
+    {
+      "id": "mercado-2027-nahuel-losada",
+      "persona": "nahuel-losada",
+      "origen": "lanus",
+      "destino": "athleticoparanaense",
+      "fecha": "2026-12-31",
+      "horaRevision": "21:46",
+      "estado": "negociación",
+      "etiqueta": "Primeros contactos",
+      "detalle": "Athletico Paranaense abrió conversaciones por Nahuel Losada. Lanús pide los 5 millones de dólares que fija la cláusula de rescisión del arquero.",
+      "fuentes": [
+        {
+          "medio": "@GerGarciaGrova · captura",
+          "url": "https://x.com/GerGarciaGrova"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-agustin-bouzat",
+      "persona": "agustin-bouzat",
+      "origen": "houstondynamo",
+      "destino": "velezsarsfield",
+      "fecha": "2026-12-31",
+      "horaRevision": "21:46",
+      "estado": "negociación",
+      "etiqueta": "Oferta formal",
+      "detalle": "Vélez presentó una oferta formal a Houston Dynamo para comprar el pase de Agustín Bouzat. El volante ve con buenos ojos volver al Fortín.",
+      "fuentes": [
+        {
+          "medio": "@CLMerlo · captura",
+          "url": "https://x.com/CLMerlo"
+        }
+      ]
+    },
+    {
+      "id": "mercado-2027-santiago-marcel",
+      "persona": "santiago-marcel",
+      "origen": "cerrolargo",
+      "destino": "deportivoriestra",
+      "fecha": "2026-12-31",
+      "horaRevision": "21:46",
+      "estado": "confirmado",
+      "etiqueta": "Pase libre",
+      "detalle": "Deportivo Riestra presentó a Santiago Marcel. El mediocampista uruguayo llega libre de Cerro Largo y firma por dos años.",
+      "fuentes": [
+        {
+          "medio": "@prensariestra · captura",
+          "url": "https://x.com/prensariestra"
+        }
+      ],
+      "duracionMeses": 24
     }
   ]
 }
