@@ -23,6 +23,9 @@ function revisar(coleccion, cantidad) {
       const prenda = kits.campanas[coleccion.id].partidos[m.id]?.[slug];
       assert.ok(kits.kits[prenda?.kit], m.id + ' ' + slug);
       if (coleccion.previa.clave) {
+        const numeros = [...once, ...m[lado + 'Subs']].map(j => j.n);
+        assert.ok(numeros.every(n => Number.isInteger(n) && n >= 1 && n <= 99), m.id + ' ' + slug);
+        assert.equal(new Set(numeros).size, numeros.length, m.id + ' ' + slug);
         const modelo = kits.kits[prenda.kit];
         assert.equal(modelo.equipo, m[lado], m.id);
         assert.equal(modelo.temporada, String(coleccion.year));
@@ -142,6 +145,23 @@ test('Al retomar la misma fecha se recuperan también los nombres sin puntaje y 
 
 const clausura = require('../data/campanas/clausura-2007.json');
 const libertadores = require('../data/campanas/libertadores-2014.json');
+
+test('Cada dorsal corregido identifica al titular de esa fecha', () => {
+  for (const [torneo, club, fecha, jugadores] of [
+    [clausura, 'argentinosjuniors', 11, { Kuhl: 34, Scotti: 29 }],
+    [clausura, 'quilmes', 10, { Ibáñez: 15, Olivares: 19 }],
+    [clausura, 'rosariocentral', 19, { Grabowski: 34, Borzani: 24 }],
+    [clausura, 'sanlorenzo', 12, { Acevedo: 5 }],
+    [clausura, 'racingclub', 16, { Mercado: 32 }],
+    [libertadores, 'atleticoparanaense', 5, { Cleberson: 4 }]
+  ]) {
+    const m = torneo.matches.find(m => m.fecha === fecha && [m.homeSlug, m.awaySlug].includes(club));
+    const once = m.homeSlug === club ? m.homeXI : m.awayXI;
+    for (const [nombre, n] of Object.entries(jugadores)) {
+      assert.equal(once.find(j => j.n === n)?.name, nombre, m.id + ' #' + n);
+    }
+  }
+});
 
 test('Clausura 2007 completo y las cinco campañas argentinas de la Copa', () => {
   revisar(clausura, 190);

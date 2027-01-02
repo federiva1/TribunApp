@@ -296,6 +296,25 @@ def probar_cancha_movil(p):
     p.close()
 
 
+def probar_dorsales(p):
+    # Iniciar directamente en las fechas que tenían huecos y jugar también de visitante en la Copa.
+    for torneo, partido in [('clausura-2007', '2007-argentinosjuniors-11'),
+                            ('clausura-2007', '2007-quilmes-10'),
+                            ('clausura-2007', '2007-rosariocentral-19'),
+                            ('libertadores-2014', 'lib2014-velezsarsfield-5')]:
+        club = partido.split('-')[1]
+        p.goto(f'{base}{torneo}.html?equipo={club}&partido={partido}')
+        if club == 'argentinosjuniors':
+            entrar(p)
+        p.wait_for_selector('[data-select]')
+        assert parse_qs(urlsplit(p.url).query)['partido'] == [partido]
+        expect(p.locator('.team-pitch.play .fig-num:visible')).to_have_count(11)
+        p.click('[data-action=toggle-rival]')
+        expect(p.locator('.team-pitch.reference .fig-num:visible')).to_have_count(11)
+    print('Dorsales de los dos onces en el Clausura 2007 y la Libertadores 2014 OK', flush=True)
+    p.close()
+
+
 def probar_marcador(p):
     p.goto(base + 'previa-racing.html?equipo=2001')
     entrar(p)
@@ -489,6 +508,7 @@ if __name__ == '__main__':
                 '--disable-features=CalculateNativeWinOcclusion', '--disable-background-timer-throttling',
                 '--disable-renderer-backgrounding'])
             probar_cancha_movil(pagina(browser, 390, base))
+            probar_dorsales(pagina(browser, 375, base))
             probar_coleccion(pagina(browser, 375, base))
             probar_sesion(pagina(browser, 375, base))
             for ancho in [375, 1366]:

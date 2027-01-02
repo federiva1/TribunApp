@@ -1056,7 +1056,9 @@ En la última revisión se corrigieron los hombros de las dos camisetas de Argen
 
 Se pudo identificar la camiseta en 252 de las 380 apariciones del Clausura y en las 100 de la Copa, con fotos, fichas y cuadros públicos de YouTube. Quedan como probables 128 elecciones de camiseta en 89 partidos de 2007. Las 33 de San Lorenzo tienen referencia de partido. Los dibujos a escala simplifican escudos, publicidad y parches. Falta comprobar detalles y combinaciones con pantalón y medias, y revisar los buzos de arquero.
 
-En 2007 hay tres dorsales sin confirmar y dos partidos que se juegan con el once de la reanudación.
+Revisión del 01/01/2027. Se completaron los tres números que faltaban en 2007. Kuhl lleva el 34 ante Colón, Ibáñez el 15 ante Arsenal y Grabowski el 34 ante Colón. También se corrigieron otros dorsales y nombres al cotejar las planillas. Los 480 onces de ambos torneos ya tienen los once dorsales. Al generar los partidos se controla que cada jugador tenga un número y que no se repita dentro de su equipo. Los puntos y los máximos del ranking siguen iguales.
+
+Queda por confirmar en imágenes el 35 de Cervera y el 33 de Imperiale, con diferencias entre las fuentes, y el 6 de Candía, que se conserva de ESPN. En dos partidos del Clausura se juega con el once de la reanudación.
 
 La prueba queda en la rama `codex/san-lorenzo-2007-2014`. Se ensayaron en el navegador los dos títulos y las cinco campañas de Copa. El ranking se probó en una base local. Antes de publicar hay que revisar la vista previa con Fede y autorizar la carga de las 430 fichas nuevas con la 006. La 005 ya está aplicada.
 

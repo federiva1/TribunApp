@@ -4,7 +4,7 @@ from collections import Counter
 
 def jugador(pid, plantel, pos, dorsal=None):
     j = plantel[pid]
-    numero = j["n"] if dorsal is None else (None if dorsal == "-" else int(dorsal))
+    numero = j["n"] if dorsal is None else int(dorsal)
     return {"playerId": pid, "n": numero, "name": j["nombre"], "fullName": j["completo"],
             "accepted_answers": list(dict.fromkeys([j["nombre"], j["completo"]] + j.get("alias", []))), "pos": pos}
 
@@ -49,6 +49,17 @@ def ficha(p, equipos, racing, prefijo, titulo):
         eventos.append({"playerId": pid, "minute": minuto, "ownGoal": contra, "penalty": "pen" in marcas,
                         "team": m[side], "_n": j["name"]})
     assert cuenta == p["goles"], (m["id"], cuenta)
+    # Un jugador puede cambiar de número entre fechas. Dentro de un equipo y
+    # partido, cada dorsal debe identificar a un único jugador.
+    for _, side in lados:
+        usados = {}
+        for j in m[side + "XI"] + m[side + "Subs"]:
+            n = j["n"]
+            if type(n) is not int or not 1 <= n <= 99:
+                raise ValueError(f"{m['id']} · {m[side]} · dorsal inválido de {j['fullName']} ({n})")
+            if n in usados:
+                raise ValueError(f"{m['id']} · {m[side]} · dorsal {n} repetido en {usados[n]} y {j['fullName']}")
+            usados[n] = j["fullName"]
     m["scorers"], m["scorerTeams"] = [e.pop("_n") for e in eventos], [e["team"] for e in eventos]
     m["goalEvents"], m["incidents"], m["qualityWarnings"] = eventos, [], []
     m["score"] = f"{m['homeGoals']} — {m['awayGoals']}"
